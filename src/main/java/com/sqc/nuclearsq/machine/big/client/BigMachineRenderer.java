@@ -115,6 +115,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         if (m == BigMachine.EXO_STATION && !com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass()) renderGlass(be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor);
         if (m == BigMachine.CONTROL_DESK && com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos) <= com.sqc.nuclearsq.client.PanelCull.MAX_DIST * com.sqc.nuclearsq.client.PanelCull.MAX_DIST) com.sqc.nuclearsq.data.client.DeskScreens.render(be, rot, partialTick, poseStack, bufferSource);
         if (be.substation() != null) com.sqc.nuclearsq.transport.client.GridWireRenderer.renderLinks(be.getLevel(), be.substation(), pos, poseStack, bufferSource);
+        if (be.quarry() != null) renderQuarry(be, partialTick, poseStack, bufferSource);
         for (RodShaft s : be.shafts()) {
             renderRod(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
             renderClamp(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
@@ -325,6 +326,40 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         pose.popPose();
     }
 
+    private void renderQuarry(BigMachineBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        com.sqc.nuclearsq.machine.big.QuarryCore q = be.quarry();
+        if (q.min() == null || q.phase() < com.sqc.nuclearsq.machine.big.QuarryCore.MINE) return;
+        Minecraft mc = Minecraft.getInstance();
+        var models = mc.getModelManager();
+        VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
+        int top = q.top();
+        double hx = q.headX(partialTick), hy = q.headY(partialTick) + 1, hz = q.headZ(partialTick);
+        BakedModel gantry = models.getModel(BigMachineClient.QUARRY_GANTRY);
+        double camX = mc.gameRenderer.getMainCamera().getPosition().x;
+        int from = Math.max(q.min().getX(), (int) camX - 96), to = Math.min(q.max().getX(), (int) camX + 96);
+        for (int x = from; x <= to; x++) quarryPart(be, pose, vc, gantry, x, top, hz, 0f);
+        quarryPart(be, pose, vc, models.getModel(BigMachineClient.QUARRY_CARRIAGE), hx, top, hz, 0f);
+        BakedModel shaft = models.getModel(BigMachineClient.QUARRY_SHAFT);
+        for (double y = top - 1; y > hy; y--) quarryPart(be, pose, vc, shaft, hx, Math.max(y, hy + 0.5), hz, 0f);
+        float spin = be.isRunning() ? (be.getLevel().getGameTime() % 360 + partialTick) * 24f : 0f;
+        quarryPart(be, pose, vc, models.getModel(BigMachineClient.QUARRY_BIT), hx, hy, hz, spin);
+    }
+
+    private void quarryPart(BigMachineBlockEntity be, PoseStack pose, VertexConsumer vc, BakedModel model, double x, double y, double z, float spin) {
+        BlockPos pos = be.getBlockPos();
+        int light = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(x + 0.5, y + 0.5, z + 0.5));
+        pose.pushPose();
+        pose.translate(x - pos.getX(), y - pos.getY(), z - pos.getZ());
+        if (spin != 0f) {
+            pose.translate(0.5f, 0f, 0.5f);
+            pose.mulPose(Axis.YP.rotationDegrees(spin));
+            pose.translate(-0.5f, 0f, -0.5f);
+        }
+        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), vc, null, model, 1f, 1f, 1f, light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
+        pose.popPose();
+    }
+
     private void renderRod(BigMachineBlockEntity be, RodShaft s, float partialTick, PoseStack pose, MultiBufferSource buffers,
                            int light, int overlay) {
         int headY = s.headY();
@@ -366,7 +401,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     public AABB getRenderBoundingBox(BigMachineBlockEntity be) {
         int rot = Math.max(be.formedRot(), 0);
         BigMachine m = be.machine();
-        boolean fixed = m != BigMachine.CONTROL_ROD_DRIVE && m != BigMachine.SPENT_FUEL_RACK;
+        boolean fixed = m != BigMachine.CONTROL_ROD_DRIVE && m != BigMachine.SPENT_FUEL_RACK && m != BigMachine.QUARRY;
         if (fixed && be.renderBoxCache != null && be.renderBoxRot == rot) return be.renderBoxCache;
         AABB made = computeRenderBox(be, rot, m);
         if (fixed) {
@@ -380,6 +415,10 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         MultiblockStructure s = m.structure;
         AABB box = AABB.encapsulatingFullBlocks(s.world(be.getBlockPos(), rot, 0, 0, 0),
                 s.world(be.getBlockPos(), rot, m.w - 1, m.h - 1, m.d - 1));
+        var q = be.quarry();
+        if (q != null && q.min() != null) {
+            box = box.minmax(new AABB(q.min().getX(), Math.min(q.layerY(), q.min().getY()) - 1, q.min().getZ(), q.max().getX() + 1, q.top() + 2, q.max().getZ() + 1));
+        }
         return m == BigMachine.CONTROL_ROD_DRIVE || m == BigMachine.SPENT_FUEL_RACK
                 ? box.setMaxY(Math.max(box.maxY, box.minY + m.ay + be.maxHeadY() + 1)) : box;
     }

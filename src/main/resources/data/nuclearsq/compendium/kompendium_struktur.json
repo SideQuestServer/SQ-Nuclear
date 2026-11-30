@@ -204,6 +204,14 @@
        "anim": "MACHINE"
       },
       {
+       "id": "quarry",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "quarry_modules",
+       "anim": "NONE"
+      },
+      {
        "id": "plate_mill",
        "anim": "MACHINE"
       },

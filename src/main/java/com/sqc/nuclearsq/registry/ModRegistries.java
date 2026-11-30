@@ -46,6 +46,7 @@ public final class ModRegistries {
         com.sqc.nuclearsq.robotics.drone.DroneRegistry.register(modBus);
         com.sqc.nuclearsq.exo.ExoRegistry.register(modBus);
         com.sqc.nuclearsq.oil.OilRegistry.register(modBus);
+        com.sqc.nuclearsq.quarry.QuarryRegistry.register(modBus);
         com.sqc.nuclearsq.door.DoorRegistry.register(modBus);
         ModSounds.register(modBus);
     }

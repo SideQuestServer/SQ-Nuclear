@@ -1,0 +1,67 @@
+{
+  "textures": {
+    "t": "nuclearsq:block/quarry_frame_sqc",
+    "particle": "nuclearsq:block/quarry_frame_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11.5,
+            3,
+            14
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            3,
+            11.5,
+            6,
+            14
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            6,
+            11.5,
+            9,
+            14
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            9,
+            11.5,
+            12,
+            14
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            3,
+            6,
+            6,
+            9
+          ],
+          "texture": "#t"
+        }
+      }
+    }
+  ]
+}

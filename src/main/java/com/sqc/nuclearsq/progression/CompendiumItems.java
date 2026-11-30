@@ -109,6 +109,8 @@ public final class CompendiumItems {
             Map.entry("solder_machine", List.of("solder_machine_kit_sqc", "solder_machine_controller_sqc")),
             Map.entry("cnc_mill", List.of("cnc_mill_kit_sqc", "cnc_mill_controller_sqc", "advanced_reactor_casing_sqc", "lcp_module_casing_sqc", "pbt_module_casing_sqc", "hdpe_module_casing_sqc", "polycarbonate_module_casing_sqc")),
             Map.entry("hammer_mill", List.of("hammer_mill_kit_sqc", "hammer_mill_controller_sqc", "iron_dust_sqc", "copper_dust_sqc", "gold_dust_sqc")),
+            Map.entry("quarry", List.of("quarry_kit_sqc", "quarry_controller_sqc", "quarry_marker_sqc")),
+            Map.entry("quarry_modules", List.of("quarry_module_speed_sqc", "quarry_module_energy_sqc", "quarry_module_fortune_sqc", "quarry_module_output_sqc")),
             Map.entry("kiln", List.of("kiln_kit_sqc", "kiln_controller_sqc", "coke_sqc", "zirconium_ingot_sqc", "glass_plate_sqc", "glass_seal_sqc")),
             Map.entry("blast_furnace", List.of("blast_furnace_kit_sqc", "blast_furnace_controller_sqc", "steel_ingot_sqc", "lead_block_sqc", "atomic_hull_plate_sqc", "refined_glowstone_ingot_sqc")),
             Map.entry("equipment_assembler", List.of("equipment_assembler_kit_sqc", "equipment_assembler_controller_sqc", "exo_chestplate_sqc", "hazmat_1_chestplate_sqc", "decon_shower_sqc", "pocket_battery_small_sqc")),

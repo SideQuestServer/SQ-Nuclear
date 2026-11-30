@@ -411,8 +411,8 @@ public final class TermKit {
                             int color, float frac) {
         frame(g, font, x, y, w, h, null, DIM);
         if (modern) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, M_CARD);
-        text(g, font, label, x + 4, y + 4, MID);
-        text(g, font, value, x + 4, y + 15, color);
+        fit(g, font, label, x + 4, y + 4, w - 8, MID);
+        fit(g, font, value, x + 4, y + 15, w - 8, color);
         if (frac >= 0) bar(g, x + 4, y + h - 8, w - 8, 4, frac, color);
     }
 

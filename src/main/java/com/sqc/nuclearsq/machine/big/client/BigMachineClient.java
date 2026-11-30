@@ -39,6 +39,8 @@ public final class BigMachineClient {
 
     public static final ModelResourceLocation CLAMP_FRAME = model("rod_clamp_frame_sqc"), CLAMP_JAW = model("rod_clamp_jaw_sqc");
     public static final ModelResourceLocation CLAMP_JAW_RACK = model("rod_clamp_jaw_rack_sqc");
+    public static final ModelResourceLocation QUARRY_GANTRY = model("quarry_gantry_sqc"), QUARRY_CARRIAGE = model("quarry_carriage_sqc");
+    public static final ModelResourceLocation QUARRY_SHAFT = model("quarry_shaft_sqc"), QUARRY_BIT = model("quarry_bit_sqc");
 
     private static ModelResourceLocation model(String name) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "block/" + name));
@@ -54,6 +56,10 @@ public final class BigMachineClient {
         event.register(CLAMP_FRAME);
         event.register(CLAMP_JAW);
         event.register(CLAMP_JAW_RACK);
+        event.register(QUARRY_GANTRY);
+        event.register(QUARRY_CARRIAGE);
+        event.register(QUARRY_SHAFT);
+        event.register(QUARRY_BIT);
     }
 
     @SubscribeEvent

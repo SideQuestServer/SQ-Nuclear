@@ -91,7 +91,7 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (type != BigMachineRegistry.CONTROLLER_BE.get()) return null;
         if (level.isClientSide) {
-            return machine == BigMachine.CONTROL_ROD_DRIVE || machine == BigMachine.SPENT_FUEL_RACK || machine == BigMachine.PARTICLE_ASSEMBLER
+            return machine == BigMachine.CONTROL_ROD_DRIVE || machine == BigMachine.SPENT_FUEL_RACK || machine == BigMachine.PARTICLE_ASSEMBLER || machine == BigMachine.QUARRY
                     ? (l, p, s, be) -> ((BigMachineBlockEntity) be).clientTick() : null;
         }
         return (l, p, s, be) -> ((BigMachineBlockEntity) be).serverTick();

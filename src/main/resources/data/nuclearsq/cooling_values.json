@@ -1005,6 +1005,25 @@
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
+    "quarry": {
+      "energy": {"capacity": 200000, "use": 0},
+      "fe_per_block": 800,
+      "fe_per_hardness": 400,
+      "ticks_per_block": 20,
+      "frame_fe": 1500,
+      "frame_ticks": 0,
+      "max_chips": 8,
+      "chip_speed_ticks": 2,
+      "chip_speed_energy_pct": 15,
+      "chip_energy_save_pct": 6,
+      "chip_output_chance_pct": 13,
+      "chip_output_energy_pct": 5,
+      "ports": {
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 9},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 4000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
     "distillation_column": {
       "energy": {"capacity": 600000, "use": 1200},
       "crude_mb_t": 20,

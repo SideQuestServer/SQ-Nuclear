@@ -20,6 +20,7 @@ public final class AchievementTree {
             n("solar_collector", "solar_collector_sqc", "energy_solar", Group.START),
             n("heavy", "heavy_assembler_controller_sqc", "mach_heavy", Group.ASSEMBLY),
             n("blast_furnace", "blast_furnace_controller_sqc", "blast_furnace", Group.ASSEMBLY),
+            n("quarry", "quarry_controller_sqc", "quarry", Group.ASSEMBLY),
             n("solar", "solar_field_controller_sqc", "energy_solar", Group.START),
             n("wind_small", "wind_turbine_small_controller_sqc", "energy_wind", Group.POWER),
             n("wind_medium", "wind_turbine_medium_controller_sqc", "energy_wind", Group.POWER),

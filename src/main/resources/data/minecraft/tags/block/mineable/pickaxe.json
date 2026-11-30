@@ -175,6 +175,8 @@
     "nuclearsq:kiln_controller_sqc",
     "nuclearsq:blast_furnace_controller_sqc",
     "nuclearsq:oil_derrick_controller_sqc",
+    "nuclearsq:quarry_marker_sqc",
+    "nuclearsq:quarry_controller_sqc",
     "nuclearsq:distillation_column_controller_sqc",
     "nuclearsq:cracker_controller_sqc",
     "nuclearsq:gas_generator_controller_sqc",

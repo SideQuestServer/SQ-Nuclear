@@ -78,6 +78,10 @@ public final class ModNetwork {
                             default -> { }
                         }
                     }
+                    if (payload.action() == DeviceControlPayload.BIG_ENABLE && ctx.player().containerMenu instanceof com.sqc.nuclearsq.quarry.QuarryMenu qm
+                            && qm.stillValid(ctx.player()) && ctx.player().level().getBlockEntity(qm.pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) {
+                        be.setEnabled(payload.value() == 1);
+                    }
                     if (ctx.player().containerMenu instanceof com.sqc.nuclearsq.machine.big.BigCrafterMenu cm
                             && ctx.player().level().getBlockEntity(cm.pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) {
                         if (payload.action() == DeviceControlPayload.BIG_ENABLE) be.setEnabled(payload.value() == 1);

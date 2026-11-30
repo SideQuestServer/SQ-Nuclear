@@ -109,7 +109,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private int target, channel;
     private boolean terminalMode;
     private boolean enabled = true, manual;
-    public static final String[] STATES = {"running", "idle", "no_power", "standby", "no_reactor", "off", "no_shaft", "no_sun", "residue_full", "no_primary", "venting", "low_pressure", "tube_leak", "no_sodium", "no_driver", "sodium_leak", "no_fuel", "no_coolant", "ash_full", "wall_worn", "disrupted", "heating", "plasma", "no_wind"};
+    public static final String[] STATES = {"running", "idle", "no_power", "standby", "no_reactor", "off", "no_shaft", "no_sun", "residue_full", "no_primary", "venting", "low_pressure", "tube_leak", "no_sodium", "no_driver", "sodium_leak", "no_fuel", "no_coolant", "ash_full", "wall_worn", "disrupted", "heating", "plasma", "no_wind", "no_area", "output_full", "done", "frame_blocked"};
     public static final int FUSION_DATA = 16, FUSION_MAX_MK = FusionCore.MAX_MK;
     public static final int[] FUSION_PORTS = {5, 6, 7, 8, 9};
     public static int termRows(BigMachine m) {
@@ -139,6 +139,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private final Substation substation;
     @Nullable
     private final DeconDock dock;
+    @Nullable private final QuarryCore quarry;
     private boolean noReactor;
     private int shaftIn;
     private int solarRate;
@@ -224,6 +225,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                 ? new com.sqc.nuclearsq.storage.ComponentAssembler(machine, energy, items, this::setChanged) : null;
         core = machine == BigMachine.CONTROL_ROD_DRIVE ? new DriveCore() : null;
         substation = Substation.handles(machine) ? new Substation(this) : null;
+        quarry = QuarryCore.handles(machine) && energy != null && items != null ? new QuarryCore(this, energy, items) : null;
         dock = DeconDock.handles(machine) && energy != null ? new DeconDock(this, energy, tanks.get("lye_in"), tanks.get("diesel_in")) : null;
         fusion = FusionCore.handles(machine) && energy != null ? new FusionCore(machine, this::setChanged) : null;
     }
@@ -839,6 +841,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     public void onBroken() {
         if (level == null) return;
         if (assembler != null) assembler.returnBuffer(level, this);
+        if (quarry != null) {
+            quarry.removeFrame(level);
+            for (ItemStack st : quarry.takeChips()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
+            for (ItemStack st : quarry.takePending()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
+        }
         if (exo != null) for (ItemStack st : exo.contents()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
         for (ItemStack part : new ItemStack[] {PartStages.stack(PartStages.MODERATORS, moderator), PartStages.stack(PartStages.COOLERS, cooler)}) {
             if (!part.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), part);
@@ -993,7 +1000,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (formed != wasFormed || formedRot != wasRot || running != wasRunning || blocked != wasBlocked || rodFault != wasFault || vesselDry != wasDry || rod != wasRod || rodHeads() != wasHeads || rodSync
                 || (core != null && core.hot() != wasHot) || chargeLevel() != wasCharge
                 || (machine == BigMachine.PARTICLE_ASSEMBLER && crafter != null && crafter.particleSyncDue())
-                || (rack != null && ticks % 5 == 0 && rack.syncDue() != null) || (exo != null && exo.takeDirty())) {
+                || (rack != null && ticks % 5 == 0 && rack.syncDue() != null) || (exo != null && exo.takeDirty()) || (quarry != null && quarry.takeDirty())) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
         if (ticks % 20 == 0) setChanged();
@@ -1162,6 +1169,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             case DEUTERIUM_SEPARATOR -> separator();
             case ELECTROLYZER -> electrolysis();
             case OIL_DERRICK -> derrick();
+            case QUARRY -> {
+                int q = quarry == null ? 0 : quarry.tick(level, formed, enabled);
+                powered = quarry == null || !"no_power".equals(quarry.state());
+                yield q;
+            }
             case DISTILLATION_COLUMN -> distill();
             case CRACKER -> cracker();
             case FUEL_CELL -> fuelCell();
@@ -2221,6 +2233,8 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                         getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
             }
         }
+        else if (quarry != null) sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new com.sqc.nuclearsq.quarry.QuarryMenu(id, inv, worldPosition, quarry.chips(), items, quarryData()),
+                getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
         else if (rack != null) openRack(sp);
         else if (assembler != null) openAssembler(sp);
         else if (BigCrafter.handles(machine)) {
@@ -2369,6 +2383,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     public void clientTick() {
         for (RodShaft s : shafts) s.clientTick(stroke());
+        if (quarry != null) quarry.clientTick();
         if (machine == BigMachine.PARTICLE_ASSEMBLER) {
             if (particleFx == null) particleFx = new ParticleAssemblerFx();
             particleFx.tick(this);
@@ -2378,6 +2393,40 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Nullable private ParticleAssemblerFx particleFx;
 
     @Nullable public ParticleAssemblerFx particleFx() { return particleFx; }
+
+    @Nullable public QuarryCore quarry() { return quarry; }
+
+    private ContainerData quarryData() {
+        return new ContainerData() {
+            @Override
+            public int get(int i) {
+                QuarryCore q = quarry;
+                boolean area = q.min() != null;
+                int mined = q.mined(), fe = energy == null ? 0 : energy.getEnergyStored(), max = energy == null ? 0 : energy.getMaxEnergyStored();
+                return switch (i) {
+                    case 0 -> formed ? java.util.Arrays.asList(STATES).indexOf(stateKey()) : -1;
+                    case 1 -> area ? q.max().getX() - q.min().getX() - 1 : 0;
+                    case 2 -> area ? q.max().getZ() - q.min().getZ() - 1 : 0;
+                    case 3 -> area ? (q.phase() == QuarryCore.MINE ? q.layerY() : q.top() - 1) : 0;
+                    case 4 -> mined >>> 16;
+                    case 5 -> mined & 0xFFFF;
+                    case 6 -> fe >>> 16;
+                    case 7 -> fe & 0xFFFF;
+                    case 8 -> max >>> 16;
+                    case 9 -> max & 0xFFFF;
+                    case 10 -> machine.extra("max_chips");
+                    case 11 -> enabled ? 1 : 0;
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int i, int v) { }
+
+            @Override
+            public int getCount() { return com.sqc.nuclearsq.quarry.QuarryMenu.DATA; }
+        };
+    }
 
     private int containment() {
         passThrough("feedwater_in", "feedwater_out");
@@ -2706,6 +2755,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             return;
         }
         player.sendSystemMessage(Component.translatable(k + "state." + stateKey()));
+        if (quarry != null && quarry.min() != null) player.sendSystemMessage(Component.translatable("message.nuclearsq.quarry.progress", quarry.max().getX() - quarry.min().getX() - 1, quarry.max().getZ() - quarry.min().getZ() - 1, quarry.phase() == QuarryCore.MINE ? quarry.layerY() : quarry.top() - 1, quarry.mined()));
+        if (quarry != null) player.sendSystemMessage(Component.translatable("message.nuclearsq.quarry.chips", quarry.chip(com.sqc.nuclearsq.quarry.QuarryModule.SPEED),
+                quarry.chip(com.sqc.nuclearsq.quarry.QuarryModule.ENERGY), quarry.chip(com.sqc.nuclearsq.quarry.QuarryModule.FORTUNE),
+                quarry.chip(com.sqc.nuclearsq.quarry.QuarryModule.OUTPUT), machine.extra("max_chips")));
         if (machine == BigMachine.SPENT_FUEL_RACK) player.sendSystemMessage(rackLine());
         if (substation != null) {
             player.sendSystemMessage(Component.translatable(k + "substation", substation.targets().size(), substation.networkNodes(),
@@ -2757,6 +2810,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (machine == BigMachine.SHAFT_GENERATOR && !running) return "no_shaft";
         if (machine == BigMachine.SOLAR_FIELD && !running) return "no_sun";
         if (machine.isWind() && !running) return "no_wind";
+        if (quarry != null && !"running".equals(quarry.state()) && !"no_power".equals(quarry.state())) return quarry.state();
         return running ? "running" : "idle";
     }
 
@@ -2833,6 +2887,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             tag.putBoolean("doorPowered", doorPowered);
         }
         if (core != null) core.save(tag);
+        if (quarry != null) quarry.save(tag, registries);
         if (substation != null) {
             CompoundTag st = new CompoundTag();
             substation.save(st);
@@ -2877,6 +2932,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             if (crafter != null && g.contains("particle")) crafter.readParticleSync(g.getCompound("particle"), registries);
             if (substation != null) substation.loadLinks(g.getCompound("grid"));
             if (exo != null) exo.readPieceSync(g.get("exo"), registries);
+            if (quarry != null) quarry.readSync(g.getCompound("quarry"));
             return;
         }
         if (exo != null) exo.load(tag, registries);
@@ -2928,6 +2984,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         cherenkov = tag.contains("cherenkov") ? net.minecraft.util.Mth.clamp(tag.getInt("cherenkov"), 0, com.sqc.nuclearsq.reactor.Cherenkov.MAX)
                 : com.sqc.nuclearsq.reactor.Cherenkov.DEFAULT;
         if (core != null) core.load(tag);
+        if (quarry != null) quarry.load(tag, registries);
         if (substation != null) substation.load(tag.getCompound("substation"));
         boronStock = Mth.clamp(tag.getInt("boron_stock"), 0, BORON_STOCK_MAX);
         moderator = Mth.clamp(tag.getInt("moderator"), 0, PartStages.MODERATORS.size());
@@ -2961,6 +3018,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             g.put("grid", grid);
         }
         if (exo != null) g.put("exo", exo.pieceSync(registries));
+        if (quarry != null) g.put("quarry", quarry.syncTag());
         tag.put("geo", g);
         return tag;
     }

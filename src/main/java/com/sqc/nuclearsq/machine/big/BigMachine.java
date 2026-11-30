@@ -28,6 +28,7 @@ import com.sqc.nuclearsq.machine.shapes.DistillationColumnShapes;
 import com.sqc.nuclearsq.machine.shapes.HammerMillShapes;
 import com.sqc.nuclearsq.machine.shapes.OilDerrickShapes;
 import com.sqc.nuclearsq.machine.shapes.PlateMillShapes;
+import com.sqc.nuclearsq.machine.shapes.QuarryShapes;
 import com.sqc.nuclearsq.machine.shapes.MicroAssemblerShapes;
 import com.sqc.nuclearsq.machine.shapes.CncMillShapes;
 import com.sqc.nuclearsq.machine.shapes.SolderMachineShapes;
@@ -215,7 +216,8 @@ public enum BigMachine {
     GAS_GENERATOR("gas_generator", GasGeneratorShapes.BOXES, GasGeneratorShapes.CELLS, GasGeneratorShapes.LADDER, GasGeneratorShapes.MONITOR),
     FLUID_BUFFER("fluid_buffer", FluidBufferShapes.BOXES, FluidBufferShapes.CELLS, FluidBufferShapes.LADDER, FluidBufferShapes.MONITOR),
     KILN("kiln", KilnShapes.BOXES, KilnShapes.CELLS, KilnShapes.LADDER, KilnShapes.MONITOR),
-    BLAST_FURNACE("blast_furnace", BlastFurnaceShapes.BOXES, BlastFurnaceShapes.CELLS, BlastFurnaceShapes.LADDER, BlastFurnaceShapes.MONITOR);
+    BLAST_FURNACE("blast_furnace", BlastFurnaceShapes.BOXES, BlastFurnaceShapes.CELLS, BlastFurnaceShapes.LADDER, BlastFurnaceShapes.MONITOR),
+    QUARRY("quarry", QuarryShapes.BOXES, QuarryShapes.CELLS, QuarryShapes.LADDER, QuarryShapes.MONITOR);
 
     public boolean isWind() {
         return this == WIND_TURBINE_SMALL || this == WIND_TURBINE_MEDIUM || this == WIND_TURBINE_LARGE;
@@ -269,7 +271,7 @@ public enum BigMachine {
 
     public boolean chunkBaked() {
         return this != CONTROL_ROD_DRIVE && this != SPENT_FUEL_RACK && this != PARTICLE_ASSEMBLER && this != CONTROL_DESK
-                && this != CONTAINMENT && this != EXO_STATION;
+                && this != CONTAINMENT && this != EXO_STATION && this != QUARRY;
     }
 
     BigMachine(String id, double[][][] boxes, int[][] cells, boolean[] ladder, @Nullable double[] monitor) {

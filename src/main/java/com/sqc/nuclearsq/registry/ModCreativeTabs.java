@@ -88,7 +88,7 @@ public final class ModCreativeTabs {
                         kit("component_assembler"), kit("particle_assembler")));
                 assembly.addAll(com.sqc.nuclearsq.particle.ParticleRegistry.UPGRADES.values().stream().map(d -> (ItemLike) d.get()).toList());
                 assembly.addAll(com.sqc.nuclearsq.particle.ParticleRegistry.CARDS.stream().map(d -> (ItemLike) d.get()).toList());
-                java.util.List<ItemLike> metal = new java.util.ArrayList<>(java.util.List.of(kit("ore_mill"), kit("hammer_mill"), kit("plate_mill"), kit("cnc_mill"), kit("kiln"), kit("blast_furnace"), kit("foundry")));
+                java.util.List<ItemLike> metal = new java.util.ArrayList<>(java.util.List.of(kit("ore_mill"), kit("quarry"), com.sqc.nuclearsq.quarry.QuarryRegistry.MARKER_ITEM.get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.SPEED).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.ENERGY).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.FORTUNE).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.OUTPUT).get(), kit("hammer_mill"), kit("plate_mill"), kit("cnc_mill"), kit("kiln"), kit("blast_furnace"), kit("foundry")));
                 metal.addAll(ResourceRegistry.tabItems());
                 metal.addAll(FusionRegistry.tabItems());
                 metal.addAll(java.util.List.of(ReactorRegistry.IRON_DUST.get(), ReactorRegistry.GOLD_DUST.get(), ReactorRegistry.COPPER_DUST.get(),

@@ -1,0 +1,60 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_core_sqc"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_side_sqc"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_side_sqc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_side_sqc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_side_sqc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_up_sqc"
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "nuclearsq:block/quarry_frame_down_sqc"
+      }
+    }
+  ]
+}
