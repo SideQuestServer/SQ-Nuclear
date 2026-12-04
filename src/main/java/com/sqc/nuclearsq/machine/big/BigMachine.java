@@ -5,6 +5,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sqc.nuclearsq.machine.shapes.BatteryLargeShapes;
 import com.sqc.nuclearsq.machine.shapes.PatternRackShapes;
+import com.sqc.nuclearsq.machine.shapes.StorageTankLargeShapes;
+import com.sqc.nuclearsq.machine.shapes.StorageTankHugeShapes;
+import com.sqc.nuclearsq.machine.shapes.StorageTankSmallShapes;
+import com.sqc.nuclearsq.machine.shapes.GreenhouseLargeShapes;
+import com.sqc.nuclearsq.machine.shapes.GreenhouseMiniShapes;
+import com.sqc.nuclearsq.machine.shapes.GreenhouseSmallShapes;
 import com.sqc.nuclearsq.machine.shapes.AcidPlantShapes;
 import com.sqc.nuclearsq.machine.shapes.BoricAcidPlantShapes;
 import com.sqc.nuclearsq.machine.shapes.HeavyWaterPlantShapes;
@@ -21,13 +27,14 @@ import com.sqc.nuclearsq.machine.shapes.EquipmentAssemblerShapes;
 import com.sqc.nuclearsq.machine.shapes.BlastFurnaceShapes;
 import com.sqc.nuclearsq.machine.shapes.FoundryShapes;
 import com.sqc.nuclearsq.machine.shapes.KilnShapes;
-import com.sqc.nuclearsq.machine.shapes.FluidBufferShapes;
 import com.sqc.nuclearsq.machine.shapes.GasGeneratorShapes;
 import com.sqc.nuclearsq.machine.shapes.CrackerShapes;
 import com.sqc.nuclearsq.machine.shapes.DistillationColumnShapes;
 import com.sqc.nuclearsq.machine.shapes.HammerMillShapes;
+import com.sqc.nuclearsq.machine.shapes.ComposterShapes;
 import com.sqc.nuclearsq.machine.shapes.OilDerrickShapes;
 import com.sqc.nuclearsq.machine.shapes.PlateMillShapes;
+import com.sqc.nuclearsq.machine.shapes.QuarryShapes;
 import com.sqc.nuclearsq.machine.shapes.MicroAssemblerShapes;
 import com.sqc.nuclearsq.machine.shapes.CncMillShapes;
 import com.sqc.nuclearsq.machine.shapes.SolderMachineShapes;
@@ -68,6 +75,7 @@ import com.sqc.nuclearsq.machine.shapes.FeedwaterHeaterShapes;
 import com.sqc.nuclearsq.machine.shapes.CoolingTowerLargeShapes;
 import com.sqc.nuclearsq.machine.shapes.CoolingTowerXlShapes;
 import com.sqc.nuclearsq.machine.shapes.SpentFuelRackShapes;
+import com.sqc.nuclearsq.machine.shapes.SpentFuelRackLargeShapes;
 import com.sqc.nuclearsq.machine.shapes.SteamPurifierShapes;
 import com.sqc.nuclearsq.machine.shapes.CondenserShapes;
 import com.sqc.nuclearsq.machine.shapes.WaterTreatmentShapes;
@@ -213,9 +221,24 @@ public enum BigMachine {
             DistillationColumnShapes.MONITOR),
     CRACKER("cracker", CrackerShapes.BOXES, CrackerShapes.CELLS, CrackerShapes.LADDER, CrackerShapes.MONITOR),
     GAS_GENERATOR("gas_generator", GasGeneratorShapes.BOXES, GasGeneratorShapes.CELLS, GasGeneratorShapes.LADDER, GasGeneratorShapes.MONITOR),
-    FLUID_BUFFER("fluid_buffer", FluidBufferShapes.BOXES, FluidBufferShapes.CELLS, FluidBufferShapes.LADDER, FluidBufferShapes.MONITOR),
+    STORAGE_TANK_SMALL("storage_tank_small", StorageTankSmallShapes.BOXES, StorageTankSmallShapes.CELLS, StorageTankSmallShapes.LADDER,
+            StorageTankSmallShapes.MONITOR),
     KILN("kiln", KilnShapes.BOXES, KilnShapes.CELLS, KilnShapes.LADDER, KilnShapes.MONITOR),
-    BLAST_FURNACE("blast_furnace", BlastFurnaceShapes.BOXES, BlastFurnaceShapes.CELLS, BlastFurnaceShapes.LADDER, BlastFurnaceShapes.MONITOR);
+    BLAST_FURNACE("blast_furnace", BlastFurnaceShapes.BOXES, BlastFurnaceShapes.CELLS, BlastFurnaceShapes.LADDER, BlastFurnaceShapes.MONITOR),
+    QUARRY("quarry", QuarryShapes.BOXES, QuarryShapes.CELLS, QuarryShapes.LADDER, QuarryShapes.MONITOR),
+    STORAGE_TANK_LARGE("storage_tank_large", StorageTankLargeShapes.BOXES, StorageTankLargeShapes.CELLS, StorageTankLargeShapes.LADDER,
+            StorageTankLargeShapes.MONITOR),
+    GREENHOUSE_SMALL("greenhouse_small", GreenhouseSmallShapes.BOXES, GreenhouseSmallShapes.CELLS, GreenhouseSmallShapes.LADDER,
+            GreenhouseSmallShapes.MONITOR),
+    GREENHOUSE_LARGE("greenhouse_large", GreenhouseLargeShapes.BOXES, GreenhouseLargeShapes.CELLS, GreenhouseLargeShapes.LADDER,
+            GreenhouseLargeShapes.MONITOR),
+    STORAGE_TANK_HUGE("storage_tank_huge", StorageTankHugeShapes.BOXES, StorageTankHugeShapes.CELLS, StorageTankHugeShapes.LADDER,
+            StorageTankHugeShapes.MONITOR),
+    GREENHOUSE_MINI("greenhouse_mini", GreenhouseMiniShapes.BOXES, GreenhouseMiniShapes.CELLS, GreenhouseMiniShapes.LADDER,
+            GreenhouseMiniShapes.MONITOR),
+    COMPOSTER("composter", ComposterShapes.BOXES, ComposterShapes.CELLS, ComposterShapes.LADDER, ComposterShapes.MONITOR),
+    SPENT_FUEL_RACK_LARGE("spent_fuel_rack_large", SpentFuelRackLargeShapes.BOXES, SpentFuelRackLargeShapes.CELLS,
+            SpentFuelRackLargeShapes.LADDER, SpentFuelRackLargeShapes.MONITOR);
 
     public boolean isWind() {
         return this == WIND_TURBINE_SMALL || this == WIND_TURBINE_MEDIUM || this == WIND_TURBINE_LARGE;
@@ -224,6 +247,18 @@ public enum BigMachine {
 
     public boolean isServerRack() {
         return this == SERVER_RACK_SMALL || this == SERVER_RACK || this == SERVER_RACK_LARGE || this == PATTERN_RACK;
+    }
+
+    public boolean isStorageTank() {
+        return this == STORAGE_TANK_SMALL || this == STORAGE_TANK_LARGE || this == STORAGE_TANK_HUGE;
+    }
+
+    public boolean isGreenhouse() {
+        return this == GREENHOUSE_SMALL || this == GREENHOUSE_LARGE || this == GREENHOUSE_MINI;
+    }
+
+    public boolean hasGlass() {
+        return this == EXO_STATION || isGreenhouse();
     }
 
     public boolean isPatternRack() {
@@ -236,6 +271,18 @@ public enum BigMachine {
 
     public boolean isAutocrafter() {
         return this == COMPONENT_ASSEMBLER || this == QUANTUM_COMPUTER;
+    }
+
+    public boolean isSpentFuelRack() {
+        return this == SPENT_FUEL_RACK || this == SPENT_FUEL_RACK_LARGE;
+    }
+
+    public int rackSide() {
+        return this == SPENT_FUEL_RACK ? 3 : this == SPENT_FUEL_RACK_LARGE ? 6 : 0;
+    }
+
+    public int rackShafts() {
+        return rackSide() * rackSide();
     }
 
     public boolean isCoolingTower() {
@@ -268,8 +315,8 @@ public enum BigMachine {
     private final List<Port> layoutPorts;
 
     public boolean chunkBaked() {
-        return this != CONTROL_ROD_DRIVE && this != SPENT_FUEL_RACK && this != PARTICLE_ASSEMBLER && this != CONTROL_DESK
-                && this != CONTAINMENT && this != EXO_STATION;
+        return this != CONTROL_ROD_DRIVE && !isSpentFuelRack() && this != PARTICLE_ASSEMBLER && this != CONTROL_DESK
+                && this != CONTAINMENT && this != EXO_STATION && this != QUARRY && !isGreenhouse();
     }
 
     BigMachine(String id, double[][][] boxes, int[][] cells, boolean[] ladder, @Nullable double[] monitor) {
@@ -355,6 +402,7 @@ public enum BigMachine {
             case HAMMER_MILL -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.DUST_MILLING;
             case KILN -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.KILN_FIRING;
             case BLAST_FURNACE -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.BLAST_SMELTING;
+            case COMPOSTER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.COMPOSTING;
             default -> null;
         };
     }

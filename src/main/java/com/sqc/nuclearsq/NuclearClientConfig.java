@@ -69,6 +69,11 @@ public final class NuclearClientConfig {
         BUILDER.push("compendium");
     }
 
+    public static final ModConfigSpec.BooleanValue COMPENDIUM_NEW_LAYOUT = BUILDER
+            .comment("New compendium layout: tabs with text, examples in the guide tab, machine pages with a short box,",
+                    "collapsible sections, ports and a calculator link. false = previous layout.")
+            .define("newLayout", true);
+
     public static final ModConfigSpec.BooleanValue COMPENDIUM_TIPS = BUILDER
             .comment("Show the tip box at the bottom of compendium pages. Also switched in game (\"Tips\" at the top right).")
             .define("showTips", false);
@@ -78,6 +83,10 @@ public final class NuclearClientConfig {
                     "Also switched in game (\"Items\" at the top right).")
             .define("showItems", false);
 
+    public static final ModConfigSpec.IntValue COMPENDIUM_SCALE = BUILDER
+            .comment("Size of the compendium in percent (75, 100, 125 or 150). Also switched in game (- and + in the logo).")
+            .defineInRange("scale", 100, 75, 150);
+
     public static final ModConfigSpec.BooleanValue COMPENDIUM_SCOPE_PLAYED = BUILDER
             .comment("The build-up of the \"All Items\" compendium page has been watched once (set automatically).",
                     "It then only plays again with \"Build again\".")
@@ -86,6 +95,16 @@ public final class NuclearClientConfig {
     public static final ModConfigSpec.ConfigValue<String> COMPENDIUM_LAST = BUILDER
             .comment("Last viewed compendium page (set automatically when the compendium is closed).")
             .define("lastPage", "");
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("menu");
+    }
+
+    public static final ModConfigSpec.BooleanValue LOADING_PICTURES = BUILDER
+            .comment("Show the SQ-Nuclear pictures on the start loading screen, the world loading screens and as menu background.",
+                    "false = the normal Minecraft and NeoForge screens are shown and the pictures are not loaded.")
+            .define("loadingPictures", true);
 
     static {
         BUILDER.pop();
@@ -215,11 +234,27 @@ public final class NuclearClientConfig {
         return cameraDistSq(pos) <= d * d;
     }
 
+    public static boolean loadingPictures() {
+        try {
+            return LOADING_PICTURES.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
     public static boolean compendiumTips() {
         try {
             return COMPENDIUM_TIPS.get();
         } catch (IllegalStateException e) {
             return false;
+        }
+    }
+
+    public static boolean compendiumNewLayout() {
+        try {
+            return COMPENDIUM_NEW_LAYOUT.get();
+        } catch (IllegalStateException e) {
+            return true;
         }
     }
 
@@ -244,6 +279,23 @@ public final class NuclearClientConfig {
     public static void setCompendiumTips(boolean on) { saveFlag(COMPENDIUM_TIPS, on); }
 
     public static void setCompendiumItems(boolean on) { saveFlag(COMPENDIUM_ITEMS, on); }
+
+    public static int compendiumScale() {
+        try {
+            return COMPENDIUM_SCALE.get();
+        } catch (IllegalStateException e) {
+            return 100;
+        }
+    }
+
+    public static void setCompendiumScale(int percent) {
+        try {
+            COMPENDIUM_SCALE.set(percent);
+            COMPENDIUM_SCALE.save();
+        } catch (IllegalStateException e) {
+            NuclearSQ.LOGGER.warn("NuclearSQ: compendium setting could not be saved ({})", e.getMessage());
+        }
+    }
 
     public static String compendiumLast() {
         try {

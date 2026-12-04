@@ -7,7 +7,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nuclearsq:radiation_concrete_sqc"
+          "name": "nuclearsq:radiation_concrete_sqc",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "nuclearsq:radiation_concrete_sqc",
+              "properties": [
+                "sealed"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

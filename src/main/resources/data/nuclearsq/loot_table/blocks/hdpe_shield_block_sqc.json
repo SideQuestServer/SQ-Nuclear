@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nuclearsq:hdpe_shield_block_sqc",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "nuclearsq:hdpe_shield_block_sqc",
+              "properties": [
+                "sealed"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "nuclearsq:blocks/hdpe_shield_block_sqc"
+}

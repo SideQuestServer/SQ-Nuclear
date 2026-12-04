@@ -16,6 +16,7 @@ final class FaceLitBuffer implements VertexConsumer {
     private static final Long2IntOpenHashMap MEMO = new Long2IntOpenHashMap();
     private static Level memoLevel;
     private static long memoTime;
+    static Long2IntOpenHashMap track;
 
     static {
         MEMO.defaultReturnValue(UNKNOWN);
@@ -131,13 +132,26 @@ final class FaceLitBuffer implements VertexConsumer {
             double d = 0.5 + k;
             long key = BlockPos.asLong(Mth.floor(x + nx * d), Mth.floor(y + ny * d), Mth.floor(z + nz * d));
             int l = MEMO.get(key);
-            if (l == UNKNOWN) {
-                mp.set(key);
-                l = level.getBlockState(mp).getLightBlock(level, mp) < 15 ? LevelRenderer.getLightColor(level, mp) : BLOCKED;
+            if (l == UNKNOWN || track != null && !track.containsKey(key)) {
+                l = probe(level, mp, key);
                 MEMO.put(key, l);
             }
+            if (track != null) track.put(key, l);
             if (l != BLOCKED) return l;
         }
         return BLOCKED;
+    }
+
+    private static int probe(Level level, BlockPos.MutableBlockPos mp, long key) {
+        mp.set(key);
+        net.minecraft.world.level.block.state.BlockState st = level.getBlockState(mp);
+        if (st.getBlock() instanceof com.sqc.nuclearsq.reactor.ReactorCasingBlock && st.getValue(com.sqc.nuclearsq.reactor.ReactorProps.FORMED)) return BLOCKED;
+        return st.getLightBlock(level, mp) < 15 ? LevelRenderer.getLightColor(level, mp) : BLOCKED;
+    }
+
+    static boolean same(Level level, long[] keys, int[] values, int from, int to) {
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+        for (int i = from; i < to; i++) if (probe(level, mp, keys[i]) != values[i]) return false;
+        return true;
     }
 }

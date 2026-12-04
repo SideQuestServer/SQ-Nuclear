@@ -8,9 +8,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -24,7 +29,7 @@ public class BigPipeBlockEntity extends BlockEntity {
             setChanged();
         }
     };
-    private int recv, recvPrev;
+    private int recv, recvPrev, post;
 
     public BigPipeBlockEntity(BlockPos pos, BlockState state) {
         super(TransportRegistry.BIG_PIPE_BE.get(), pos, state);
@@ -47,6 +52,8 @@ public class BigPipeBlockEntity extends BlockEntity {
         int quad = state.getValue(BigPipeBlock.QUAD);
         Direction[] ends = {Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE),
                 Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE)};
+        Direction bend = BigPipeBlock.bendDir(state);
+        Direction[] all = bend == null ? ends : new Direction[] {ends[0], ends[1], bend, bend.getOpposite()};
         int blocked = recv | recvPrev;
         for (Direction d : ends) {
             if (tank.getSpace() <= 0) break;
@@ -59,7 +66,7 @@ public class BigPipeBlockEntity extends BlockEntity {
                 blocked |= 1 << d.ordinal();
             }
         }
-        for (Direction d : ends) {
+        for (Direction d : all) {
             if (tank.isEmpty()) break;
             if ((blocked & 1 << d.ordinal()) != 0) continue;
             BlockPos n = worldPosition.relative(d);
@@ -69,14 +76,50 @@ public class BigPipeBlockEntity extends BlockEntity {
             IFluidHandler h = portAt(n);
             if (h != null) {
                 moved = h.fill(offer, IFluidHandler.FluidAction.EXECUTE);
-            } else if (level.getBlockEntity(n) instanceof BigPipeBlockEntity p) {
-                BlockState ps = p.getBlockState();
-                if (ps.getValue(BigPipeBlock.AXIS) == axis && ps.getValue(BigPipeBlock.QUAD) == quad) moved = p.receive(d.getOpposite(), offer);
+            } else if (level.getBlockEntity(n) instanceof BigPipeBlockEntity p && accepts(axis, quad, bend, d, p.getBlockState())) {
+                moved = p.receive(d.getOpposite(), offer);
             }
             if (moved > 0) tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
         }
         recvPrev = recv;
         recv = 0;
+    }
+
+    private static boolean accepts(Direction.Axis axis, int quad, Direction bend, Direction d, BlockState ps) {
+        Direction.Axis pa = ps.getValue(BigPipeBlock.AXIS);
+        Direction pb = BigPipeBlock.bendDir(ps);
+        if (d.getAxis() == axis) return pa == axis && ps.getValue(BigPipeBlock.QUAD) == quad || bend == null && pb == d.getOpposite();
+        if (bend == null) return false;
+        if (d == bend && pa == bend.getAxis() && pb == null) return true;
+        return pa == axis && pb == bend;
+    }
+
+    public int post() {
+        return post;
+    }
+
+    void setPost(int p) {
+        if (p == post) return;
+        post = p;
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return ModelData.builder().with(ConduitBlockEntity.POST, post).build();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("post", post);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     private IFluidHandler portAt(BlockPos pos) {
@@ -89,11 +132,18 @@ public class BigPipeBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
+        if (post != 0) tag.putInt("post", post);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        tank.readFromNBT(registries, tag.getCompound("tank"));
+        if (tag.contains("tank")) tank.readFromNBT(registries, tag.getCompound("tank"));
+        int old = post;
+        post = tag.getInt("post");
+        if (post != old && level != null && level.isClientSide) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
     }
 }

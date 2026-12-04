@@ -31,9 +31,15 @@ public final class FitScale {
         return scale;
     }
 
+    public static double scaled(Screen screen, int base) {
+        int s = fit(screen, base);
+        if (!(screen instanceof ProgressionScreen)) return s;
+        return Math.max(1.0, s * com.sqc.nuclearsq.NuclearClientConfig.compendiumScale() / 100.0);
+    }
+
     public static void apply(Minecraft mc, Screen screen) {
         Window w = mc.getWindow();
-        int s = fit(screen, base(mc));
+        double s = scaled(screen, base(mc));
         if (w.getGuiScale() != s) w.setGuiScale(s);
     }
 }

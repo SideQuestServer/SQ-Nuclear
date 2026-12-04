@@ -36,7 +36,10 @@ public final class SingleSources {
                 || be instanceof ContaminationMonitorBlockEntity || be instanceof com.sqc.nuclearsq.storage.ItemPortBlockEntity
                 || be instanceof com.sqc.nuclearsq.storage.NetPipeAdapterBlockEntity
                 || be instanceof com.sqc.nuclearsq.reactor.XenonFilterBlockEntity || be instanceof com.sqc.nuclearsq.crate.StorageCrateBlockEntity
-                || be instanceof com.sqc.nuclearsq.door.DoorBlockEntity || be instanceof com.sqc.nuclearsq.door.AirlockBlockEntity;
+                || be instanceof com.sqc.nuclearsq.door.DoorBlockEntity || be instanceof com.sqc.nuclearsq.door.AirlockBlockEntity
+                || be instanceof com.sqc.nuclearsq.crane.CraneDataPortBlockEntity
+                || be instanceof com.sqc.nuclearsq.camera.CameraBlockEntity || be instanceof com.sqc.nuclearsq.camera.MonitorBlockEntity
+                || be instanceof com.sqc.nuclearsq.portal.PortalBlockEntity || be instanceof com.sqc.nuclearsq.well.WellBlockEntity;
     }
 
     @Nullable
@@ -57,6 +60,11 @@ public final class SingleSources {
         if (be instanceof com.sqc.nuclearsq.crate.StorageCrateBlockEntity m) return new Crate(m);
         if (be instanceof com.sqc.nuclearsq.door.DoorBlockEntity m) return new Door(m);
         if (be instanceof com.sqc.nuclearsq.door.AirlockBlockEntity m) return new Airlock(m);
+        if (be instanceof com.sqc.nuclearsq.crane.CraneDataPortBlockEntity m) return new com.sqc.nuclearsq.crane.CraneDataSource(m);
+        if (be instanceof com.sqc.nuclearsq.camera.CameraBlockEntity m) return new com.sqc.nuclearsq.camera.CameraDataSource(m);
+        if (be instanceof com.sqc.nuclearsq.camera.MonitorBlockEntity m) return new com.sqc.nuclearsq.camera.MonitorDataSource(m);
+        if (be instanceof com.sqc.nuclearsq.portal.PortalBlockEntity m) return new com.sqc.nuclearsq.portal.PortalDataSource(m);
+        if (be instanceof com.sqc.nuclearsq.well.WellBlockEntity m) return new Well(m);
         return null;
     }
 
@@ -426,6 +434,28 @@ public final class SingleSources {
         @Override
         void setEnabled(boolean on) {
             be.setEnabled(on);
+        }
+    }
+
+    static final class Well extends Base<com.sqc.nuclearsq.well.WellBlockEntity> {
+        Well(com.sqc.nuclearsq.well.WellBlockEntity be) {
+            super(be);
+        }
+
+        @Override
+        public int state() {
+            return be.rate() > 0 ? OK : OFF;
+        }
+
+        @Override
+        public Component stateText() {
+            return DataSources.stateLabel(be.rate() > 0 ? "running" : "idle");
+        }
+
+        @Override
+        void collect(List<DataValue> out) {
+            out.add(tank("water", Component.translatable("block.minecraft.water"), be.tank()));
+            out.add(new DataValue("rate", label("rate"), be.rate(), com.sqc.nuclearsq.well.WellBlockEntity.MB_PER_TICK, "mB/t"));
         }
     }
 

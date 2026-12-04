@@ -22,7 +22,7 @@ public final class FusionReactorShapes {
         String[] forms = s.split("\\|");
         double[][][] out = new double[forms.length][][];
         for (int i = 0; i < forms.length; i++) {
-            String[] bs = forms[i].split(";");
+            String[] bs = forms[i].isEmpty() ? new String[0] : forms[i].split(";");
             out[i] = new double[bs.length][];
             for (int j = 0; j < bs.length; j++) {
                 String[] v = bs[j].split(",");

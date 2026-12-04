@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "nuclearsq:block/data_device_side",
-    "side": "nuclearsq:block/data_device_side",
+    "particle": "nuclearsq:block/terminal_case_sqc",
+    "side": "nuclearsq:block/terminal_case_sqc",
     "front": "nuclearsq:block/data_button_sqc_front",
     "parts": "nuclearsq:block/data_control_parts"
   },

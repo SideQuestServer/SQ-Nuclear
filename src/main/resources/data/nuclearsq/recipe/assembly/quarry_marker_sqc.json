@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone_torch"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:quarry_marker_sqc",
+    "count": 4
+  }
+}

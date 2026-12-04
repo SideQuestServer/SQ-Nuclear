@@ -36,6 +36,13 @@ public final class StorageRegistry {
         ITEMS.registerSimpleBlockItem("storage_terminal_sqc", TERMINAL);
     }
 
+    public static final DeferredBlock<StorageTerminalBlock> TERMINAL_PANEL = BLOCKS.register("storage_terminal_panel_sqc",
+            () -> new StorageTerminalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5), true));
+    static {
+        ITEMS.registerSimpleBlockItem("storage_terminal_panel_sqc", TERMINAL_PANEL);
+    }
+
     public static final DeferredBlock<StorageMonitorBlock> MONITOR = BLOCKS.register("storage_monitor_sqc",
             () -> new StorageMonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6.0f)
                     .sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5)));

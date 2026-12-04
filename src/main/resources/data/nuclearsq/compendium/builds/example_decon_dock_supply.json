@@ -23,15 +23,15 @@
   },
   {
    "key": "bufn",
-   "machine": "fluid_buffer",
-   "page": "fluid_buffer",
+   "machine": "storage_tank_small",
+   "page": "storage_tank_small",
    "col": 0,
    "row": 0
   },
   {
    "key": "buft",
-   "machine": "fluid_buffer",
-   "page": "fluid_buffer",
+   "machine": "storage_tank_small",
+   "page": "storage_tank_small",
    "col": 1,
    "row": 1
   }

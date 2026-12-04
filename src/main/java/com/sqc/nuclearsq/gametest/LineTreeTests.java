@@ -43,7 +43,7 @@ public final class LineTreeTests {
     public static void everyMachineIsInALine(GameTestHelper h) {
         List<String> problems = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        Set<String> twice = Set.of("kiln", "blast_furnace");
+        Set<String> twice = Set.of("kiln", "blast_furnace", "substation");
         var root = json("/data/" + NuclearSQ.MODID + "/compendium/kompendium_struktur.json");
         java.util.Map<String, String> firstPage = new java.util.HashMap<>();
         for (var s : root.getAsJsonArray("sections"))

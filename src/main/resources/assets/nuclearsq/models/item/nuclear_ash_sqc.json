@@ -1,1 +1,22 @@
-{"parent": "nuclearsq:block/nuclear_ash_1"}
+{
+  "parent": "nuclearsq:block/nuclear_ash_1",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        3.79,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

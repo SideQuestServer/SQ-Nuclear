@@ -84,11 +84,18 @@ public final class ModCreativeTabs {
                 spacerId = 0;
                 java.util.List<ItemLike> assembly = new java.util.ArrayList<>(java.util.List.of(PROGRESSION_BOOK.get(),
                         com.sqc.nuclearsq.transport.TransportRegistry.WRENCH.get(),
+                        com.sqc.nuclearsq.transport.TransportRegistry.STEEL_PICKAXE.get(),
+                        com.sqc.nuclearsq.transport.TransportRegistry.OSMIUM_PICKAXE.get(),
+                        com.sqc.nuclearsq.transport.TransportRegistry.ZIRCALOY_PICKAXE.get(),
+                        com.sqc.nuclearsq.tool.ToolRegistry.TOOLBENCH_ITEM.get(),
                         kit("small_parts_assembler"), AssemblyRegistry.ASSEMBLER_ITEM.get(), kit("equipment_assembler"), kit("heavy_assembler"),
-                        kit("component_assembler"), kit("particle_assembler")));
+                        kit("component_assembler"), kit("particle_assembler"), kit("greenhouse_mini"), kit("greenhouse_small"), kit("greenhouse_large")));
+                assembly.addAll(com.sqc.nuclearsq.transport.TransportRegistry.PICKAXE_UPGRADE_ITEMS.stream().map(d -> (ItemLike) d.get()).toList());
                 assembly.addAll(com.sqc.nuclearsq.particle.ParticleRegistry.UPGRADES.values().stream().map(d -> (ItemLike) d.get()).toList());
                 assembly.addAll(com.sqc.nuclearsq.particle.ParticleRegistry.CARDS.stream().map(d -> (ItemLike) d.get()).toList());
-                java.util.List<ItemLike> metal = new java.util.ArrayList<>(java.util.List.of(kit("ore_mill"), kit("hammer_mill"), kit("plate_mill"), kit("cnc_mill"), kit("kiln"), kit("blast_furnace"), kit("foundry")));
+                assembly.add(kit("composter"));
+                assembly.add(CatalogRegistry.COMPOST.get());
+                java.util.List<ItemLike> metal = new java.util.ArrayList<>(java.util.List.of(kit("ore_mill"), kit("quarry"), com.sqc.nuclearsq.quarry.QuarryRegistry.MARKER_ITEM.get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.SPEED).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.ENERGY).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.FORTUNE).get(), com.sqc.nuclearsq.quarry.QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.OUTPUT).get(), kit("hammer_mill"), kit("plate_mill"), kit("cnc_mill"), kit("kiln"), kit("blast_furnace"), kit("foundry")));
                 metal.addAll(ResourceRegistry.tabItems());
                 metal.addAll(FusionRegistry.tabItems());
                 metal.addAll(java.util.List.of(ReactorRegistry.IRON_DUST.get(), ReactorRegistry.GOLD_DUST.get(), ReactorRegistry.COPPER_DUST.get(),
@@ -139,7 +146,7 @@ public final class ModCreativeTabs {
                                 i("glass_canister_sqc"), i("lubricant_sqc")),
                         java.util.List.of(kit("reprocessing_plant"), kit("slag_crusher"), kit("vitrification_plant")),
                         java.util.List.of(com.sqc.nuclearsq.oil.OilRegistry.WELL_ITEM.get(), kit("oil_derrick"), kit("distillation_column"), kit("cracker"), kit("polymer_plant"),
-                                i("rubber_sqc"), i("rubber_seal_sqc"), i("photoresist_sqc"), i("lcp_granulate_sqc"), i("pbt_granulate_sqc"), i("polycarbonate_granulate_sqc"), kit("gas_generator"), kit("fluid_buffer"))));
+                                i("rubber_sqc"), i("rubber_seal_sqc"), i("photoresist_sqc"), i("lcp_granulate_sqc"), i("pbt_granulate_sqc"), i("polycarbonate_granulate_sqc"), kit("gas_generator"), kit("storage_tank_small"), kit("storage_tank_large"), kit("storage_tank_huge"))));
                 java.util.List<ItemLike> robots = new java.util.ArrayList<>(java.util.List.of(com.sqc.nuclearsq.robotics.RoboticsRegistry.ARM_ITEM.get(),
                         com.sqc.nuclearsq.robotics.RoboticsRegistry.HEAVY_ARM_ITEM.get(), com.sqc.nuclearsq.robotics.RoboticsRegistry.ROD_GRIPPER_ITEM.get(), com.sqc.nuclearsq.robotics.RoboticsRegistry.LINK_TOOL.get(),
                         com.sqc.nuclearsq.robotics.RoboticsRegistry.ARM_UPGRADE.get(), com.sqc.nuclearsq.nanobot.NanobotRegistry.CANISTER.get()));
@@ -159,14 +166,15 @@ public final class ModCreativeTabs {
                 com.sqc.nuclearsq.data.DataRegistry.blocks().stream()
                         .filter(d -> d != com.sqc.nuclearsq.data.DataRegistry.AREA_MONITOR && d != com.sqc.nuclearsq.data.DataRegistry.AREA_SENSOR)
                         .forEach(d -> data.add(d.get()));
-                data.addAll(java.util.List.of(kit("control_desk"), CatalogRegistry.NET_SCANNER.get(), com.sqc.nuclearsq.monitor.ImageMonitorRegistry.MONITOR.get()));
+                data.addAll(java.util.List.of(kit("control_desk"), CatalogRegistry.NET_SCANNER.get(), com.sqc.nuclearsq.monitor.ImageMonitorRegistry.MONITOR.get(),
+                        com.sqc.nuclearsq.camera.CameraRegistry.CAMERA_ITEM.get(), com.sqc.nuclearsq.camera.CameraRegistry.MONITOR_ITEM.get()));
                 java.util.List<ItemLike> storage = new java.util.ArrayList<>(java.util.List.of(kit("server_rack_small"), kit("server_rack"), kit("server_rack_large"),
                         kit("compute_cluster")));
                 com.sqc.nuclearsq.storage.StorageRegistry.drives().forEach(d -> storage.add(d.get()));
                 for (var cpu : com.sqc.nuclearsq.storage.StorageRegistry.CPU_MODULES) storage.add(cpu.get());
                 for (var ram : com.sqc.nuclearsq.storage.StorageRegistry.RAM_MODULES) storage.add(ram.get());
                 storage.addAll(java.util.List.of(com.sqc.nuclearsq.storage.StorageRegistry.QUANTUM_MODULE.get(),
-                        com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.MONITOR.get(),
+                        com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL_PANEL.get(), com.sqc.nuclearsq.storage.StorageRegistry.MONITOR.get(),
                         com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL_PANEL.get(), com.sqc.nuclearsq.storage.StorageRegistry.ITEM_PORT.get(),
                         com.sqc.nuclearsq.storage.StorageRegistry.NET_PIPE_ADAPTER.get(),
                         com.sqc.nuclearsq.crate.CrateRegistry.ITEM.get(), com.sqc.nuclearsq.crate.CrateRegistry.UPGRADE_1.get(), com.sqc.nuclearsq.crate.CrateRegistry.UPGRADE_2.get(),
@@ -179,11 +187,12 @@ public final class ModCreativeTabs {
                                 kit("micro_assembler"), kit("solder_machine"), kit("clean_room"), kit("pattern_rack"), com.sqc.nuclearsq.storage.StorageRegistry.PATTERN_CARD.get(),
                                 kit("compute_assembler"), kit("quantum_computer")),
                         data, storage,
-                        java.util.List.of(com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get(), com.sqc.nuclearsq.economy.EconomyRegistry.SERVER.get(),
+                        java.util.List.of(com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get(), com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL_PANEL.get(), com.sqc.nuclearsq.economy.EconomyRegistry.SERVER.get(),
                                 com.sqc.nuclearsq.economy.EconomyRegistry.MODEM.get(), com.sqc.nuclearsq.apps.AppRegistry.LOGIN_MONITOR.get(),
                                 com.sqc.nuclearsq.apps.AppRegistry.AUCTION_MONITOR.get())));
                 java.util.List<ItemLike> grid = new java.util.ArrayList<>();
                 com.sqc.nuclearsq.transport.TransportRegistry.BLOCK_ITEMS.forEach(d -> grid.add(d.get()));
+                grid.add(com.sqc.nuclearsq.well.WellRegistry.ITEM.get());
                 grid.addAll(java.util.List.of(kit("battery_small"), kit("battery_medium"), kit("battery_large")));
                 grid.addAll(com.sqc.nuclearsq.transport.GridRegistry.tabItems());
                 grid.add(kit("substation"));
@@ -215,9 +224,12 @@ public final class ModCreativeTabs {
                         java.util.List.of(ReactorRegistry.FUEL_ROD_BLOCK_ITEM.get(), ReactorRegistry.FUEL_ROD_HEAD_ITEM.get(),
                                 ReactorRegistry.FUEL_ROD_BLOCK_REINFORCED_ITEM.get(), ReactorRegistry.FUEL_ROD_HEAD_REINFORCED_ITEM.get(),
                                 ReactorRegistry.FUEL_ROD_BLOCK_HARDENED_ITEM.get(), ReactorRegistry.FUEL_ROD_HEAD_HARDENED_ITEM.get(),
-                                ReactorRegistry.FUEL_ROD_BLOCK_EXPERIMENTAL_ITEM.get(), ReactorRegistry.FUEL_ROD_HEAD_EXPERIMENTAL_ITEM.get()),
+                                ReactorRegistry.FUEL_ROD_BLOCK_EXPERIMENTAL_ITEM.get(), ReactorRegistry.FUEL_ROD_HEAD_EXPERIMENTAL_ITEM.get(),
+                                com.sqc.nuclearsq.crane.CraneRegistry.END_ITEM.get(), com.sqc.nuclearsq.crane.CraneRegistry.RAIL_ITEM.get(), com.sqc.nuclearsq.crane.CraneRegistry.REMOTE.get(),
+                                com.sqc.nuclearsq.crane.CraneRegistry.POWER_PORT_ITEM.get(), com.sqc.nuclearsq.crane.CraneRegistry.DATA_PORT_ITEM.get(), com.sqc.nuclearsq.crane.CraneRegistry.PANEL_ITEM.get(), com.sqc.nuclearsq.crane.CraneRegistry.MONITOR_ITEM.get(),
+                                com.sqc.nuclearsq.portal.PortalRegistry.PORTAL_ITEM.get(), com.sqc.nuclearsq.portal.PortalRegistry.DIALER_ITEM.get()),
                         loop,
-                        java.util.List.of(kit("spent_fuel_rack"), SpentFuelRegistry.SPENT_FUEL.get(), SpentFuelRegistry.LARGE_CASTOR_ITEM.get(),
+                        java.util.List.of(kit("spent_fuel_rack"), kit("spent_fuel_rack_large"), SpentFuelRegistry.SPENT_FUEL.get(), SpentFuelRegistry.LARGE_CASTOR_ITEM.get(),
                                 kit("fast_breeder"), i("breeder_blanket_sqc"), i("bred_blanket_sqc"), i("plutonium_oxide_sqc"),
                                 i("neptunium_oxide_sqc"), i("neptunium_blanket_sqc"), i("bred_neptunium_sqc"), i("plutonium_238_oxide_sqc"),
                                 kit("waste_repository")),

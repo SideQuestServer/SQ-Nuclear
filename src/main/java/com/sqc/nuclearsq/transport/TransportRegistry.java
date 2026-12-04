@@ -84,6 +84,43 @@ public final class TransportRegistry {
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.register("wrench_sqc", () -> new WrenchItem(new Item.Properties().stacksTo(1)));
 
+    public static final net.minecraft.world.item.Tier STEEL_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL, 500, 6.5f, 2.0f, 14,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.tags.ItemTags.create(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ingots/steel"))));
+    public static final DeferredItem<com.sqc.nuclearsq.tool.SteelPickaxeItem> STEEL_PICKAXE =
+            ITEMS.register("steel_pickaxe_sqc", () -> new com.sqc.nuclearsq.tool.SteelPickaxeItem(STEEL_TIER,
+                    new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(STEEL_TIER, 1.0f, -2.8f))));
+    public static final net.minecraft.world.item.Tier OSMIUM_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1400, 8.0f, 3.0f, 12,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.tags.ItemTags.create(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ingots/osmium"))));
+    public static final DeferredItem<com.sqc.nuclearsq.tool.SteelPickaxeItem> OSMIUM_PICKAXE =
+            ITEMS.register("osmium_pickaxe_sqc", () -> new com.sqc.nuclearsq.tool.SteelPickaxeItem(OSMIUM_TIER,
+                    new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(OSMIUM_TIER, 1.0f, -2.8f))));
+    public static final net.minecraft.world.item.Tier ZIRCALOY_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2600, 9.5f, 4.0f, 16,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "zirconium_ingot_sqc"))));
+    public static final DeferredItem<com.sqc.nuclearsq.tool.SteelPickaxeItem> ZIRCALOY_PICKAXE =
+            ITEMS.register("zircaloy_pickaxe_sqc", () -> new com.sqc.nuclearsq.tool.SteelPickaxeItem(ZIRCALOY_TIER,
+                    new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(ZIRCALOY_TIER, 1.0f, -2.8f))));
+    public static final Map<com.sqc.nuclearsq.tool.PickaxeUpgrade, DeferredItem<com.sqc.nuclearsq.tool.PickaxeUpgradeItem>> PICKAXE_UPGRADES =
+            new EnumMap<>(com.sqc.nuclearsq.tool.PickaxeUpgrade.class);
+    public static final List<DeferredItem<com.sqc.nuclearsq.tool.PickaxeUpgradeItem>> PICKAXE_UPGRADE_ITEMS = new ArrayList<>();
+
+    static {
+        for (com.sqc.nuclearsq.tool.PickaxeUpgrade u : com.sqc.nuclearsq.tool.PickaxeUpgrade.values()) {
+            for (int t = 1; t <= u.max; t++) {
+                final int tier = t;
+                DeferredItem<com.sqc.nuclearsq.tool.PickaxeUpgradeItem> item = ITEMS.register(u.itemId(tier),
+                        () -> new com.sqc.nuclearsq.tool.PickaxeUpgradeItem(new Item.Properties().stacksTo(16), u, tier));
+                if (tier == 1) PICKAXE_UPGRADES.put(u, item);
+                PICKAXE_UPGRADE_ITEMS.add(item);
+            }
+        }
+    }
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConduitBlockEntity>> CONDUIT_BE =
             BLOCK_ENTITIES.register("conduit", () -> BlockEntityType.Builder.of(ConduitBlockEntity::new, conduits()).build(null));
 

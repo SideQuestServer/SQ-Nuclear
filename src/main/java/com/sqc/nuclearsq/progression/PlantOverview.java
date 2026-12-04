@@ -33,6 +33,7 @@ public final class PlantOverview {
             new Node("turbine", "turbine_controller_sqc", "energy_turbine", Group.STEAM, 7, 3),
             new Node("shaft", "shaft_generator_controller_sqc", "energy_shaft", Group.POWER, 9, 3),
             new Node("substation", "substation_controller_sqc", "transport_substation", Group.POWER, 10, 3),
+            new Node("mast_small", "power_mast_small_sqc", "transport_grid", Group.POWER, 11, 2),
             new Node("mast", "power_mast_sqc", "transport_grid", Group.POWER, 11, 3),
             new Node("mast_large", "power_mast_large_sqc", "transport_grid", Group.POWER, 12, 3),
             new Node("battery", "battery_small_controller_sqc", "transport_battery", Group.POWER, 13, 3),
@@ -51,6 +52,7 @@ public final class PlantOverview {
             new Node("dryer", "steam_dryer_controller_sqc", "big_dryer", Group.STEAM, 6, 1),
             new Node("drive", "control_rod_drive_controller_sqc", "rod_drive", Group.CORE, 3, 2),
             new Node("rack", "spent_fuel_rack_controller_sqc", "rod_spent", Group.CYCLE, 3, 5),
+            new Node("rack_6x6", "spent_fuel_rack_large_controller_sqc", "rod_spent_large", Group.CYCLE, 4, 5),
             new Node("shower", "decon_shower_sqc", "prot_shower", Group.CYCLE, 3, 6),
             new Node("castor", "castor_large_sqc", "rod_castor", Group.CYCLE, 2, 5),
             new Node("reprocessing", "reprocessing_plant_controller_sqc", "reprocessing_plant", Group.CYCLE, 3, 3),
@@ -62,7 +64,9 @@ public final class PlantOverview {
             new Node("cracker", "cracker_controller_sqc", "cracker", Group.FUEL, 10, 5),
             new Node("gas_generator", "gas_generator_controller_sqc", "gas_generator", Group.POWER, 11, 5),
             new Node("polymer", "polymer_plant_controller_sqc", "rod_polymer", Group.FUEL, 9, 6),
-            new Node("fluid_buffer", "fluid_buffer_controller_sqc", "fluid_buffer", Group.FUEL, 10, 6));
+            new Node("storage_tank_small", "storage_tank_small_controller_sqc", "storage_tank_small", Group.FUEL, 10, 6),
+            new Node("storage_tank_large", "storage_tank_large_controller_sqc", "storage_tank_large", Group.FUEL, 11, 6),
+            new Node("storage_tank_huge", "storage_tank_huge_controller_sqc", "storage_tank_huge", Group.FUEL, 12, 6));
 
     public static final List<Edge> EDGES = new ArrayList<>();
 
@@ -83,7 +87,8 @@ public final class PlantOverview {
         edge("reheater", "turbine", true);
         edge("turbine", "shaft", false);
         edge("shaft", "substation", false);
-        edge("substation", "mast", false);
+        edge("substation", "mast_small", false);
+        edge("mast_small", "mast", false);
         edge("mast", "mast_large", false);
         edge("mast_large", "battery", false);
         edge("turbine", "condenser", true);
@@ -109,6 +114,7 @@ public final class PlantOverview {
         edge("drive", "rack", false);
         edge("rack", "shower", false);
         edge("rack", "castor", false);
+        edge("rack", "rack_6x6", false);
         edge("purifier", "reprocessing", false);
         edge("reprocessing", "rod", false);
         edge("castor", "repository", false);
@@ -118,7 +124,9 @@ public final class PlantOverview {
         edge("distillation_column", "cracker", false);
         edge("cracker", "gas_generator", false);
         edge("distillation_column", "polymer", false);
-        edge("distillation_column", "fluid_buffer", false);
+        edge("distillation_column", "storage_tank_small", false);
+        edge("storage_tank_small", "storage_tank_large", false);
+        edge("storage_tank_large", "storage_tank_huge", false);
         edge("gas_generator", "substation", false);
     }
 

@@ -91,7 +91,8 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (type != BigMachineRegistry.CONTROLLER_BE.get()) return null;
         if (level.isClientSide) {
-            return machine == BigMachine.CONTROL_ROD_DRIVE || machine == BigMachine.SPENT_FUEL_RACK || machine == BigMachine.PARTICLE_ASSEMBLER
+            return machine == BigMachine.CONTROL_ROD_DRIVE || machine.isSpentFuelRack() || machine == BigMachine.PARTICLE_ASSEMBLER || machine == BigMachine.QUARRY
+                    || machine.isGreenhouse()
                     ? (l, p, s, be) -> ((BigMachineBlockEntity) be).clientTick() : null;
         }
         return (l, p, s, be) -> ((BigMachineBlockEntity) be).serverTick();
@@ -101,7 +102,10 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigMachineBlockEntity be) {
             if (machine == BigMachine.CONTAINMENT && player.isShiftKeyDown()) be.toggleDoor(player);
-            else if (!(player.isShiftKeyDown() && be.removePart(player))) be.use(player);
+            else if (!(player.isShiftKeyDown() && be.removePart(player))) {
+                if (machine == BigMachine.CONTROL_ROD_DRIVE) be.consoleOnly(player);
+                else be.use(player);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -118,8 +122,8 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level,
             BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (machine == BigMachine.WASTE_REPOSITORY && com.sqc.nuclearsq.spent.SpentFuel.isWaste(stack)
-                || machine == BigMachine.SPENT_FUEL_RACK && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(stack)
-                || machine == BigMachine.FLUID_BUFFER && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()) {
+                || machine.isSpentFuelRack() && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(stack)
+                || machine.isStorageTank() && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()) {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigMachineBlockEntity be) be.acceptHeld(player, hand);
             return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
         }

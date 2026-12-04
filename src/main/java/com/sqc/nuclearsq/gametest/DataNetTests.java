@@ -120,13 +120,20 @@ public final class DataNetTests {
     }
 
     @GameTest(template = FLOOR, batch = "data_wall", timeoutTicks = 20)
-    public static void wallNeedsThreeByTwoToFiveByThree(GameTestHelper h) {
+    public static void wallNeedsOneByOneToFiveByThree(GameTestHelper h) {
         Block wall = DataRegistry.WALL.get();
         for (int x = 1; x <= 2; x++) for (int y = 2; y <= 3; y++) h.setBlock(new BlockPos(x, y, 2), wall.defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH));
-        if (ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(1, 2, 2))) != null) throw new GameTestAssertException("2x2 gilt als Wand");
+        ControlWallBlock.Layout two = ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(1, 2, 2)));
+        if (two == null || two.w() != 2 || two.h() != 2) throw new GameTestAssertException("2x2 wird nicht erkannt: " + two);
+        h.setBlock(new BlockPos(5, 2, 2), wall.defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH));
+        ControlWallBlock.Layout single = ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(5, 2, 2)));
+        if (single == null || single.w() != 1 || single.h() != 1) throw new GameTestAssertException("1x1 wird nicht erkannt: " + single);
         for (int x = 1; x <= 3; x++) for (int y = 2; y <= 3; y++) h.setBlock(new BlockPos(x, y, 6), wall.defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH));
+        h.setBlock(new BlockPos(4, 2, 6), DataRegistry.WALL_PANEL.get().defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH));
         ControlWallBlock.Layout l = ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(2, 3, 6)));
         if (l == null || l.w() != 3 || l.h() != 2) throw new GameTestAssertException("3x2 wird nicht erkannt: " + l);
+        ControlWallBlock.Layout panel = ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(4, 2, 6)));
+        if (panel == null || panel.w() != 1 || panel.h() != 1) throw new GameTestAssertException("Panel neben Block: " + panel);
         for (int x = 1; x <= 6; x++) for (int y = 2; y <= 3; y++) h.setBlock(new BlockPos(x, y, 10), wall.defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH));
         if (ControlWallBlock.layout(h.getLevel(), h.absolutePos(new BlockPos(1, 2, 10))) != null) throw new GameTestAssertException("6x2 gilt als Wand");
         for (int w = ControlWallBlock.MIN_W; w <= ControlWallBlock.MAX_W; w++) {

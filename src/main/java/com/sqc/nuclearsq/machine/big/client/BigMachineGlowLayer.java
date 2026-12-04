@@ -39,11 +39,19 @@ public class BigMachineGlowLayer extends GeoRenderLayer<BigMachineBlockEntity> {
     }
 
     static int glowFrame(BigMachineBlockEntity be) {
-        if (com.sqc.nuclearsq.machine.big.BigBattery.handles(be.machine())) {
+        if (com.sqc.nuclearsq.machine.big.BigBattery.handles(be.machine()) || be.machine().isStorageTank()) {
             int charge = be.chargeLevel();
             return charge <= 0 ? -1 : Math.min(FRAMES, charge) - 1;
         }
         return be.isRunning() ? (int) (RenderUtil.getCurrentTick() / TICKS_PER_FRAME) % FRAMES : -1;
+    }
+
+    static final double TANK_RANGE = 224;
+
+    static boolean inRange(BigMachineBlockEntity be) {
+        if (!be.machine().isStorageTank()) return com.sqc.nuclearsq.NuclearClientConfig.inGlowRange(be.getBlockPos());
+        return !com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass()
+                && com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(be.getBlockPos()) <= TANK_RANGE * TANK_RANGE;
     }
 
     static RenderType type(BigMachine m, int frame) {
@@ -63,7 +71,7 @@ public class BigMachineGlowLayer extends GeoRenderLayer<BigMachineBlockEntity> {
         if (capture) {
             frame = 0;
         } else {
-            if (!com.sqc.nuclearsq.NuclearClientConfig.inGlowRange(animatable.getBlockPos())) return;
+            if (!inRange(animatable)) return;
             frame = glowFrame(animatable);
             if (frame < 0) return;
         }

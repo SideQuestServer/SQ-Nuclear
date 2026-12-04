@@ -22,7 +22,7 @@ public abstract class MinecraftFitScaleMixin {
     @ModifyArg(method = "resizeDisplay", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/Window;setGuiScale(D)V"))
     private double nuclearsq$fitScale(double scale) {
-        return FitScale.fit(screen, (int) scale);
+        return FitScale.scaled(screen, (int) scale);
     }
 
     @Inject(method = "setScreen", at = @At("HEAD"))
@@ -33,6 +33,6 @@ public abstract class MinecraftFitScaleMixin {
     @Inject(method = "setScreen", at = @At("TAIL"))
     private void nuclearsq$fitAfter(@Nullable Screen next, CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (mc.getWindow().getGuiScale() != FitScale.fit(screen, FitScale.base(mc))) mc.resizeDisplay();
+        if (mc.getWindow().getGuiScale() != FitScale.scaled(screen, FitScale.base(mc))) mc.resizeDisplay();
     }
 }

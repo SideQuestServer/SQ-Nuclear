@@ -35,11 +35,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PowerMastBlock extends Block implements EntityBlock {
-    public static final int HEIGHT = 12;
+    public static final int HEIGHT = 25;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, HEIGHT - 1);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    private static final double[][] ATTACH = {{-0.94, 8.9, 0.5}, {1.94, 8.9, 0.5}};
+    private static final double[][] ATTACH = {{-1, 8.9, 0.5}, {1, 8.9, 0.5}};
     private static final double[] EARTH = {0.5, 12.3, 0.5};
 
     private final VoxelShape[] shapes = new VoxelShape[height()];
@@ -49,7 +49,7 @@ public class PowerMastBlock extends Block implements EntityBlock {
         registerDefaultState(stateDefinition.any().setValue(part(), 0).setValue(AXIS, Direction.Axis.X));
         double s = scale();
         for (int i = 0; i < shapes.length; i++) {
-            double w = s == 1 ? 0.3 : Math.min(0.5, s * (0.62 - 0.42 * Math.min((i + 0.5) / s, 7.0) / 7.0));
+            double w = lattice() ? Math.min(0.5, s * (0.62 - 0.42 * Math.min((i + 0.5) / s, 7.0) / 7.0)) : Math.min(0.5, 0.3 * s);
             shapes[i] = Shapes.box(0.5 - w, 0, 0.5 - w, 0.5 + w, 1, 0.5 + w);
         }
     }
@@ -58,7 +58,13 @@ public class PowerMastBlock extends Block implements EntityBlock {
 
     public int height() { return HEIGHT; }
 
-    protected double scale() { return 1; }
+    protected double scale() { return height() / 12.0; }
+
+    protected boolean lattice() { return false; }
+
+    protected double reach() { return 1.44; }
+
+    public int anchorPart() { return 0; }
 
     public int span() { return GridNode.MAX_SPAN; }
 
@@ -72,7 +78,7 @@ public class PowerMastBlock extends Block implements EntityBlock {
         boolean z = st.getValue(AXIS) == Direction.Axis.Z;
         double s = scale();
         for (double[] a : ATTACH) {
-            double ax = 0.5 + s * (a[0] - 0.5), az = 0.5 + s * (a[2] - 0.5);
+            double ax = 0.5 + s * a[0] * reach(), az = 0.5 + s * (a[2] - 0.5);
             double x = z ? 1 - az : ax, zz = z ? ax : az;
             out.add(new Vec3(base.getX() + x, base.getY() + s * a[1], base.getZ() + zz));
         }
@@ -169,6 +175,7 @@ public class PowerMastBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(part()) == 0 ? new GridNodeBlockEntity(pos, state) : null;
+        int part = state.getValue(part());
+        return part == 0 || (anchorPart() > 0 && part == anchorPart()) ? new GridNodeBlockEntity(pos, state) : null;
     }
 }

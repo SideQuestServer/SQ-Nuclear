@@ -314,6 +314,10 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
                         if (!values.get(i).contains(Long.toString(c >>> 32))) return false;
                         continue;
                     }
+                    if (key.equals("raised")) {
+                        if (!values.get(i).contains(((c >>> 32) & ConduitBlock.RAISED) != 0 ? "1" : "0")) return false;
+                        continue;
+                    }
                     int shift = key.startsWith("plain_") ? ConduitBlockEntity.PLAIN_SHIFT : key.startsWith("hold_") ? ConduitBlockEntity.HOLD_SHIFT : -1;
                     if (shift >= 0) {
                         Direction pd = Direction.byName(key.substring(key.indexOf('_') + 1));

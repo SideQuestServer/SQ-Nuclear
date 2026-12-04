@@ -108,14 +108,23 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         ConduitBlockEntity be = level.getBlockEntity(pos) instanceof ConduitBlockEntity c ? c : null;
         if (be != null && be.framed()) return Shapes.block();
         int conn = be == null ? 0 : be.conn();
-        int key = conn | shapeKey(state) << 12;
+        int sk = shapeKey(state, be);
+        int key = conn | sk << 12;
         VoxelShape s = shapes[key];
-        if (s == null) shapes[key] = s = shape(state, conn);
+        if (s == null) shapes[key] = s = shape(state, conn, sk);
         return s;
     }
 
     protected int shapeKey(BlockState state) {
         return 0;
+    }
+
+    protected int shapeKey(BlockState state, @Nullable ConduitBlockEntity be) {
+        return shapeKey(state);
+    }
+
+    protected VoxelShape shape(BlockState state, int conn, int key) {
+        return shape(state, conn);
     }
 
     protected VoxelShape shape(BlockState state, int conn) {
@@ -162,11 +171,126 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         BlockState st = level.getBlockState(pos);
         if (!(st.getBlock() instanceof ConduitBlock b) || !(level.getBlockEntity(pos) instanceof ConduitBlockEntity be)) return;
         boolean changed = be.setConn(b.connections(st, level, pos));
-        if (be.setHold(b.hold(st, level, pos, be.conn())) | changed) level.sendBlockUpdated(pos, st, st, Block.UPDATE_ALL);
+        boolean held = be.setHold(b.hold(st, level, pos, be.conn()));
+        if (held | changed) level.sendBlockUpdated(pos, st, st, Block.UPDATE_ALL);
+        if (held | changed) refreshStack(level, pos);
     }
 
+    public static final int RACK = 128;
+    public static final int RAISED = 256;
+    private static final int REACH = CableBlock.POST_MAX + 1;
+
     protected int hold(BlockState state, Level level, BlockPos pos, int conn) {
+        return member(state, level, pos, conn) ? support(level, pos, conn) : 0;
+    }
+
+    protected boolean member(BlockState state, BlockGetter level, BlockPos pos, int conn) {
+        if (!fluid && !items()) return false;
+        if (level.getBlockEntity(pos) instanceof ConduitBlockEntity be && be.framed()) return false;
+        return ConduitSide.of(conn, Direction.UP) == ConduitSide.NONE && ConduitSide.of(conn, Direction.DOWN) == ConduitSide.NONE;
+    }
+
+    static boolean member(BlockGetter level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        return s.getBlock() instanceof ConduitBlock c && c.member(s, level, p, connOf(level, p));
+    }
+
+    static boolean passable(BlockGetter level, BlockPos p, BlockState s) {
+        return s.getBlock() instanceof ConduitBlock && !(level.getBlockEntity(p) instanceof ConduitBlockEntity be && be.framed());
+    }
+
+    protected boolean spaced(Level level, BlockPos pos, int conn) {
+        Direction.Axis run = null;
+        int arms = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (ConduitSide.of(conn, d) == ConduitSide.NONE) continue;
+            arms++;
+            run = run == null || run == d.getAxis() ? d.getAxis() : Direction.Axis.Y;
+        }
+        return arms != 2 || run == Direction.Axis.Y || (pos.get(run) & 3) == 0 && !anchored(level, pos, run);
+    }
+
+    protected boolean anchored(Level level, BlockPos pos, Direction.Axis run) {
+        return false;
+    }
+
+    protected int support(Level level, BlockPos pos, int conn) {
+        int first = 0, lowest = 0, ground = 0;
+        boolean passed = false, spaced = spaced(level, pos, conn);
+        for (int n = 1; n - lowest <= REACH; n++) {
+            BlockPos p = pos.below(n);
+            BlockState b = level.getBlockState(p);
+            if (passable(level, p, b)) {
+                if (member(level, p)) {
+                    if (first == 0) first = n;
+                    lowest = n;
+                    spaced |= spaced(level, p);
+                } else if (first == 0) {
+                    passed = true;
+                }
+                continue;
+            }
+            if (b.getCollisionShape(level, p).isEmpty()) continue;
+            if (first == 0 && b.isFaceSturdy(level, p, Direction.UP)) ground = n;
+            break;
+        }
+        int highest = 0;
+        for (int n = 1; n - highest <= REACH; n++) {
+            BlockPos p = pos.above(n);
+            BlockState b = level.getBlockState(p);
+            if (passable(level, p, b)) {
+                if (member(level, p)) {
+                    highest = n;
+                    spaced |= spaced(level, p);
+                }
+                continue;
+            }
+            if (!b.getCollisionShape(level, p).isEmpty()) break;
+        }
+        if (!spaced) return 0;
+        int bc = lowest == 0 ? conn : connOf(level, pos.below(lowest));
+        boolean above = highest > 0;
+        int rack = RACK + (above ? 32 : 0) + (CableBlock.barX(bc) ? 0 : 16);
+        int down = 1 << Direction.DOWN.ordinal();
+        if (first > 0) return down | rack + first - 1 << 6;
+        if (ground > 0) return down | (above || passed ? rack + 64 : 0) + ground - 1 << 6;
+        for (int n = 1; n <= REACH; n++) {
+            BlockPos p = pos.above(n);
+            BlockState b = level.getBlockState(p);
+            if (b.getBlock() instanceof ConduitBlock) return 0;
+            if (b.getCollisionShape(level, p).isEmpty()) continue;
+            return b.isFaceSturdy(level, p, Direction.DOWN) ? 1 << Direction.UP.ordinal() | (n > 1 ? CableBlock.POST_CEIL + n - 1 : 0) << 6 : 0;
+        }
         return 0;
+    }
+
+    private static boolean spaced(Level level, BlockPos p) {
+        return level.getBlockState(p).getBlock() instanceof ConduitBlock c && c.spaced(level, p, connOf(level, p));
+    }
+
+    static boolean pipe(BlockState s) {
+        return s.getBlock() instanceof ConduitBlock c && !(c instanceof CableBlock) && (c.fluid || c.items());
+    }
+
+    static void refreshStack(Level level, BlockPos pos) {
+        if (level.isClientSide) return;
+        for (Direction d : new Direction[]{Direction.UP, Direction.DOWN}) {
+            for (int n = 1; n <= CableBlock.POST_MAX + 1; n++) {
+                BlockPos p = pos.relative(d, n);
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof ConduitBlock c) {
+                    c.refresh(level, p);
+                    continue;
+                }
+                if (!s.getCollisionShape(level, p).isEmpty()) break;
+            }
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(state.getBlock())) refreshStack(level, pos);
     }
 
     protected int connections(BlockState state, LevelAccessor level, BlockPos pos) {
@@ -228,6 +352,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
             Block.popResource(level, pos, new ItemStack(TransportRegistry.CONDUIT_FRAME_ITEM.get()));
         }
         super.onRemove(state, level, pos, now, moved);
+        if (!state.is(now.getBlock())) refreshStack(level, pos);
     }
 
     public Direction clickedSide(BlockState state, int conn, BlockPos pos, BlockHitResult hit) {

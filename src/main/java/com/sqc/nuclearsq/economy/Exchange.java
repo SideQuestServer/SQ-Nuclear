@@ -55,7 +55,8 @@ public final class Exchange {
             "nuclearsq:creative_energy_source_sqc", "nuclearsq:creative_fluid_source_sqc", "nuclearsq:spacer_sqc",
             "nuclearsq:header_manufacturing_sqc", "nuclearsq:header_chemistry_sqc", "nuclearsq:header_robotics_sqc", "nuclearsq:header_computing_sqc",
             "nuclearsq:header_energy_sqc", "nuclearsq:header_reactor_sqc", "nuclearsq:header_protection_sqc", "nuclearsq:header_weapons_sqc",
-            "nuclearsq:radioactive_fallout_sqc", "nuclearsq:contaminated_rubble_sqc", "nuclearsq:reactor_detonator_sqc");
+            "nuclearsq:radioactive_fallout_sqc", "nuclearsq:contaminated_rubble_sqc", "nuclearsq:reactor_detonator_sqc",
+            "nuclearsq:reactor_rubble_sqc", "nuclearsq:corium_sqc");
 
     public static List<String> goods() {
         List<String> out = new ArrayList<>();

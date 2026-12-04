@@ -4,7 +4,7 @@
    "key": "hull",
    "machine": "containment",
    "page": "big_containment",
-   "at": [3, 0, 3],
+   "at": [57, 0, 27],
    "rot": 0,
    "open": true
   },
@@ -12,36 +12,71 @@
    "key": "drive",
    "machine": "control_rod_drive",
    "page": "rod_drive",
-   "at": [16, 21, 16],
+   "at": [70, 21, 40],
    "rot": 0
   },
   {
    "key": "sg",
    "machine": "steam_generator",
    "page": "big_steam_generator",
-   "at": [7, 0, 15],
+   "at": [61, 0, 39],
    "rot": 2
   },
   {
    "key": "pump",
    "machine": "main_coolant_pump",
    "page": "cool_bigpumps",
-   "at": [9, 0, 10],
+   "at": [63, 0, 34],
    "rot": 3
   },
   {
    "key": "emerg",
    "machine": "emergency_cooling",
    "page": "big_emergency",
-   "at": [38, 0, 12],
+   "at": [92, 0, 36],
    "rot": 2
+  },
+  {
+   "key": "sep",
+   "machine": "steam_separator",
+   "page": "big_separator",
+   "at": [49, 0, 40],
+   "rot": 0
+  },
+  {
+   "key": "tur",
+   "machine": "turbine",
+   "page": "energy_turbine",
+   "at": [6, 0, 23],
+   "rot": 1
+  },
+  {
+   "key": "bat",
+   "machine": "battery_large",
+   "page": "transport_battery",
+   "at": [44, 0, 19],
+   "rot": 0
   },
   {
    "key": "press",
    "machine": "pressurizer",
    "page": "big_pressurizer",
-   "at": [23, 0, 8],
+   "at": [77, 0, 32],
    "rot": 3
+  },
+  {
+   "key": "cond",
+   "machine": "condenser",
+   "page": "plant_condenser",
+   "at": [7, 0, 44],
+   "rot": 0
+  },
+  {
+   "key": "sub",
+   "machine": "substation",
+   "page": "transport_substation",
+   "at": [44, 0, 3],
+   "rot": 0
   }
  ],
  "links": [
@@ -50,112 +85,167 @@
    "to": "sg.primary_hot_in",
    "color": "D9684A",
    "kind": "pipe",
-   "path": [[15, 23, 18], [14, 23, 18], [14, 23, 16], [15, 23, 16], [15, 1, 16], [15, 1, 18], [14, 1, 18]]
+   "path": [[69, 25, 42], [68, 25, 42], [68, 25, 40], [69, 25, 40], [69, 1, 40], [69, 1, 42], [68, 1, 42]]
   },
   {
    "from": "sg.primary_cold_out",
    "to": "pump.primary_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[6, 1, 18], [5, 1, 18], [5, 0, 18], [5, 0, 14], [10, 0, 14], [10, 0, 13]]
+   "path": [[60, 1, 42], [59, 1, 42], [59, 0, 42], [59, 0, 38], [64, 0, 38], [64, 0, 37]]
   },
   {
    "from": "pump.primary_out",
    "to": "drive.primary_cold_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[12, 0, 11], [22, 0, 11], [22, 0, 18], [22, 23, 18], [21, 23, 18]]
+   "path": [[66, 0, 35], [67, 0, 35], [67, 25, 35], [76, 25, 35], [76, 25, 42], [75, 25, 42]]
   },
   {
    "from": "pump.primary_out",
    "to": "press.primary_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[12, 0, 11], [22, 0, 11], [22, 0, 15], [24, 0, 15], [24, 0, 11]]
+   "path": [[66, 0, 35], [67, 0, 35], [67, 0, 39], [78, 0, 39], [78, 0, 35]]
   },
   {
    "from": "hull.emc_out",
    "to": "drive.primary_cold_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[30, 0, 15], [22, 0, 15], [22, 0, 18], [22, 23, 18], [21, 23, 18]]
+   "path": [[84, 0, 39], [67, 0, 39], [67, 0, 35], [67, 25, 35], [76, 25, 35], [76, 25, 42], [75, 25, 42]]
   },
   {
    "from": "hull.emc_out",
    "to": "press.primary_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[30, 0, 15], [24, 0, 15], [24, 0, 11]]
+   "path": [[84, 0, 39], [78, 0, 39], [78, 0, 35]]
   },
   {
    "from": "hull.hpi_out",
    "to": "drive.primary_cold_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[21, 0, 6], [21, 0, 11], [22, 0, 11], [22, 0, 18], [22, 23, 18], [21, 23, 18]]
+   "path": [[75, 0, 30], [75, 0, 39], [67, 0, 39], [67, 0, 35], [67, 25, 35], [76, 25, 35], [76, 25, 42], [75, 25, 42]]
   },
   {
    "from": "hull.hpi_out",
    "to": "press.primary_in",
    "color": "4FA3D9",
    "kind": "pipe",
-   "path": [[21, 0, 6], [21, 0, 11], [22, 0, 11], [22, 0, 15], [24, 0, 15], [24, 0, 11]]
+   "path": [[75, 0, 30], [75, 0, 39], [78, 0, 39], [78, 0, 35]]
   },
   {
    "from": "emerg.primary_out",
    "to": "hull.emc_in",
    "color": "6FD0E0",
    "kind": "pipe",
-   "path": [[37, 1, 14], [36, 1, 14], [36, 0, 14], [36, 0, 15], [34, 0, 15]]
+   "path": [[91, 1, 38], [90, 1, 38], [90, 0, 38], [90, 0, 39], [88, 0, 39]]
   },
   {
    "from": "hull.feedwater_out",
    "to": "sg.feedwater_in",
    "color": "5EC2C2",
    "kind": "pipe",
-   "path": [[31, 9, 18], [30, 9, 18], [30, 9, 21], [15, 9, 21], [15, 9, 18], [14, 9, 18]]
+   "path": [[85, 9, 42], [84, 9, 42], [84, 9, 45], [69, 9, 45], [69, 9, 42], [68, 9, 42]]
   },
   {
    "from": "sg.wet_steam_out",
    "to": "hull.wet_steam_in",
    "color": "C9D3DC",
    "kind": "pipe",
-   "path": [[10, 16, 18], [10, 17, 18], [8, 17, 18], [8, 16, 18], [5, 16, 18]]
+   "path": [[64, 16, 42], [64, 17, 42], [62, 17, 42], [62, 16, 42], [59, 16, 42]]
   },
   {
    "from": "hull.hyd_out",
    "to": "drive.hydraulic_in",
    "color": "4F9BD9",
    "kind": "pipe",
-   "path": [[21, 1, 6], [21, 1, 7], [21, 25, 7], [21, 25, 22], [17, 25, 22], [17, 25, 21]]
+   "path": [[75, 1, 30], [75, 1, 31], [75, 11, 31], [75, 11, 46], [71, 11, 46], [71, 25, 46], [71, 25, 45]]
   },
   {
    "from": "hull.energy_out",
    "to": "pump.energy_in",
    "color": "E05050",
    "kind": "power",
-   "path": [[31, 0, 18], [30, 0, 18], [30, 1, 18], [30, 1, 17], [22, 1, 17], [22, 1, 8], [10, 1, 8], [10, 0, 8], [10, 0, 9]]
+   "path": [[85, 0, 42], [84, 0, 42], [84, 1, 42], [76, 1, 42], [76, 1, 32], [64, 1, 32], [64, 0, 32], [64, 0, 33]]
   },
   {
    "from": "hull.energy_out",
    "to": "drive.energy_in",
    "color": "E05050",
    "kind": "power",
-   "path": [[31, 0, 18], [30, 0, 18], [30, 1, 18], [30, 1, 17], [22, 1, 17], [22, 1, 8], [17, 1, 8], [17, 25, 8], [17, 25, 15]]
+   "path": [[85, 0, 42], [84, 0, 42], [84, 1, 42], [76, 1, 42], [76, 1, 38], [71, 1, 38], [71, 25, 38], [71, 25, 39]]
   },
   {
    "from": "hull.energy_out",
    "to": "press.energy_in",
    "color": "E05050",
    "kind": "power",
-   "path": [[31, 0, 18], [30, 0, 18], [30, 1, 18], [30, 1, 17], [22, 1, 17], [22, 1, 8], [22, 0, 8], [22, 0, 6], [24, 0, 6], [24, 0, 7]]
+   "path": [[85, 0, 42], [84, 0, 42], [84, 1, 42], [76, 1, 42], [76, 1, 32], [76, 0, 32], [76, 0, 30], [78, 0, 30], [78, 0, 31]]
+  },
+  {
+   "from": "hull.wet_steam_out",
+   "to": "sep.wet_steam_in",
+   "color": "C9D3DC",
+   "kind": "pipe",
+   "path": [[56, 16, 42], [55, 16, 42], [55, 16, 38], [49, 16, 38], [49, 0, 38], [49, 0, 39]]
+  },
+  {
+   "from": "sep.steam_out",
+   "to": "tur.steam_in",
+   "color": "E6EDF2",
+   "kind": "pipe",
+   "path": [[50, 6, 41], [50, 10, 41], [31, 10, 41], [31, 10, 32], [31, 9, 32]]
+  },
+  {
+   "from": "tur.energy_out",
+   "to": "bat.energy_in",
+   "color": "E05050",
+   "kind": "power",
+   "path": [[48, 1, 34], [49, 1, 34], [49, 0, 34], [49, 0, 24], [42, 0, 24], [42, 0, 20], [43, 0, 20]]
   },
   {
    "from": "press.relief_out",
    "to": "hull.relief_in",
    "color": "D9684A",
    "kind": "pipe",
-   "path": [[24, 8, 9], [24, 9, 9], [15, 9, 9], [15, 0, 9], [15, 0, 6]]
+   "path": [[78, 8, 33], [78, 9, 33], [69, 9, 33], [69, 0, 33], [69, 0, 30]]
+  },
+  {
+   "from": "tur.exhaust_out",
+   "to": "cond.exhaust_in",
+   "color": "E6EDF2",
+   "kind": "pipe",
+   "path": [[5, 0, 32], [4, 0, 32], [4, 5, 32], [4, 5, 46], [9, 5, 46], [9, 4, 46]]
+  },
+  {
+   "from": "bat.energy_out",
+   "to": "hull.energy_in",
+   "color": "E05050",
+   "kind": "power",
+   "path": [[47, 0, 20], [48, 0, 20], [48, 2, 20], [89, 2, 20], [89, 2, 42], [89, 0, 42], [88, 0, 42]]
+  },
+  {
+   "from": "bat.energy_out",
+   "to": "emerg.energy_in",
+   "color": "E05050",
+   "kind": "power",
+   "path": [[47, 0, 20], [48, 0, 20], [48, 2, 20], [89, 2, 20], [89, 2, 42], [89, 0, 42], [95, 0, 42], [95, 0, 40]]
+  },
+  {
+   "from": "bat.energy_out",
+   "to": "cond.energy_in",
+   "color": "E05050",
+   "kind": "power",
+   "path": [[47, 0, 20], [48, 0, 20], [48, 0, 18], [3, 0, 18], [3, 0, 44], [6, 0, 44]]
+  },
+  {
+   "from": "bat.energy_out_2",
+   "to": "sub.energy_in_0",
+   "color": "E05050",
+   "kind": "power"
   }
  ]
 }

@@ -181,6 +181,7 @@ public final class FusionCore {
                 charge = 0;
                 phase = PLASMA;
                 pelletTimer = 0;
+                sl.playSound(null, pos, com.sqc.nuclearsq.registry.ModSounds.get("fusion_ignition"), net.minecraft.sounds.SoundSource.BLOCKS, 4f, 1f);
                 rollUpgradeDrops(sl, pos, items);
             }
             return 1;

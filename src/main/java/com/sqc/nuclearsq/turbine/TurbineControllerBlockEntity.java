@@ -37,7 +37,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
 
 public class TurbineControllerBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity, com.sqc.nuclearsq.machine.MonitorTerminal {
-    public static final int TANK = 640000, MAX_MB = 400, FE_PER_MB = 256, SUPER_FE_PER_MB = 384, CAP = 128000000, OUT = 160000;
+    public static final int TANK = 640000, MAX_MB = 1000, FE_PER_MB = 256, SUPER_FE_PER_MB = 384, CAP = 128000000, OUT = 400000;
     public static final int MAX_RPM = 3000, DATA_COUNT = 18;
     public static final int COUPLING_X = 9, COUPLING_Y = 4, COUPLING_Z = 42;
     public static final int DATA_X = 7, DATA_Y = 1, DATA_Z = 0;

@@ -1,11 +1,11 @@
 package com.sqc.nuclearsq.machine.big;
 
+import com.sqc.nuclearsq.registry.ModParticles;
 import com.sqc.nuclearsq.registry.ModSounds;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -124,10 +124,16 @@ public final class DriveCore {
         if (heat < MAX_HEAT * RED_ZONE) return;
         if (tick % 40 == 0) sl.playSound(null, BlockPos.containing(c), ModSounds.REACTOR_ALARM.get(), SoundSource.BLOCKS, HEAR_VOLUME, 1f);
         if (tick % 2 == 0) {
-            double a = sl.random.nextDouble() * Math.PI * 2;
-            far(sl, ParticleTypes.CLOUD, c.x + Math.cos(a) * 3.2, c.y + sl.random.nextDouble() * 2, c.z + Math.sin(a) * 3.2,
-                    Math.cos(a) * 0.18, 0.03, Math.sin(a) * 0.18);
-            if (overheated) far(sl, ParticleTypes.LARGE_SMOKE, c.x, c.y + 4, c.z, 0, 0.2, 0);
+            double a = sl.random.nextDouble() * Math.PI * 2, v = 0.1 + sl.random.nextDouble() * 0.06;
+            far(sl, ModParticles.REACTOR_STEAM.get(), c.x + Math.cos(a) * 2.6, c.y + sl.random.nextDouble() * 2, c.z + Math.sin(a) * 2.6,
+                    Math.cos(a) * v, 0.02, Math.sin(a) * v);
+            if (overheated) {
+                for (int i = 0; i < 2; i++) {
+                    double b = sl.random.nextDouble() * Math.PI * 2, d = sl.random.nextDouble() * 0.8;
+                    far(sl, ModParticles.REACTOR_PLUME.get(), c.x + Math.cos(b) * d, c.y + 3.2, c.z + Math.sin(b) * d,
+                            Math.cos(b) * 0.02, 0.16 + sl.random.nextDouble() * 0.06, Math.sin(b) * 0.02);
+                }
+            }
         }
         if (tick % 25 == 0) sl.playSound(null, BlockPos.containing(c), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, HEAR_VOLUME, 0.6f);
     }

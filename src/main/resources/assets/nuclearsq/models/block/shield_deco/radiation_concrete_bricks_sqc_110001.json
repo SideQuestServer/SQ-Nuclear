@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_1001",
+    "south": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_0101",
+    "east": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_0101",
+    "west": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_1001",
+    "up": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_0110",
+    "down": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_0101",
+    "particle": "nuclearsq:block/shield_deco/radiation_concrete_bricks_sqc_0000"
+  }
+}

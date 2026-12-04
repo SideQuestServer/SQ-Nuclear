@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:composting",
+  "ingredient": {
+    "tag": "minecraft:leaves"
+  },
+  "count": 8,
+  "time": 100,
+  "energy_per_tick": 60,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:compost_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -2317,7 +2317,7 @@
           ],
           "output": {
             "type": "projecte:item",
-            "id": "nuclearsq:fluid_buffer_controller_sqc"
+            "id": "nuclearsq:storage_tank_small_controller_sqc"
           }
         },
         {
@@ -10184,37 +10184,6 @@
           "ingredients": [
             {
               "type": "projecte:item",
-              "id": "minecraft:leather",
-              "amount": 15
-            },
-            {
-              "type": "projecte:item",
-              "id": "minecraft:glass_pane",
-              "amount": 8
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:hdpe_seal_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:steel_sheet_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:rubber_seal_sqc",
-              "amount": 4
-            }
-          ],
-          "output": {
-            "type": "projecte:item",
-            "id": "nuclearsq:respirator_mask_sqc"
-          }
-        },
-        {
-          "ingredients": [
-            {
-              "type": "projecte:item",
               "id": "nuclearsq:rubber_sqc",
               "amount": 8
             },
@@ -11809,7 +11778,7 @@
             },
             {
               "type": "projecte:item",
-              "id": "nuclearsq:fluid_buffer_controller_sqc"
+              "id": "nuclearsq:storage_tank_small_controller_sqc"
             },
             {
               "type": "projecte:item",
@@ -11832,7 +11801,7 @@
           ],
           "output": {
             "type": "projecte:item",
-            "id": "nuclearsq:fluid_buffer_kit_sqc"
+            "id": "nuclearsq:storage_tank_small_kit_sqc"
           }
         },
         {
@@ -17952,6 +17921,115 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:weapons_plutonium_core_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 32
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_block",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:copper_block",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone_block",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bucket",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:greenhouse_large_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:copper_ingot",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bone_meal",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:greenhouse_mini_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass",
+              "amount": 48
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone",
+              "amount": 16
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 16
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bucket",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:greenhouse_small_kit_sqc"
           }
         }
       ]

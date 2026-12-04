@@ -23,6 +23,7 @@ public record DeviceControlPayload(int action, int value) implements CustomPacke
     public static final int AIRLOCK_DOOR = 20;
     public static final int RECIPE_LOCK = 21;
     public static final int RECIPE_FILL = 22;
+    public static final int GREENHOUSE_AUTO = 23;
 
     public static final Type<DeviceControlPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "device_control"));

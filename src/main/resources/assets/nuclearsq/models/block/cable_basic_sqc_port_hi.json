@@ -1,0 +1,274 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_basic_sqc",
+    "terminal": "nuclearsq:block/cable_terminal_sqc",
+    "box": "nuclearsq:block/cable_box_sqc",
+    "gland": "nuclearsq:block/cable_gland_sqc",
+    "particle": "nuclearsq:block/cable_basic_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        4.75
+      ],
+      "to": [
+        10,
+        10,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            10,
+            11,
+            11.25,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            4.75,
+            11,
+            6,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            4.75,
+            6,
+            6,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            10,
+            6,
+            11.25,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        2.75
+      ],
+      "to": [
+        10,
+        8,
+        4.75
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            11.25,
+            13,
+            13.25,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            2.75,
+            13,
+            4.75,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            2.75,
+            6,
+            4.75,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            11.25,
+            6,
+            13.25,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        8,
+        0.75
+      ],
+      "to": [
+        10,
+        10,
+        4.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            11,
+            6,
+            13,
+            10
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            11,
+            11.25,
+            13,
+            15.25
+          ],
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            11,
+            6,
+            13,
+            10
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            11,
+            0.75,
+            13,
+            4.75
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        6.01,
+        6.5858,
+        1.3358
+      ],
+      "to": [
+        9.99,
+        9.4142,
+        4.1642
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8,
+          8,
+          2.75
+        ]
+      }
+    },
+    {
+      "from": [
+        5.25,
+        9.5,
+        0.25
+      ],
+      "to": [
+        10.75,
+        10.25,
+        5.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gland"
+        },
+        "east": {
+          "texture": "#gland"
+        },
+        "south": {
+          "texture": "#gland"
+        },
+        "west": {
+          "texture": "#gland"
+        },
+        "up": {
+          "texture": "#gland"
+        },
+        "down": {
+          "texture": "#gland"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10.25,
+        0
+      ],
+      "to": [
+        11,
+        16.25,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box"
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "south": {
+          "texture": "#terminal"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#box"
+        },
+        "down": {
+          "texture": "#box"
+        }
+      }
+    }
+  ]
+}

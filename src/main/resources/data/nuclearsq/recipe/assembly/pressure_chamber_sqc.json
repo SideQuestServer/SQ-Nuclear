@@ -11,11 +11,15 @@
       "ingredient": {
         "item": "nuclearsq:reactor_plate_sqc"
       },
-      "count": 16
+      "count": 8
     }
   ],
   "result": {
     "id": "nuclearsq:pressure_chamber_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    8,
+    16
+  ]
 }

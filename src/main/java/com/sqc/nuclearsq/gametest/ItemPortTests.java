@@ -206,4 +206,37 @@ public final class ItemPortTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = FLOOR, batch = "item_ports_heavy_spread", timeoutTicks = 100)
+    public static void heavyAssemblerPipeSpreadsOverPatternSlots(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.HEAVY_ASSEMBLER, new BlockPos(2, 4, 2));
+        h.runAfterDelay(20, () -> {
+            var rm = h.getLevel().getRecipeManager();
+            var ids = com.sqc.nuclearsq.progression.MachineRecipes.ids(BigMachine.HEAVY_ASSEMBLER, rm);
+            for (int idx = 0; idx < ids.size(); idx++) {
+                var n = com.sqc.nuclearsq.progression.MachineRecipes.needs(rm.byKey(ids.get(idx)).orElseThrow().value(), BigCrafter.GRID, h.getLevel().registryAccess());
+                for (int a = 0; a < BigCrafter.GRID; a++) {
+                    if (n[a] == null || n[a].ingredient().getItems().length == 0) continue;
+                    ItemStack want = n[a].ingredient().getItems()[0].copyWithCount(1);
+                    java.util.List<Integer> slots = new java.util.ArrayList<>();
+                    for (int i = 0; i < BigCrafter.GRID; i++) if (n[i] != null && n[i].ingredient().test(want)) slots.add(i);
+                    if (slots.size() < 2) continue;
+                    be.setRecipeLock(idx + 1);
+                    IItemHandler cap = be.itemsAt("item_in");
+                    ItemStack rest = want.copyWithCount(slots.size() * 2);
+                    for (int k = 0; k < slots.size() * 2 && !rest.isEmpty(); k++) rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(cap, rest, false);
+                    int per = 0;
+                    for (int i : slots) per += n[i].count();
+                    if (slots.size() * 2 - rest.getCount() != per) throw new GameTestAssertException("Raster nimmt " + (slots.size() * 2 - rest.getCount()) + " statt " + per + " " + want);
+                    for (int i : slots) {
+                        int c = be.items().getStackInSlot(i).getCount();
+                        if (c != n[i].count()) throw new GameTestAssertException("Feld " + i + " hat " + c + " statt " + n[i].count() + " " + want);
+                    }
+                    h.succeed();
+                    return;
+                }
+            }
+            throw new GameTestAssertException("Kein Rezept mit einer Zutat in mehreren Feldern");
+        });
+    }
 }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nuclearsq:lead_plating_sqc",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "nuclearsq:lead_plating_sqc",
+              "properties": [
+                "sealed"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "nuclearsq:blocks/lead_plating_sqc"
+}

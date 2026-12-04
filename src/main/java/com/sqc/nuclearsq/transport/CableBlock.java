@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -32,6 +33,36 @@ public class CableBlock extends ConduitBlock {
     @Override
     protected int shapeKey(BlockState state) {
         return state.getValue(MOUNT).ordinal();
+    }
+
+    @Override
+    protected int shapeKey(BlockState state, @Nullable ConduitBlockEntity be) {
+        return be != null && state.getValue(MOUNT) == Direction.DOWN && (be.hold() >>> 6 & RAISED) != 0 ? 6 : shapeKey(state);
+    }
+
+    @Override
+    protected VoxelShape shape(BlockState state, int conn, int key) {
+        VoxelShape s = shape(state, conn);
+        return key == 6 ? Shapes.join(s.move(0, 5 / 16.0, 0), Shapes.block(), BooleanOp.AND) : s;
+    }
+
+    public static boolean floorRun(int conn) {
+        return onTray(Direction.DOWN, conn) && edgeSide(Direction.DOWN, conn) == null
+                && ConduitSide.of(conn, Direction.UP) == ConduitSide.NONE && ConduitSide.of(conn, Direction.DOWN) == ConduitSide.NONE;
+    }
+
+    @Override
+    protected boolean member(BlockState state, BlockGetter level, BlockPos pos, int conn) {
+        if (state.getValue(MOUNT) != Direction.DOWN || !floorRun(conn)) return false;
+        if (level.getBlockEntity(pos) instanceof ConduitBlockEntity be && be.framed()) return false;
+        BlockPos below = pos.below();
+        BlockState b = level.getBlockState(below);
+        return passable(level, below, b) || b.getCollisionShape(level, below).isEmpty();
+    }
+
+    @Override
+    protected boolean anchored(Level level, BlockPos pos, Direction.Axis run) {
+        return anchorNear(level, pos, Direction.DOWN, run);
     }
 
     static double[] toWorld(Direction mount, double a, double b, double c) {
@@ -149,6 +180,7 @@ public class CableBlock extends ConduitBlock {
     @Override
     protected int hold(BlockState state, Level level, BlockPos pos, int conn) {
         Direction m = state.getValue(MOUNT);
+        if (m == Direction.DOWN && floorRun(conn)) return member(state, level, pos, conn) ? support(level, pos, conn) | RAISED << 6 : 0;
         BlockPos under = pos.relative(m);
         if (m.getAxis().isHorizontal() && !onTray(m, conn)) {
             if (ConduitSide.of(conn, m.getOpposite()) != ConduitSide.NONE && ((pos.get(m.getAxis()) & 3) != 0 || anchorNear(level, pos, m, m.getAxis()))) return 0;
@@ -157,7 +189,7 @@ public class CableBlock extends ConduitBlock {
         }
         if (!onTray(m, conn) || edgeSide(m, conn) != null) return 0;
         boolean stacked = m == Direction.DOWN && ConduitSide.of(conn, m) == ConduitSide.NONE && floorTray(level, under);
-        if (!stacked && !level.getBlockState(under).getCollisionShape(level, under).isEmpty()) return 0;
+        if (!stacked && !pipe(level.getBlockState(under)) && !level.getBlockState(under).getCollisionShape(level, under).isEmpty()) return 0;
         Direction.Axis run = null;
         int arms = 0;
         for (Direction d : Direction.values()) {
@@ -171,13 +203,18 @@ public class CableBlock extends ConduitBlock {
             if (!carried && d.getAxis() != m.getAxis() && ConduitSide.of(conn, d) == ConduitSide.NONE && sturdy(level, pos, d)) return 1 << d.ordinal();
         }
         int ceil = carried || m != Direction.DOWN || run == m.getAxis() || ConduitSide.of(conn, m.getOpposite()) != ConduitSide.NONE ? 0 : ceiling(level, pos);
+        int bar = 0;
         for (int n = 1; m == Direction.DOWN && n <= POST_MAX + 1; n++) {
             if (ceil > 0 && ceil < n) return hang(ceil);
             BlockPos p = pos.below(n);
-            if ((n > 1 || stacked) && floorTray(level, p)) return 1 << Direction.DOWN.ordinal() | ((barX(level, p) ? 1 : 2) * POST_CABLE + n) << 6;
+            if (bar == 0 && (n > 1 || stacked) && floorTray(level, p)) return 1 << Direction.DOWN.ordinal() | ((barX(level, p) ? 1 : 2) * POST_CABLE + n) << 6;
             BlockState b = level.getBlockState(p);
+            if (pipe(b)) {
+                if (bar == 0) bar = barX(level, p) ? 1 : 2;
+                continue;
+            }
             if (b.getCollisionShape(level, p).isEmpty()) continue;
-            if (n > 1 && b.isFaceSturdy(level, p, Direction.UP)) return 1 << Direction.DOWN.ordinal() | (n - 1) << 6;
+            if (n > 1 && b.isFaceSturdy(level, p, Direction.UP)) return 1 << Direction.DOWN.ordinal() | (bar == 0 ? n - 1 : bar * POST_CABLE + n - 1) << 6;
             break;
         }
         if (carried) return 1 << Direction.DOWN.ordinal() | POST_BAR << 6;
@@ -224,7 +261,10 @@ public class CableBlock extends ConduitBlock {
     }
 
     static boolean barX(BlockGetter level, BlockPos p) {
-        int c = connOf(level, p);
+        return barX(connOf(level, p));
+    }
+
+    static boolean barX(int c) {
         return free(c, Direction.EAST);
     }
 
@@ -247,7 +287,7 @@ public class CableBlock extends ConduitBlock {
             if (s.getBlock() instanceof CableBlock) {
                 int h = level.getBlockEntity(p) instanceof ConduitBlockEntity be ? be.hold() : 0;
                 return s.getValue(MOUNT) == Direction.DOWN && (h & 1 << Direction.DOWN.ordinal()) != 0 && h >>> 6 > POST_CABLE
-                        && (h >>> 6) % POST_CABLE == n;
+                        && h >>> 6 < RACK && (h >>> 6) % POST_CABLE == n;
             }
             if (!s.getCollisionShape(level, p).isEmpty()) return false;
         }

@@ -1,73 +1,73 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "nuclearsq:block/data_device_side",
-    "side": "nuclearsq:block/data_device_side",
-    "front": "nuclearsq:block/data_multi_sqc_front"
+    "particle": "nuclearsq:block/terminal_case_sqc",
+    "side": "nuclearsq:block/terminal_case_sqc",
+    "front": "nuclearsq:block/terminal_glass_sqc"
   },
   "elements": [
     {
       "from": [
-        1,
-        1,
+        0,
+        0,
         0
       ],
       "to": [
-        15,
-        15,
+        16,
+        16,
         3
       ],
       "faces": {
         "north": {
           "uv": [
-            1,
-            1,
-            15,
-            15
+            0,
+            0,
+            16,
+            16
           ],
           "texture": "#side"
         },
         "south": {
           "uv": [
-            1,
-            1,
-            15,
-            15
+            0,
+            0,
+            16,
+            16
           ],
           "texture": "#front"
         },
         "east": {
           "uv": [
             0,
-            1,
+            0,
             3,
-            15
+            16
           ],
           "texture": "#side"
         },
         "west": {
           "uv": [
             0,
-            1,
+            0,
             3,
-            15
+            16
           ],
           "texture": "#side"
         },
         "up": {
           "uv": [
-            1,
             0,
-            15,
+            0,
+            16,
             3
           ],
           "texture": "#side"
         },
         "down": {
           "uv": [
-            1,
             0,
-            15,
+            0,
+            16,
             3
           ],
           "texture": "#side"

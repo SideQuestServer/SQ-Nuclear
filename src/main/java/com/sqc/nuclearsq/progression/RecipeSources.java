@@ -49,6 +49,7 @@ public final class RecipeSources {
         SLAG_CRUSHING("slag_crushing", "nuclearsq:slag_crusher_controller_sqc", false),
         PLATE_MILLING("plate_milling", "nuclearsq:plate_mill_controller_sqc", false),
         DUST_MILLING("dust_milling", "nuclearsq:hammer_mill_controller_sqc", false),
+        COMPOSTING("composting", "nuclearsq:composter_controller_sqc", false),
         KILN_FIRING("kiln_firing", "nuclearsq:kiln_controller_sqc", false),
         BLAST_SMELTING("blast_smelting", "nuclearsq:blast_furnace_controller_sqc", false),
         CNC_MILL("cnc_mill", "nuclearsq:cnc_mill_controller_sqc", false),
@@ -83,7 +84,7 @@ public final class RecipeSources {
 
     public static final List<Where> CATALOG_STAGES = List.of(Where.WORKBENCH, Where.FURNACE,
             Where.BLAST_FURNACE, Where.SMALL_PARTS_ASSEMBLER, Where.REACTOR_ASSEMBLER, Where.EQUIPMENT_ASSEMBLER,
-            Where.HEAVY_ASSEMBLER, Where.ORE_MILLING, Where.PLATE_MILLING, Where.CNC_MILL, Where.SOLDER_MACHINE, Where.DUST_MILLING, Where.KILN_FIRING, Where.BLAST_SMELTING, Where.ACID_PLANT, Where.LEACHING, Where.UF6_CONVERSION, Where.ENRICHMENT, Where.PELLETING, Where.FOUNDRY, Where.SLAG_CRUSHING,
+            Where.HEAVY_ASSEMBLER, Where.ORE_MILLING, Where.PLATE_MILLING, Where.CNC_MILL, Where.SOLDER_MACHINE, Where.DUST_MILLING, Where.COMPOSTING, Where.KILN_FIRING, Where.BLAST_SMELTING, Where.ACID_PLANT, Where.LEACHING, Where.UF6_CONVERSION, Where.ENRICHMENT, Where.PELLETING, Where.FOUNDRY, Where.SLAG_CRUSHING,
             Where.BORIC_ACID, Where.ION_EXCHANGE, Where.HEAVY_WATER, Where.POLYMER, Where.VITRIFICATION, Where.CHEMISTRY, Where.REPROCESSING, Where.WEAPONS_PROCESSING, Where.OTHER);
 
     private static final java.util.Map<String, String> OTHER_MACHINES = java.util.Map.of(
@@ -114,6 +115,50 @@ public final class RecipeSources {
                          @javax.annotation.Nullable Grid grid) {}
 
     public static List<Source> forItem(RecipeManager recipes, HolderLookup.Provider regs, Item item) {
+        List<Source> all = raw(recipes, regs, item);
+        List<Source> out = new ArrayList<>();
+        for (Source s : all) if (!reverts(recipes, regs, s, item)) out.add(s);
+        return out.isEmpty() ? all : out;
+    }
+
+    private static boolean reverts(RecipeManager recipes, HolderLookup.Provider regs, Source s, Item item) {
+        if (!s.type().getNamespace().equals("minecraft")) return false;
+        int in = 0;
+        for (Need n : s.needs()) in += n.count();
+        if (s.result().getCount() <= in) return false;
+        java.util.Set<Item> seen = new java.util.HashSet<>();
+        for (Need n : s.needs())
+            for (ItemStack st : n.ingredient().getItems())
+                if (leadsTo(recipes, regs, st.getItem(), item, 3, seen)) return true;
+        return false;
+    }
+
+    private static boolean leadsTo(RecipeManager recipes, HolderLookup.Provider regs, Item from, Item item, int depth,
+                                   java.util.Set<Item> seen) {
+        if (depth <= 0 || !seen.add(from)) return false;
+        for (Source o : raw(recipes, regs, from)) {
+            if (lowGrade(o) || depth < 3 && !o.type().getNamespace().equals("minecraft")) continue;
+            for (Need m : o.needs()) {
+                if (m.ingredient().test(new ItemStack(item))) return true;
+                for (ItemStack st : m.ingredient().getItems())
+                    if (leadsTo(recipes, regs, st.getItem(), item, depth - 1, seen)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean lowGrade(Source s) {
+        return has(s, "poor_") || has(s, "nugget") && BuiltInRegistries.ITEM.getKey(s.result().getItem()).getPath().contains("ingot");
+    }
+
+    private static boolean has(Source s, String part) {
+        for (Need n : s.needs())
+            for (ItemStack st : n.ingredient().getItems())
+                if (BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().contains(part)) return true;
+        return false;
+    }
+
+    private static List<Source> raw(RecipeManager recipes, HolderLookup.Provider regs, Item item) {
         List<Source> out = new ArrayList<>();
         for (var holder : recipes.getRecipes()) {
             Source s;
@@ -211,6 +256,7 @@ public final class RecipeSources {
             case DUST_MILLING -> Where.DUST_MILLING;
             case KILN_FIRING -> Where.KILN_FIRING;
             case BLAST_SMELTING -> Where.BLAST_SMELTING;
+            case COMPOSTING -> Where.COMPOSTING;
         };
         if (r.getType() == RecipeType.CRAFTING) return Where.WORKBENCH;
         if (r.getType() == RecipeType.SMELTING) return Where.FURNACE;

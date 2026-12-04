@@ -10,7 +10,7 @@ import com.sqc.nuclearsq.exo.ExoRadiation;
 import com.sqc.nuclearsq.exo.ExoRegistry;
 import com.sqc.nuclearsq.exo.ModuleEntry;
 import com.sqc.nuclearsq.radiation.HazmatArmorItem;
-import com.sqc.nuclearsq.radiation.RespiratorItem;
+import com.sqc.nuclearsq.radiation.HelmetFilter;
 import com.sqc.nuclearsq.registry.ModDataComponents;
 
 import net.minecraft.gametest.framework.GameTest;
@@ -45,12 +45,12 @@ public final class ExoModuleRdTests {
         sp.setItemSlot(EquipmentSlot.HEAD, helmet);
         double helmetShare = HazmatArmorItem.weight(net.minecraft.world.item.ArmorItem.Type.HELMET);
         if (Math.abs(HazmatArmorItem.shielding(sp) - helmetShare * ExoRadiation.SHIELD[3]) > 1e-9) throw new GameTestAssertException("Abschirmung Stufe III falsch: " + HazmatArmorItem.shielding(sp));
-        if (Math.abs(RespiratorItem.dustFactor(sp) - (1 - ExoRadiation.DUST[3])) > 1e-9 || Math.abs(RespiratorItem.airFactor(sp) - (1 - ExoRadiation.AIR[3])) > 1e-9) throw new GameTestAssertException("Staub/Dampf Stufe III falsch");
+        if (Math.abs(HelmetFilter.dustFactor(sp) - (1 - ExoRadiation.DUST[3])) > 1e-9 || Math.abs(HelmetFilter.airFactor(sp) - (1 - ExoRadiation.AIR[3])) > 1e-9) throw new GameTestAssertException("Staub/Dampf Stufe III falsch");
         helmet.set(ExoRegistry.ACTIVE.get(), false);
-        if (HazmatArmorItem.shielding(sp) != 0 || RespiratorItem.dustFactor(sp) != 1.0 || RespiratorItem.airFactor(sp) != 1.0) throw new GameTestAssertException("Modul wirkt ohne Strom");
+        if (HazmatArmorItem.shielding(sp) != 0 || HelmetFilter.dustFactor(sp) != 1.0 || HelmetFilter.airFactor(sp) != 1.0) throw new GameTestAssertException("Modul wirkt ohne Strom");
         sp.setItemSlot(EquipmentSlot.HEAD, piece(0, "exo_module_rad_5_sqc"));
         if (HazmatArmorItem.shielding(sp) >= HazmatArmorItem.SHIELD[0]) throw new GameTestAssertException("Stufe V ersetzt den ganzen Anzug (Abschirmung " + HazmatArmorItem.shielding(sp) + ")");
-        if (ExoRadiation.SHIELD[5] <= RespiratorItem.SHIELD || ExoRadiation.AIR[5] < RespiratorItem.AIR_BLOCK) throw new GameTestAssertException("Stufe V soll die Filtermaske ersetzen");
+        if (ExoRadiation.AIR[5] < HelmetFilter.AIR_BLOCK) throw new GameTestAssertException("Stufe V soll den Helmfilter ersetzen");
         sp.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         h.succeed();
     }

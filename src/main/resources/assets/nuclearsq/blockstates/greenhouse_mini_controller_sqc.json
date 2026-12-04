@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/greenhouse_mini_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/greenhouse_mini_shell_sqc"
+    }
+  }
+}

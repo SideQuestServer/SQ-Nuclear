@@ -343,6 +343,7 @@ public class RobotArmBlockEntity extends BlockEntity implements MenuProvider {
             energy.consume(COST[tier()]);
             setChanged();
             sl.blockEvent(worldPosition, getBlockState().getBlock(), 1, lastItem == net.minecraft.world.item.Items.AIR ? 0 : net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(lastItem) + 1);
+            sl.playSound(null, worldPosition, com.sqc.nuclearsq.registry.ModSounds.get("grabber_arm"), net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 1f);
         }
     }
 

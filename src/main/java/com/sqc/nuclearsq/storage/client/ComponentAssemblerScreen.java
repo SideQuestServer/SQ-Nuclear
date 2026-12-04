@@ -13,18 +13,52 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentAssemblerMenu> {
-    private static final int W = ComponentAssemblerMenu.WIDTH, H = ComponentAssemblerMenu.HEIGHT;
+    private static final int W = ComponentAssemblerMenu.PANEL, FULL = ComponentAssemblerMenu.WIDTH, H = ComponentAssemblerMenu.HEIGHT;
     private static final int BTN_X = 134, BTN_W = 54, BTN_H = 12;
     private static final int[][] BUTTONS = {
             {BTN_X, ComponentAssemblerMenu.BLANK_Y + 3, BTN_W},
             {BTN_X, ComponentAssemblerMenu.CARD_Y + 3, BTN_W},
             {W - 8 - 2 * 40 - 4, ComponentAssemblerMenu.JOB_Y + 18, 40},
             {W - 8 - 40, ComponentAssemblerMenu.JOB_Y + 18, 40}};
+    private static final int[] SMALL_TOGGLE = {66, 32, 30}, BIG_TOGGLE = {104, 17, 32};
+    private boolean lastSmall, lastBig;
 
     public ComponentAssemblerScreen(ComponentAssemblerMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        imageWidth = W;
+        imageWidth = FULL;
         imageHeight = H;
+        lastSmall = any(0, ComponentAssembler.GRID);
+        lastBig = any(ComponentAssemblerMenu.HEAVY, ComponentAssembler.HEAVY_GRID);
+        menu.big = lastBig;
+    }
+
+    private boolean any(int from, int count) {
+        for (int k = 0; k < count; k++) if (menu.slots.get(from + k).hasItem()) return true;
+        return false;
+    }
+
+    private int[] toggle() {
+        return menu.big ? BIG_TOGGLE : SMALL_TOGGLE;
+    }
+
+    private boolean overToggle(double mx, double my) {
+        int[] b = toggle();
+        return mx >= leftPos + b[0] && mx < leftPos + b[0] + b[2] && my >= topPos + b[1] && my < topPos + b[1] + BTN_H;
+    }
+
+    private boolean overBigPreview(double mx, double my) {
+        int px = leftPos + ComponentAssemblerMenu.BIG_PREVIEW_X, py = topPos + ComponentAssemblerMenu.BIG_PREVIEW_Y;
+        return menu.big && mx >= px - 1 && mx < px + 17 && my >= py - 1 && my < py + 17;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        boolean s = any(0, ComponentAssembler.GRID), b = any(ComponentAssemblerMenu.HEAVY, ComponentAssembler.HEAVY_GRID);
+        if (b && !lastBig) menu.big = true;
+        if (s && !lastSmall) menu.big = false;
+        lastSmall = s;
+        lastBig = b;
     }
 
     private static int tempoMax() {
@@ -51,6 +85,7 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
             case ComponentAssemblerMenu.BTN_CLEAR -> {
                 boolean any = false;
                 for (int k = 0; k < ComponentAssembler.GRID; k++) any |= menu.slots.get(k).hasItem();
+                for (int k = 0; k < ComponentAssembler.HEAVY_GRID; k++) any |= menu.slots.get(ComponentAssemblerMenu.HEAVY + k).hasItem();
                 yield any;
             }
             default -> menu.jobs() > 0;
@@ -60,6 +95,12 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && TermKit.styleClick(mx, my)) return true;
+        if (button == 0 && overToggle(mx, my)) {
+            menu.big = !menu.big;
+            if (minecraft != null) minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance
+                    .forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+            return true;
+        }
         if (button == 0 && mx >= leftPos + W - 52 && mx < leftPos + W - 8 && my >= topPos + 17 && my < topPos + 28) {
             com.sqc.nuclearsq.machine.client.AccessScreen.request(menu.pos);
             return true;
@@ -73,34 +114,55 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
         return super.mouseClicked(mx, my, button);
     }
 
-    private static final String[] KIND = {"none", "crafting", "small_parts", "assembler"};
+    private static final String[] KIND = {"none", "crafting", "small_parts", "assembler", "heavy"};
     private static final String[] STATUS = {"idle", "working", "waiting", "no_power", "off", "no_storage", "blocked", "chunk"};
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
         TermKit.recipes(com.sqc.nuclearsq.client.RecipeLink.machine(com.sqc.nuclearsq.machine.big.BigMachine.COMPONENT_ASSEMBLER));
-        TermKit.monitor(g, x - 4, y - 4, W + 8, H + 8, 34);
+        TermKit.monitor(g, x - 4, y - 4, FULL + 8, H + 8, 34);
         TermKit.title(g, font, title, x + 8, y + 7, W - 16);
         TermKit.text(g, font, t("power", menu.powerUse()), x + 8, y + 18, TermKit.MID);
         TermKit.button(g, font, x + W - 52, y + 17, 44, 11, Component.translatable("gui.nuclearsq.access.button"), TermKit.CYAN, true,
                 mx >= x + W - 52 && mx < x + W - 8 && my >= y + 17 && my < y + 28, false);
         tip(W - 52, 17, 44, 11, Component.translatable("gui.nuclearsq.access.button"), Component.translatable("gui.nuclearsq.access.button.tip"));
 
-        for (int i = 0; i < ComponentAssembler.GRID; i++) {
-            Slot s = menu.slots.get(i);
-            TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.CYAN);
-        }
-        tip(ComponentAssemblerMenu.GRID_X - 1, ComponentAssemblerMenu.GRID_Y - 1, 54, 54, t("template"), t("template.tip"));
-        int ax = x + ComponentAssemblerMenu.GRID_X + 56, ay = y + ComponentAssemblerMenu.PREVIEW_Y + 4;
-        TermKit.text(g, font, Component.literal(">"), ax, ay, TermKit.MID);
         Slot pv = menu.slots.get(ComponentAssemblerMenu.PREVIEW);
         int kind = Math.max(0, Math.min(KIND.length - 1, menu.previewKind()));
-        TermKit.frame(g, font, x + pv.x - 1, y + pv.y - 1, 18, 18, null, kind == 0 ? TermKit.FAINT : TermKit.GREEN);
         Component kc = t("kind." + KIND[kind]);
-        int kw = Math.min(TermKit.width(font, kc), 44);
-        TermKit.fit(g, font, kc, x + pv.x + 8 - kw / 2, y + pv.y + 20, 44, kind == 0 ? TermKit.DIM : TermKit.GREEN);
-        tip(pv.x - 1, pv.y - 1, 18, 30, kc, t("kind.tip"));
+        if (menu.big) {
+            for (int i = 0; i < ComponentAssembler.HEAVY_GRID; i++) {
+                Slot s = menu.slots.get(ComponentAssemblerMenu.HEAVY + i);
+                TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.CYAN);
+            }
+            tip(ComponentAssemblerMenu.HEAVY_X - 1, ComponentAssemblerMenu.HEAVY_Y - 1, 90, 90, t("heavy"), t("heavy.tip"));
+            int bx = ComponentAssemblerMenu.BIG_PREVIEW_X, by = ComponentAssemblerMenu.BIG_PREVIEW_Y;
+            TermKit.text(g, font, Component.literal(">"), x + bx - 8, y + by + 4, TermKit.MID);
+            TermKit.frame(g, font, x + bx - 1, y + by - 1, 18, 18, null, kind == 0 ? TermKit.FAINT : TermKit.GREEN);
+            ItemStack out = pv.getItem();
+            if (!out.isEmpty()) {
+                g.renderItem(out, x + bx, y + by);
+                g.renderItemDecorations(font, out, x + bx, y + by);
+            }
+            tip(bx - 1, by - 1, 18, 18, kc, t("kind.tip"));
+        } else {
+            for (int i = 0; i < ComponentAssembler.GRID; i++) {
+                Slot s = menu.slots.get(i);
+                TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.CYAN);
+            }
+            tip(ComponentAssemblerMenu.GRID_X - 1, ComponentAssemblerMenu.GRID_Y - 1, 54, 54, t("template"), t("template.tip"));
+            int ax = x + ComponentAssemblerMenu.GRID_X + 56, ay = y + ComponentAssemblerMenu.PREVIEW_Y + 4;
+            TermKit.text(g, font, Component.literal(">"), ax, ay, TermKit.MID);
+            TermKit.frame(g, font, x + pv.x - 1, y + pv.y - 1, 18, 18, null, kind == 0 ? TermKit.FAINT : TermKit.GREEN);
+            int kw = Math.min(TermKit.width(font, kc), 44);
+            TermKit.fit(g, font, kc, x + pv.x + 8 - kw / 2, y + pv.y + 20, 44, kind == 0 ? TermKit.DIM : TermKit.GREEN);
+            tip(pv.x - 1, pv.y - 1, 18, 30, kc, t("kind.tip"));
+        }
+        int[] tb = toggle();
+        Component tl = Component.literal(menu.big ? "3x3" : "5x5");
+        TermKit.button(g, font, x + tb[0], y + tb[1], tb[2], BTN_H, tl, TermKit.CYAN, true, overToggle(mx, my), menu.big);
+        tip(tb[0], tb[1], tb[2], BTN_H, menu.big ? t("template") : t("heavy"), t("toggle.tip"));
 
         Slot us = menu.slots.get(ComponentAssemblerMenu.UPG);
         TermKit.frame(g, font, x + us.x - 1, y + us.y - 1, 18, 18, null, us.hasItem() ? TermKit.GREEN : TermKit.MID);
@@ -120,8 +182,10 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
             tip(BUTTONS[i][0], BUTTONS[i][1], BUTTONS[i][2], BTN_H, l, t(labels[i] + ".tip"));
         }
 
-        TermKit.rule(g, x + 8, y + ComponentAssemblerMenu.CARDS_Y - 16, W - 16, TermKit.FAINT);
-        TermKit.text(g, font, t("cards"), x + 8, y + ComponentAssemblerMenu.CARDS_Y - 11, TermKit.DIM);
+        if (!menu.big) {
+            TermKit.rule(g, x + 8, y + ComponentAssemblerMenu.CARDS_Y - 16, W - 16, TermKit.FAINT);
+            TermKit.text(g, font, t("cards"), x + 8, y + ComponentAssemblerMenu.CARDS_Y - 11, TermKit.DIM);
+        }
         for (int i = 0; i < ComponentAssembler.CARDS; i++) {
             Slot s = menu.slots.get(ComponentAssemblerMenu.CARDS + i);
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, s.hasItem() ? TermKit.GREEN : TermKit.MID);
@@ -165,7 +229,7 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
             Slot s = menu.slots.get(i);
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.FAINT);
         }
-        TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
+        TermKit.scanlines(g, x - 4, y - 4, FULL + 8, H + 8);
     }
 
     private void computeTiles(GuiGraphics g, int x, int y, int mx, int my) {
@@ -195,6 +259,8 @@ public class ComponentAssemblerScreen extends AbstractContainerScreen<ComponentA
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
+        ItemStack out = menu.slots.get(ComponentAssemblerMenu.PREVIEW).getItem();
+        if (overBigPreview(mx, my) && !out.isEmpty()) g.renderTooltip(font, out, mx, my);
+        else if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

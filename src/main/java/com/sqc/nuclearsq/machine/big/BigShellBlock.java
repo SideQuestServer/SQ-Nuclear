@@ -68,6 +68,15 @@ public class BigShellBlock extends Block implements SimpleWaterloggedBlock {
         return machine;
     }
 
+    @Override
+    public boolean hasDynamicShape() {
+        return machine != null && machine.isGreenhouse() || super.hasDynamicShape();
+    }
+
+    public int shapeIndex(BlockState state) {
+        return state.getValue(shape);
+    }
+
     public BlockState state(int idx, int rot) {
         return defaultBlockState().setValue(shape, idx).setValue(ROT, rot);
     }
@@ -114,6 +123,7 @@ public class BigShellBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (machine == BigMachine.CONTAINMENT && ContainmentDoor.isOpenShape(state.getValue(shape))) return Shapes.empty();
+        if (machine.isGreenhouse() && GreenhouseJoin.open(level, pos, state)) return Shapes.empty();
         return shape(state);
     }
 

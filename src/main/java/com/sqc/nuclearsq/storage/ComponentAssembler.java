@@ -32,7 +32,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public final class ComponentAssembler {
     private static final Logger LOG = LogUtils.getLogger();
 
-    public static final int CARDS = 8, GRID = 9;
+    public static final int CARDS = 8, GRID = 9, HEAVY_GRID = 25;
     public static final int IDLE = 0, WORKING = 1, WAITING = 2, NO_POWER = 3, OFF = 4, NO_STORAGE = 5, BLOCKED = 6, CHUNK = 7;
     private static final int REFRESH_TICKS = 20;
     private static final int STALE_CLAIM_TICKS = 100;
@@ -174,7 +174,7 @@ public final class ComponentAssembler {
     private final MachineEnergy energy;
     private final ItemStackHandler buffer;
     private final Runnable changed;
-    private final ItemStackHandler cards, encode, template, display;
+    private final ItemStackHandler cards, encode, template, heavy, display;
     private final ItemStackHandler upgrades;
     private final List<Job> jobs = new ArrayList<>();
     private final Lane[] lanes;
@@ -273,6 +273,12 @@ public final class ComponentAssembler {
             }
         };
         template = new ItemStackHandler(GRID) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                markChanged();
+            }
+        };
+        heavy = new ItemStackHandler(HEAVY_GRID) {
             @Override
             protected void onContentsChanged(int slot) {
                 markChanged();
@@ -413,6 +419,7 @@ public final class ComponentAssembler {
     public ItemStackHandler cards() { return cards; }
     public ItemStackHandler encode() { return encode; }
     public ItemStackHandler template() { return template; }
+    public ItemStackHandler heavy() { return heavy; }
     public ItemStackHandler display() { return display; }
     public ItemStackHandler upgrades() { return upgrades; }
     public List<Job> jobs() { return jobs; }
@@ -576,7 +583,7 @@ public final class ComponentAssembler {
     }
 
     public void updatePreview(Level level) {
-        PatternRecipes.Match m = PatternRecipes.match(level, gridStacks());
+        PatternRecipes.Match m = currentMatch(level);
         display.setStackInSlot(0, m == null ? ItemStack.EMPTY : m.pattern().output().item().copyWithCount(m.pattern().output().count()));
         previewKind = m == null ? PatternRecipes.NONE : m.kind();
     }
@@ -587,10 +594,21 @@ public final class ComponentAssembler {
         return grid;
     }
 
+    @Nullable
+    private PatternRecipes.Match currentMatch(Level level) {
+        List<ItemStack> big = new ArrayList<>(HEAVY_GRID);
+        boolean any = false;
+        for (int i = 0; i < HEAVY_GRID; i++) {
+            big.add(heavy.getStackInSlot(i));
+            any |= !big.get(i).isEmpty();
+        }
+        return any ? PatternRecipes.heavy(level, big) : PatternRecipes.match(level, gridStacks());
+    }
+
     public boolean writeCard(Level level) {
         ItemStack blank = encode.getStackInSlot(0);
         if (!PatternCardItem.isBlank(blank) || !encode.getStackInSlot(1).isEmpty()) return false;
-        PatternRecipes.Match m = PatternRecipes.match(level, gridStacks());
+        PatternRecipes.Match m = currentMatch(level);
         if (m == null) return false;
         encode.setStackInSlot(1, PatternCardItem.write(blank, m.pattern()));
         ItemStack rest = blank.copy();
@@ -1110,6 +1128,7 @@ public final class ComponentAssembler {
         t.put("cards", cards.serializeNBT(reg));
         t.put("encode", encode.serializeNBT(reg));
         t.put("template", template.serializeNBT(reg));
+        t.put("heavy", heavy.serializeNBT(reg));
         t.put("upgrades", upgrades.serializeNBT(reg));
         return t;
     }
@@ -1118,6 +1137,7 @@ public final class ComponentAssembler {
         if (t.contains("cards")) cards.deserializeNBT(reg, t.getCompound("cards"));
         if (t.contains("encode")) encode.deserializeNBT(reg, t.getCompound("encode"));
         if (t.contains("template")) template.deserializeNBT(reg, t.getCompound("template"));
+        if (t.contains("heavy")) heavy.deserializeNBT(reg, t.getCompound("heavy"));
         if (t.contains("upgrades")) upgrades.deserializeNBT(reg, t.getCompound("upgrades"));
         legacy = t.contains("jobs") ? t.copy() : null;
         if (!bound) {

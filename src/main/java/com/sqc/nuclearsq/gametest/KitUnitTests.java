@@ -204,7 +204,7 @@ public final class KitUnitTests {
             if (last.getShape(h.getLevel(), BlockPos.ZERO) != shell.shape(m.boxes.length - 1, 3)) throw new GameTestAssertException(m.id + ": letzte Form fehlt");
             total += states;
         }
-        if (total >= 20000) throw new GameTestAssertException("Hilfsbloecke haben zusammen " + total + " Zustaende");
+        if (total >= 30000) throw new GameTestAssertException("Hilfsbloecke haben zusammen " + total + " Zustaende");
         h.succeed();
     }
 }

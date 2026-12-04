@@ -1,3 +1,22 @@
 {
-  "parent": "nuclearsq:block/item_port_sqc"
+  "parent": "nuclearsq:block/item_port_sqc",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -2.87,
+        1.44,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
 }

@@ -1,0 +1,15 @@
+{
+  "type": "nuclearsq:meteor",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "nuclearsq:meteor",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        { "block": "minecraft:air", "height": 1 }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

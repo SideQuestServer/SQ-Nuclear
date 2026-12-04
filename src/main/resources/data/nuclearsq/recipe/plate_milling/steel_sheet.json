@@ -3,7 +3,7 @@
   "ingredient": {
     "tag": "c:ingots/steel"
   },
-  "count": 7,
+  "count": 4,
   "time": 40,
   "energy_per_tick": 90,
   "results": [

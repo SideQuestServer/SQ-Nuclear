@@ -26,14 +26,15 @@ public final class SpentFuel {
         return isSpentRod(stack) || isCooled(stack);
     }
 
-    public static final String CANISTER = "glass_canister_sqc";
+    public static final String CANISTER = "glass_canister_sqc", RUBBLE = "reactor_rubble_sqc", CORIUM = "corium_sqc";
 
     public static boolean isWaste(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (fitsCastor(stack)) return true;
         var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         return id.getNamespace().equals("nuclearsq") && (id.getPath().equals("filter_residue_sqc") || id.getPath().equals("radioactive_fallout_sqc")
-                || id.getPath().equals("worn_wall_tile_sqc") || id.getPath().equals("spent_resin_sqc") || id.getPath().equals(CANISTER));
+                || id.getPath().equals("worn_wall_tile_sqc") || id.getPath().equals("spent_resin_sqc") || id.getPath().equals(CANISTER)
+                || id.getPath().equals(RUBBLE) || id.getPath().equals(CORIUM));
     }
 
     public static double carried(Player p) {
@@ -44,6 +45,8 @@ public final class SpentFuel {
             if (s.isEmpty()) continue;
             if (isCooled(s)) sv += s.getCount() * COOLED_CARRY_SV_H;
             else if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(CANISTER)) sv += s.getCount() * com.sqc.nuclearsq.radiation.RadiationValues.CANISTER_CARRY_SV_H;
+            else if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(RUBBLE)) sv += s.getCount() * com.sqc.nuclearsq.radiation.RadiationValues.CANISTER_CARRY_SV_H;
+            else if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(CORIUM)) sv += s.getCount() * HOT_ROD_CARRY_SV_H;
             else if (isSpentRod(s)) sv += s.getCount() * HOT_ROD_CARRY_SV_H;
         }
         return sv;

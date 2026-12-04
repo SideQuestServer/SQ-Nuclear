@@ -42,6 +42,16 @@ public class ReactorCasingBlock extends Block implements SimpleWaterloggedBlock 
     }
 
     @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return state.getValue(ReactorProps.FORMED) && state.getValue(SKY) ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getOcclusionShape(state, level, pos);
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return state.getValue(ReactorProps.FORMED) && state.getValue(SKY) ? 1.0f : super.getShadeBrightness(state, level, pos);
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return Waterlog.place(super.getStateForPlacement(ctx), ctx);
     }

@@ -8,25 +8,35 @@ import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.transport.GridNode;
 import com.sqc.nuclearsq.transport.GridNodeBlockEntity;
+import com.sqc.nuclearsq.transport.LargePowerMastBlock;
+import com.sqc.nuclearsq.transport.PowerMastBlock;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 public class GridWireRenderer implements BlockEntityRenderer<GridNodeBlockEntity> {
     private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "textures/entity/overhead_wire_sqc.png");
-    private static final double HALF = 0.25 / 16;
+    private static final double HALF = 0.5 / 16;
+    private static final int TOP = LargePowerMastBlock.HEIGHT + 5;
 
     public GridWireRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -43,17 +53,52 @@ public class GridWireRenderer implements BlockEntityRenderer<GridNodeBlockEntity
 
     @Override
     public AABB getRenderBoundingBox(GridNodeBlockEntity be) {
-        BlockPos p = be.getBlockPos();
-        AABB box = new AABB(p).expandTowards(0, 25, 0);
-        for (BlockPos o : be.links()) box = box.minmax(new AABB(o).expandTowards(0, 25, 0));
-        return box.inflate(3);
+        BlockPos p = be.getBlockPos().below(part(be.getBlockState()));
+        GridNode node = be.getLevel() == null ? null : GridNode.node(be.getLevel(), p);
+        AABB box = new AABB(p).expandTowards(0, TOP, 0);
+        for (BlockPos o : node == null ? be.links() : node.links()) box = box.minmax(new AABB(o).expandTowards(0, TOP, 0));
+        return box.inflate(14);
+    }
+
+    private static int part(BlockState st) {
+        return st.getBlock() instanceof PowerMastBlock m ? st.getValue(m.part()) : 0;
+    }
+
+    private static BlockPos anchor(Level level, BlockPos base) {
+        if (level.getBlockState(base).getBlock() instanceof PowerMastBlock m && m.anchorPart() > 0
+                && level.getBlockEntity(base.above(m.anchorPart())) instanceof GridNodeBlockEntity) return base.above(m.anchorPart());
+        return base;
     }
 
     @Override
     public void render(GridNodeBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level != null && !com.sqc.nuclearsq.client.OcclusionCull.visible(level, be.getBlockPos(), getRenderBoundingBox(be))) return;
-        if (level != null) renderLinks(level, be, be.getBlockPos(), pose, buffers);
+        if (level == null) return;
+        BlockState st = be.getBlockState();
+        int part = part(st);
+        BlockPos pos = be.getBlockPos(), base = pos.below(part);
+        if (!anchor(level, base).equals(pos)) return;
+        GridNode node = part == 0 ? be : GridNode.node(level, base);
+        if (node == null) return;
+        if (st.getBlock() instanceof LargePowerMastBlock m) renderArms(level, base, part, m.anchorPart(), st, pose, buffers);
+        renderLinks(level, node, pos, pose, buffers);
+    }
+
+    private static void renderArms(Level level, BlockPos base, int part, int armY, BlockState st, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        BakedModel model = mc.getModelManager().getModel(GridClient.LARGE_ARMS);
+        int light = LevelRenderer.getLightColor(level, base.above(armY));
+        pose.pushPose();
+        pose.translate(0, -part, 0);
+        if (st.getValue(PowerMastBlock.AXIS) == Direction.Axis.Z) {
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(-90));
+            pose.translate(-0.5, 0, -0.5);
+        }
+        mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null, model, 1f, 1f, 1f,
+                light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+        pose.popPose();
     }
 
     public static void renderLinks(Level level, GridNode node, BlockPos origin, PoseStack pose, MultiBufferSource buffers) {
@@ -101,7 +146,7 @@ public class GridWireRenderer implements BlockEntityRenderer<GridNodeBlockEntity
         GridNode other = GridNode.node(level, o);
         if (other == null) return mesh;
         boolean mast = node instanceof GridNodeBlockEntity, otherMast = other instanceof GridNodeBlockEntity;
-        if (mast == otherMast ? me.asLong() > o.asLong() : !mast) return mesh;
+        if ((mast == otherMast ? me.asLong() > o.asLong() : !mast) && Minecraft.getInstance().levelRenderer.isSectionCompiled(anchor(level, o))) return mesh;
         building = mesh;
         try {
             for (Vec3[] pr : pairs(node.attachPoints(), other.attachPoints())) wire(level, origin, pr[0], pr[1]);

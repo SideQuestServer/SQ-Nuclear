@@ -30,19 +30,24 @@ public final class GridRegistry {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 10.0f).sound(SoundType.METAL)
                     .noOcclusion()));
 
+    public static final DeferredBlock<SmallPowerMastBlock> MAST_SMALL = BLOCKS.register("power_mast_small_sqc", () -> new SmallPowerMastBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 10.0f).sound(SoundType.METAL)
+                    .noOcclusion()));
+
     public static final DeferredBlock<LargePowerMastBlock> MAST_LARGE = BLOCKS.register("power_mast_large_sqc", () -> new LargePowerMastBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 10.0f).sound(SoundType.METAL)
                     .noOcclusion()));
 
+    public static final DeferredItem<BlockItem> MAST_SMALL_ITEM = ITEMS.registerSimpleBlockItem(MAST_SMALL);
     public static final DeferredItem<BlockItem> MAST_ITEM = ITEMS.registerSimpleBlockItem(MAST);
     public static final DeferredItem<BlockItem> MAST_LARGE_ITEM = ITEMS.registerSimpleBlockItem(MAST_LARGE);
     public static final DeferredItem<OverheadWireItem> WIRE = ITEMS.register("overhead_wire_sqc", () -> new OverheadWireItem(new Item.Properties()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GridNodeBlockEntity>> NODE_BE =
-            BLOCK_ENTITIES.register("grid_node", () -> BlockEntityType.Builder.of(GridNodeBlockEntity::new, MAST.get(), MAST_LARGE.get()).build(null));
+            BLOCK_ENTITIES.register("grid_node", () -> BlockEntityType.Builder.of(GridNodeBlockEntity::new, MAST_SMALL.get(), MAST.get(), MAST_LARGE.get()).build(null));
 
     public static List<ItemLike> tabItems() {
-        return List.of(MAST_ITEM.get(), MAST_LARGE_ITEM.get(), WIRE.get());
+        return List.of(MAST_SMALL_ITEM.get(), MAST_ITEM.get(), MAST_LARGE_ITEM.get(), WIRE.get());
     }
 
     public static void register(IEventBus modBus) {

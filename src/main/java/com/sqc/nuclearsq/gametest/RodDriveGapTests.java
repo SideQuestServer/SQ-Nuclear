@@ -59,7 +59,7 @@ public final class RodDriveGapTests {
 
     private static void twoRods(GameTestHelper h, BigMachineBlockEntity be, int charge) {
         for (int k = 0; k < 2; k++) {
-            BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+            BlockPos head = be.rodBase(be.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState()
                         .setValue(ReactorProps.ROD_FORMED, true));
@@ -73,7 +73,7 @@ public final class RodDriveGapTests {
 
     private static int rodFuel(GameTestHelper h, BigMachineBlockEntity be, int k) {
         int sum = 0;
-        BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+        BlockPos head = be.rodBase(be.shafts()[k]).above(10);
         for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
             if (h.getLevel().getBlockEntity(head.below(i)) instanceof FuelRodBlockEntity f) sum += f.getRemaining();
         }
@@ -121,7 +121,7 @@ public final class RodDriveGapTests {
         twoRods(h, be, 0);
         fill(be, "primary_cold_in", 8000);
         h.runAfterDelay(25, () -> {
-            if (be.shafts()[0].headY() != 9) throw new GameTestAssertException("Leerer Stab nicht erkannt: " + be.shafts()[0].headY());
+            if (be.shafts()[0].headY() != 10) throw new GameTestAssertException("Leerer Stab nicht erkannt: " + be.shafts()[0].headY());
             lockAndInsert(be);
         });
         h.runAfterDelay(400, () -> {

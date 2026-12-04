@@ -6,6 +6,7 @@ import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.progression.MachineRecipes;
 import com.sqc.nuclearsq.progression.RecipeSources;
+import com.sqc.nuclearsq.registry.HeavyAssemblyRegistry;
 import com.sqc.nuclearsq.storage.ComponentAssembler;
 import com.sqc.nuclearsq.storage.PatternRecipes;
 
@@ -60,5 +61,22 @@ public final class RecipeTemplateTests {
             return;
         }
         throw new GameTestAssertException("Kein Chip-Rezept");
+    }
+
+    @GameTest(template = "floor", batch = "recipe_template", timeoutTicks = 20)
+    public static void heavyRecipeUsesBigField(GameTestHelper h) {
+        var rm = h.getLevel().getRecipeManager();
+        int n = 0;
+        for (var holder : rm.getAllRecipesFor(HeavyAssemblyRegistry.TYPE.get())) {
+            if (!MachineRecipes.ids(BigMachine.COMPONENT_ASSEMBLER, rm).contains(holder.id())) throw new GameTestAssertException("Fehlt in der Liste: " + holder.id());
+            ItemStack[] grid = MachineRecipes.template(holder.value(), ComponentAssembler.HEAVY_GRID, h.getLevel().registryAccess());
+            if (grid == null) throw new GameTestAssertException("Keine Vorlage: " + holder.id());
+            PatternRecipes.Match m = PatternRecipes.heavy(h.getLevel(), Arrays.asList(grid));
+            if (m == null || m.kind() != PatternRecipes.HEAVY || !ItemStack.isSameItem(m.pattern().output().item(), holder.value().result()))
+                throw new GameTestAssertException("Grosse Vorlage ergibt nicht " + holder.id());
+            n++;
+        }
+        if (n == 0) throw new GameTestAssertException("Keine Heavy-Rezepte");
+        h.succeed();
     }
 }

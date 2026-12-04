@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:gray_concrete"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:smooth_stone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:radiation_concrete_formed_sqc",
+    "count": 8
+  }
+}

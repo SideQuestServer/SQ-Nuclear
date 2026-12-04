@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:polished_deepslate"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/lead"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:steel_lead_composite_sqc",
+    "count": 8
+  }
+}

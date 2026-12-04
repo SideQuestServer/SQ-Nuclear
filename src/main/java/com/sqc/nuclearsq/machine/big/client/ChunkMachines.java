@@ -265,7 +265,7 @@ public final class ChunkMachines {
         if (!m.chunkBaked() || be.formedRot() < 0) return false;
         Info i = INFO.get(new Key(m, be.formedRot()));
         return i != null && !i.dynamic() && (!i.glow() || BigMachineGlowLayer.glowFrame(be) < 0
-                || !NuclearClientConfig.inGlowRange(be.getBlockPos()))
+                || !BigMachineGlowLayer.inRange(be))
                 && chunkable(be) && delivered(be.getBlockPos().asLong()) && !returning(be.getBlockPos().asLong());
     }
 

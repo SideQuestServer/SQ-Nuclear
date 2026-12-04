@@ -2,11 +2,13 @@ package com.sqc.nuclearsq.radiation;
 
 import java.util.List;
 
+import com.sqc.nuclearsq.registry.ModDataComponents;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,17 +30,24 @@ public class RespiratorFilterItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack filter = player.getItemInHand(hand);
-        ItemStack mask = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!(mask.getItem() instanceof RespiratorItem)) {
-            if (!level.isClientSide()) RespiratorItem.message(player, "message.nuclearsq.filter_no_mask");
+        ItemStack helmet = HelmetFilter.worn(player);
+        if (helmet.isEmpty()) {
+            if (!level.isClientSide()) HelmetFilter.message(player, "message.nuclearsq.filter_no_mask");
             return InteractionResultHolder.fail(filter);
         }
         if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(filter, true);
-        return RespiratorItem.insert(player, mask, filter) ? InteractionResultHolder.sidedSuccess(filter, false) : InteractionResultHolder.fail(filter);
+        return HelmetFilter.insert(player, helmet, filter) ? InteractionResultHolder.sidedSuccess(filter, false) : InteractionResultHolder.fail(filter);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide()) return;
+        if (stack.has(ModDataComponents.FILTER_LEFT.get())) stack.remove(ModDataComponents.FILTER_LEFT.get());
+        if (stack.has(ModDataComponents.FILTER_COMBO.get())) stack.remove(ModDataComponents.FILTER_COMBO.get());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
-        tip.add(Component.translatable(combo ? "tooltip.nuclearsq.respirator_filter_iodine" : "tooltip.nuclearsq.respirator_filter", RespiratorItem.FILTER_SECONDS / 60).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable(combo ? "tooltip.nuclearsq.respirator_filter_iodine" : "tooltip.nuclearsq.respirator_filter", HelmetFilter.FILTER_SECONDS / 60).withStyle(ChatFormatting.GRAY));
     }
 }

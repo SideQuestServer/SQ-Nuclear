@@ -38,7 +38,8 @@ public class ControlWallRenderer implements BlockEntityRenderer<ControlWallBlock
         if (com.sqc.nuclearsq.client.PanelCull.skip(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
         if (be.getLevel() == null) return;
         ControlWallBlock.Layout l = ControlWallBlock.layout(be.getLevel(), be.getBlockPos());
-        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), 1f);
+        float depth = be.getBlockState().getBlock() instanceof ControlWallBlock w && w.panel ? 3 / 16f : 1f;
+        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), depth);
         if (l == null) {
             d.fill(3, 3, 61, 61, GLASS);
             d.layer();
@@ -61,20 +62,20 @@ public class ControlWallRenderer implements BlockEntityRenderer<ControlWallBlock
         ControlWallBlock.Grid g = ControlWallBlock.grid(l.w(), l.h(), tiles.size());
         float tw = cw / g.cols(), th = ch / g.rows();
         int pages = Math.max(1, (tiles.size() + g.tiles() - 1) / g.tiles());
-        if (tiles.isEmpty()) d.textFit(Component.translatable("data.nuclearsq.screen.no_signal"), 6, 6, 0.32f, cw - 12, AMBER);
+        if (tiles.isEmpty()) d.textFit(Component.translatable("data.nuclearsq.screen.no_signal"), 6, 6, 0.4f, cw - 12, AMBER);
         for (int r = 0; r < g.rows(); r++) {
             for (int c = 0; c < g.cols(); c++) {
-                if (c > 0) d.fill(c * tw - 0.3f, 4, c * tw + 0.3f, ch - 4, EDGE);
-                if (r > 0 && c == 0) d.fill(4, r * th - 0.3f, cw - 4, r * th + 0.3f, EDGE);
+                if (c > 0) d.fill(c * tw - 0.5f, 4, c * tw + 0.5f, ch - 4, EDGE);
+                if (r > 0 && c == 0) d.fill(4, r * th - 0.5f, cw - 4, r * th + 0.5f, EDGE);
                 int i = ControlWallBlock.tileIndex(g, c, r, tiles.size(), time);
                 if (i < 0) continue;
-                float s = Math.min(tw, th) / 64f;
-                d.push(c * tw, r * th + (th - 64 * s) / 2, s);
-                tile(d, tiles.get(i), tw / s, time);
+                float s = Math.min(2f, Math.min(tw / 56f, th / 64f)), iw = Math.min(tw / s, 96f);
+                d.push(c * tw + (tw - iw * s) / 2, r * th + (th - 64 * s) / 2, s);
+                tile(d, tiles.get(i), iw, time);
                 d.pop();
             }
         }
-        if (pages > 1) d.right(Component.literal((time / ControlWallBlock.PAGE_TICKS % pages + 1) + "/" + pages), cw - 4, 3, 0.25f, DIM);
+        if (pages > 1) d.right(Component.literal((time / ControlWallBlock.PAGE_TICKS % pages + 1) + "/" + pages), cw - 4, 3, 0.32f, MID);
         d.pop();
         d.end();
     }
@@ -87,18 +88,19 @@ public class ControlWallRenderer implements BlockEntityRenderer<ControlWallBlock
         }
         float right = iw - 6;
         d.fill(6, 8, 10, 12, sc);
-        d.textFit(t.name(), 13, 8, 0.36f, right - 13, GREEN);
-        d.textFit(t.stateText(), 13, 14.5f, 0.28f, right - 13, sc == GREY ? MID : sc);
-        d.fill(6, 20, right, 20.4f, DIM);
+        d.textFit(t.name(), 13, 7.5f, 0.44f, right - 13, GREEN);
+        d.textFit(t.stateText(), 13, 13.5f, 0.34f, right - 13, sc == GREY ? MID : sc);
+        d.fill(6, 19.5f, right, 20.3f, DIM);
         float y = 23;
         for (ControlWallBlockEntity.Line ln : t.lines()) {
-            d.textFit(ln.label(), 6, y, 0.26f, (right - 6) * 0.55f, MID);
-            d.right(Component.literal(ln.text()), right, y, 0.28f, GREEN);
+            float vw = Math.min(d.width(Component.literal(ln.text())) * 0.38f, (right - 6) * 0.5f);
+            d.textFit(ln.label(), 6, y, 0.36f, right - 6 - vw - 2, MID);
+            d.textFit(Component.literal(ln.text()), right - vw, y, 0.38f, vw + 0.1f, GREEN);
             if (ln.scaled()) {
-                d.fill(6, y + 7, right, y + 8.5f, 0xFF0B3319);
+                d.fill(6, y + 7, right, y + 9, 0xFF0B3319);
                 d.layer();
                 int c = ln.frac() >= 0.9f ? RED : ln.frac() >= 0.75f ? AMBER : MID;
-                d.fill(6, y + 7, 6 + (right - 6) * ln.frac(), y + 8.5f, c);
+                d.fill(6, y + 7, 6 + (right - 6) * ln.frac(), y + 9, c);
             }
             y += 12;
         }

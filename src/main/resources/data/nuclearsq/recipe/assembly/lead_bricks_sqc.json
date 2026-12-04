@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:stone_bricks"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/lead"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:lead_bricks_sqc",
+    "count": 8
+  }
+}

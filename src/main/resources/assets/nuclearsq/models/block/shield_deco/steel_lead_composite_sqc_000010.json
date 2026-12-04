@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0010",
+    "south": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0010",
+    "east": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0010",
+    "west": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0010",
+    "up": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0000",
+    "down": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0000",
+    "particle": "nuclearsq:block/shield_deco/steel_lead_composite_sqc_0000"
+  }
+}

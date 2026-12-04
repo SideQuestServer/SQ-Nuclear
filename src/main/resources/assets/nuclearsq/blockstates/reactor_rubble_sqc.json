@@ -1,0 +1,208 @@
+{
+  "variants": {
+    "full=false,variant=0": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=0": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_casing_sqc_full",
+        "y": 270
+      }
+    ],
+    "full=false,variant=1": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=1": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_concrete_sqc_full",
+        "y": 270
+      }
+    ],
+    "full=false,variant=2": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=2": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_pipe_sqc_full",
+        "y": 270
+      }
+    ],
+    "full=false,variant=3": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=3": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_casing_sqc_full",
+        "y": 270
+      }
+    ],
+    "full=false,variant=4": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=4": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_vent_sqc_full",
+        "y": 270
+      }
+    ],
+    "full=false,variant=5": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc",
+        "y": 270
+      }
+    ],
+    "full=true,variant=5": [
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc_full"
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc_full",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc_full",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/reactor_rubble_drive_hazard_sqc_full",
+        "y": 270
+      }
+    ]
+  }
+}

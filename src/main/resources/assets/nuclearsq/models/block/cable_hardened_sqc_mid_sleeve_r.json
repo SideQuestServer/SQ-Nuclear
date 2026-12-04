@@ -1,0 +1,46 @@
+{
+  "textures": {
+    "sleeve": "nuclearsq:block/cable_hardened_sleeve_sqc",
+    "particle": "nuclearsq:block/cable_hardened_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        0.75,
+        5.5,
+        7
+      ],
+      "to": [
+        5.5,
+        10.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.mixin;
 
+import com.sqc.nuclearsq.NuclearClientConfig;
 import com.sqc.nuclearsq.client.MenuStyle;
 
 import net.minecraft.Util;
@@ -22,6 +23,7 @@ public class NeoForgeLoadingOverlayMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void nuclearsq$startScreen(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (!NuclearClientConfig.loadingPictures()) return;
         float t = fadeOutStart > -1L ? (Util.getMillis() - fadeOutStart) / 1000f : -1f;
         MenuStyle.startScreen(currentProgress, 1f - Mth.clamp(t - 1f, 0f, 1f));
     }
