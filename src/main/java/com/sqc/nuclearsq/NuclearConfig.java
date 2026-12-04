@@ -50,6 +50,16 @@ public final class NuclearConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.push("compendium");
+    }
+
+    public static final ModConfigSpec.BooleanValue NO_BOOK_ON_JOIN = BUILDER
+            .comment("New players do not get the Nuclear Compendium on their first join (craft it from a book and a raw uranium).",
+                    "false = the compendium is put into the inventory on the first join.")
+            .define("noBookOnJoin", false);
+
+    static {
+        BUILDER.pop();
         BUILDER.push("bomb");
     }
 

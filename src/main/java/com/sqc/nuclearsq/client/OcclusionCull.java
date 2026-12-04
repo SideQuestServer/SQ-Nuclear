@@ -183,7 +183,7 @@ public final class OcclusionCull {
         double tmz = dz == 0 ? Double.MAX_VALUE : ((dz > 0 ? z + 1 : z) - cam.z) / dz;
         double tdx = dx == 0 ? Double.MAX_VALUE : sx / dx, tdy = dy == 0 ? Double.MAX_VALUE : sy / dy, tdz = dz == 0 ? Double.MAX_VALUE : sz / dz;
         BlockState st0 = level.getBlockState(MUT.set(x, y, z));
-        if (st0.getBlock() instanceof BigShellBlock && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
+        if (st0.getBlock() instanceof BigShellBlock sb0 && !sb0.machine().isGreenhouse() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
             VoxelShape sh0 = st0.getCollisionShape(level, MUT);
             if (!sh0.isEmpty() && sh0.clip(cam, new Vec3(tx, ty, tz), MUT) != null) return false;
         }
@@ -205,7 +205,7 @@ public final class OcclusionCull {
             if (t >= t0) return true;
             BlockState st = level.getBlockState(MUT.set(x, y, z));
             if (st.canOcclude() && st.isSolidRender(level, MUT)) return false;
-            if (st.getBlock() instanceof BigShellBlock sb && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
+            if (st.getBlock() instanceof BigShellBlock sb && !sb.machine().isGreenhouse() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
                 VoxelShape sh = st.getCollisionShape(level, MUT);
                 if (!sh.isEmpty() && sh.clip(cam, new Vec3(tx, ty, tz), MUT) != null) return false;
             }

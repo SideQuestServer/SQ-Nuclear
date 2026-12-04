@@ -1,6 +1,7 @@
 {
   "textures": {
-    "muff": "nuclearsq:block/data_cable_muff_sqc",
+    "terminal": "nuclearsq:block/data_cable_terminal_sqc",
+    "box": "nuclearsq:block/cable_box_sqc",
     "particle": "nuclearsq:block/data_cable_sqc"
   },
   "elements": [
@@ -12,27 +13,27 @@
       ],
       "to": [
         11,
-        6,
+        5.5,
         11
       ],
       "faces": {
         "north": {
-          "texture": "#muff"
+          "texture": "#box"
         },
         "east": {
-          "texture": "#muff"
+          "texture": "#box"
         },
         "south": {
-          "texture": "#muff"
+          "texture": "#box"
         },
         "west": {
-          "texture": "#muff"
+          "texture": "#box"
         },
         "up": {
-          "texture": "#muff"
+          "texture": "#terminal"
         },
         "down": {
-          "texture": "#muff"
+          "texture": "#box"
         }
       }
     }

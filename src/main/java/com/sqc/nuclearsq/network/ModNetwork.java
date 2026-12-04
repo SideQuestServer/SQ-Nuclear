@@ -78,10 +78,22 @@ public final class ModNetwork {
                             default -> { }
                         }
                     }
+                    if (payload.action() == DeviceControlPayload.BIG_ENABLE && ctx.player().containerMenu instanceof com.sqc.nuclearsq.quarry.QuarryMenu qm
+                            && qm.stillValid(ctx.player()) && ctx.player().level().getBlockEntity(qm.pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) {
+                        be.setEnabled(payload.value() == 1);
+                    }
+                    if (ctx.player().containerMenu instanceof com.sqc.nuclearsq.greenhouse.GreenhouseMenu gm && gm.stillValid(ctx.player())
+                            && ctx.player().level().getBlockEntity(gm.pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be && be.greenhouse() != null) {
+                        if (payload.action() == DeviceControlPayload.BIG_ENABLE) be.setEnabled(payload.value() == 1);
+                        if (payload.action() == DeviceControlPayload.GREENHOUSE_AUTO) be.greenhouse().setAuto(payload.value() == 1);
+                    }
                     if (ctx.player().containerMenu instanceof com.sqc.nuclearsq.machine.big.BigCrafterMenu cm
                             && ctx.player().level().getBlockEntity(cm.pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) {
                         if (payload.action() == DeviceControlPayload.BIG_ENABLE) be.setEnabled(payload.value() == 1);
-                        if (payload.action() == DeviceControlPayload.RACK_TOGGLE && be.machine() == com.sqc.nuclearsq.machine.big.BigMachine.SPENT_FUEL_RACK) {
+                        if (payload.action() == DeviceControlPayload.RECIPE_LOCK && cm.lockable()) be.setRecipeLock(payload.value());
+                        if (payload.action() == DeviceControlPayload.RECIPE_FILL && cm.lockable() && cm.stillValid(ctx.player())
+                                && PacketLimit.allow(ctx.player(), "recipe_fill", 10)) be.fillRecipe(ctx.player(), payload.value() == 1);
+                        if (payload.action() == DeviceControlPayload.RACK_TOGGLE && be.machine().isSpentFuelRack()) {
                             be.setRackReleased(payload.value(), !be.rackReleased(payload.value()));
                         }
                     }
@@ -155,6 +167,10 @@ public final class ModNetwork {
                         var msg = m.fillRecipe(payload.recipe());
                         if (!msg.getString().isEmpty()) sp.displayClientMessage(msg, true);
                     }
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.containerMenu instanceof com.sqc.nuclearsq.storage.ComponentAssemblerMenu m
+                            && m.containerId == payload.containerId() && m.stillValid(sp) && PacketLimit.allow(sp, "assembler_template", 5)) {
+                        m.templateRecipe(payload.recipe());
+                    }
                 }));
         registrar.playToClient(com.sqc.nuclearsq.storage.StoragePayloads.Craftables.TYPE, com.sqc.nuclearsq.storage.StoragePayloads.Craftables.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.storageCraftables(payload)));
@@ -223,6 +239,8 @@ public final class ModNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.access(payload)));
         registrar.playToClient(MushroomCloudPayload.TYPE, MushroomCloudPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.mushroomCloud(payload)));
+        registrar.playToClient(WreckDebrisPayload.TYPE, WreckDebrisPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.wreckDebris(payload)));
         registrar.playToClient(com.sqc.nuclearsq.robotics.decon.RobotPayloads.ControlState.TYPE, com.sqc.nuclearsq.robotics.decon.RobotPayloads.ControlState.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> com.sqc.nuclearsq.robotics.decon.client.DeconRobotClient.setControl(payload.robotId())));
         registrar.playToServer(com.sqc.nuclearsq.robotics.decon.RobotPayloads.ControlInput.TYPE, com.sqc.nuclearsq.robotics.decon.RobotPayloads.ControlInput.STREAM_CODEC,

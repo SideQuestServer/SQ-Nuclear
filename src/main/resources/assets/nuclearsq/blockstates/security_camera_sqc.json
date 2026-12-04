@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "nuclearsq:block/security_camera_sqc_floor"
+    },
+    "face=floor,facing=east": {
+      "model": "nuclearsq:block/security_camera_sqc_floor",
+      "y": 90
+    },
+    "face=floor,facing=south": {
+      "model": "nuclearsq:block/security_camera_sqc_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "nuclearsq:block/security_camera_sqc_floor",
+      "y": 270
+    },
+    "face=wall,facing=north": {
+      "model": "nuclearsq:block/security_camera_sqc_wall"
+    },
+    "face=wall,facing=east": {
+      "model": "nuclearsq:block/security_camera_sqc_wall",
+      "y": 90
+    },
+    "face=wall,facing=south": {
+      "model": "nuclearsq:block/security_camera_sqc_wall",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "model": "nuclearsq:block/security_camera_sqc_wall",
+      "y": 270
+    },
+    "face=ceiling,facing=north": {
+      "model": "nuclearsq:block/security_camera_sqc_ceiling"
+    },
+    "face=ceiling,facing=east": {
+      "model": "nuclearsq:block/security_camera_sqc_ceiling",
+      "y": 90
+    },
+    "face=ceiling,facing=south": {
+      "model": "nuclearsq:block/security_camera_sqc_ceiling",
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "model": "nuclearsq:block/security_camera_sqc_ceiling",
+      "y": 270
+    }
+  }
+}

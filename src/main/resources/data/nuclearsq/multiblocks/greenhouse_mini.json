@@ -1,0 +1,122 @@
+{
+  "id": "greenhouse_mini",
+  "size": [
+    5,
+    6,
+    5
+  ],
+  "controller": [
+    1,
+    0,
+    0
+  ],
+  "anchor": [
+    1,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "water_in",
+      "type": "water",
+      "dir": "in",
+      "cell": [
+        1,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "seed_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "harvest_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        3,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
+        1,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:greenhouse_mini_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "w": "nuclearsq:machine_port_water_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "R@   ",
+      "R   R",
+      "R   R",
+      "R   R",
+      "RwiiR"
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      " e t "
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     "
+    ]
+  ]
+}

@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BigPipeBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final IntegerProperty QUAD = IntegerProperty.create("quad", 0, 3);
+    public static final IntegerProperty BEND = IntegerProperty.create("bend", 0, 12);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static boolean noDrop;
@@ -38,12 +39,12 @@ public class BigPipeBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     public BigPipeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(QUAD, 0).setValue(WATERLOGGED, false));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(QUAD, 0).setValue(BEND, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, QUAD, WATERLOGGED);
+        builder.add(AXIS, QUAD, BEND, WATERLOGGED);
     }
 
     public static Direction.Axis[] plane(Direction.Axis axis) {
@@ -81,6 +82,126 @@ public class BigPipeBlock extends Block implements EntityBlock, SimpleWaterlogge
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return Shapes.block();
+    }
+
+    @Nullable
+    public static Direction bendDir(BlockState state) {
+        int b = state.getValue(BEND);
+        return b == 0 ? null : Direction.from3DDataValue((b - 1) / 2);
+    }
+
+    public static boolean slice(BlockGetter level, BlockPos origin, Direction.Axis axis) {
+        for (int q = 0; q < 4; q++) {
+            BlockState s = level.getBlockState(cell(origin, axis, q));
+            if (!(s.getBlock() instanceof BigPipeBlock) || s.getValue(AXIS) != axis || s.getValue(QUAD) != q) return false;
+        }
+        return true;
+    }
+
+    private static int side(Direction.Axis axis, int quad, Direction d) {
+        Direction.Axis[] pl = plane(axis);
+        return d.getAxis() == pl[0] ? quad & 1 : quad >> 1;
+    }
+
+    private static boolean covered(BlockGetter level, BlockPos lo, Direction.Axis axis, Direction d) {
+        Direction up = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        int want = d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
+        BlockPos first = null;
+        for (int t = 0; t < 2; t++) {
+            for (int q = 0; q < 4; q++) {
+                if (side(axis, q, d) != want) continue;
+                BlockPos n = cell(lo.relative(up, t), axis, q).relative(d);
+                BlockState s = level.getBlockState(n);
+                if (!(s.getBlock() instanceof BigPipeBlock) || s.getValue(AXIS) != d.getAxis() || s.getValue(BEND) != 0) return false;
+                BlockPos o = origin(n, d.getAxis(), s.getValue(QUAD));
+                if (first == null) first = o;
+                else if (!first.equals(o)) return false;
+            }
+        }
+        return true;
+    }
+
+    @Nullable
+    public static BlockPos cubeLow(BlockGetter level, BlockPos o, Direction.Axis axis) {
+        Direction up = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        boolean next = slice(level, o.relative(up), axis), prev = slice(level, o.relative(up, -1), axis);
+        if (next && !slice(level, o.relative(up, 2), axis)) return o;
+        if (!next && prev) return o.relative(up, -1);
+        if (prev && !slice(level, o.relative(up, -2), axis)) return o.relative(up, -1);
+        if (!prev && next) return o;
+        return null;
+    }
+
+    private static void refresh(Level level, BlockPos pos) {
+        if (level.isClientSide) return;
+        BlockState st = level.getBlockState(pos);
+        if (!(st.getBlock() instanceof BigPipeBlock)) return;
+        Direction.Axis axis = st.getValue(AXIS);
+        int quad = st.getValue(QUAD), bend = st.getValue(BEND);
+        BlockPos o = origin(pos, axis, quad);
+        Direction up = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        BlockPos lo = null;
+        Direction dir = null;
+        for (int t0 = -1; t0 <= 0 && dir == null; t0++) {
+            BlockPos l = o.relative(up, t0);
+            if (!slice(level, l, axis) || !slice(level, l.relative(up), axis)) continue;
+            if (slice(level, l.relative(up, 2), axis) && slice(level, l.relative(up, -1), axis)) continue;
+            for (Direction d : Direction.values()) {
+                if (d.getAxis() == axis || !covered(level, l, axis, d)) continue;
+                lo = l;
+                dir = d;
+                break;
+            }
+        }
+        int mine = dir == null ? 0 : dir.get3DDataValue() * 2 + (o.equals(lo) ? 0 : 1) + 1;
+        if (mine != bend) {
+            if (bend != 0) {
+                BlockPos old = o.relative(up, (bend - 1) % 2 == 0 ? 0 : -1);
+                for (int t = 0; t < 2; t++) setBend(level, old.relative(up, t), axis, 0);
+            }
+            if (dir != null) {
+                for (int t = 0; t < 2; t++) setBend(level, lo.relative(up, t), axis, dir.get3DDataValue() * 2 + t + 1);
+            }
+        }
+        if (level.getBlockEntity(o) instanceof BigPipeBlockEntity be) be.setPost(foot(level, o, level.getBlockState(o)));
+    }
+
+    private static void setBend(Level level, BlockPos origin, Direction.Axis axis, int bend) {
+        for (int q = 0; q < 4; q++) {
+            BlockPos c = cell(origin, axis, q);
+            BlockState s = level.getBlockState(c);
+            if (s.getBlock() instanceof BigPipeBlock && s.getValue(AXIS) == axis && s.getValue(QUAD) == q && s.getValue(BEND) != bend) {
+                level.setBlock(c, s.setValue(BEND, bend), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static int foot(Level level, BlockPos pos, BlockState st) {
+        if (!(st.getBlock() instanceof BigPipeBlock)) return 0;
+        Direction.Axis axis = st.getValue(AXIS);
+        if (axis == Direction.Axis.Y || st.getValue(QUAD) != 0 || st.getValue(BEND) != 0 || (pos.get(axis) & 3) != 0) return 0;
+        BlockPos other = pos.relative(axis == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH);
+        for (int n = 1; n <= CableBlock.POST_MAX + 1; n++) {
+            BlockPos a = pos.below(n), b = other.below(n);
+            BlockState sa = level.getBlockState(a), sb = level.getBlockState(b);
+            boolean ea = sa.getCollisionShape(level, a).isEmpty(), eb = sb.getCollisionShape(level, b).isEmpty();
+            if (ea && eb) continue;
+            if (n == 1) return 0;
+            return !ea && sa.isFaceSturdy(level, a, Direction.UP) || !eb && sb.isFaceSturdy(level, b, Direction.UP) ? n - 1 : 0;
+        }
+        return 0;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(state.getBlock())) refresh(level, pos);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        super.neighborChanged(state, level, pos, block, from, moving);
+        refresh(level, pos);
     }
 
     @Override

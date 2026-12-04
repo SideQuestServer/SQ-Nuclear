@@ -21,6 +21,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_ENERGY = COMPONENTS.register(
             "stored_energy", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> STORED_FLUID = COMPONENTS.register(
+            "stored_fluid", () -> DataComponentType.<net.neoforged.neoforge.fluids.SimpleFluidContent>builder()
+                    .persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC)
+                    .networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC).build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FUEL_CHARGE = COMPONENTS.register(
             "fuel_charge", () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, FuelRodBlockEntity.UNIT))
                     .networkSynchronized(ByteBufCodecs.VAR_INT).build());

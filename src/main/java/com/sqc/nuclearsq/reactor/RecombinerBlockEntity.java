@@ -39,6 +39,17 @@ public class RecombinerBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
+    public static void hum(ServerLevel level, BlockPos center, int range) {
+        Set<Long> set = ACTIVE.get(level.dimension());
+        if (set == null) return;
+        for (long l : set) {
+            BlockPos p = BlockPos.of(l);
+            if (Math.abs(p.getX() - center.getX()) <= range && Math.abs(p.getY() - center.getY()) <= range
+                    && Math.abs(p.getZ() - center.getZ()) <= range && level.isLoaded(p))
+                level.playSound(null, p, com.sqc.nuclearsq.registry.ModSounds.get("recombiner"), net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 1f);
+        }
+    }
+
     public static int count(ServerLevel level, BlockPos center, int range) {
         Set<Long> set = ACTIVE.get(level.dimension());
         if (set == null) return 0;

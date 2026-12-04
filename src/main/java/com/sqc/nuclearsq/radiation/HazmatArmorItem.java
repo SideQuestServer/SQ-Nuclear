@@ -8,6 +8,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
@@ -44,7 +48,6 @@ public class HazmatArmorItem extends ArmorItem {
             if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
             Item it = e.getItemBySlot(slot).getItem();
             if (it instanceof HazmatArmorItem h) s += weight(h.getType()) * SHIELD[h.tier - 1];
-            else if (it instanceof RespiratorItem) s += weight(Type.HELMET) * RespiratorItem.SHIELD;
             else if (slot == EquipmentSlot.HEAD && it instanceof com.sqc.nuclearsq.exo.ExoArmorItem) s += weight(Type.HELMET) * com.sqc.nuclearsq.exo.ExoRadiation.shield(e);
         }
         return Mth.clamp(s, 0, 0.99);
@@ -66,5 +69,11 @@ public class HazmatArmorItem extends ArmorItem {
                 .withStyle(ChatFormatting.YELLOW));
         tip.add(Component.translatable("tooltip.nuclearsq.hazmat.piece",
                 Math.round(weight(getType()) * SHIELD[tier - 1] * 100), Math.round(SHIELD[tier - 1] * 100)).withStyle(ChatFormatting.GRAY));
+        if (getType() == Type.HELMET) HelmetFilter.appendHoverText(stack, tip);
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
+        return HelmetFilter.stackedOn(stack, other, slot, player);
     }
 }

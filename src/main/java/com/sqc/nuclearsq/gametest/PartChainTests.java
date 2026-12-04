@@ -60,7 +60,7 @@ public final class PartChainTests {
         charge(be);
         be.tank("hydraulic_in").fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
         for (int k = 0; k < 9; k++) {
-            BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+            BlockPos head = be.rodBase(be.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));
             }
@@ -85,7 +85,7 @@ public final class PartChainTests {
     private static int rodFuel(GameTestHelper h, BigMachineBlockEntity be) {
         int sum = 0;
         for (int k = 0; k < 9; k++) {
-            BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+            BlockPos head = be.rodBase(be.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 if (h.getLevel().getBlockEntity(head.below(i)) instanceof com.sqc.nuclearsq.reactor.FuelRodBlockEntity f) sum += f.getRemaining();
             }
@@ -270,7 +270,7 @@ public final class PartChainTests {
         if (!(h.getLevel().getBlockEntity(ctrl) instanceof TurbineControllerBlockEntity be)) {
             throw new GameTestAssertException("Turbinen-Controller hat kein BlockEntity");
         }
-        be.steam().fill(new FluidStack(ModFluids.STEAM.source.get(), 200000), IFluidHandler.FluidAction.EXECUTE);
+        be.steam().fill(new FluidStack(ModFluids.STEAM.source.get(), 640000), IFluidHandler.FluidAction.EXECUTE);
         return be;
     }
 
@@ -278,8 +278,8 @@ public final class PartChainTests {
     public static void translatorStagesRaiseThroughputAndYield(GameTestHelper h) {
         List<BlockPos> placed = new ArrayList<>();
         TurbineControllerBlockEntity tb = buildTurbine(h, placed);
-        int[] mb = {400, 400, 600, 800, 1200};
-        int[] fe = {102400, 102400, 168960, 256000, 460800};
+        int[] mb = {1000, 1000, 1500, 2000, 3000};
+        int[] fe = {256000, 256000, 422400, 640000, 1152000};
         for (int s = 0; s <= 4; s++) {
             int stage = s;
             h.runAfterDelay(40 + 30 * s, () -> tb.setTranslator(stage));

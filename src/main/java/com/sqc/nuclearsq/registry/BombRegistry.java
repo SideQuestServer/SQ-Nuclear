@@ -6,6 +6,9 @@ import com.sqc.nuclearsq.explosion.bomb.LargeNuclearBombBlock;
 import com.sqc.nuclearsq.explosion.bomb.NuclearBombBlock;
 import com.sqc.nuclearsq.explosion.bomb.NuclearBombBlockEntity;
 import com.sqc.nuclearsq.explosion.bomb.TsarBombBlock;
+import com.sqc.nuclearsq.explosion.wreck.CoriumBlock;
+import com.sqc.nuclearsq.explosion.wreck.ReactorRubbleBlock;
+import com.sqc.nuclearsq.explosion.wreck.WreckBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -67,6 +70,28 @@ public final class BombRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NuclearBombBlockEntity>> BOMB_BE =
             BLOCK_ENTITIES.register("nuclear_bomb",
                     () -> BlockEntityType.Builder.of(NuclearBombBlockEntity::new, BOMB.get(), LARGE_BOMB.get(), TSAR_BOMB.get()).build(null));
+
+    public static final DeferredBlock<ReactorRubbleBlock> REACTOR_RUBBLE = BLOCKS.register("reactor_rubble_sqc",
+            () -> new ReactorRubbleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(2.0f, 6.0f)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> REACTOR_RUBBLE_ITEM = ITEMS.registerSimpleBlockItem("reactor_rubble_sqc", REACTOR_RUBBLE);
+
+    public static final DeferredBlock<CoriumBlock> CORIUM = BLOCKS.register("corium_sqc",
+            () -> new CoriumBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(50.0f, 1200.0f)
+                    .sound(SoundType.BASALT)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(st -> 4)));
+    public static final DeferredItem<BlockItem> CORIUM_ITEM = ITEMS.registerSimpleBlockItem("corium_sqc", CORIUM,
+            new Item.Properties().rarity(Rarity.RARE));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WreckBlockEntity>> WRECK_BE =
+            BLOCK_ENTITIES.register("reactor_wreck",
+                    () -> BlockEntityType.Builder.of(WreckBlockEntity::new, REACTOR_RUBBLE.get(), CORIUM.get()).build(null));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FallingBombEntity>> FALLING_BOMB =
             ENTITIES.register("falling_nuclear_bomb", () -> EntityType.Builder.<FallingBombEntity>of(FallingBombEntity::new, MobCategory.MISC)

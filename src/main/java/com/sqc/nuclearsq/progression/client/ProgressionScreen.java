@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 public class ProgressionScreen extends Screen {
-    private enum Anim { NONE, WELCOME, ROD, ENERGY, HEAT, BOOM, MACHINE, TREE, CATALOG, ROADMAP, PANEL, LOOP, PRIMARY, PRIMARY_EXT, PRIMARY_FULL, FLUIDS, PLANT, ASSEMBLY, ACHIEVE, WEAPONS, GUIDE, LINE, LINES, SCOPE }
+    private enum Anim { NONE, WELCOME, ROD, ENERGY, HEAT, BOOM, MACHINE, TREE, CATALOG, ROADMAP, PANEL, LOOP, PRIMARY, PRIMARY_EXT, PRIMARY_FULL, FLUIDS, PLANT, ASSEMBLY, ACHIEVE, WEAPONS, GUIDE, LINE, LINES, SCOPE, BUILD, EXAMPLES, CALC }
 
     private static boolean isLoop(Anim a) { return a == Anim.LOOP || a == Anim.PRIMARY || a == Anim.PRIMARY_EXT || a == Anim.PRIMARY_FULL; }
     private static boolean isNet(Anim a) { return a == Anim.PLANT || a == Anim.ASSEMBLY || a == Anim.WEAPONS || a == Anim.LINE; }
@@ -53,7 +53,7 @@ public class ProgressionScreen extends Screen {
 
     private record Page(String id, Anim anim) {}
 
-    private record Chapter(String id, Supplier<ItemStack> icon, List<Page> pages) {}
+    private record Chapter(String id, Supplier<ItemStack> icon, List<Page> pages, boolean flat) {}
 
     private static Page pg(String id, Anim a) { return new Page(id, a); }
 
@@ -67,12 +67,22 @@ public class ProgressionScreen extends Screen {
 
     static {
         ICONS.put("grp_start", () -> new ItemStack(Items.BOOK));
+        ICONS.put("progression", () -> new ItemStack(Items.EXPERIENCE_BOTTLE));
         ICONS.put("grp_reactor", () -> new ItemStack(ReactorRegistry.FUEL_ROD_BLOCK_ITEM.get()));
         ICONS.put("grp_chem", () -> modItem("chemical_lab_controller_sqc"));
-        ICONS.put("grp_energy", () -> new ItemStack(MultiblockRegistry.TURBINE_CONTROLLER_ITEM.get()));
+        ICONS.put("grp_energy", () -> modItem("solar_field_controller_sqc"));
         ICONS.put("grp_manufacturing", () -> modItem("small_parts_assembler_controller_sqc"));
         ICONS.put("grp_robotic", () -> modItem("robot_arm_sqc"));
-        ICONS.put("grp_computing", () -> new ItemStack(com.sqc.nuclearsq.data.DataRegistry.TERMINAL.get()));
+        ICONS.put("grp_computing", () -> modItem("server_rack_controller_sqc"));
+        ICONS.put("examples", () -> new ItemStack(Items.WRITABLE_BOOK));
+        ICONS.put("examples_overview", () -> new ItemStack(Items.BOOK));
+        ICONS.put("examples_manufacturing", () -> modItem("small_parts_assembler_controller_sqc"));
+        ICONS.put("examples_chemistry", () -> modItem("chemical_lab_controller_sqc"));
+        ICONS.put("examples_robotics", () -> modItem("robot_arm_sqc"));
+        ICONS.put("examples_computing", () -> new ItemStack(com.sqc.nuclearsq.data.DataRegistry.TERMINAL.get()));
+        ICONS.put("examples_energy", () -> new ItemStack(MultiblockRegistry.TURBINE_CONTROLLER_ITEM.get()));
+        ICONS.put("examples_complete_base", () -> modItem("substation_controller_sqc"));
+        ICONS.put("examples_reactor", () -> new ItemStack(ReactorRegistry.FUEL_ROD_BLOCK_ITEM.get()));
         ICONS.put("intro", () -> new ItemStack(Items.BOOK));
         ICONS.put("guide", () -> new ItemStack(Items.WRITABLE_BOOK));
         ICONS.put("assembly", () -> modItem("small_parts_assembler_controller_sqc"));
@@ -93,7 +103,11 @@ public class ProgressionScreen extends Screen {
         ICONS.put("metal", () -> modItem("ore_mill_controller_sqc"));
         ICONS.put("energy", () -> new ItemStack(MultiblockRegistry.TURBINE_CONTROLLER_ITEM.get()));
         ICONS.put("efficiency", () -> new ItemStack(com.sqc.nuclearsq.registry.BigMachineRegistry.CONTROLLER_ITEMS.get(com.sqc.nuclearsq.machine.big.BigMachine.REHEATER).get()));
-        ICONS.put("transport", () -> new ItemStack(com.sqc.nuclearsq.transport.TransportRegistry.PIPES.get(com.sqc.nuclearsq.transport.TransportTier.REINFORCED).get()));
+        ICONS.put("transport", () -> modItem("cable_reinforced_sqc"));
+        ICONS.put("pipes_tanks", () -> new ItemStack(com.sqc.nuclearsq.transport.TransportRegistry.PIPES.get(com.sqc.nuclearsq.transport.TransportTier.REINFORCED).get()));
+        ICONS.put("farming", () -> modItem("greenhouse_small_controller_sqc"));
+        ICONS.put("cranes", () -> modItem("crane_remote_sqc"));
+        ICONS.put("exoskeleton", () -> modItem("exo_chestplate_sqc"));
         ICONS.put("robots", () -> modItem("robot_arm_sqc"));
         ICONS.put("chips", () -> modItem("micro_assembler_controller_sqc"));
         ICONS.put("data", () -> new ItemStack(com.sqc.nuclearsq.data.DataRegistry.TERMINAL.get()));
@@ -104,6 +118,7 @@ public class ProgressionScreen extends Screen {
         ICONS.put("achievements", () -> new ItemStack(Items.NETHER_STAR));
         ICONS.put("weapons", () -> modItem("nuclear_bomb_sqc"));
         ICONS.put("the_mod", () -> modItem("uranium_ore_sqc"));
+        ICONS.put("calculator", () -> new ItemStack(Items.PAPER));
     }
 
     private static Supplier<ItemStack> icon(String id) {
@@ -131,7 +146,7 @@ public class ProgressionScreen extends Screen {
                         pages.add(pg(po.get("id").getAsString(), Anim.valueOf(po.get("anim").getAsString())));
                     }
                     String cid = co.get("id").getAsString();
-                    chs.add(new Chapter(cid, icon(cid), List.copyOf(pages)));
+                    chs.add(new Chapter(cid, icon(cid), List.copyOf(pages), co.has("flat") && co.get("flat").getAsBoolean()));
                 }
                 String sid = so.get("id").getAsString();
                 out.add(new Section(sid, icon(sid), List.copyOf(chs)));
@@ -153,6 +168,44 @@ public class ProgressionScreen extends Screen {
         return SECTIONS.size() - 1;
     }
 
+    private record Tab(String id, String icon, List<String> sections) {}
+
+    private static final List<Tab> TABS = List.of(
+            new Tab("guide", "grp_start", List.of("grp_start", "progression", "calculator", "achievements")),
+            new Tab("machines", "grp_manufacturing", List.of("examples", "grp_manufacturing", "grp_chem", "grp_robotic", "grp_computing", "grp_energy", "grp_reactor")),
+            new Tab("reference", "the_mod", List.of("the_mod", "protection", "weapons")));
+
+    private static final List<Tab> TABS_NEW = List.of(
+            new Tab("guide", "grp_start", List.of("grp_start", "progression", "calculator", "the_mod", "achievements")),
+            new Tab("machines", "grp_manufacturing", List.of("grp_energy", "grp_manufacturing", "grp_chem", "grp_computing", "grp_reactor", "grp_robotic", "weapons", "examples")));
+
+    private static boolean newLayout() { return com.sqc.nuclearsq.NuclearClientConfig.compendiumNewLayout(); }
+
+    private static List<Tab> tabList() { return newLayout() ? TABS_NEW : TABS; }
+
+    private static final int[] SCALES = {75, 100, 125, 150};
+
+    private static int sectionIndex(String id) {
+        for (int s = 0; s < SECTIONS.size(); s++) if (SECTIONS.get(s).id().equals(id)) return s;
+        return -1;
+    }
+
+    private static int tabOf(int s) {
+        String id = SECTIONS.get(s).id();
+        for (int t = 0; t < tabList().size(); t++) if (tabList().get(t).sections().contains(id)) return t;
+        return tabList().size() - 1;
+    }
+
+    private static List<Integer> tabSections(int t) {
+        List<Integer> out = new ArrayList<>();
+        for (String id : tabList().get(t).sections()) {
+            int s = sectionIndex(id);
+            if (s >= 0) out.add(s);
+        }
+        for (int s = 0; s < SECTIONS.size(); s++) if (tabOf(s) == t && !out.contains(s)) out.add(s);
+        return out;
+    }
+
     private static int firstChapter(int s) {
         int n = 0;
         for (int k = 0; k < s; k++) n += SECTIONS.get(k).chapters().size();
@@ -168,10 +221,9 @@ public class ProgressionScreen extends Screen {
     private static final net.minecraft.resources.ResourceLocation LOGO_SMALL = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
             com.sqc.nuclearsq.NuclearSQ.MODID, "textures/gui/compendium/logo_small.png");
     private static final int LOGO_W = 512, LOGO_H = 288, LOGO_SMALL_W = 256, LOGO_SMALL_H = 144;
-    private static final int SIDE_HEAD = 76;
     public static final int FULL_W = 760, FULL_H = 440;
 
-    private static final int GBAR = 76, SIDEBAR = 136, ANIM_H = 100, CELL = 24, COL_W = 52, ROW_H = 30, LABEL_W = 100, LINE_H = 11;
+    private static final int GBAR = 76, SIDEBAR = 116, ANIM_H = 100, CELL = 24, COL_W = 52, ROW_H = 30, LABEL_W = 100, LINE_H = 11;
 
     private static final java.util.Map<String, List<String>> RECIPE_ITEMS = com.sqc.nuclearsq.progression.CompendiumItems.RECIPE_ITEMS;
 
@@ -199,7 +251,9 @@ public class ProgressionScreen extends Screen {
     private List<Ico> icons = new ArrayList<>();
     private final java.util.Set<String> openDrops = new java.util.HashSet<>();
     private ItemStack hover = ItemStack.EMPTY;
+    private RecipeSources.Source hoverSrc;
     private List<FormattedCharSequence> loopTip = null;
+    private ItemStack loopStack = ItemStack.EMPTY;
     private long plantStart = 0;
     private float plantZoom = 0, plantPanX, plantPanY, plantFit = 1;
     private boolean plantDrag, plantMoved;
@@ -210,6 +264,9 @@ public class ProgressionScreen extends Screen {
     private int px, py, pw, ph;
     private net.minecraft.client.gui.components.EditBox search;
     private String query = "";
+    private net.minecraft.client.gui.components.EditBox itemSearch;
+    private String itemQuery = "";
+    private int[] itemClear;
     private CompendiumSearch searchIdx;
     private final java.util.Map<String, ItemStack> searchStacks = new java.util.HashMap<>();
     private String hitsQuery;
@@ -255,6 +312,11 @@ public class ProgressionScreen extends Screen {
     public ProgressionScreen(String startQuery) {
         this();
         this.startQuery = startQuery;
+    }
+
+    public ProgressionScreen(int[] page) {
+        this();
+        this.lastPage = page;
     }
 
     public ProgressionScreen() {
@@ -303,6 +365,15 @@ public class ProgressionScreen extends Screen {
             if (current().anim() == Anim.CATALOG || current().anim() == Anim.ACHIEVE) scroll = 0;
         });
         addRenderableWidget(search);
+        String oldItem = itemSearch != null ? itemSearch.getValue() : "";
+        itemSearch = new net.minecraft.client.gui.components.EditBox(font, 0, 0, 120, 13, Component.translatable("compendium.catalog.search"));
+        itemSearch.setMaxLength(40);
+        itemSearch.setHint(Component.translatable("compendium.catalog.search").withStyle(ChatFormatting.DARK_GRAY));
+        itemSearch.setValue(oldItem);
+        itemQuery = oldItem.trim();
+        itemSearch.setResponder(v -> itemQuery = v.trim());
+        itemSearch.visible = false;
+        addRenderableWidget(itemSearch);
         if (startQuery != null) {
             search.setValue(startQuery);
             startQuery = null;
@@ -370,6 +441,13 @@ public class ProgressionScreen extends Screen {
         List<String> terms = terms();
         if (hasAll(fold(st.getHoverName().getString()), terms)) return true;
         return hasAll(fold(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath()), terms);
+    }
+
+    private boolean itemMatch(ItemStack st) {
+        if (itemQuery.isEmpty()) return true;
+        List<String> t = java.util.Arrays.stream(fold(itemQuery.toLowerCase(java.util.Locale.ROOT)).split("\\s+")).filter(v -> !v.isEmpty()).toList();
+        if (hasAll(fold(st.getHoverName().getString()), t)) return true;
+        return hasAll(fold(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath()), t);
     }
 
     private boolean matches(com.sqc.nuclearsq.progression.PlantOverview.Node nd) {
@@ -448,6 +526,7 @@ public class ProgressionScreen extends Screen {
         recipeOf = ItemStack.EMPTY;
         pick = null;
         tab = 0;
+        show3d = false;
         chapter = c;
         page = p;
         scroll = 0;
@@ -470,8 +549,10 @@ public class ProgressionScreen extends Screen {
         go(c, p);
     }
 
-    private int contentX() { return px + GBAR + SIDEBAR + 14; }
-    private int contentW() { return pw - GBAR - SIDEBAR - 28; }
+    private int sb() { return current().anim() == Anim.CALC && recipeOf.isEmpty() && query.isEmpty() ? 0 : SIDEBAR; }
+
+    private int contentX() { return px + GBAR + sb() + 14; }
+    private int contentW() { return pw - GBAR - sb() - 28; }
 
     private MutableComponent rich(String s) { return rich(s, false); }
 
@@ -516,7 +597,7 @@ public class ProgressionScreen extends Screen {
         return -1;
     }
 
-    private static int lineH(Ln l) { return l.kind() == 2 ? l.indent() : l.kind() == 1 ? LINE_H + 1 : l.kind() == 4 ? LINE_H + 4 : l.kind() == 5 ? 20 : LINE_H; }
+    private static int lineH(Ln l) { return l.kind() == 2 ? l.indent() : l.kind() == 1 ? LINE_H + 1 : l.kind() == 4 ? LINE_H + 4 : l.kind() == 5 ? 20 : l.kind() == 7 ? l.indent() : LINE_H; }
 
     private int lineY() {
         int t = 0;
@@ -577,6 +658,10 @@ public class ProgressionScreen extends Screen {
     private void addBlocks(String[] paras, String id, int w) {
         int drops = 0, skip = 0, infoAt = -1, infoY = 0, rgb = 0;
         for (String para : paras) {
+            if (VIEW3D.equals(para)) {
+                if (skip == 0) lines.add(new Ln(null, Math.max(140, Math.min(240, w * 3 / 5)), null, 7));
+                continue;
+            }
             Matcher m = TextMarks.BLOCK.matcher(para.trim());
             if (!m.matches()) {
                 if (skip == 0) addPara(para, w);
@@ -598,6 +683,7 @@ public class ProgressionScreen extends Screen {
                     lines.add(new Ln(s, d, open ? "-" : "+", 4));
                     cards.add(new int[] {y0, LINE_H + 4, open ? 3 : 0});
                     lines.add(new Ln(null, 3, null, 2));
+                    if (briefMode) inList = !arg.equals(tr("compendium.layout.details"));
                     if (!open) skip = 1;
                 }
                 case "info" -> {
@@ -629,6 +715,66 @@ public class ProgressionScreen extends Screen {
         }
     }
 
+    private boolean briefMode;
+
+    private static final String VIEW3D = "\u0000view3d";
+
+    private int[] inline3d;
+
+    private boolean briefPage() { return newLayout() && has("compendium." + current().id() + ".short"); }
+
+    private boolean inInline3d(double mx, double my) {
+        return inline3d != null && mx >= inline3d[0] && mx < inline3d[2] && my >= inline3d[1] && my < inline3d[3];
+    }
+
+    private String[] briefParas(String key, String[] paras) {
+        List<String> out = new ArrayList<>();
+        out.add("{info=gold}");
+        out.add("**" + tr("compendium.layout.short") + "**");
+        out.addAll(List.of(tr(key + ".short").split("\n")));
+        out.add("{/info}");
+        var secs = sections(paras);
+        if (secs.isEmpty()) {
+            out.add("{drop=" + tr("compendium.layout.details") + "}");
+            out.addAll(List.of(paras));
+            out.add("{/drop}");
+        }
+        for (var sec : secs) {
+            out.add("{drop=" + (sec.get(0).isEmpty() ? tr("compendium.layout.details") : sec.get(0)) + "}");
+            out.addAll(sec.subList(1, sec.size()));
+            out.add("{/drop}");
+        }
+        List<String> ports = portLines(tr(key + ".title"));
+        if (machine3dId() != null) {
+            out.add("{drop=" + tr("compendium.tab.3d") + "}");
+            out.add(VIEW3D);
+            out.add("{/drop}");
+        } else if (!ports.isEmpty()) {
+            out.add("{drop=" + tr("compendium.layout.ports") + "}");
+            out.add(tr("compendium.layout.ports_hint"));
+            out.addAll(ports);
+            out.add("{/drop}");
+        }
+        return out.toArray(new String[0]);
+    }
+
+    private static List<String> portLines(String title) {
+        List<String> out = new ArrayList<>();
+        String want = title.trim().toLowerCase(java.util.Locale.ROOT);
+        boolean in = false;
+        for (String para : tr("compendium.cool_ports.text").split("\n")) {
+            Matcher m = TextMarks.BLOCK.matcher(para.trim());
+            if (m.matches()) {
+                if (in) return out;
+                if (m.group(1).equals("drop") && m.group(2) != null)
+                    in = m.group(2).replaceAll("\\s*[(\uFF08][^)\uFF09]*[)\uFF09]\\s*$", "").trim().toLowerCase(java.util.Locale.ROOT).equals(want);
+                continue;
+            }
+            if (in) out.add(para);
+        }
+        return out;
+    }
+
     private void toggleDrop(int d) {
         String k = current().id() + "#" + d;
         if (!openDrops.remove(k)) openDrops.add(k);
@@ -651,11 +797,20 @@ public class ProgressionScreen extends Screen {
         Page p = current();
         String key = "compendium." + p.id();
         int tw = contentW() - 12 - (machineOf(p) != null && sideBrief() ? SB_W + 10 : 0);
+        boolean brief = newLayout() && has(key + ".short");
         tabs = List.of();
-        if (p.anim() != Anim.TREE && p.anim() != Anim.CATALOG && p.anim() != Anim.ACHIEVE && p.anim() != Anim.GUIDE && !isLoop(p.anim()) && p.anim() != Anim.FLUIDS && !isNet(p.anim()) && p.anim() != Anim.SCOPE && p.anim() != Anim.WELCOME && has(key + ".text")) {
+        if (p.anim() != Anim.TREE && p.anim() != Anim.CATALOG && p.anim() != Anim.ACHIEVE && p.anim() != Anim.GUIDE && !isLoop(p.anim()) && p.anim() != Anim.FLUIDS && !isNet(p.anim()) && p.anim() != Anim.SCOPE && p.anim() != Anim.BUILD && p.anim() != Anim.EXAMPLES && p.anim() != Anim.CALC && p.anim() != Anim.WELCOME && has(key + ".text")) {
             String[] paras = tr(key + ".text").split("\n");
             var secs = sections(paras);
-            if (secs.size() > 1 && secs.size() <= 4) {
+            if (brief) {
+                briefMode = true;
+                addBlocks(briefParas(key, paras), p.id(), tw);
+                briefMode = false;
+                if (machineOf(p) != null) {
+                    lines.add(new Ln(null, 4, null, 2));
+                    lines.add(new Ln(Component.literal(tr("compendium.layout.calc")).withStyle(Style.EMPTY.withColor(CYAN).withUnderlined(true)).getVisualOrderText(), 0, null, 6));
+                }
+            } else if (secs.size() > 1 && secs.size() <= 4) {
                 List<String> all = new ArrayList<>();
                 for (var sec : secs) {
                     if (!sec.get(0).isEmpty()) all.add("## " + sec.get(0));
@@ -674,7 +829,7 @@ public class ProgressionScreen extends Screen {
             } else addBlocks(paras, p.id(), tw);
         }
         textTotal = lineY();
-        if (showTips() && has(key + ".tip")) {
+        if ((showTips() || brief) && has(key + ".tip")) {
             for (String para : tr(key + ".tip").split("\n")) tipLines.addAll(font.split(rich(para), tw - 10));
         }
     }
@@ -685,7 +840,17 @@ public class ProgressionScreen extends Screen {
             search.setFocused(false);
             setFocused(null);
         }
+        if (itemSearch != null && !itemSearch.isMouseOver(mx, my) && itemSearch.isFocused()) {
+            itemSearch.setFocused(false);
+            setFocused(null);
+        }
+        if (button == 0 && itemClear != null && itemSearch != null && itemSearch.visible && mx >= itemClear[0] && mx < itemClear[2] && my >= itemClear[1] && my < itemClear[3]) {
+            itemSearch.setValue("");
+            return true;
+        }
         if (button == 3) { back(); return true; }
+        if (current().anim() == Anim.CALC && recipeOf.isEmpty() && calcPanel().mouseClicked(mx, my, button)) return true;
+        if ((current().anim() == Anim.BUILD || show3d || inInline3d(mx, my)) && build != null && build.mouseClicked(mx, my, button)) return true;
         if (button == 1 && plantHover >= 0 && current().anim() == Anim.SCOPE && scope != null && scope.nodes.get(plantHover).page() != null) {
             int[] target = findPage(scope.nodes.get(plantHover).page());
             if (target != null) go(target[0], target[1]);
@@ -710,7 +875,12 @@ public class ProgressionScreen extends Screen {
                         case 12 -> { String k = recipeRows.get(h.a()).path(); if (!recipeOpen.remove(k)) recipeOpen.add(k); }
                         case 13 -> { var it = recipeRows.get(h.a()).part().stack().getItem(); recipeChoice.merge(it, 1, Integer::sum); buildRecipe(); }
                         case 14 -> { recipeOf = ItemStack.EMPTY; plantZoom = 0; }
-                        case 15 -> { tab = h.a(); scroll = 0; layoutText(); }
+                        case 15 -> { tab = h.a(); show3d = false; scroll = 0; layoutText(); }
+                        case 22 -> { show3d = true; scroll = 0; }
+                        case 23 -> changeScale(-1);
+                        case 24 -> changeScale(1);
+                        case 25 -> addToCalc();
+                        case 30 -> toggleGuideStep(h.a());
                         case 17 -> scopeLinks = !scopeLinks;
                         case 18 -> scopeNames = !scopeNames;
                         case 16 -> { if (!com.sqc.nuclearsq.client.RecipeLink.showRecipe(briefStack)) openRecipe(briefStack); }
@@ -742,6 +912,134 @@ public class ProgressionScreen extends Screen {
         return super.mouseClicked(mx, my, button);
     }
 
+    private BuildScene build;
+    private String buildFor = "";
+
+    private static final String FEATURED_EXAMPLE = "example_industrial_base";
+    private static final java.util.Map<String, Integer> LINK_KIND_COLORS = java.util.Map.of("pipe", 0xFF4FA3D9, "item", 0xFFE0C060, "power", 0xFFE05050, "data", 0xFF5ADCE8);
+
+    private void drawExamples(GuiGraphics g, int mx, int my, int x, int y, int w, int h) {
+        Section sec = null;
+        for (Section s : SECTIONS) if (s.id().equals("examples")) sec = s;
+        if (sec == null) return;
+        final int cw = w - 8, cardH = 52;
+        int cols = cw >= 330 ? 2 : 1, tw = (cw - (cols - 1) * 6) / cols;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, guideTotal - h)));
+        g.enableScissor(x, y, x + w, y + h);
+        int cy = y - scroll;
+        String tip = null;
+        Page featured = null;
+        for (Chapter ch : sec.chapters())
+            for (Page pg : ch.pages()) if (pg.anim() == Anim.BUILD && pg.id().equals(FEATURED_EXAMPLE)) featured = pg;
+        if (featured != null) {
+            g.drawString(font, tr("compendium.build.featured").toUpperCase(java.util.Locale.ROOT), x + 2, cy + 4, ACCENT, false);
+            cy += 20;
+            tip = drawExampleCard(g, mx, my, y, h, featured, x, cy, cw, cardH, true);
+            cy += cardH + 14;
+        }
+        for (Chapter ch : sec.chapters()) {
+            List<Page> pages = ch.pages().stream().filter(pg -> pg.anim() == Anim.BUILD && !pg.id().equals(FEATURED_EXAMPLE)).toList();
+            if (pages.isEmpty()) continue;
+            MachineThumbs.drawStack(g, ch.icon().get(), x + 2, cy);
+            g.drawString(font, tr("compendium." + ch.id() + ".chapter").toUpperCase(java.util.Locale.ROOT), x + 24, cy + 4, ACCENT, false);
+            cy += 20;
+            int col = 0;
+            for (Page pg : pages) {
+                String cardTip = drawExampleCard(g, mx, my, y, h, pg, x + col * (tw + 6), cy, tw, cardH, false);
+                if (cardTip != null) tip = cardTip;
+                if (++col == cols) {
+                    cy += cardH + 4;
+                    col = 0;
+                }
+            }
+            if (col > 0) cy += cardH + 4;
+            cy += 8;
+        }
+        g.disableScissor();
+        guideTotal = cy + scroll - y;
+        scrollBar(g, x, y, w, h, guideTotal);
+        if (tip != null) g.renderTooltip(font, font.split(Component.literal(tip), 220), mx, my);
+    }
+
+    private String drawExampleCard(GuiGraphics g, int mx, int my, int viewTop, int viewHeight, Page pg, int left, int top, int width, int height, boolean featured) {
+        List<String[]> nodes = com.sqc.nuclearsq.progression.BuildData.nodes(pg.id());
+        List<String> kinds = com.sqc.nuclearsq.progression.BuildData.linkKinds(pg.id());
+        boolean over = mx >= left && mx < left + width && my >= Math.max(top, viewTop) && my < Math.min(top + height, viewTop + viewHeight);
+        rrect(g, left, top, left + width, top + height, over || featured ? ACCENT : EDGE);
+        rrect(g, left + 1, top + 1, left + width - 1, top + height - 1, over ? HOVER_BG : CARD);
+
+        StringBuilder chain = new StringBuilder();
+        for (String[] node : nodes) chain.append(chain.length() > 0 ? " \u2192 " : "").append(tr("compendium." + node[0] + ".title"));
+
+        Component title = Component.literal(tr("compendium." + pg.id() + ".title")).withStyle(ChatFormatting.BOLD);
+        String titleText = title.getString();
+        int titleLimit = width - 12;
+        while (titleText.length() > 1 && font.width(Component.literal(titleText).withStyle(ChatFormatting.BOLD)) > titleLimit) titleText = titleText.substring(0, titleText.length() - 1);
+        if (titleText.length() < title.getString().length()) titleText = titleText.stripTrailing() + "\u2026";
+        g.drawString(font, Component.literal(titleText).withStyle(ChatFormatting.BOLD), left + 6, top + 5, 0xFFFFFFFF, false);
+
+        String chainLine = chain.toString();
+        int chainWidth = width - 12;
+        if (font.width(chainLine) > chainWidth) chainLine = font.plainSubstrByWidth(chainLine, chainWidth - font.width("\u2026")) + "\u2026";
+        g.drawString(font, chainLine, left + 6, top + 18, MUTED, false);
+
+        String meta = tr("compendium.build.meta").formatted(nodes.size(), kinds.size());
+        int metaX = left + width - 6 - font.width(meta);
+        g.drawString(font, meta, metaX, top + 36, MUTED, false);
+        int dotsX = metaX - 6;
+        for (String kind : LINK_KIND_COLORS.keySet().stream().sorted().toList()) {
+            if (!kinds.contains(kind)) continue;
+            dotsX -= 7;
+            g.fill(dotsX, top + 37, dotsX + 5, top + 42, LINK_KIND_COLORS.get(kind));
+        }
+
+        final int iconStride = 24;
+        int fit = Math.max(1, (dotsX - 6 - left - 6) / iconStride), shown = nodes.size() > fit ? fit - 1 : nodes.size();
+        for (int k = 0; k < shown; k++) {
+            MachineThumbs.drawStack(g, modItem(nodes.get(k)[1]), left + 6 + k * iconStride, top + 31);
+            if (k + 1 < nodes.size()) g.drawString(font, "\u203A", left + 6 + k * iconStride + 17, top + 35, MUTED, false);
+        }
+        if (shown < nodes.size()) g.drawString(font, "+" + (nodes.size() - shown), left + 8 + shown * iconStride, top + 35, MUTED, false);
+
+        int[] target = findPage(pg.id());
+        if (target != null && over) hits.add(new Hit(left, Math.max(top, viewTop), left + width, Math.min(top + height, viewTop + viewHeight), 0, target[0], target[1]));
+        if (!over) return null;
+        return chain.toString();
+    }
+
+    private String machine3dId() {
+        Page p = current();
+        var node = machineOf(p);
+        for (var o : com.sqc.nuclearsq.progression.AchievementTree.NODES) if (node != null && o.key().equals(pick) && o.page().equals(p.id())) node = o;
+        final String suffix = "_controller_sqc";
+        if (node == null || !node.item().endsWith(suffix)) return null;
+        String machineId = node.item().substring(0, node.item().length() - suffix.length());
+        return com.sqc.nuclearsq.progression.BuildData.hasMultiblockModel(machineId) ? machineId : null;
+    }
+
+    private void draw3d(GuiGraphics g, int mx, int my, int x, int y, int w, int h, String machineId) {
+        String sceneKey = "3d:" + current().id() + ":" + machineId;
+        if (!sceneKey.equals(buildFor)) {
+            buildFor = sceneKey;
+            build = BuildScene.createForMachine(machineId, current().id());
+        }
+        if (build == null) g.drawString(font, tr("compendium.build.3d_unavailable").formatted(machineId), x, y, 0xFFFF5555, false);
+        else build.render(g, font, x, y, w - 6, h - 4, mx, my, 0);
+    }
+
+    private void drawBuild(GuiGraphics g, int mx, int my, int x, int y, int w, int h, Page p) {
+        if (!p.id().equals(buildFor)) {
+            buildFor = p.id();
+            build = BuildScene.create(p.id());
+        }
+        if (build == null) g.drawString(font, tr("compendium.build.missing").formatted(p.id()), x, y, 0xFFFF5555, false);
+        else {
+            scroll = Math.max(0, Math.min(scroll, Math.max(0, build.totalHeight() - h)));
+            build.render(g, font, x, y, w, h, mx, my, scroll);
+            scrollBar(g, x, y, w, h, build.totalHeight());
+        }
+    }
+
     private boolean inPlant(double mx, double my) {
         return mx >= plantAX && mx < plantAX + plantAW && my >= plantAY && my < plantAY + plantAH;
     }
@@ -751,6 +1049,10 @@ public class ProgressionScreen extends Screen {
         int bs = bar.drag(my);
         if (bs >= 0) {
             scroll = bs;
+            return true;
+        }
+        if (build != null && build.dragging()) {
+            build.mouseDragged(dx, dy);
             return true;
         }
         if (plantDrag) {
@@ -766,6 +1068,12 @@ public class ProgressionScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         bar.release();
+        if (build != null && build.dragging()) {
+            String target = build.mouseReleased();
+            int[] page = target == null ? null : findPage(target);
+            if (page != null) go(page[0], page[1]);
+            return true;
+        }
         if (plantDrag && button == 0) {
             plantDrag = false;
             if (!plantMoved && plantHover >= 0 && isNet(current().anim())) {
@@ -780,6 +1088,8 @@ public class ProgressionScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (current().anim() == Anim.CALC && recipeOf.isEmpty() && calcPanel().mouseScrolled(mx, my, sy)) return true;
+        if ((current().anim() == Anim.BUILD || show3d || inInline3d(mx, my)) && build != null && build.mouseScrolled(mx, my, sy)) return true;
         if (zoomNow() && inPlant(mx, my) && plantZoom > 0) {
             float z = Math.max(Math.min(PLANT_ZOOM_MIN, plantFit), Math.min(PLANT_ZOOM_MAX, plantZoom * (sy > 0 ? 1.15f : 1 / 1.15f)));
             float wx = (float) (mx - plantAX - plantPanX) / plantZoom, wy = (float) (my - plantAY - plantPanY) / plantZoom;
@@ -789,15 +1099,19 @@ public class ProgressionScreen extends Screen {
             scopeFollow = false;
             return true;
         }
-        if (mx >= px + GBAR && mx < px + GBAR + SIDEBAR) sideScroll = Math.max(0, sideScroll - (int) (sy * 16));
+        if (mx >= px + GBAR && mx < px + GBAR + sb()) sideScroll = Math.max(0, sideScroll - (int) (sy * 16));
         else scroll = Math.max(0, scroll - (int) (sy * 14));
         return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (current().anim() == Anim.CALC && recipeOf.isEmpty() && calcPanel().keyPressed(key)) return true;
+        if (key == 256 && itemSearch != null && itemSearch.visible && !itemSearch.getValue().isEmpty()) { itemSearch.setValue(""); return true; }
         if (key == 256 && search != null && !search.getValue().isEmpty()) { search.setValue(""); return true; }
         if (key == 256 && !recipeOf.isEmpty()) { recipeOf = ItemStack.EMPTY; plantZoom = 0; return true; }
+        if (key == 70 && (mods & 2) != 0 && itemSearch != null && itemSearch.visible) { setFocused(itemSearch); itemSearch.setFocused(true); return true; }
+        if (itemSearch != null && itemSearch.visible && itemSearch.isFocused() && key != 256) return super.keyPressed(key, scan, mods);
         if (key == 70 && (mods & 2) != 0 && search != null) { setFocused(search); search.setFocused(true); return true; }
         if (search != null && search.isFocused() && key != 256) return super.keyPressed(key, scan, mods);
         if (key == 263) { turn(-1); return true; }
@@ -812,6 +1126,44 @@ public class ProgressionScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char c, int mods) {
+        if (current().anim() == Anim.CALC && recipeOf.isEmpty() && calcPanel().charTyped(c)) return true;
+        return super.charTyped(c, mods);
+    }
+
+    private CalcPanel calc;
+
+    private void addToCalc() {
+        var nd = machineOf(current());
+        int[] target = findPage("calculator");
+        if (nd == null || target == null) return;
+        ItemStack st = tipStack(nd.item());
+        if (st.isEmpty()) return;
+        CalcPanel panel = calcPanel();
+        CalcStore.add(st.getItem(), 1);
+        panel.refresh();
+        go(target[0], target[1]);
+    }
+
+    private CalcPanel calcPanel() {
+        if (calc == null) {
+            if (catalogGroups == null) buildCatalog();
+            List<java.util.Map.Entry<RecipeSources.Where, List<ItemStack>>> groups = new ArrayList<>();
+            for (Group grp : catalogGroups) groups.add(java.util.Map.entry(grp.where(), grp.items()));
+            var level = Minecraft.getInstance().level;
+            if (level != null) {
+                List<ItemStack> vanilla = new ArrayList<>();
+                for (Item it : RecipeSources.craftableVanilla(level.getRecipeManager(), level.registryAccess())) vanilla.add(new ItemStack(it));
+                if (!vanilla.isEmpty()) groups.add(new java.util.AbstractMap.SimpleEntry<>(null, vanilla));
+            }
+            calc = new CalcPanel(groups);
+        }
+        return calc;
+    }
+
+    private static final net.minecraft.resources.ResourceLocation CALC_ICON = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "textures/gui/compendium/calculator.png");
+
+    @Override
     public boolean isPauseScreen() { return false; }
 
     private static void rrect(GuiGraphics g, int x0, int y0, int x1, int y1, int c) {
@@ -823,7 +1175,9 @@ public class ProgressionScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         super.renderBackground(g, mx, my, pt);
         hover = ItemStack.EMPTY;
+        hoverSrc = null;
         loopTip = null;
+        loopStack = ItemStack.EMPTY;
         linkHover = -1;
         mouseX = mx;
         mouseY = my;
@@ -834,10 +1188,10 @@ public class ProgressionScreen extends Screen {
 
         rrect(g, px - 2, py - 2, px + pw + 2, py + ph + 2, EDGE);
         rrect(g, px, py, px + pw, py + ph, BG);
-        g.fill(px + 1, py, px + GBAR + SIDEBAR, py + ph, SIDE_BG);
+        g.fill(px + 1, py, px + GBAR + sb(), py + ph, SIDE_BG);
         g.fill(px + 1, py, px + GBAR, py + ph, PANEL_BG);
         g.fill(px + GBAR - 1, py, px + GBAR, py + ph, EDGE);
-        g.fill(px + GBAR + SIDEBAR, py, px + GBAR + SIDEBAR + 1, py + ph, EDGE);
+        g.fill(px + GBAR + sb(), py, px + GBAR + sb() + 1, py + ph, EDGE);
         drawSidebar(g, mx, my);
 
         Page p = current();
@@ -845,12 +1199,14 @@ public class ProgressionScreen extends Screen {
         drawPath(g, mx, my, x, w - searchW() - 8);
         g.fill(x, py + 22, x + w, py + 23, EDGE);
         int y = py + 29;
-        FormattedCharSequence title = rich(tr("compendium." + p.id() + ".title")).withStyle(ChatFormatting.BOLD).getVisualOrderText();
-        g.drawString(font, title, x, y, 0xFFFFFFFF, false);
-        if (my >= y && my < y + 10) hoverTip(title, mx - x);
-        y += 12;
-        g.fill(x, y, x + 28, y + 2, ACCENT);
-        y += 8;
+        if (p.anim() != Anim.CALC || !recipeOf.isEmpty()) {
+            FormattedCharSequence title = rich(tr("compendium." + p.id() + ".title")).withStyle(ChatFormatting.BOLD).getVisualOrderText();
+            g.drawString(font, title, x, y, 0xFFFFFFFF, false);
+            if (my >= y && my < y + 10) hoverTip(title, mx - x);
+            y += 12;
+            g.fill(x, y, x + 28, y + 2, ACCENT);
+            y += 8;
+        }
 
         int bottom = py + ph - 32;
         if (recipeOf.isEmpty() && CHAPTERS.get(chapter).id().equals("achievements")) y += drawPageTabs(g, mx, my, x, y, w);
@@ -874,6 +1230,13 @@ public class ProgressionScreen extends Screen {
             drawLineTiles(g, mx, my, x, y, w, bottom - y);
         } else if (p.anim() == Anim.SCOPE) {
             drawScope(g, mx, my, x, y, w, bottom - y, p);
+        } else if (p.anim() == Anim.BUILD) {
+            drawBuild(g, mx, my, x, y, w, bottom - y, p);
+        } else if (p.anim() == Anim.EXAMPLES) {
+            drawExamples(g, mx, my, x, y, w, bottom - y);
+        } else if (p.anim() == Anim.CALC) {
+            calcPanel().render(g, font, x, y, w, bottom - y, mx, my);
+            loopTip = calcPanel().tooltip(font);
         } else {
             headOff = 0;
             int tx = x, tw = w;
@@ -892,9 +1255,10 @@ public class ProgressionScreen extends Screen {
                 headOff = drawWelcome(g, mx, my, x, y - scroll, w - 8, y, bottom);
                 g.disableScissor();
             } else {
-                y += drawHeadRow(g, p, tx, y, tw, mx, my, t);
+                if (!(show3d && machine3dId() != null)) y += drawHeadRow(g, p, tx, y, tw, mx, my, t);
             }
-            drawText(g, tx, y, tw, bottom - y);
+            if (show3d && machine3dId() != null) draw3d(g, mx, my, tx, y, tw, bottom - y, machine3dId());
+            else drawText(g, tx, y, tw, bottom - y);
         }
         drawFooter(g, mx, my, x, w);
     }
@@ -923,15 +1287,13 @@ public class ProgressionScreen extends Screen {
     }
 
     private void drawSidebar(GuiGraphics g, int mx, int my) {
+        drawHead(g, mx, my);
         drawGroups(g, mx, my);
-        int lw = SIDEBAR - 16, lh = lw * LOGO_H / LOGO_W, lx = px + GBAR + 8, ly = py + (SIDE_HEAD - lh) / 2;
-        rrect(g, lx - 1, ly - 1, lx + lw + 1, ly + lh + 1, EDGE);
-        drawLogo(g, lx, ly, lw);
-        g.fill(px + GBAR + 8, py + SIDE_HEAD, px + GBAR + SIDEBAR - 8, py + SIDE_HEAD + 1, EDGE);
         if (!query.isEmpty()) {
             drawSearchResults(g, mx, my);
             return;
         }
+        if (sb() == 0) return;
 
         int activeSec = sectionOf(chapter);
         List<SideRow> side = new ArrayList<>();
@@ -941,15 +1303,15 @@ public class ProgressionScreen extends Screen {
         for (int k = 0; k < chs.size(); k++) {
             int c = firstChapter(activeSec) + k;
             if (chs.size() > 1) {
-                int h = 5 + 9 * wrap(tr("compendium." + CHAPTERS.get(c).id() + ".chapter"), SIDEBAR - 36).size();
+                int h = 5 + 9 * wrap(tr("compendium." + CHAPTERS.get(c).id() + ".chapter"), sb() - 28).size();
                 side.add(new SideRow(1, activeSec, c, 0, vy, h));
                 vy += h + 1;
             }
-            if (c != chapter) continue;
+            if (c != chapter || (chs.get(k).flat() && chs.size() > 1)) continue;
             for (int q = 0; q < chs.get(k).pages().size(); q++) {
                 String pid = chs.get(k).pages().get(q).id();
                 int no = guideNo(pid);
-                int h = 4 + 9 * wrap((no > 0 ? no + " " : "") + tr("compendium." + pid + ".title"), SIDEBAR - 40 - ind - (no > 0 ? 6 : 0)).size();
+                int h = 4 + 9 * wrap((no > 0 ? no + " " : "") + tr("compendium." + pid + ".title"), sb() - 32 - ind - (no > 0 ? 6 : 0)).size();
                 if (q == page) { curY = vy; curH = h + 1; }
                 side.add(new SideRow(2, activeSec, c, q, vy, h));
                 vy += h + 1;
@@ -964,8 +1326,8 @@ public class ProgressionScreen extends Screen {
             sideFollow = false;
         }
         sideScroll = Math.max(0, Math.min(sideScroll, Math.max(0, vy - visible)));
-        g.enableScissor(px + GBAR + 1, top, px + GBAR + SIDEBAR, bottom);
-        int left = px + GBAR + 5, right = px + GBAR + SIDEBAR - 5, gNext = guideNext();
+        g.enableScissor(px + GBAR + 1, top, px + GBAR + sb(), bottom);
+        int left = px + GBAR + 5, right = px + GBAR + sb() - 5, gNext = guideNext();
         for (SideRow r : side) {
             int y = top + r.y() - sideScroll;
             if (y + r.h() < top || y > bottom) continue;
@@ -973,23 +1335,23 @@ public class ProgressionScreen extends Screen {
             switch (r.kind()) {
                 case 1 -> {
                     boolean cur = r.chapter() == chapter;
-                    if (hov && !cur) rrect(g, left + 6, y, right, y + r.h(), HOVER_BG);
-                    g.fill(left + 10, y + 4, left + 15, y + 9, cur ? ACCENT : EDGE);
-                    List<String> lines = wrap(tr("compendium." + CHAPTERS.get(r.chapter()).id() + ".chapter"), SIDEBAR - 36);
-                    for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), left + 20, y + 3 + 9 * i, cur ? 0xFFFFFFFF : hov ? TEXT : MUTED, false);
+                    if (hov && !cur) rrect(g, left, y, right, y + r.h(), HOVER_BG);
+                    g.fill(left + 2, y + 4, left + 7, y + 9, cur ? ACCENT : EDGE);
+                    List<String> lines = wrap(tr("compendium." + CHAPTERS.get(r.chapter()).id() + ".chapter"), sb() - 28);
+                    for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), left + 12, y + 3 + 9 * i, cur ? 0xFFFFFFFF : hov ? TEXT : MUTED, false);
                     hits.add(new Hit(left, Math.max(y, top), right, Math.min(y + r.h(), bottom), 0, r.chapter(), 0));
                 }
                 default -> {
                     boolean cur = r.page() == page;
-                    if (hov && !cur) rrect(g, left + 6 + ind, y, right, y + r.h(), HOVER_BG);
+                    if (hov && !cur) rrect(g, left + ind, y, right, y + r.h(), HOVER_BG);
                     String pid = CHAPTERS.get(r.chapter()).pages().get(r.page()).id();
                     int no = guideNo(pid), sh = no > 0 ? 6 : 0;
                     if (no > 0) {
                         Guide.Chapter gc = Guide.CHAPTERS.get(no - 1);
-                        stateBox(g, left + 12 + ind, y + 2, Guide.count(gc, ProgressionScreen::gotItem, ProgressionScreen::gotMilestone) == gc.steps().size() ? 1 : no - 1 == gNext ? 2 : 0);
-                    } else g.fill(left + 12 + ind, y + 5, left + 15 + ind, y + 8, cur ? ACCENT : EDGE);
-                    List<String> lines = wrap((no > 0 ? no + " " : "") + tr("compendium." + pid + ".title"), SIDEBAR - 40 - ind - sh);
-                    for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), left + 21 + ind + sh, y + 3 + 9 * i, cur ? 0xFFFFFFFF : hov ? TEXT : MUTED, false);
+                        stateBox(g, left + 4 + ind, y + 2, Guide.count(gc, ProgressionScreen::gotItem, ProgressionScreen::gotMilestone) == gc.steps().size() ? 1 : no - 1 == gNext ? 2 : 0);
+                    } else g.fill(left + 4 + ind, y + 5, left + 7 + ind, y + 8, cur ? ACCENT : EDGE);
+                    List<String> lines = wrap((no > 0 ? no + " " : "") + tr("compendium." + pid + ".title"), sb() - 32 - ind - sh);
+                    for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), left + 13 + ind + sh, y + 3 + 9 * i, cur ? 0xFFFFFFFF : hov ? TEXT : MUTED, false);
                     hits.add(new Hit(left, Math.max(y, top), right, Math.min(y + r.h(), bottom), 0, r.chapter(), r.page()));
                 }
             }
@@ -997,20 +1359,86 @@ public class ProgressionScreen extends Screen {
         g.disableScissor();
     }
 
-    private static final java.util.Set<String> LOWER_SECTIONS = java.util.Set.of("protection", "achievements", "weapons");
+    private int headH() { return Math.max(48, Math.min(112, ph - 248)); }
+
+    private void drawHead(GuiGraphics g, int mx, int my) {
+        int hh = headH(), x0 = px + 4, x1 = px + GBAR + sb() - 3;
+        g.fill(px + 1, py, px + GBAR + sb(), py + hh, SIDE_BG);
+        int top = sb() == 0 ? 19 : 0, lw = x1 - x0, lh = Math.round(lw * LOGO_H / (float) LOGO_W);
+        if (lh > hh - 8 - top) { lh = hh - 8 - top; lw = lh * LOGO_W / LOGO_H; }
+        int lx = x0 + (x1 - x0 - lw) / 2, ly = py + top + (hh - top - lh) / 2;
+        rrect(g, x0 - 1, ly - 1, x1 + 1, ly + lh + 1, EDGE);
+        for (int x = x0; x < x1; x++) {
+            if (x >= lx && x < lx + lw) continue;
+            float u = (x - lx + 0.5f) / lw;
+            g.fillGradient(x, ly, x + 1, ly + lh, logoShade(u, 0f), logoShade(u, 1f));
+        }
+        drawLogo(g, lx, ly, lw);
+        g.fill(px + 1, py + hh, px + GBAR + sb(), py + hh + 1, EDGE);
+        drawScale(g, mx, my, x1 - 3, top > 0 ? py + 4 : ly + 3);
+    }
+
+    private static int logoShade(float u, float v) {
+        int c = Math.round(42 - 26 * u - 16 * v + 12 * u * v);
+        c = Math.max(6, Math.min(60, c));
+        return 0xFF000000 | c << 16 | c << 8 | c;
+    }
+
+    private void drawScale(GuiGraphics g, int mx, int my, int right, int y) {
+        int cur = com.sqc.nuclearsq.NuclearClientConfig.compendiumScale(), b = 11;
+        String label = cur + "%";
+        int lw = font.width("150%") + 6, plus = right - b, box = plus - 1 - lw, minus = box - 1 - b;
+        boolean overMinus = mx >= minus && mx < minus + b && my >= y && my < y + b;
+        boolean overPlus = mx >= plus && mx < plus + b && my >= y && my < y + b;
+        rrect(g, minus, y, minus + b, y + b, overMinus ? ACTIVE_BG : CARD);
+        rrect(g, box, y, box + lw, y + b, PANEL_BG);
+        rrect(g, plus, y, plus + b, y + b, overPlus ? ACTIVE_BG : CARD);
+        g.fill(minus + 3, y + 5, minus + b - 3, y + 6, overMinus ? 0xFFFFFFFF : TEXT);
+        g.fill(plus + 3, y + 5, plus + b - 3, y + 6, overPlus ? 0xFFFFFFFF : TEXT);
+        g.fill(plus + 5, y + 3, plus + 6, y + b - 3, overPlus ? 0xFFFFFFFF : TEXT);
+        g.drawCenteredString(font, label, box + lw / 2, y + 2, ACCENT);
+        if (mx >= minus && mx < plus + b && my >= y && my < y + b) setTooltipForNextRenderPass(Component.literal(tr("compendium.scale")));
+        hits.add(new Hit(minus, y, minus + b, y + b, 23, 0, 0));
+        hits.add(new Hit(plus, y, plus + b, y + b, 24, 0, 0));
+    }
+
+    private void changeScale(int dir) {
+        int cur = com.sqc.nuclearsq.NuclearClientConfig.compendiumScale(), next = cur;
+        if (dir > 0) { for (int v : SCALES) if (v > cur) { next = v; break; } }
+        else for (int k = SCALES.length - 1; k >= 0; k--) if (SCALES[k] < cur) { next = SCALES[k]; break; }
+        if (next == cur) return;
+        com.sqc.nuclearsq.NuclearClientConfig.setCompendiumScale(next);
+        Minecraft.getInstance().resizeDisplay();
+    }
 
     private void drawGroups(GuiGraphics g, int mx, int my) {
-        int n = SECTIONS.size(), low = 0, up = 0, lo = 0, active = sectionOf(chapter);
-        for (Section sec : SECTIONS) if (LOWER_SECTIONS.contains(sec.id())) low++;
-        int h = Math.max(28, Math.min(38, (ph - 14) / n)), bottom = py + ph - 4;
-        g.fill(px + 6, bottom - low * h - 3, px + GBAR - 6, bottom - low * h - 2, EDGE);
-        for (int k = 0; k < n; k++) {
+        boolean txt = textTabs();
+        int active = sectionOf(chapter), at = tabOf(active), top = py + headH() + 4, tw = (GBAR - 8) / tabList().size(), th = txt ? 16 : 20;
+        if (txt) drawTabBar(g, mx, my, at, top, th);
+        else {
+            for (int t = 0; t < tabList().size(); t++) {
+                int x = px + 4 + t * tw, first = tabSections(t).isEmpty() ? 0 : tabSections(t).get(0), si = sectionIndex(tabList().get(t).icon());
+                boolean act = t == at, hov = mx >= x && mx < x + tw - 1 && my >= top && my < top + th;
+                rrect(g, x, top, x + tw - 1, top + th, act ? ACTIVE_BG : hov ? HOVER_BG : CARD);
+                if (act) g.fill(x + 1, top, x + tw - 2, top + 2, ACCENT);
+                MachineThumbs.drawStack(g, SECTIONS.get(si >= 0 ? si : first).icon().get(), x + (tw - 1) / 2 - 8, top + 3);
+                if (hov) setTooltipForNextRenderPass(Component.literal(tr("compendium.tab." + tabList().get(t).id())));
+                hits.add(new Hit(x, top, x + tw - 1, top + th, 0, act ? chapter : firstChapter(first), act ? page : 0));
+            }
+            g.fill(px + 4, top + th, px + 4 + tabList().size() * tw - 1, top + th + 1, ACTIVE_BG);
+        }
+        List<Integer> secs = tabSections(at);
+        int y0 = top + th + 5, bottom = py + ph - 4, n = Math.max(1, secs.size());
+        int h = Math.max(24, Math.min(38, (bottom - y0) / n));
+        for (int i = 0; i < secs.size(); i++) {
+            int k = secs.get(i);
             Section sec = SECTIONS.get(k);
-            int y = LOWER_SECTIONS.contains(sec.id()) ? bottom - (low - lo++) * h : py + 4 + up++ * h;
+            int y = y0 + i * h;
             boolean act = k == active, hov = mx >= px + 1 && mx < px + GBAR - 1 && my >= y && my < y + h;
             if (act) { rrect(g, px + 3, y, px + GBAR - 3, y + h - 1, ACTIVE_BG); g.fill(px + 3, y + 3, px + 5, y + h - 4, ACCENT); }
             else if (hov) rrect(g, px + 3, y, px + GBAR - 3, y + h - 1, HOVER_BG);
-            MachineThumbs.drawStack(g, sec.icon().get(), px + GBAR / 2 - 8, y + 2);
+            if (sec.id().equals("calculator")) g.blit(CALC_ICON, px + GBAR / 2 - 8, y + 2, 0, 0, 16, 16, 16, 16);
+            else MachineThumbs.drawStack(g, sec.icon().get(), px + GBAR / 2 - 8, y + 2);
             String name = tr("compendium.section." + sec.id());
             int sp = name.indexOf(' '), col = act ? ACCENT : hov ? TEXT : MUTED;
             if (font.width(name) <= GBAR - 2) g.drawCenteredString(font, name, px + GBAR / 2, y + 20, col);
@@ -1029,12 +1457,37 @@ public class ProgressionScreen extends Screen {
         }
     }
 
-    private int sideTop() { return py + SIDE_HEAD + 6; }
+    private boolean textTabs() { return newLayout() && sb() > 0; }
+
+    private void drawTabBar(GuiGraphics g, int mx, int my, int at, int top, int th) {
+        int n = tabList().size(), x0 = px + 4, x1 = px + GBAR + sb() - 4, avail = x1 - x0 - (n - 1) * 2, sum = 0;
+        int[] ws = new int[n];
+        for (int t = 0; t < n; t++) {
+            ws[t] = font.width(tr("compendium.tab." + tabList().get(t).id())) + 8;
+            sum += ws[t];
+        }
+        int extra = (avail - sum) / n;
+        for (int t = 0, x = x0; t < n; t++) {
+            int w = t == n - 1 ? x1 - x : extra >= 0 ? ws[t] + extra : avail / n;
+            int first = tabSections(t).isEmpty() ? 0 : tabSections(t).get(0);
+            boolean act = t == at, hov = mx >= x && mx < x + w && my >= top && my < top + th;
+            rrect(g, x, top, x + w, top + th, act ? ACTIVE_BG : hov ? HOVER_BG : CARD);
+            if (act) g.fill(x + 1, top, x + w - 1, top + 2, ACCENT);
+            String name = tr("compendium.tab." + tabList().get(t).id()), shown = font.plainSubstrByWidth(name, w - 4);
+            g.drawString(font, shown, x + (w - font.width(shown)) / 2, top + 5, act ? 0xFFFFFFFF : hov ? TEXT : MUTED, false);
+            if (hov && !shown.equals(name)) setTooltipForNextRenderPass(Component.literal(name));
+            hits.add(new Hit(x, top, x + w, top + th, 0, act ? chapter : firstChapter(first), act ? page : 0));
+            x += w + 2;
+        }
+        g.fill(x0, top + th, x1, top + th + 1, ACTIVE_BG);
+    }
+
+    private int sideTop() { return py + headH() + 6 + (textTabs() ? 20 : 0); }
 
     private void drawSearchResults(GuiGraphics g, int mx, int my) {
         drawSearchFilters(g, mx, my);
         int top = sideTop() + FILTER_H, bottom = py + ph - 8, visible = bottom - top;
-        int left = px + GBAR + 5, right = px + GBAR + SIDEBAR - 5;
+        int left = px + GBAR + 5, right = px + GBAR + sb() - 5;
         boolean all = searchFilter == CompendiumSearch.Filter.ALL;
         List<CompendiumSearch.Found> found = new ArrayList<>();
         int shownItems = 0;
@@ -1043,11 +1496,11 @@ public class ProgressionScreen extends Screen {
         int parts = all ? catalogMatches() : 0, machines = all ? machineMatches() : 0;
         int total = (parts > 0 ? 22 : 0) + (machines > 0 ? 22 : 0) + found.size() * 23 + (found.isEmpty() && parts == 0 && machines == 0 ? 14 : 0);
         sideScroll = Math.max(0, Math.min(sideScroll, Math.max(0, total - visible)));
-        g.enableScissor(px + GBAR + 1, top, px + GBAR + SIDEBAR, bottom);
+        g.enableScissor(px + GBAR + 1, top, px + GBAR + sb(), bottom);
         int y = top - sideScroll;
         if (machines > 0) y = listRow(g, mx, my, y, machinesPage(), modItem(com.sqc.nuclearsq.progression.PlantOverview.ASSEMBLER_ITEM), "compendium.search.machines", machines);
         if (parts > 0) y = listRow(g, mx, my, y, catalogPage(), new ItemStack(Items.CHEST), "compendium.search.parts", parts);
-        if (found.isEmpty() && parts == 0 && machines == 0) g.drawString(font, font.plainSubstrByWidth(tr("compendium.search.none"), SIDEBAR - 20), left + 6, y + 3, MUTED, false);
+        if (found.isEmpty() && parts == 0 && machines == 0) g.drawString(font, font.plainSubstrByWidth(tr("compendium.search.none"), sb() - 20), left + 6, y + 3, MUTED, false);
         for (var f : found) {
             if (y + 22 >= top && y <= bottom) searchRow(g, mx, my, y, f.entry(), top, bottom);
             y += 23;
@@ -1057,7 +1510,7 @@ public class ProgressionScreen extends Screen {
 
     private void drawSearchFilters(GuiGraphics g, int mx, int my) {
         CompendiumSearch.Filter[] fs = CompendiumSearch.Filter.values();
-        int x0 = px + GBAR + 8, bw = (SIDEBAR - 18) / 2, h = 12;
+        int x0 = px + GBAR + 8, bw = (sb() - 18) / 2, h = 12;
         for (int k = 0; k < fs.length; k++) {
             int x = x0 + (k % 2) * (bw + 2), y = sideTop() - 2 + (k / 2) * (h + 2);
             String label = font.plainSubstrByWidth(tr("compendium.search.filter." + fs[k].name().toLowerCase(java.util.Locale.ROOT)), bw - 4);
@@ -1070,7 +1523,7 @@ public class ProgressionScreen extends Screen {
     }
 
     private void searchRow(GuiGraphics g, int mx, int my, int y, CompendiumSearch.Entry e, int top, int bottom) {
-        int left = px + GBAR + 5, right = px + GBAR + SIDEBAR - 5;
+        int left = px + GBAR + 5, right = px + GBAR + sb() - 5;
         int[] target = e.page() == null ? null : findPage(e.page());
         boolean isPage = e.kind() == CompendiumSearch.Kind.PAGE;
         boolean cur = isPage && target != null && target[0] == chapter && target[1] == page;
@@ -1141,8 +1594,9 @@ public class ProgressionScreen extends Screen {
         List<String> fterms = terms();
         for (int i = 0; i < tabs.size(); i++)
             if (tabs.get(i).stream().anyMatch(para -> !CompendiumSearch.spans(CompendiumSearch.plain(para, ProgressionScreen::langOrNull), fterms).isEmpty())) {
-                if (i != tab) {
+                if (i != tab || show3d) {
                     tab = i;
+                    show3d = false;
                     layoutText();
                 }
                 break;
@@ -1173,14 +1627,14 @@ public class ProgressionScreen extends Screen {
 
     private int listRow(GuiGraphics g, int mx, int my, int y, int[] target, ItemStack icon, String key, int n) {
         if (target == null) return y;
-        int top = sideTop() + FILTER_H, bottom = py + ph - 8, left = px + GBAR + 5, right = px + GBAR + SIDEBAR - 5;
+        int top = sideTop() + FILTER_H, bottom = py + ph - 8, left = px + GBAR + 5, right = px + GBAR + sb() - 5;
         boolean cur = chapter == target[0] && page == target[1];
         boolean hov = mx >= left && mx < right && my >= Math.max(y, top) && my < Math.min(y + 20, bottom);
         if (cur) { rrect(g, left, y, right, y + 20, ACTIVE_BG); g.fill(left, y + 3, left + 2, y + 17, ACCENT); }
         else if (hov) rrect(g, left, y, right, y + 20, HOVER_BG);
         MachineThumbs.drawStack(g, icon, left + 6, y + 2);
         String name = tr(key).replace("%s", String.valueOf(n));
-        g.drawString(font, font.plainSubstrByWidth(name, SIDEBAR - 36), left + 26, y + 6, cur ? 0xFFFFFFFF : hov ? TEXT : ACCENT, false);
+        g.drawString(font, font.plainSubstrByWidth(name, sb() - 36), left + 26, y + 6, cur ? 0xFFFFFFFF : hov ? TEXT : ACCENT, false);
         hits.add(new Hit(left, Math.max(y, top), right, Math.min(y + 20, bottom), 0, target[0], target[1]));
         return y + 22;
     }
@@ -1211,13 +1665,23 @@ public class ProgressionScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        if (itemSearch != null) itemSearch.visible = false;
+        itemClear = null;
         super.render(g, mx, my, pt);
         if (loopTip != null) {
-            g.renderTooltip(font, loopTip, mx, my);
+            var ls = loopStack.isEmpty() ? List.<RecipeSources.Source>of() : sources(loopStack.getItem());
+            if (ls.isEmpty()) g.renderTooltip(font, loopTip, mx, my);
+            else drawTipRecipe(g, loopTip, ls.get(0), mx, my);
             return;
         }
         if (hover.isEmpty()) return;
         var src = sources(hover.getItem());
+        if (hoverSrc != null) {
+            List<RecipeSources.Source> first = new ArrayList<>();
+            first.add(hoverSrc);
+            for (var s : src) if (s != hoverSrc) first.add(s);
+            src = first;
+        }
         if (src.isEmpty()) g.renderTooltip(font, hover, mx, my);
         else drawRecipePanel(g, hover, src, mx, my);
     }
@@ -1274,6 +1738,7 @@ public class ProgressionScreen extends Screen {
     private static final int SB_W = 128;
     private List<List<String>> tabs = List.of();
     private int tab = 0;
+    private boolean show3d;
     private String pick;
     private int fitH = -1;
     private ItemStack briefStack = ItemStack.EMPTY;
@@ -1372,6 +1837,14 @@ public class ProgressionScreen extends Screen {
         return Math.max(img + 4, ly + 18 - y);
     }
 
+    private ItemStack tipStack(String item) {
+        if (item.endsWith("_controller_sqc")) {
+            ItemStack kit = modItem(item.replace("_controller_sqc", "_kit_sqc"));
+            if (!sources(kit.getItem()).isEmpty()) return kit;
+        }
+        return modItem(item);
+    }
+
     private ItemStack proofStack(com.sqc.nuclearsq.progression.PlantOverview.Node nd) {
         ItemStack st = ItemStack.EMPTY;
         for (String id : com.sqc.nuclearsq.progression.AchievementTree.proofItems(nd).reversed()) {
@@ -1443,18 +1916,41 @@ public class ProgressionScreen extends Screen {
         return y - y0 + drawTextTabs(g, mx, my, x, y, w);
     }
 
+    private static void fitTabWidths(int[] widths, int available) {
+        int[] wanted = widths.clone();
+        int low = 0, high = 0;
+        for (int width : wanted) high = Math.max(high, width);
+        while (low < high) {
+            int cap = (low + high + 1) / 2, sum = 0;
+            for (int width : wanted) sum += Math.min(width, cap);
+            if (sum <= available) low = cap; else high = cap - 1;
+        }
+        for (int k = 0; k < widths.length; k++) widths[k] = Math.min(wanted[k], low);
+    }
+
     private int drawTextTabs(GuiGraphics g, int mx, int my, int x, int y, int w) {
         int y0 = y;
-        if (tabs.size() > 1) {
-            int n = tabs.size(), each = (w - 6) / n, tx = x;
+        boolean has3d = machine3dId() != null && !briefPage();
+        if (tabs.size() > 1 || has3d) {
+            int textTabs = Math.max(1, tabs.size()), n = textTabs + (has3d ? 1 : 0), tx = x;
+            String[] titles = new String[n];
+            int[] widths = new int[n];
             for (int k = 0; k < n; k++) {
-                String t = tabs.get(k).get(0).isEmpty() ? tr("compendium.brief.overview") : rich(tabs.get(k).get(0)).getString();
-                int tw = Math.min(font.width(t) + 12, each);
-                boolean cur = k == tab, hv = mx >= tx && mx < tx + tw && my >= y && my < y + 15;
+                titles[k] = k == textTabs ? tr("compendium.tab.3d") : tabs.size() < 2 || tabs.get(k).get(0).isEmpty() ? tr("compendium.brief.overview") : rich(tabs.get(k).get(0)).getString();
+                widths[k] = font.width(titles[k]) + 12;
+            }
+            fitTabWidths(widths, w - 6 - 2 * (n - 1));
+            for (int k = 0; k < n; k++) {
+                boolean threeD = k == textTabs;
+                String t = titles[k];
+                int tw = widths[k];
+                boolean cur = threeD ? show3d : k == tab && !show3d, hv = mx >= tx && mx < tx + tw && my >= y && my < y + 15;
                 if (cur || hv) g.fill(tx, y, tx + tw, y + 15, cur ? ACTIVE_BG : HOVER_BG);
                 if (cur) g.fill(tx, y + 13, tx + tw, y + 15, ACCENT);
-                g.drawString(font, font.plainSubstrByWidth(t, tw - 8), tx + 6, y + 4, cur ? 0xFFFFFFFF : MUTED, false);
-                hits.add(new Hit(tx, y, tx + tw, y + 15, 15, k, 0));
+                boolean cut = font.width(t) > tw - 8;
+                g.drawString(font, cut ? font.plainSubstrByWidth(t, tw - 8 - font.width("…")) + "…" : t, tx + 6, y + 4, cur ? 0xFFFFFFFF : MUTED, false);
+                if (cut && hv) g.renderTooltip(font, font.split(Component.literal(t), 220), mx, my);
+                hits.add(new Hit(tx, y, tx + tw, y + 15, threeD ? 22 : 15, k, 0));
                 tx += tw + 2;
             }
             g.fill(x, y + 15, x + w - 6, y + 16, EDGE);
@@ -1523,6 +2019,7 @@ public class ProgressionScreen extends Screen {
                 tip.add(Component.literal(tr(base + ".name")).withStyle(ChatFormatting.BOLD).getVisualOrderText());
                 tip.addAll(font.split(Component.literal(tr(base + ".short")), 200));
                 loopTip = tip;
+                loopStack = tipStack(nd.item());
             }
             sx += cw + 6;
         }
@@ -1578,16 +2075,8 @@ public class ProgressionScreen extends Screen {
         String kindKey = rec.where().shaped ? "compendium.recipe.shaped" : rec.where().assembler() ? "compendium.recipe.assembler" : null;
         String infoKey = "compendium.item." + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
         List<FormattedCharSequence> info = has(infoKey) ? font.split(Component.literal(tr(infoKey)), 190) : List.of();
-        var shaped = rec.grid();
         int[] cnt = new int[9];
-        if (shaped == null && rec.where().assembler() && !needs.isEmpty()) {
-            List<net.minecraft.world.item.crafting.Ingredient> cells = new ArrayList<>();
-            for (int i = 0; i < 9; i++) {
-                cells.add(i < needs.size() ? needs.get(i).ingredient() : net.minecraft.world.item.crafting.Ingredient.EMPTY);
-                if (i < needs.size()) cnt[i] = needs.get(i).count();
-            }
-            shaped = new RecipeSources.Grid(3, 3, cells);
-        }
+        var shaped = recipeGrid(rec, cnt);
         int listH = 12 + places.size() * PLACE_H + (kindKey == null ? 4 : 14) + (shaped == null ? needs.size() * 18 : shaped.height() * PATTERN_CELL + 4) + 26;
         int w = 210, h = 26 + listH + (info.isEmpty() ? 0 : info.size() * 10 + 6);
         int x = Math.min(mx + 12, width - w - 4), y = Math.max(4, Math.min(my - 8, height - h - 4));
@@ -1610,11 +2099,35 @@ public class ProgressionScreen extends Screen {
             ry += 12;
         }
         ry += 2;
-        int needsTop = ry;
+        ry = drawNeeds(g, rec, shaped, cnt, x, ry);
+        int iy = ry + 20;
+        if (!info.isEmpty()) {
+            for (FormattedCharSequence l : info) { g.drawString(font, l, x + 6, iy, 0xBBBBBB, false); iy += 10; }
+            iy += 2;
+        }
+        g.drawString(font, tr("compendium.recipe_tree.hint"), x + 6, iy, ACCENT, false);
+        g.pose().popPose();
+    }
+
+    private RecipeSources.Grid recipeGrid(RecipeSources.Source rec, int[] cnt) {
+        var needs = rec.needs();
+        var shaped = rec.grid();
+        if (shaped == null && rec.where().assembler() && !needs.isEmpty()) {
+            List<net.minecraft.world.item.crafting.Ingredient> cells = new ArrayList<>();
+            for (int i = 0; i < 9; i++) {
+                cells.add(i < needs.size() ? needs.get(i).ingredient() : net.minecraft.world.item.crafting.Ingredient.EMPTY);
+                if (i < needs.size()) cnt[i] = needs.get(i).count();
+            }
+            shaped = new RecipeSources.Grid(3, 3, cells);
+        }
+        return shaped;
+    }
+
+    private int drawNeeds(GuiGraphics g, RecipeSources.Source rec, RecipeSources.Grid shaped, int[] cnt, int x, int ry) {
         long ms = System.currentTimeMillis();
-        if (shaped == null) for (var n : needs) {
+        if (shaped == null) for (var n : rec.needs()) {
             ItemStack d = n.display(ms);
-            MachineThumbs.drawStack(g, d, x + 6, ry - 2);
+            MachineThumbs.drawPart(g, d, x + 6, ry - 2);
             g.drawString(font, font.plainSubstrByWidth(n.count() + "x " + d.getHoverName().getString(), 176), x + 28, ry + 2, 0xDDDDDD, false);
             ry += 18;
         } else {
@@ -1623,7 +2136,7 @@ public class ProgressionScreen extends Screen {
                     int cx = x + 6 + c * PATTERN_CELL, cy = ry - 2 + r * PATTERN_CELL;
                     g.fill(cx, cy, cx + PATTERN_CELL - 1, cy + PATTERN_CELL - 1, CARD);
                     ItemStack[] all = shaped.cell(r, c).getItems();
-                    if (all.length > 0) MachineThumbs.drawStack(g, all[(int) ((ms / 1000) % all.length)], cx, cy);
+                    if (all.length > 0) MachineThumbs.drawPart(g, all[(int) ((ms / 1000) % all.length)], cx, cy);
                     int n = r * shaped.width() + c < cnt.length ? cnt[r * shaped.width() + c] : 0;
                     if (n > 1) {
                         g.pose().translate(0, 0, 200);
@@ -1640,12 +2153,25 @@ public class ProgressionScreen extends Screen {
         g.renderItemDecorations(font, out, x + 28, ry - 4);
         String chance = rec.chance() < 1f ? " (" + Math.round(rec.chance() * 100) + " %)" : "";
         g.drawString(font, out.getCount() + "x " + out.getHoverName().getString() + chance, x + 50, ry + 1, 0x7CFC7C, false);
-        int iy = ry + 20;
-        if (!info.isEmpty()) {
-            for (FormattedCharSequence l : info) { g.drawString(font, l, x + 6, iy, 0xBBBBBB, false); iy += 10; }
-            iy += 2;
-        }
-        g.drawString(font, tr("compendium.recipe_tree.hint"), x + 6, iy, ACCENT, false);
+        return ry;
+    }
+
+    private void drawTipRecipe(GuiGraphics g, List<FormattedCharSequence> lines, RecipeSources.Source rec, int mx, int my) {
+        int[] cnt = new int[9];
+        var shaped = recipeGrid(rec, cnt);
+        int w = Math.max(shaped == null ? 210 : 120, 56 + font.width(rec.result().getCount() + "x " + rec.result().getHoverName().getString() + (rec.chance() < 1f ? " (100 %)" : "")));
+        for (FormattedCharSequence l : lines) w = Math.max(w, font.width(l) + 12);
+        int needsH = shaped == null ? rec.needs().size() * 18 : shaped.height() * PATTERN_CELL + 4;
+        int h = 6 + lines.size() * 10 + 6 + needsH + 18;
+        int x = Math.min(mx + 12, width - w - 4), y = Math.max(4, Math.min(my - 8, height - h - 4));
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, ACCENT);
+        g.fill(x, y, x + w, y + h, 0xF00D0F14);
+        int ly = y + 5;
+        for (FormattedCharSequence l : lines) { g.drawString(font, l, x + 6, ly, 0xFFFFFF, false); ly += 10; }
+        g.fill(x + 6, ly + 1, x + w - 6, ly + 2, EDGE);
+        drawNeeds(g, rec, shaped, cnt, x, ly + 8);
         g.pose().popPose();
     }
 
@@ -1668,7 +2194,6 @@ public class ProgressionScreen extends Screen {
     private void buildRecipe() {
         var level = Minecraft.getInstance().level;
         if (level == null) { recipeOf = ItemStack.EMPTY; return; }
-        recipeChoice.replaceAll((it, k) -> k % Math.max(1, sources(it).size()));
         recipeRoot = com.sqc.nuclearsq.progression.RecipeTree.build(level.getRecipeManager(), level.registryAccess(), recipeOf, 1, recipeChoice);
     }
 
@@ -1721,8 +2246,12 @@ public class ProgressionScreen extends Screen {
                 g.drawString(font, open ? "▼" : "▶", rx, ry + 4, ACCENT, false);
                 hitWorld(x, y, z, rx - 2, ry, rx + 10, ry + 16, 12, r);
             }
-            MachineThumbs.drawStack(g, part.stack(), rx + 12, ry);
-            if (in && wmx >= rx + 12 && wmx < rx + 28 && wmy >= ry && wmy < ry + 16) hover = part.stack();
+            if (row.depth() > 0) MachineThumbs.drawPart(g, part.stack(), rx + 12, ry);
+            else MachineThumbs.drawStack(g, part.stack(), rx + 12, ry);
+            if (in && wmx >= rx + 12 && wmx < rx + 28 && wmy >= ry && wmy < ry + 16) {
+                hover = part.stack();
+                hoverSrc = part.source();
+            }
             int col = part.raw() ? (have(part.stack().getItem()) >= part.count() ? GREEN : 0xFFFF6060) : TEXT;
             String name = part.count() + "x " + part.stack().getHoverName().getString();
             g.drawString(font, font.plainSubstrByWidth(name, 150 - row.depth() * RT_INDENT), rx + 32, ry + 4, col, false);
@@ -1733,7 +2262,7 @@ public class ProgressionScreen extends Screen {
                 drawWhereIcon(g, part.source(), wx, ry - 1, 18);
                 g.drawString(font, font.plainSubstrByWidth(whereName(part.source()).getString(), RT_W - wx - 24), wx + 20, ry + 4, CYAN, false);
                 if (!part.alternatives().isEmpty()) {
-                    int k = recipeChoice.getOrDefault(part.stack().getItem(), 0) + 1, n = part.alternatives().size() + 1;
+                    int n = part.alternatives().size() + 1, k = Math.floorMod(recipeChoice.getOrDefault(part.stack().getItem(), 0), n) + 1;
                     String alt = tr("compendium.recipe_tree.recipe").formatted(k, n);
                     int ax = RT_W - font.width(alt) - 4;
                     g.fill(ax - 2, ry + 1, RT_W - 2, ry + 14, ACTIVE_BG);
@@ -1867,7 +2396,7 @@ public class ProgressionScreen extends Screen {
         int tipH = tipLines.isEmpty() ? 0 : tipLines.size() * LINE_H + 22;
         int textH = Math.max(LINE_H, h - tipH - (tipH > 0 ? 6 : 0));
         textVisible = textH;
-        int fit = textH + (tabs.size() > 1 ? 20 : 0);
+        int fit = textH + (tabs.size() > 1 && machine3dId() == null ? 20 : 0);
         if (fit != fitH) {
             fitH = fit;
             layoutText();
@@ -1883,7 +2412,17 @@ public class ProgressionScreen extends Screen {
             rrect(g, x + 1, cy + 1, x + w - 7, cy + c[1] - 1, c[2] == 3 ? ACTIVE_BG : CARD);
             if (c[2] == 1 || c[2] == 2) g.fill(x, cy + 1, x + 2, cy + c[1] - 1, c[2] == 1 ? CYAN : 0xFF000000 | c[3]);
         }
+        inline3d = null;
         for (Ln l : lines) {
+            if (l.kind() == 7) {
+                String id3d = machine3dId();
+                if (id3d != null && ty + l.indent() >= y && ty <= y + textH) {
+                    draw3d(g, mouseX, mouseY, x + 2, ty, w - 4, l.indent(), id3d);
+                    inline3d = new int[] {x + 2, Math.max(ty, y), x + w - 6, Math.min(ty + l.indent(), y + textH)};
+                }
+                ty += l.indent();
+                continue;
+            }
             if (l.kind() == 2) {
                 if ("-".equals(l.mark()) && ty >= y && ty <= y + textH) g.fill(x + 4, ty + 1, x + w - 10, ty + 2, EDGE);
                 ty += l.indent();
@@ -1900,6 +2439,10 @@ public class ProgressionScreen extends Screen {
                 }
                 markFinds(g, l.seq(), lx, ty + dy);
                 g.drawString(font, l.seq(), lx, ty + dy, TEXT, false);
+                if (l.kind() == 6) {
+                    int y0 = Math.max(ty, y), y1 = Math.min(ty + lh, y + textH);
+                    if (y1 > y0) hits.add(new Hit(lx, y0, lx + font.width(l.seq()), y1, 25, 0, 0));
+                }
                 if (mouseY >= Math.max(ty, y) && mouseY < Math.min(ty + lh, y + textH) && mouseX >= lx) {
                     hoverTip(l.seq(), mouseX - lx);
                     Style st = font.getSplitter().componentStyleAtWidth(l.seq(), mouseX - lx);
@@ -1919,7 +2462,10 @@ public class ProgressionScreen extends Screen {
             if (mouseX >= ix && mouseX < ix + c.size() && mouseY >= Math.max(iy, y) && mouseY < Math.min(iy + c.size(), y + textH)) hover = c.st();
         }
         g.disableScissor();
-        if (linkHover >= 0) loopTip = linkTip(links.get(linkHover));
+        if (linkHover >= 0) {
+            loopTip = linkTip(links.get(linkHover));
+            loopStack = tipStack(links.get(linkHover).item());
+        }
         int total = textTotal + headOff;
         if (total > textH) {
             int trackH = textH;
@@ -2073,10 +2619,33 @@ public class ProgressionScreen extends Screen {
 
     private static void thickPath(GuiGraphics g, int[] pts, float f, int r, int argb) {
         double len = pathLength(pts) * f;
+        if (argb >>> 24 == 255 && axisPath(pts)) {
+            int end = (int) Math.floor(len), e = r == 0 ? 1 : 0;
+            for (int i = 2, at = 0; i < pts.length && at <= end; i += 2) {
+                int ax = pts[i - 2], ay = pts[i - 1], dx = pts[i] - ax, dy = pts[i + 1] - ay, s = Math.abs(dx) + Math.abs(dy);
+                int t = Math.min(s, end - at), bx = ax + Integer.signum(dx) * t, by = ay + Integer.signum(dy) * t;
+                g.fill(Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r + e, Math.max(ay, by) + r + e, argb);
+                at += s;
+            }
+            return;
+        }
         for (double d = 0; d <= len; d += 1) {
             int[] q = pathPoint(pts, d);
             g.fill(q[0] - r, q[1] - r, q[0] + r + (r == 0 ? 1 : 0), q[1] + r + (r == 0 ? 1 : 0), argb);
         }
+    }
+
+    private static boolean axisPath(int[] pts) {
+        for (int i = 2; i < pts.length; i += 2) if (pts[i] != pts[i - 2] && pts[i + 1] != pts[i - 1]) return false;
+        return true;
+    }
+
+    private static boolean outside(int[] pts, float vx0, float vy0, float vx1, float vy1, int pad) {
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
+        for (int i = 0; i < pts.length; i += 2) {
+            x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]);
+        }
+        return x1 + pad < vx0 || x0 - pad > vx1 || y1 + pad < vy0 || y0 - pad > vy1;
     }
 
     private static void flowArrow(GuiGraphics g, int[] pts, int argb) { flowArrow(g, pts, argb, false); }
@@ -2093,8 +2662,15 @@ public class ProgressionScreen extends Screen {
         }
         double ux = (pts[best] - pts[best - 2]) / Math.max(1e-6, bl), uy = (pts[best + 1] - pts[best - 1]) / Math.max(1e-6, bl);
         double cx = atEnd ? pts[best] - ux * (PLANT_CARD / 2 + 6) : (pts[best] + pts[best - 2]) / 2.0, cy = atEnd ? pts[best + 1] - uy * (PLANT_CARD / 2 + 6) : (pts[best + 1] + pts[best - 1]) / 2.0;
+        boolean axis = argb >>> 24 == 255 && (ux == 0 || uy == 0);
         for (int t = 0; t <= 4; t++) {
             int half = 4 - t;
+            if (axis) {
+                int ax = (int) Math.round(cx + ux * (t - 2) + uy * half), ay = (int) Math.round(cy + uy * (t - 2) - ux * half);
+                int bx = (int) Math.round(cx + ux * (t - 2) - uy * half), by = (int) Math.round(cy + uy * (t - 2) + ux * half);
+                g.fill(Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx) + 1, Math.max(ay, by) + 1, argb);
+                continue;
+            }
             for (int s = -half; s <= half; s++) {
                 int px = (int) Math.round(cx + ux * (t - 2) - uy * s), py = (int) Math.round(cy + uy * (t - 2) + ux * s);
                 g.fill(px, py, px + 1, py + 1, argb);
@@ -2225,6 +2801,7 @@ public class ProgressionScreen extends Screen {
                     hits.add(new Hit(Math.max(x, (int) (ox + x0 * z)), Math.max(y, (int) (oy + y0 * z)), Math.min(x + w, (int) Math.ceil(ox + (x0 + size) * z)), Math.min(y + h, (int) Math.ceil(oy + (y0 + size) * z)), 0, target[0], target[1]));
                 }
                 loopTip = tip;
+                loopStack = tipStack(nd.item());
             }
         }
         g.pose().popPose();
@@ -2431,7 +3008,7 @@ public class ProgressionScreen extends Screen {
 
     private int[] lineRoute(com.sqc.nuclearsq.progression.PlantOverview.Node a, com.sqc.nuclearsq.progression.PlantOverview.Node b) {
         int ax = plantX(a), ay = plantY(a), bx = plantX(b), by = plantY(b), gx = bx - LINE_CW / 2 + 3;
-        if (ay == by) return new int[] {ax, ay, bx, by};
+        if (ay == by || ax == bx && com.sqc.nuclearsq.progression.LineTrees.STACKED.contains(b.key())) return new int[] {ax, ay, bx, by};
         if (bx > ax) return new int[] {ax, ay, gx, ay, gx, by, bx, by};
         int ex = ax + LINE_CW / 2 - 3, cy = by - PLANT_CARD / 2 - (by - ay == PLANT_RH ? 10 : 44);
         return new int[] {ax, ay, ex, ay, ex, cy, gx, cy, gx, by, bx, by};
@@ -2506,6 +3083,7 @@ public class ProgressionScreen extends Screen {
 
         float z = plantZoom;
         float wmx = (mx - x - plantPanX) / z, wmy = (my - y - plantPanY) / z;
+        float vx0 = -plantPanX / z, vy0 = -plantPanY / z, vx1 = (w - plantPanX) / z, vy1 = (h - plantPanY) / z;
         if (inPlant(mx, my)) {
             for (int k = 0; k < n; k++) {
                 var nd = nodes.get(k);
@@ -2529,6 +3107,7 @@ public class ProgressionScreen extends Screen {
             if (line == null) segment(g, plantX(na), plantY(na), plantX(nb), plantY(nb), grow, col);
             else {
                 int[] q = lineRoute(nodes.get(e.from()), nodes.get(e.to()));
+                if (outside(q, vx0, vy0, vx1, vy1, 8)) continue;
                 thickPath(g, q, grow, 1, col | 0xFF000000);
                 if (grow >= 1f) flowArrow(g, q, col | 0xFF000000, true);
             }
@@ -2539,6 +3118,7 @@ public class ProgressionScreen extends Screen {
             for (int i = 0; i < edges.size(); i++) {
                 var e = edges.get(i);
                 int[] q = lineRoute(nodes.get(e.from()), nodes.get(e.to()));
+                if (outside(q, vx0, vy0, vx1, vy1, 12)) continue;
                 if (el > tDone) {
                     int[] pt = pathPoint(q, pathLength(q) * (((el - tDone) * 0.4f) % 1f));
                     circle(g, pt[0], pt[1], 2, ACCENT);
@@ -2569,6 +3149,7 @@ public class ProgressionScreen extends Screen {
             var nd = nodes.get(k);
             int a = (int) (255 * shown[k]);
             int cx = plantX(nd), cy = plantY(nd), x0 = cx - PLANT_CARD / 2, y0 = cy - PLANT_CARD / 2;
+            if (cx + plantCw < vx0 || cx - plantCw > vx1 || cy + PLANT_RH < vy0 || cy - PLANT_RH > vy1) continue;
             boolean over = k == plantHover;
             int border = line != null ? (over ? 0xFFFFFFFF : builtNode(nd) ? GREEN : com.sqc.nuclearsq.progression.AchievementTree.index(nd.key()) == goal ? ACCENT : NEVER)
                     : over ? ACCENT : PLANT_COLORS[nd.group().ordinal()];
@@ -2653,6 +3234,9 @@ public class ProgressionScreen extends Screen {
     private long scopeFrame = 0;
     private boolean scopeReplay;
     private int scopePin = -1;
+    private String scopeHitQ;
+    private boolean[] scopeHit;
+    private int scopeHits;
 
     private int scopeToggle(GuiGraphics g, int mx, int my, int bx, int y, String label, int type, boolean on) {
         int bw = font.width(label) + 10;
@@ -2692,7 +3276,7 @@ public class ProgressionScreen extends Screen {
         int n = sc.nodes.size(), S = com.sqc.nuclearsq.progression.ModScope.SLOT;
         if (plantStart == 0) plantStart = System.currentTimeMillis();
         boolean played = com.sqc.nuclearsq.NuclearClientConfig.compendiumScopePlayed();
-        float el = played && !scopeReplay ? sc.duration + 10 : (System.currentTimeMillis() - plantStart) / 1000f;
+        float el = played && !scopeReplay || !itemQuery.isEmpty() ? sc.duration + 10 : (System.currentTimeMillis() - plantStart) / 1000f;
         if (!played && el >= sc.duration) com.sqc.nuclearsq.NuclearClientConfig.setCompendiumScopePlayed();
         int shown = 0;
         while (shown < n && sc.time[sc.order[shown]] <= el) shown++;
@@ -2701,7 +3285,31 @@ public class ProgressionScreen extends Screen {
         bx = plantButton(g, mx, my, bx, y, tr("compendium.plant.replay"), 3);
         bx = scopeToggle(g, mx, my, bx, y, tr("compendium.modscope.names"), 18, scopeNames);
         bx = scopeToggle(g, mx, my, bx, y, tr("compendium.modscope.links"), 17, scopeLinks);
-        g.drawString(font, font.plainSubstrByWidth(tr("compendium.modscope.count").formatted(shown, n), bx - x - 4), x, y + 3, MUTED, false);
+        boolean newQ = !itemQuery.equals(scopeHitQ) || scopeHit == null || scopeHit.length != n;
+        if (newQ) {
+            scopeHitQ = itemQuery;
+            scopeHit = new boolean[n];
+            scopeHits = 0;
+            for (int i = 0; i < n; i++) if (!itemQuery.isEmpty() && itemMatch(scopeStacks.get(i))) { scopeHit[i] = true; scopeHits++; }
+        }
+        int tx = x;
+        if (itemSearch != null) {
+            int sw = Math.max(60, Math.min(140, (bx - x) / 2 - 20));
+            itemSearch.setX(x);
+            itemSearch.setY(y);
+            itemSearch.setWidth(sw);
+            itemSearch.visible = true;
+            tx = x + sw + 4;
+            if (!itemQuery.isEmpty()) {
+                boolean on = mx >= tx && mx < tx + 13 && my >= y && my < y + 13;
+                rrect(g, tx, y, tx + 13, y + 13, on ? ACCENT : EDGE);
+                g.drawString(font, "\u00d7", tx + 4, y + 3, 0xFFFFFFFF, false);
+                itemClear = new int[] { tx, y, tx + 13, y + 13 };
+                tx += 17;
+            }
+        }
+        String cnt = itemQuery.isEmpty() ? tr("compendium.modscope.count").formatted(shown, n) : tr("compendium.modscope.hits").formatted(scopeHits);
+        g.drawString(font, font.plainSubstrByWidth(cnt, Math.max(0, bx - tx - 4)), tx, y + 3, itemQuery.isEmpty() || scopeHits > 0 ? MUTED : 0xFFE05555, false);
         y += 17;
         h -= 17;
         plantAX = x;
@@ -2715,6 +3323,17 @@ public class ProgressionScreen extends Screen {
         g.fill(x + w - 1, y, x + w, y + h, EDGE);
 
         plantFit = Math.min((w - 8) / (float) sc.width, (h - 8) / (float) sc.height);
+        if (newQ && scopeHits > 0) {
+            int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
+            for (int i = 0; i < n; i++) if (scopeHit[i]) {
+                var nd = sc.nodes.get(i);
+                x0 = Math.min(x0, nd.x()); y0 = Math.min(y0, nd.y()); x1 = Math.max(x1, nd.x() + S); y1 = Math.max(y1, nd.y() + S);
+            }
+            plantZoom = Math.max(plantFit, Math.min(2f, Math.min((w - 8) / (x1 - x0 + 90f), (h - 8) / (y1 - y0 + 90f))));
+            plantPanX = w / 2f - (x0 + x1) / 2f * plantZoom;
+            plantPanY = h / 2f - (y0 + y1) / 2f * plantZoom;
+            scopeFollow = false;
+        }
         boolean snap = plantZoom <= 0;
         if (snap) scopeFollow = true;
         long now = System.currentTimeMillis();
@@ -2775,6 +3394,19 @@ public class ProgressionScreen extends Screen {
             g.fill(nd.x(), nd.y(), nd.x() + S, nd.y() + S, i == plantHover || i == scopePin ? 0xFFFFFFFF : nd.machine() ? ACCENT : EDGE);
             g.fill(nd.x() + 1, nd.y() + 1, nd.x() + S - 1, nd.y() + S - 1, SIDE_BG);
             if (icons) MachineThumbs.drawStack(g, scopeStacks.get(i), nd.x() + 1, nd.y() + 1);
+            if (!itemQuery.isEmpty()) {
+                if (scopeHit[i]) {
+                    g.fill(nd.x() - 2, nd.y() - 2, nd.x() + S + 2, nd.y() - 1, ACCENT);
+                    g.fill(nd.x() - 2, nd.y() + S + 1, nd.x() + S + 2, nd.y() + S + 2, ACCENT);
+                    g.fill(nd.x() - 2, nd.y() - 2, nd.x() - 1, nd.y() + S + 2, ACCENT);
+                    g.fill(nd.x() + S + 1, nd.y() - 2, nd.x() + S + 2, nd.y() + S + 2, ACCENT);
+                } else {
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 300);
+                    g.fill(nd.x(), nd.y(), nd.x() + S, nd.y() + S, 0xC0202022);
+                    g.pose().popPose();
+                }
+            }
             if (age < 0.8f) {
                 int r = (int) (age * 14), c = alpha((int) (255 * (1 - age / 0.8f)), ACCENT);
                 g.fill(nd.x() - r, nd.y() - r, nd.x() + S + r, nd.y() - r + 1, c);
@@ -2835,6 +3467,7 @@ public class ProgressionScreen extends Screen {
             tip.add(scopeStacks.get(plantHover).getHoverName().getVisualOrderText());
             tip.add(Component.literal(tr(sc.chapters.get(nd.box()).key())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
             loopTip = tip;
+            loopStack = scopeStacks.get(plantHover);
         }
     }
 
@@ -2908,6 +3541,7 @@ public class ProgressionScreen extends Screen {
             if (!to.isEmpty()) tip.addAll(font.split(Component.literal(tr("compendium.plant.to") + to).withStyle(ChatFormatting.GOLD), 220));
             if (findPage(nd.page()) != null) tip.add(Component.literal(tr("compendium.plant.open")).withStyle(ChatFormatting.GRAY).getVisualOrderText());
             loopTip = tip;
+            loopStack = tipStack(nd.item());
         }
     }
 
@@ -2986,6 +3620,37 @@ public class ProgressionScreen extends Screen {
             }
             catalogGroups.add(new Group(e.getKey(), subs));
         }
+    }
+
+    private static final java.util.Map<Item, java.util.Optional<int[]>> GUIDE_PAGES = new java.util.HashMap<>();
+    private static java.util.Map<String, int[]> examplesByItem;
+
+    private static boolean ours(Item item) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(com.sqc.nuclearsq.NuclearSQ.MODID);
+    }
+
+    @javax.annotation.Nullable
+    static int[] guidePage(Item item) {
+        if (!ours(item)) return null;
+        return GUIDE_PAGES.computeIfAbsent(item, it -> java.util.Optional.ofNullable(pageFor(it))).orElse(null);
+    }
+
+    @javax.annotation.Nullable
+    static int[] examplePage(Item item) {
+        if (!ours(item)) return null;
+        if (examplesByItem == null) {
+            examplesByItem = new java.util.HashMap<>();
+            for (Section s : SECTIONS) if (s.id().equals("examples"))
+                for (Chapter ch : s.chapters()) for (Page pg : ch.pages()) {
+                    if (pg.anim() != Anim.BUILD) continue;
+                    int[] at = findPage(pg.id());
+                    for (String[] node : com.sqc.nuclearsq.progression.BuildData.nodes(pg.id())) {
+                        examplesByItem.putIfAbsent(node[1], at);
+                        if (node[1].endsWith("_controller_sqc")) examplesByItem.putIfAbsent(node[1].replace("_controller_sqc", "_kit_sqc"), at);
+                    }
+                }
+        }
+        return examplesByItem.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath());
     }
 
     @javax.annotation.Nullable
@@ -3168,6 +3833,7 @@ public class ProgressionScreen extends Screen {
                     tip.add(1, Component.literal((k + 1) + ". " + status)
                             .withStyle(built[k] ? ChatFormatting.GREEN : goal ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY).getVisualOrderText());
                     loopTip = tip;
+                    loopStack = tipStack(nd.item());
                     int[] target = findPage(nd.page());
                     if (target != null) hits.add(new Hit(cx, Math.max(ry, y), cx + cell - 2, Math.min(ry + cell - 2, y + h), 0, target[0], target[1]));
                 }
@@ -3192,6 +3858,10 @@ public class ProgressionScreen extends Screen {
     private static boolean stepDone(Guide.Step s) { return Guide.done(s, ProgressionScreen::gotItem, ProgressionScreen::gotMilestone); }
 
     private boolean guideFollow = true;
+    private final java.util.Set<String> guideToggled = new java.util.HashSet<>();
+    private String guideGoalKey;
+
+    private boolean guideOpen(Guide.Step s, boolean current) { return current != guideToggled.contains(s.key()); }
     private int guideTotal = 0;
 
     private static ItemStack modStack(String path) {
@@ -3275,6 +3945,13 @@ public class ProgressionScreen extends Screen {
         final int cw = w - 6, gutter = 18;
         int goal = Guide.next(ch, ProgressionScreen::gotItem, ProgressionScreen::gotMilestone);
         int n = ch.steps().size();
+        boolean here = guideNext() >= 0 && Guide.CHAPTERS.get(guideNext()) == ch;
+        String goalKey = goal >= 0 && here ? ch.steps().get(goal).key() : "";
+        if (!goalKey.equals(guideGoalKey)) {
+            guideToggled.clear();
+            guideGoalKey = goalKey;
+        }
+        boolean[] open = new boolean[n];
         int[] heights = new int[n];
         int[] rightW = new int[n];
         List<List<FormattedCharSequence>> texts = new ArrayList<>();
@@ -3283,7 +3960,8 @@ public class ProgressionScreen extends Screen {
             Guide.Step s = ch.steps().get(i);
             rightW[i] = Math.max(78, Math.min(s.show().size(), 4) * 18 + 6);
             texts.add(wrapParas(tr("compendium.guide.step." + s.key() + ".text"), cw - gutter - rightW[i] - 14));
-            heights[i] = stepDone(s) ? 21 : Math.max(52, 6 + 13 + texts.get(i).size() * LINE_H + 4 + s.need().size() * 11 + 7);
+            open[i] = guideOpen(s, here && i == goal);
+            heights[i] = !open[i] ? 21 : Math.max(52, 6 + 13 + texts.get(i).size() * LINE_H + 4 + s.need().size() * 11 + 7);
             if (i == goal) goalY = total;
             total += heights[i] + 6;
         }
@@ -3300,7 +3978,7 @@ public class ProgressionScreen extends Screen {
         int cy = y - scroll;
         for (int i = 0; i < n; i++) {
             int hh = heights[i];
-            if (cy + hh >= y && cy <= clipY1) drawGuideCard(g, mx, my, x, cy, cw, hh, i, ch.steps().get(i), texts.get(i), i == goal, rightW[i], gutter, pulse, y, clipY1);
+            if (cy + hh >= y && cy <= clipY1) drawGuideCard(g, mx, my, x, cy, cw, hh, i, ch.steps().get(i), texts.get(i), i == goal, open[i], rightW[i], gutter, pulse, y, clipY1);
             cy += hh + 6;
         }
         g.disableScissor();
@@ -3308,7 +3986,7 @@ public class ProgressionScreen extends Screen {
     }
 
     private void drawGuideCard(GuiGraphics g, int mx, int my, int x, int cy, int cw, int hh, int index, Guide.Step s, List<FormattedCharSequence> text,
-            boolean goal, int rightW, int gutter, int pulse, int clipY0, int clipY1) {
+            boolean goal, boolean open, int rightW, int gutter, int pulse, int clipY0, int clipY1) {
         boolean done = stepDone(s);
         String base = "compendium.guide.step." + s.key();
         rrect(g, x, cy, x + cw, cy + hh, goal ? alpha(pulse, ACCENT) : done ? GREEN : EDGE);
@@ -3316,8 +3994,16 @@ public class ProgressionScreen extends Screen {
         stateBox(g, x + 7, cy + 6, done ? 1 : goal ? 2 : 0);
         int tx = x + gutter + 4, tw = cw - gutter - rightW - 14;
         int[] target = findPage(s.page());
-        if (done) {
-            g.drawString(font, font.plainSubstrByWidth(tr(base + ".title"), cw - gutter - 32), tx, cy + 6, MUTED, false);
+        String next = tr("compendium.guide.next");
+        if (!open) {
+            String t = font.plainSubstrByWidth(tr(base + ".title"), cw - gutter - 48 - (goal && !done ? font.width(next) + 12 : 0));
+            g.drawString(font, t, tx, cy + 6, done ? MUTED : TEXT, false);
+            int ex = tx + font.width(t) + 8;
+            if (goal && !done) {
+                g.drawString(font, next, ex, cy + 6, ACCENT, false);
+                ex += font.width(next) + 8;
+            }
+            g.drawString(font, "+", ex, cy + 6, ACCENT, false);
             boolean vis = cy + 18 > clipY0 && cy + 2 < clipY1;
             for (String id : s.show()) {
                 ItemStack st = modStack(id);
@@ -3325,13 +4011,19 @@ public class ProgressionScreen extends Screen {
                 item(g, st, x + cw - 22, cy + 2, vis ? mx : -1000, vis ? my : -1000);
                 break;
             }
-            if (target != null) hits.add(new Hit(x, Math.max(cy, clipY0), x + cw, Math.min(cy + hh, clipY1), 0, target[0], target[1]));
+            if (cy + hh > clipY0 && cy < clipY1) hits.add(new Hit(x, Math.max(cy, clipY0), x + cw - 24, Math.min(cy + hh, clipY1), 30, index, 0));
             return;
         }
-        String next = tr("compendium.guide.next");
-        net.minecraft.network.chat.FormattedText title = font.substrByWidth(Component.literal(tr(base + ".title")).withStyle(ChatFormatting.BOLD), tw - 8 - (goal ? font.width(next) + 12 : 0));
-        g.drawString(font, Language.getInstance().getVisualOrder(title), tx, cy + 6, goal ? 0xFFFFFFFF : TEXT, false);
-        if (goal) g.drawString(font, next, tx + font.width(title) + 12, cy + 6, ACCENT, false);
+        net.minecraft.network.chat.FormattedText title = font.substrByWidth(Component.literal(tr(base + ".title")).withStyle(ChatFormatting.BOLD), tw - 18 - (goal && !done ? font.width(next) + 12 : 0));
+        g.drawString(font, Language.getInstance().getVisualOrder(title), tx, cy + 6, done ? MUTED : goal ? 0xFFFFFFFF : TEXT, false);
+        int ex = tx + font.width(title) + 8;
+        if (goal && !done) {
+            g.drawString(font, next, ex + 4, cy + 6, ACCENT, false);
+            ex += font.width(next) + 12;
+        }
+        g.drawString(font, "-", ex, cy + 6, ACCENT, false);
+        int hy0 = Math.max(cy, clipY0), hy1 = Math.min(cy + 17, clipY1);
+        if (hy1 > hy0) hits.add(new Hit(x, hy0, x + cw - rightW - 8, hy1, 30, index, 0));
         int ty = cy + 19;
         for (FormattedCharSequence line : text) {
             g.drawString(font, line, tx, ty, TEXT, false);
@@ -3360,6 +4052,13 @@ public class ProgressionScreen extends Screen {
             shown++;
         }
         button(g, mx, my, rx, cy + hh - 21, rightW, tr("compendium.guide.open"), target, goal, clipY0, clipY1);
+    }
+
+    private void toggleGuideStep(int index) {
+        Guide.Chapter ch = Guide.chapter(current().id().substring("guide_".length()));
+        if (ch == null || index < 0 || index >= ch.steps().size()) return;
+        String k = ch.steps().get(index).key();
+        if (!guideToggled.remove(k)) guideToggled.add(k);
     }
 
     private static int guideNext() {
@@ -3544,6 +4243,8 @@ public class ProgressionScreen extends Screen {
         y += 12;
         List<Integer> secs = new ArrayList<>();
         for (int k = 0; k < SECTIONS.size(); k++) if (has("compendium.welcome.tile." + SECTIONS.get(k).id())) secs.add(k);
+        for (int k = 0; k < secs.size(); k++)
+            if (SECTIONS.get(secs.get(k)).id().equals("examples")) { secs.add(secs.remove(k)); break; }
         boolean wide = w >= 440;
         int cols = wide ? 4 : 2, tw = (w - (cols - 1) * 6) / cols, th = 58;
         for (int i = 0; i < secs.size(); i++) {

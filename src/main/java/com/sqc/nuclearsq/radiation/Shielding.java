@@ -109,6 +109,7 @@ public final class Shielding {
         if (st.isAir()) return 1.0;
         boolean empty = st.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
         if (empty) return water ? RadiationValues.SHIELD_WATER : 1.0;
+        if (st.getBlock() instanceof ShieldBlock) return ShieldBlock.transmission(st);
         double m = Double.NaN;
         for (Map.Entry<TagKey<Block>, Double> e : TAGS) {
             if (st.is(e.getKey())) {

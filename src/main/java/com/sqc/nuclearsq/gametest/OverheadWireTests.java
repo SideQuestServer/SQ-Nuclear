@@ -5,6 +5,7 @@ import com.sqc.nuclearsq.transport.GridNode;
 import com.sqc.nuclearsq.transport.GridNodeBlockEntity;
 import com.sqc.nuclearsq.transport.GridRegistry;
 import com.sqc.nuclearsq.transport.LargePowerMastBlock;
+import com.sqc.nuclearsq.transport.SmallPowerMastBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,10 +62,19 @@ public final class OverheadWireTests {
     @GameTest(template = "floor", batch = "overhead_wire_large")
     public static void largeMastsSpanTwiceAsFar(GameTestHelper h) {
         GridNodeBlockEntity a = mast(h, GridRegistry.MAST_LARGE.get(), new BlockPos(1, 2, 8)), b = mast(h, GridRegistry.MAST.get(), new BlockPos(6, 2, 8));
-        if (!h.getBlockState(new BlockPos(1, 2 + 23, 8)).is(GridRegistry.MAST_LARGE.get())) throw new GameTestAssertException("Grosser Mast nicht 24 Bloecke hoch");
+        if (!h.getBlockState(new BlockPos(1, 2 + LargePowerMastBlock.HEIGHT - 1, 8)).is(GridRegistry.MAST_LARGE.get())) throw new GameTestAssertException("Grosser Mast nicht " + LargePowerMastBlock.HEIGHT + " Bloecke hoch");
         if (GridNode.span(a, a) != LargePowerMastBlock.SPAN || GridNode.span(a, b) != GridNode.MAX_SPAN)
             throw new GameTestAssertException("Feldlaengen " + GridNode.span(a, a) + "/" + GridNode.span(a, b));
         linkByHand(h, GridRegistry.MAST_LARGE.get(), 8);
+    }
+
+    @GameTest(template = "floor", batch = "overhead_wire_small")
+    public static void smallMastsSpanHalf(GameTestHelper h) {
+        GridNodeBlockEntity a = mast(h, GridRegistry.MAST_SMALL.get(), new BlockPos(1, 2, 8)), b = mast(h, GridRegistry.MAST.get(), new BlockPos(6, 2, 8));
+        if (!h.getBlockState(new BlockPos(1, 2 + SmallPowerMastBlock.HEIGHT - 1, 8)).is(GridRegistry.MAST_SMALL.get())) throw new GameTestAssertException("Kleiner Mast nicht " + SmallPowerMastBlock.HEIGHT + " Bloecke hoch");
+        if (GridNode.span(a, a) != SmallPowerMastBlock.SPAN || GridNode.span(a, b) != SmallPowerMastBlock.SPAN)
+            throw new GameTestAssertException("Feldlaengen " + GridNode.span(a, a) + "/" + GridNode.span(a, b));
+        linkByHand(h, GridRegistry.MAST_SMALL.get(), 6);
     }
 
     @GameTest(template = "floor", batch = "overhead_wire_far")

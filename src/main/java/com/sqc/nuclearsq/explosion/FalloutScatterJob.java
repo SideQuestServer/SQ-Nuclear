@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public final class FalloutScatterJob implements BlastJob {
-    static final int PER_TICK = 150;
+    static final int PER_TICK = 150, RAYS_PER_TICK = 160;
 
     public static final MapCodec<FalloutScatterJob> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Vec3.CODEC.fieldOf("center").forGetter(j -> j.center),
@@ -57,15 +57,20 @@ public final class FalloutScatterJob implements BlastJob {
     public boolean tick(ServerLevel lv, BlastJobs.Budget budget) {
         if (budget.fallout <= 0) return false;
         RandomSource r = lv.random;
-        for (int n = 0; n < budget.fallout * 4 && placed < count && tries < count * 4; n++, tries++) {
+        Vec3 src = FallLine.source(center, range, lv);
+        int rays = RAYS_PER_TICK;
+        double front = Math.min(1.0, 0.12 + placed / Math.max(1.0, count * 0.7));
+        for (int n = 0; n < budget.fallout * 4 && placed < count && tries < count * 4 && rays > 0; n++, tries++) {
             double a = r.nextDouble() * Math.PI * 2;
-            double d = inner + Math.sqrt(r.nextDouble()) * (range - inner);
+            double d = inner + Math.sqrt(r.nextDouble() * front) * (range - inner);
             int x = Mth.floor(center.x + Math.cos(a) * d), z = Mth.floor(center.z + Math.sin(a) * d);
             if (!lv.isLoaded(new BlockPos(x, lv.getMinBuildHeight(), z))) continue;
             BlockPos p = new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             BlockPos below = p.below();
             if (!lv.getBlockState(p).canBeReplaced() || !lv.getFluidState(p).isEmpty()) continue;
             if (!lv.getBlockState(below).isFaceSturdy(lv, below, Direction.UP)) continue;
+            rays--;
+            if (!FallLine.open(lv, src, p, inner)) continue;
             lv.setBlock(p, CatalogRegistry.FALLOUT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             placed++;
             if (--budget.fallout <= 0) break;

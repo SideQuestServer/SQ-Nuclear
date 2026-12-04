@@ -14,6 +14,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -76,6 +77,10 @@ public final class BigMachineRegistry {
                     PORTS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
     public static void register(IEventBus modBus) {
+        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "fluid_buffer_controller_sqc"),
+                ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, BigMachine.STORAGE_TANK_SMALL.controllerId()));
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "fluid_buffer_controller_sqc"),
+                ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, BigMachine.STORAGE_TANK_SMALL.controllerId()));
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

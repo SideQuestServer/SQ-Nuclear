@@ -1,0 +1,41 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "cSSSc",
+    "$S@S$",
+    "cAHAc",
+    "cCHCm"
+  ],
+  "key": {
+    "$": {
+      "item": "nuclearsq:machine_port_acid_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:storage_tank_huge_controller_sqc"
+    },
+    "A": {
+      "item": "nuclearsq:brass_bearing_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "H": {
+      "item": "nuclearsq:hdpe_seal_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:storage_tank_huge_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 5760
+}

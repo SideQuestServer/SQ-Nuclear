@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_1001",
+    "south": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_0101",
+    "east": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_1101",
+    "west": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_1101",
+    "up": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_0111",
+    "down": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_0111",
+    "particle": "nuclearsq:block/shield_deco/hdpe_shield_block_sqc_0000"
+  }
+}

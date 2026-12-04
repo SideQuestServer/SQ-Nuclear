@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 
 public class InstrumentRenderer implements BlockEntityRenderer<DataInstrumentBlockEntity> {
     private static final int FACE = 0xFF07100A, FRAME = 0xFF1C2226, SCALE = 0xFFB9C4C9, RED = 0xFFE04A3C;
-    private static final int GREEN = 0xFF41FF7A, AMBER = 0xFFFFB23A, DIM = 0xFF5F6B70;
+    private static final int GREEN = 0xFF41FF7A, AMBER = 0xFFFFB23A, DIM = 0xFF9AA6AB;
     private final java.util.Map<Long, Float> shown = new java.util.HashMap<>();
 
     public InstrumentRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -35,7 +35,7 @@ public class InstrumentRenderer implements BlockEntityRenderer<DataInstrumentBlo
             d.end();
             return;
         }
-        d.center(be.name(), 32, 9, 0.3f, 46, DIM);
+        d.center(be.name(), 32, 8.5f, 0.34f, 40, DIM);
         int stateColor = DataEntry.color(be.state());
         d.fill(51, 9, 54, 12, stateColor);
         Component value = Component.literal(be.text());
@@ -56,10 +56,10 @@ public class InstrumentRenderer implements BlockEntityRenderer<DataInstrumentBlo
                 d.layer();
                 d.fill(cx - 1.5f, cy - 1.5f, cx + 1.5f, cy + 1.5f, SCALE);
                 d.center(value, 32, 44, 0.42f, 46, GREEN);
-                d.center(be.label(), 32, 51, 0.28f, 46, DIM);
+                d.center(be.label(), 32, 50.5f, 0.32f, 46, DIM);
             }
             case DataInstrumentBlock.BAR -> {
-                d.center(be.label(), 32, 16, 0.3f, 46, DIM);
+                d.center(be.label(), 32, 15.5f, 0.34f, 46, DIM);
                 d.fill(11, 25, 53, 37, 0xFF020604);
                 d.layer();
                 float f = be.scaled() ? be.frac() : 0;
@@ -68,10 +68,10 @@ public class InstrumentRenderer implements BlockEntityRenderer<DataInstrumentBlo
                 d.layer();
                 for (int i = 1; i < 10; i++) d.fill(12 + i * 4, 26, 12.4f + i * 4, i % 5 == 0 ? 36 : 28, 0x80000000);
                 d.center(value, 32, 42, 0.42f, 46, GREEN);
-                if (be.scaled()) d.center(Component.literal(Math.round(f * 100) + " %"), 32, 50, 0.3f, 46, DIM);
+                if (be.scaled()) d.center(Component.literal(Math.round(f * 100) + " %"), 32, 50, 0.34f, 46, DIM);
             }
             default -> {
-                d.center(be.label(), 32, 17, 0.3f, 46, DIM);
+                d.center(be.label(), 32, 16.5f, 0.34f, 46, DIM);
                 d.fill(10, 25, 54, 43, 0xFF020604);
                 d.layer();
                 d.center(value, 32, 29, 0.85f, 42, stateColor == 0xFF8792A0 ? GREEN : stateColor);

@@ -70,7 +70,7 @@ public final class Titles {
             "wind_turbine_large", "rtg", "turbine", "shaft_generator", "fuel_cell", "fusion_reactor");
 
     public static final Set<String> CHEM_MACHINES = Set.of("acid_plant", "polymer_plant", "oil_derrick", "distillation_column",
-            "cracker", "gas_generator", "fluid_buffer");
+            "cracker", "gas_generator", "storage_tank_small", "storage_tank_large", "storage_tank_huge");
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

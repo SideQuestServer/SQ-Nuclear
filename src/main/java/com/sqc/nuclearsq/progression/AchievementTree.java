@@ -13,10 +13,21 @@ public final class AchievementTree {
             n("micro", "micro_assembler_controller_sqc", "micro_assembler", Group.ASSEMBLY),
             n("assembler", PlantOverview.ASSEMBLER_ITEM, "reactor_assembler", Group.ASSEMBLY),
             n("plate_mill", "plate_mill_controller_sqc", "plate_mill", Group.ASSEMBLY),
+            n("cnc_mill", "cnc_mill_controller_sqc", "cnc_mill", Group.ASSEMBLY),
             n("hammer_mill", "hammer_mill_controller_sqc", "hammer_mill", Group.ASSEMBLY),
+            n("kiln", "kiln_controller_sqc", "kiln", Group.ASSEMBLY),
             n("solar_panel", "solar_panel_sqc", "energy_solar", Group.START),
             n("solar_collector", "solar_collector_sqc", "energy_solar", Group.START),
             n("heavy", "heavy_assembler_controller_sqc", "mach_heavy", Group.ASSEMBLY),
+            n("blast_furnace", "blast_furnace_controller_sqc", "blast_furnace", Group.ASSEMBLY),
+            n("quarry", "quarry_controller_sqc", "quarry", Group.ASSEMBLY),
+            n("steel_pickaxe", "steel_pickaxe_sqc", "tools_pickaxe", Group.ASSEMBLY),
+            n("toolbench", "toolbench_sqc", "tools_pickaxe", Group.ASSEMBLY),
+            n("composter", "composter_controller_sqc", "composter", Group.ASSEMBLY),
+            n("greenhouse_mini", "greenhouse_mini_controller_sqc", "greenhouse_mini", Group.ASSEMBLY),
+            n("greenhouse_small", "greenhouse_small_controller_sqc", "greenhouse_small", Group.ASSEMBLY),
+            n("greenhouse_large", "greenhouse_large_controller_sqc", "greenhouse_large", Group.ASSEMBLY),
+            n("well", "well_sqc", "well", Group.ASSEMBLY),
             n("solar", "solar_field_controller_sqc", "energy_solar", Group.START),
             n("wind_small", "wind_turbine_small_controller_sqc", "energy_wind", Group.POWER),
             n("wind_medium", "wind_turbine_medium_controller_sqc", "energy_wind", Group.POWER),
@@ -30,6 +41,7 @@ public final class AchievementTree {
             n("wifi_adapter", "wifi_adapter_sqc", "storage_wifi", Group.STORAGE),
             n("wifi_terminal", "wifi_terminal_sqc", "storage_wifi", Group.STORAGE),
             n("storage_crate", "storage_crate_sqc", "storage_crate", Group.STORAGE),
+            n("pipe_adapter", "net_pipe_adapter_sqc", "storage_pipe_adapter", Group.STORAGE),
             n("bank_server", "bank_server_sqc", "bank_server", Group.STORAGE),
             n("bank_terminal", "bank_terminal_sqc", "bank_terminal", Group.STORAGE),
             n("bank_modem", "bank_modem_sqc", "bank_modem", Group.STORAGE),
@@ -40,11 +52,14 @@ public final class AchievementTree {
             n("distillation_column", "distillation_column_controller_sqc", "distillation_column", Group.FUEL),
             n("cracker", "cracker_controller_sqc", "cracker", Group.FUEL),
             n("gas_generator", "gas_generator_controller_sqc", "gas_generator", Group.POWER),
-            n("fluid_buffer", "fluid_buffer_controller_sqc", "fluid_buffer", Group.FUEL),
+            n("storage_tank_small", "storage_tank_small_controller_sqc", "storage_tank_small", Group.FUEL),
+            n("storage_tank_large", "storage_tank_large_controller_sqc", "storage_tank_large", Group.FUEL),
+            n("storage_tank_huge", "storage_tank_huge_controller_sqc", "storage_tank_huge", Group.FUEL),
             n("foundry", "foundry_controller_sqc", "rod_foundry", Group.ASSEMBLY),
             n("chemlab", "chemical_lab_controller_sqc", "rod_chemlab", Group.CYCLE),
             n("robot_arm", "robot_arm_sqc", "robot_arm", Group.ASSEMBLY),
             n("arm_upgrade", "robot_arm_upgrade_sqc", "robot_arm", Group.ASSEMBLY),
+            n("solder_machine", "solder_machine_controller_sqc", "solder_machine", Group.ASSEMBLY),
             n("clean_room", "clean_room_controller_sqc", "clean_room", Group.ASSEMBLY),
             n("component", "component_assembler_controller_sqc", "component_assembler", Group.ASSEMBLY),
             n("rack_pattern", "pattern_rack_controller_sqc", "pattern_rack", Group.STORAGE),
@@ -65,6 +80,7 @@ public final class AchievementTree {
             n("drive", "control_rod_drive_controller_sqc", "rod_drive", Group.CORE),
             n("desk", "control_desk_controller_sqc", "data_desk", Group.SAFETY),
             n("image_monitor", "image_monitor_sqc", "data_monitor", Group.SAFETY),
+            n("camera", "security_camera_sqc", "data_camera", Group.SAFETY),
             n("multi_display", "data_multi_sqc", "data_instruments", Group.SAFETY),
             n("pumps", "high_pressure_pump_controller_sqc", "cool_hppump", Group.CORE),
             n("main_pump", "main_coolant_pump_controller_sqc", "cool_bigpumps", Group.CORE),
@@ -77,10 +93,13 @@ public final class AchievementTree {
             n("exchanger", "ion_exchanger_controller_sqc", "rod_exchanger", Group.CORE),
             n("heavywater", "heavy_water_plant_controller_sqc", "rod_heavywater", Group.CORE),
             n("rod_gripper", "rod_gripper_sqc", "rod_gripper", Group.CORE),
+            n("crane", "crane_end_sqc", "crane", Group.CORE),
+            n("portal", "portal_sqc", "portal", Group.CORE),
             n("xenon_filter", "xenon_filter_sqc", "reactor_xenon", Group.SAFETY),
             n("recombiner", "recombiner_sqc", "reactor_xenon", Group.SAFETY),
             n("door", "door_control_sqc", "prot_doors", Group.SAFETY),
             n("airlock", "airlock_control_sqc", "prot_airlock", Group.SAFETY),
+            n("shielding", "shield_insert_sqc", "prot_shielding", Group.SAFETY),
             n("separator", "steam_separator_controller_sqc", "big_separator", Group.STEAM),
             n("dryer", "steam_dryer_controller_sqc", "big_dryer", Group.STEAM),
             n("purifier", "steam_purifier_controller_sqc", "plant_purifier", Group.STEAM),
@@ -88,6 +107,7 @@ public final class AchievementTree {
             n("turbine", "turbine_controller_sqc", "energy_turbine", Group.STEAM),
             n("shaft", "shaft_generator_controller_sqc", "energy_shaft", Group.POWER),
             n("substation", "substation_controller_sqc", "transport_substation", Group.POWER),
+            n("mast_small", "power_mast_small_sqc", "transport_grid", Group.POWER),
             n("mast", "power_mast_sqc", "transport_grid", Group.POWER),
             n("mast_large", "power_mast_large_sqc", "transport_grid", Group.POWER),
             n("battery", "battery_small_controller_sqc", "transport_battery", Group.POWER),
@@ -101,6 +121,7 @@ public final class AchievementTree {
             n("preheater", "feedwater_heater_controller_sqc", "eff_preheater", Group.STEAM),
             n("fwpump", "feedwater_pump_controller_sqc", "plant_fwpump", Group.STEAM),
             n("rack", "spent_fuel_rack_controller_sqc", "rod_spent", Group.CYCLE),
+            n("rack_6x6", "spent_fuel_rack_large_controller_sqc", "rod_spent_large", Group.CYCLE),
             n("shower", "decon_shower_sqc", "prot_shower", Group.CYCLE),
             n("castor", "castor_large_sqc", "rod_castor", Group.CYCLE),
             n("reprocessing", "reprocessing_plant_controller_sqc", "reprocessing_plant", Group.CYCLE),
@@ -157,7 +178,12 @@ public final class AchievementTree {
             case "assembler" -> RecipeSources.Where.REACTOR_ASSEMBLER;
             case "equipment" -> RecipeSources.Where.EQUIPMENT_ASSEMBLER;
             case "plate_mill" -> RecipeSources.Where.PLATE_MILLING;
+            case "cnc_mill" -> RecipeSources.Where.CNC_MILL;
+            case "solder_machine" -> RecipeSources.Where.SOLDER_MACHINE;
             case "hammer_mill" -> RecipeSources.Where.DUST_MILLING;
+            case "composter" -> RecipeSources.Where.COMPOSTING;
+            case "kiln" -> RecipeSources.Where.KILN_FIRING;
+            case "blast_furnace" -> RecipeSources.Where.BLAST_SMELTING;
             case "heavy" -> RecipeSources.Where.HEAVY_ASSEMBLER;
             case "ore" -> RecipeSources.Where.ORE_MILLING;
             case "acid" -> RecipeSources.Where.ACID_PLANT;
@@ -194,6 +220,7 @@ public final class AchievementTree {
 
     public static List<String> proofItems(Node n) {
         if (n.item().endsWith("_controller_sqc")) return List.of(n.item(), n.item().replace("_controller_sqc", "_kit_sqc"));
+        if (n.item().equals("storage_terminal_sqc") || n.item().equals("bank_terminal_sqc")) return List.of(n.item(), n.item().replace("_sqc", "_panel_sqc"));
         return List.of(n.item());
     }
 

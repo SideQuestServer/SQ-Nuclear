@@ -143,12 +143,18 @@ public final class ChemiePlusTests {
     }
 
     @GameTest(template = FLOOR, batch = "chemie_plus_buffer", timeoutTicks = 60)
-    public static void fluidBufferHoldsOneFluid(GameTestHelper h) {
-        BigMachineBlockEntity be = build(h, BigMachine.FLUID_BUFFER, new BlockPos(2, 4, 2));
+    public static void storageTankHoldsOneFluid(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.STORAGE_TANK_SMALL, new BlockPos(2, 4, 2));
         fill(be, "fluid_in", ModFluids.TAR.source.get(), 5000);
         h.runAfterDelay(5, () -> {
-            if (!be.isFormed()) throw new GameTestAssertException("Pufferspeicher nicht aufgebaut");
+            if (!be.isFormed()) throw new GameTestAssertException("Lagertank nicht aufgebaut");
             if (be.tank("fluid_in").getCapacity() != 256000) throw new GameTestAssertException("Kapazitaet " + be.tank("fluid_in").getCapacity());
+            if (BigMachine.STORAGE_TANK_LARGE.port("fluid_in").tank() != 768000) throw new GameTestAssertException("Kapazitaet gross " + BigMachine.STORAGE_TANK_LARGE.port("fluid_in").tank());
+            if (BigMachine.STORAGE_TANK_HUGE.port("fluid_in").tank() != 6144000) throw new GameTestAssertException("Kapazitaet riesig " + BigMachine.STORAGE_TANK_HUGE.port("fluid_in").tank());
+            for (BigMachine m : new BigMachine[] {BigMachine.STORAGE_TANK_SMALL, BigMachine.STORAGE_TANK_LARGE, BigMachine.STORAGE_TANK_HUGE})
+                for (String port : new String[] {"fluid_in", "fluid_out"})
+                    if (m.port(port).rate() != com.sqc.nuclearsq.transport.TransportTier.HARDENED.pipeRate)
+                        throw new GameTestAssertException(m.id + "." + port + " Durchsatz " + m.port(port).rate());
             if (be.tank("fluid_in").fill(new net.neoforged.neoforge.fluids.FluidStack(ModFluids.DIESEL.source.get(), 10), IFluidHandler.FluidAction.SIMULATE) != 0)
                 throw new GameTestAssertException("Puffer mischt zwei Sorten");
             if (be.tank("fluid_in").drain(2000, IFluidHandler.FluidAction.EXECUTE).getAmount() != 2000 || be.tank("fluid_in").getFluidAmount() != 3000)
@@ -176,14 +182,14 @@ public final class ChemiePlusTests {
     }
 
     @GameTest(template = FLOOR, batch = "chemie_plus_buffer_ports", timeoutTicks = 80)
-    public static void fluidBufferInAndOutPorts(GameTestHelper h) {
-        BigMachineBlockEntity be = build(h, BigMachine.FLUID_BUFFER, new BlockPos(2, 4, 2));
+    public static void storageTankInAndOutPorts(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.STORAGE_TANK_SMALL, new BlockPos(2, 4, 2));
         if (be.fluidsAt("fluid_in").drain(10, IFluidHandler.FluidAction.SIMULATE).getAmount() != 0) throw new GameTestAssertException("Eingang gibt ab");
         if (be.fluidsAt("fluid_out").fill(new FluidStack(ModFluids.TAR.source.get(), 10), IFluidHandler.FluidAction.SIMULATE) != 0)
             throw new GameTestAssertException("Ausgang nimmt an");
         fill(be, "fluid_in", ModFluids.TAR.source.get(), 5000);
-        BlockPos outPort = be.machine().structure.world(be.getBlockPos(), 0, 2, 0, 1);
-        pipe(h, outside(h, be, 2, 1), outPort, true);
+        BlockPos outPort = be.machine().structure.world(be.getBlockPos(), 0, 6, 0, 3);
+        pipe(h, outside(h, be, 6, 3), outPort, true);
         int[] last = {5000};
         h.onEachTick(() -> {
             int now = be.tank("fluid_in").getFluidAmount();
@@ -198,9 +204,9 @@ public final class ChemiePlusTests {
 
     @GameTest(template = FLOOR, batch = "chemie_plus_buffer_pull", timeoutTicks = 60)
     public static void pullPipeSideNeverPushes(GameTestHelper h) {
-        BigMachineBlockEntity be = build(h, BigMachine.FLUID_BUFFER, new BlockPos(2, 4, 2));
-        BlockPos inPort = be.machine().structure.world(be.getBlockPos(), 0, 0, 0, 1);
-        var c = pipe(h, outside(h, be, 0, 1), inPort, true);
+        BigMachineBlockEntity be = build(h, BigMachine.STORAGE_TANK_SMALL, new BlockPos(2, 4, 2));
+        BlockPos inPort = be.machine().structure.world(be.getBlockPos(), 0, 4, 0, 0);
+        var c = pipe(h, outside(h, be, 4, 0), inPort, true);
         h.runAfterDelay(2, () -> {
             if (c.fluidSide(null).fill(new FluidStack(ModFluids.TAR.source.get(), 50), IFluidHandler.FluidAction.EXECUTE) != 50)
                 throw new GameTestAssertException("Rohr nimmt nichts an");
@@ -212,8 +218,8 @@ public final class ChemiePlusTests {
     }
 
     @GameTest(template = FLOOR, batch = "chemie_plus_buffer_bucket", timeoutTicks = 60)
-    public static void fluidBufferTakesBucket(GameTestHelper h) {
-        BigMachineBlockEntity be = build(h, BigMachine.FLUID_BUFFER, new BlockPos(2, 4, 2));
+    public static void storageTankTakesBucket(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.STORAGE_TANK_SMALL, new BlockPos(2, 4, 2));
         h.runAfterDelay(5, () -> {
             ServerPlayer p = FakePlayerFactory.get(h.getLevel(), PROFILE);
             p.getInventory().clearContent();
@@ -227,9 +233,39 @@ public final class ChemiePlusTests {
         });
     }
 
+    @GameTest(template = FLOOR, batch = "chemie_plus_tank_kit", timeoutTicks = 60)
+    public static void storageTankKitKeepsFluid(GameTestHelper h) {
+        com.sqc.nuclearsq.kit.MachineKits.Placement pl = com.sqc.nuclearsq.kit.MachineKits.placement(
+                com.sqc.nuclearsq.kit.MachineKits.def("storage_tank_small"), h.absolutePos(new BlockPos(4, 2, 3)), net.minecraft.core.Direction.SOUTH);
+        com.sqc.nuclearsq.kit.MachineKits.place(h.getLevel(), pl);
+        com.sqc.nuclearsq.kit.MachineKits.restoreFluid(h.getLevel(), pl,
+                net.neoforged.neoforge.fluids.SimpleFluidContent.copyOf(new FluidStack(ModFluids.TAR.source.get(), 120000)));
+        h.runAfterDelay(5, () -> {
+            if (!(h.getLevel().getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity be)) throw new GameTestAssertException("Kein Controller");
+            if (be.tank("fluid_in").getFluidAmount() != 120000 || !be.tank("fluid_in").getFluid().is(ModFluids.TAR.source.get()))
+                throw new GameTestAssertException("Tank aus Kit hat " + be.tank("fluid_in").getFluidAmount() + " mB");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "chemie_plus_legacy_buffer", timeoutTicks = 60)
+    public static void legacyBufferBecomesChest(GameTestHelper h) {
+        BlockPos at = new BlockPos(2, 2, 2);
+        h.setBlock(at, com.sqc.nuclearsq.registry.BigMachineRegistry.CONTROLLERS.get(BigMachine.STORAGE_TANK_SMALL).get());
+        if (!(h.getBlockEntity(at) instanceof BigMachineBlockEntity be)) throw new GameTestAssertException("Kein Controller");
+        be.tank("fluid_in").fill(new FluidStack(ModFluids.TAR.source.get(), 50000), IFluidHandler.FluidAction.EXECUTE);
+        if (!com.sqc.nuclearsq.kit.LegacyBuffer.convert(h.getLevel(), h.absolutePos(at))) throw new GameTestAssertException("Nicht umgewandelt");
+        if (!(h.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) throw new GameTestAssertException("Keine Kiste");
+        ItemStack kit = box.getItem(0);
+        var fl = kit.getOrDefault(com.sqc.nuclearsq.registry.ModDataComponents.STORED_FLUID.get(), net.neoforged.neoforge.fluids.SimpleFluidContent.EMPTY);
+        if (!kit.is(com.sqc.nuclearsq.kit.KitRegistry.KITS.get("storage_tank_small").get()) || fl.getAmount() != 50000 || !fl.copy().is(ModFluids.TAR.source.get()))
+            throw new GameTestAssertException("Kiste hat " + kit + " mit " + fl.getAmount() + " mB");
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "chemie_plus_comparator", timeoutTicks = 60)
-    public static void fluidBufferComparatorShowsFill(GameTestHelper h) {
-        BigMachineBlockEntity be = build(h, BigMachine.FLUID_BUFFER, new BlockPos(2, 4, 2));
+    public static void storageTankComparatorShowsFill(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.STORAGE_TANK_SMALL, new BlockPos(2, 4, 2));
         h.runAfterDelay(5, () -> {
             if (be.comparator() != 0) throw new GameTestAssertException("Leer: Signal " + be.comparator());
             fill(be, "fluid_in", ModFluids.TAR.source.get(), be.tank("fluid_in").getCapacity() / 2);

@@ -2,6 +2,7 @@ package com.sqc.nuclearsq.turbine.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sqc.nuclearsq.machine.big.client.BakedMachines;
+import com.sqc.nuclearsq.machine.big.client.RtxBatchBufferSource;
 import com.sqc.nuclearsq.multiblock.MultiblockStructure;
 import com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity;
 
@@ -32,7 +33,19 @@ public class TurbineRenderer extends GeoBlockRenderer<TurbineControllerBlockEnti
     @Override
     public void render(TurbineControllerBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        if (com.sqc.nuclearsq.client.PerfProbe.hide) return;
+        long t0 = com.sqc.nuclearsq.client.PerfProbe.start();
+        try {
+            renderTurbine(be, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        } finally {
+            com.sqc.nuclearsq.client.PerfProbe.time("turbine", t0);
+        }
+    }
+
+    private void renderTurbine(TurbineControllerBlockEntity be, float partialTick, PoseStack poseStack,
+                               MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
+        bufferSource = RtxBatchBufferSource.wrap(bufferSource);
         int rot = be.formedRot();
         if (rot < 0 || be.getLevel() == null) return;
         if (!com.sqc.nuclearsq.client.OcclusionCull.visibleBig(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
@@ -76,7 +89,7 @@ public class TurbineRenderer extends GeoBlockRenderer<TurbineControllerBlockEnti
     public AABB getRenderBoundingBox(TurbineControllerBlockEntity be) {
         int rot = Math.max(be.formedRot(), 0);
         MultiblockStructure s = MultiblockStructure.TURBINE;
-        BlockPos a = s.world(be.getBlockPos(), rot, 0, 0, 0), b = s.world(be.getBlockPos(), rot, 6, 6, 15);
+        BlockPos a = s.world(be.getBlockPos(), rot, 0, 0, 0), b = s.world(be.getBlockPos(), rot, s.width() - 1, s.height() - 1, s.depth() - 1);
         return AABB.encapsulatingFullBlocks(a, b);
     }
 

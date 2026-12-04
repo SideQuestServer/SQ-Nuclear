@@ -89,6 +89,7 @@ public final class CoreChemistry {
         if (tick % 20 == 0) {
             recombiners = RecombinerBlockEntity.count(sl, BlockPos.containing(core), RECOMBINER_RANGE);
             filters = XenonFilterBlockEntity.work(sl, BlockPos.containing(core), RECOMBINER_RANGE, 20, insertion > 0f || xenon > 1f);
+            if (insertion > 0f && tick % 40 == 0) RecombinerBlockEntity.hum(sl, BlockPos.containing(core), RECOMBINER_RANGE);
         }
         gas = Mth.clamp(gas + insertion * GAS_RISE - recombiners * RECOMBINER_RATE, 0f, 100f);
         float filter = filters * FILTER_RATE;

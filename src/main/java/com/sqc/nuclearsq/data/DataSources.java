@@ -53,7 +53,10 @@ public final class DataSources {
 
     @Nullable
     public static DataSource of(@Nullable BlockEntity be) {
-        if (be instanceof BigPortBlockEntity p) be = p.findController();
+        if (be instanceof BigPortBlockEntity p) {
+            BlockEntity c = p.findController();
+            be = c != null ? c : p.findTurbine();
+        }
         else if (be instanceof TurbinePortBlockEntity p) be = p.findController();
         if (be instanceof BigMachineBlockEntity m) return new Big(m);
         if (be instanceof TurbineControllerBlockEntity t) return new Turbine(t);
@@ -348,7 +351,7 @@ public final class DataSources {
                 out.add(new DataValue("lanes", label("lanes"), asm.busyLanes(), asm.laneCap(), ""));
                 out.add(new DataValue("tempo", label("tempo"), asm.tempoLevel(), com.sqc.nuclearsq.storage.StorageValues.assembler().tempoMax(), ""));
             }
-            if (be.machine() == BigMachine.SPENT_FUEL_RACK) {
+            if (be.machine().isSpentFuelRack()) {
                 int rods = 0;
                 for (com.sqc.nuclearsq.machine.big.RodShaft s : be.shafts()) if (s.headY() >= 0) rods++;
                 out.add(new DataValue("rods", label("rods"), rods, be.shafts().length, ""));

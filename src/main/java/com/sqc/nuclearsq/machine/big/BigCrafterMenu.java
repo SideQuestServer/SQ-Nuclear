@@ -17,15 +17,16 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class BigCrafterMenu extends AbstractContainerMenu {
-    public static final int WATER = 12, RACK_COOL = 14, RACK_COLUMN = RACK_COOL + BigCrafter.SHAFTS,
+    public static final int WATER = 12, RACK_COOL = 14, RACK_COLUMN = RACK_COOL + BigCrafter.MAX_SHAFTS,
             PART_CHANCE = RACK_COLUMN + 3, PART_CLASSES = 5, PART_LAST = PART_CHANCE + PART_CLASSES, PART_BONUS = PART_LAST + 1,
-            FLUIDS = PART_BONUS + 1, FLUID_TANKS = 3, DATA = FLUIDS + 2 * FLUID_TANKS;
+            FLUIDS = PART_BONUS + 1, FLUID_TANKS = 3, LOCK = FLUIDS + 2 * FLUID_TANKS, DATA = LOCK + 1;
     public static final int PART_OX = 160, PART_OY = 40, PART_UY = 62, PART_CARD_X = 93;
     public static final int GX = 14, GY = 30, ASM_OX = 196, ASM_OY = 66, ASM_INV_Y = 134, PART_INV_Y = 150;
     public static final int SMALL_GX = GX + 18, SMALL_GY = GY + 18;
     public static final int IN_X = 50, IN_Y = 58, OUT_X = 160, OUT_Y = 49, PLANT_INV_Y = 110, GEN_CARD_X = 166;
     public static final int AUX_X = 22, AUX_Y = 58, FLUID_Y = 100, FLUID_INV_Y = 132;
     public static final int SHAFT_Y = 72, SHAFT_W = 72, SHAFT_H = 26, SHAFT_DY = 30, RACK_INV_Y = SHAFT_Y + 3 * SHAFT_DY + 10;
+    public static final int SMALL_SHAFT_W = 34, SMALL_SHAFT_H = 16, SMALL_SHAFT_DY = 18;
     public static final int PLACE_STATE_SHIFT = 7, PLACE_LOCKED = 1 << 9, PLACE_IN = 1 << 10, PLACE_RELEASED = 1 << 11, PLACE_MOVING = 1 << 12;
     public static final int W = 240, INV_X = (W - 9 * 18) / 2 + 1;
 
@@ -49,7 +50,7 @@ public class BigCrafterMenu extends AbstractContainerMenu {
         if (items == null) items = new ItemStackHandler(asm ? BigCrafter.GRID + 1 : small ? BigCrafter.SMALL_GRID + 1
                 : machine == BigMachine.PARTICLE_ASSEMBLER ? com.sqc.nuclearsq.particle.ParticleClasses.SLOTS
                 : machine == BigMachine.COAL_GENERATOR ? 4 : machine.hasAuxSlot() ? 2 + BigCrafter.PLANT_OUTPUTS : 1 + BigCrafter.PLANT_OUTPUTS);
-        if (machine == BigMachine.SPENT_FUEL_RACK) {
+        if (machine.isSpentFuelRack()) {
         } else if (machine == BigMachine.COAL_GENERATOR) {
             addSlot(new SlotItemHandler(items, 0, IN_X, IN_Y) {
                 @Override
@@ -104,7 +105,8 @@ public class BigCrafterMenu extends AbstractContainerMenu {
                 }
             });
             for (int i = 0; i < BigCrafter.PLANT_OUTPUTS; i++) {
-                addSlot(takeOnly(items, 1 + i, OUT_X + (i % 2) * 18, OUT_Y + (i / 2) * 18));
+                addSlot(BigCrafter.givesXp(machine) ? xpSlot(items, 1 + i, OUT_X + (i % 2) * 18, OUT_Y + (i / 2) * 18, pos)
+                        : takeOnly(items, 1 + i, OUT_X + (i % 2) * 18, OUT_Y + (i / 2) * 18));
             }
             if (machine.hasAuxSlot()) {
                 addSlot(new SlotItemHandler(items, com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.AUX_SLOT, AUX_X, AUX_Y) {
@@ -133,10 +135,42 @@ public class BigCrafterMenu extends AbstractContainerMenu {
         };
     }
 
+    private static Slot xpSlot(IItemHandler h, int slot, int x, int y, BlockPos pos) {
+        return new SlotItemHandler(h, slot, x, y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                if (player.level() instanceof net.minecraft.server.level.ServerLevel sl && sl.getBlockEntity(pos) instanceof BigMachineBlockEntity be && be.crafter() != null) {
+                    be.crafter().dropXp(sl, player);
+                    be.setChanged();
+                }
+                super.onTake(player, stack);
+            }
+        };
+    }
+
     public int inventoryY() {
-        return isAssembler(machine) ? ASM_INV_Y : machine == BigMachine.PARTICLE_ASSEMBLER ? PART_INV_Y : machine == BigMachine.SPENT_FUEL_RACK ? RACK_INV_Y
+        return isAssembler(machine) ? ASM_INV_Y : machine == BigMachine.PARTICLE_ASSEMBLER ? PART_INV_Y : machine.isSpentFuelRack() ? rackInvY(machine)
                 : fluidRows() ? FLUID_INV_Y : PLANT_INV_Y;
     }
+
+    public static boolean smallShafts(BigMachine m) {
+        return m.rackSide() > 3;
+    }
+
+    public static int shaftW(BigMachine m) { return smallShafts(m) ? SMALL_SHAFT_W : SHAFT_W; }
+
+    public static int shaftH(BigMachine m) { return smallShafts(m) ? SMALL_SHAFT_H : SHAFT_H; }
+
+    public static int shaftDy(BigMachine m) { return smallShafts(m) ? SMALL_SHAFT_DY : SHAFT_DY; }
+
+    public static int rackInvY(BigMachine m) { return SHAFT_Y + m.rackSide() * shaftDy(m) + 10; }
+
+    public static int rackBarX(BigMachine m) { return 164; }
 
     public boolean fluidRows() {
         return machine.hasFluidRows() && machine.ports.stream().anyMatch(machine::showsTank);
@@ -175,6 +209,11 @@ public class BigCrafterMenu extends AbstractContainerMenu {
     public int bonus() { return data.get(PART_BONUS); }
     public int water() { return data.get(WATER); }
     public int waterCapacity() { return data.get(WATER + 1); }
+    public int lock() { return data.get(LOCK); }
+
+    public boolean lockable() {
+        return machine != BigMachine.PARTICLE_ASSEMBLER && com.sqc.nuclearsq.progression.MachineRecipes.has(machine);
+    }
 
     static ContainerData data(BigMachineBlockEntity be) {
         return new ContainerData() {
@@ -202,11 +241,12 @@ public class BigCrafterMenu extends AbstractContainerMenu {
                     case RACK_COLUMN + 1 -> c.columnNeeded();
                     case RACK_COLUMN + 2 -> c.flow();
                     case PART_LAST -> c.lastClass() + 1;
+                    case LOCK -> c.lockIndex();
                     case FLUIDS, FLUIDS + 2, FLUIDS + 4 -> c.fluidAmount((i - FLUIDS) / 2);
                     case FLUIDS + 1, FLUIDS + 3, FLUIDS + 5 -> c.fluidCapacity((i - FLUIDS) / 2);
                     case PART_BONUS -> be.machine() == BigMachine.PARTICLE_ASSEMBLER
                             ? com.sqc.nuclearsq.particle.ParticleClasses.get().bonus(c.upgradeLevels()) : 0;
-                    default -> i >= RACK_COOL && i < RACK_COLUMN && be.machine() == BigMachine.SPENT_FUEL_RACK ? place(be, c, i - RACK_COOL)
+                    default -> i >= RACK_COOL && i < RACK_COLUMN && be.machine().isSpentFuelRack() && i - RACK_COOL < be.shafts().length ? place(be, c, i - RACK_COOL)
                             : i >= PART_CHANCE && i < PART_LAST && be.machine() == BigMachine.PARTICLE_ASSEMBLER ? chance(c, i - PART_CHANCE) : 0;
                 };
             }
@@ -242,11 +282,11 @@ public class BigCrafterMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, own, own + 36, true)) return ItemStack.EMPTY;
         } else {
             int end = machine == BigMachine.HEAVY_ASSEMBLER ? BigCrafter.GRID : machine.smallGrid() ? BigCrafter.SMALL_GRID
-                    : machine == BigMachine.SPENT_FUEL_RACK ? 0 : machine == BigMachine.COAL_GENERATOR ? 4 : 1;
+                    : machine.isSpentFuelRack() ? 0 : machine == BigMachine.COAL_GENERATOR ? 4 : 1;
             int start = machine == BigMachine.PARTICLE_ASSEMBLER ? com.sqc.nuclearsq.particle.ParticleClasses.OUTPUTS : 0;
             if (machine == BigMachine.PARTICLE_ASSEMBLER) end = com.sqc.nuclearsq.particle.ParticleClasses.SLOTS;
-            if (machine.hasAuxSlot() && BigCrafter.findAux(player.level(), machine, stack)
-                    && BigCrafter.findReprocessing(player.level(), machine, stack) == null) {
+            if (machine.hasAuxSlot() && (machine == BigMachine.KILN ? BigCrafter.auxFor(player.level(), machine, slots.get(0).getItem(), stack)
+                    : BigCrafter.findAux(player.level(), machine, stack) && BigCrafter.findReprocessing(player.level(), machine, stack) == null)) {
                 start = com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.AUX_SLOT;
                 end = start + 1;
             }

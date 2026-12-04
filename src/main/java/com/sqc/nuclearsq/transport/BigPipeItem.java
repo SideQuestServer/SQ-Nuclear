@@ -30,8 +30,11 @@ public class BigPipeItem extends BlockItem {
         Direction face = ctx.getClickedFace();
         Direction.Axis axis = face.getAxis();
         BlockPos t = ctx.getClickedPos();
-        BlockPos docked = dock(level, t.relative(face.getOpposite()), axis);
-        BlockPos origin = docked == null ? null : docked.relative(face);
+        BlockPos origin = turn(level, t.relative(face.getOpposite()), face);
+        if (origin == null) {
+            BlockPos docked = dock(level, t.relative(face.getOpposite()), axis);
+            origin = docked == null ? null : docked.relative(face);
+        }
         if (origin == null) origin = byHit(ctx.getClickLocation(), t, axis);
         BigPipeBlock block = (BigPipeBlock) getBlock();
         BlockPos[] cells = new BlockPos[4];
@@ -70,6 +73,20 @@ public class BigPipeItem extends BlockItem {
             if (ok) return o;
         }
         return null;
+    }
+
+    @Nullable
+    private static BlockPos turn(Level level, BlockPos behind, Direction face) {
+        BlockState bs = level.getBlockState(behind);
+        if (!(bs.getBlock() instanceof BigPipeBlock) || bs.getValue(BigPipeBlock.AXIS) == face.getAxis()) return null;
+        Direction.Axis a = bs.getValue(BigPipeBlock.AXIS), n = face.getAxis();
+        BlockPos o = BigPipeBlock.origin(behind, a, bs.getValue(BigPipeBlock.QUAD));
+        BlockPos lo = BigPipeBlock.cubeLow(level, o, a);
+        if (lo == null) return null;
+        int along = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? o.get(n) + 2 : o.get(n) - 1;
+        int[] v = {lo.getX(), lo.getY(), lo.getZ()};
+        v[n.ordinal()] = along;
+        return new BlockPos(v[0], v[1], v[2]);
     }
 
     private static BlockPos byHit(Vec3 hit, BlockPos t, Direction.Axis axis) {

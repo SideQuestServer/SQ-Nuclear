@@ -1344,7 +1344,7 @@ public final class NuclearGameTests {
             for (String k : List.of("compendium.weapons.chapter", "compendium.weapons_overview.title", "compendium.weapons_overview.text",
                     "compendium.weapons_arming.title", "compendium.weapons_arming.text"))
                 if (!l.has(k)) h.fail(lang + ": " + k + " fehlt");
-            for (String s : List.of("grp_start", "grp_reactor", "grp_chem", "grp_energy", "grp_manufacturing", "grp_robotic", "grp_computing", "protection", "achievements", "weapons"))
+            for (String s : List.of("grp_start", "progression", "grp_reactor", "grp_chem", "grp_energy", "grp_manufacturing", "grp_robotic", "grp_computing", "protection", "achievements", "weapons"))
                 if (!l.has("compendium.section." + s)) h.fail(lang + ": compendium.section." + s + " fehlt");
             for (var n : nodes) {
                 for (String part : List.of("name", "short"))
@@ -1797,6 +1797,10 @@ public final class NuclearGameTests {
                     containerMenu = provider.createMenu(1, getInventory(), this);
                     return java.util.OptionalInt.of(1);
                 }
+
+                @Override
+                public void displayClientMessage(net.minecraft.network.chat.Component message, boolean overlay) {
+                }
             };
             Vec3 screen = Vec3.atCenterOf(term);
             Vec3 eye = screen.add(n[0] * 2.5, 0.1, n[1] * 2.5);
@@ -1808,8 +1812,12 @@ public final class NuclearGameTests {
                         + h.getLevel().getBlockState(hit.getBlockPos()) + " statt des Terminal-Anschlusses");
             }
             sp.gameMode.useItemOn(sp, h.getLevel(), ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            if (sp.containerMenu instanceof com.sqc.nuclearsq.machine.DeviceMenu) {
+                throw new GameTestAssertException("Drehung " + rot + ": Rechtsklick am Antrieb oeffnet das Terminal, es soll nur ueber die Konsole gehen");
+            }
+            be.use(sp);
             if (!(sp.containerMenu instanceof com.sqc.nuclearsq.machine.DeviceMenu dm) || dm.kind != com.sqc.nuclearsq.machine.DeviceMenu.ROD_DRIVE) {
-                throw new GameTestAssertException("Drehung " + rot + ": Rechtsklick oeffnet kein Terminal (" + sp.containerMenu + ")");
+                throw new GameTestAssertException("Drehung " + rot + ": Konsole oeffnet kein Terminal (" + sp.containerMenu + ")");
             }
             h.succeed();
         });
@@ -1859,7 +1867,7 @@ public final class NuclearGameTests {
         h.runAfterDelay(25, () -> {
             formed(be);
             for (RodShaft s : be.shafts()) {
-                BlockPos inlet = be.rodBase(s).above(4);
+                BlockPos inlet = be.rodBase(s).above(be.inletY() - 1);
                 BlockState st = h.getLevel().getBlockState(inlet);
                 if (!st.isFaceSturdy(h.getLevel(), inlet, net.minecraft.core.Direction.UP)) {
                     throw new GameTestAssertException("Einlass " + s.cellX + "/" + s.cellZ + " ohne Auflage: " + st);
@@ -1961,7 +1969,7 @@ public final class NuclearGameTests {
         BigMachineBlockEntity be = buildBig(h, BigMachine.CONTROL_ROD_DRIVE, new BlockPos(2, 4, 2));
         RodShaft[] shafts = be.shafts();
         if (shafts.length != 9) throw new GameTestAssertException("Erwartet 9 Schaechte, sind " + shafts.length);
-        int[] heads = {10, 9, 11, -1, 10, 9, 11, 10, 9};
+        int[] heads = {11, 10, 12, -1, 11, 10, 12, 11, 10};
         for (int k = 0; k < 9; k++) {
             if (heads[k] < 0) continue;
             BlockPos head = be.rodBase(shafts[k]).above(heads[k]);
@@ -2009,7 +2017,7 @@ public final class NuclearGameTests {
 
     private static void twoRods(GameTestHelper h, BigMachineBlockEntity be) {
         for (int k = 0; k < 9; k++) {
-            BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+            BlockPos head = be.rodBase(be.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState()
                         .setValue(ReactorProps.ROD_FORMED, true));
@@ -2020,7 +2028,7 @@ public final class NuclearGameTests {
 
     private static int rodFuel(GameTestHelper h, BigMachineBlockEntity be, int k) {
         int sum = 0;
-        BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+        BlockPos head = be.rodBase(be.shafts()[k]).above(10);
         for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
             if (h.getLevel().getBlockEntity(head.below(i)) instanceof com.sqc.nuclearsq.reactor.FuelRodBlockEntity f) sum += f.getRemaining();
         }
@@ -2104,7 +2112,7 @@ public final class NuclearGameTests {
         BigMachineBlockEntity be = rodDrive(h, new BlockPos(2, 4, 2));
         RodShaft[] shafts = be.shafts();
         for (int k = 0; k < 2; k++) {
-            BlockPos head = be.rodBase(shafts[k]).above(9);
+            BlockPos head = be.rodBase(shafts[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState()
                         .setValue(ReactorProps.ROD_FORMED, true));
@@ -2121,7 +2129,7 @@ public final class NuclearGameTests {
         });
         h.runAfterDelay(25, () -> {
             formed(be);
-            if (a.headY() != 9 || b.headY() != 9) throw new GameTestAssertException("Staebe nicht erkannt: " + a.headY() + "/" + b.headY());
+            if (a.headY() != 10 || b.headY() != 10) throw new GameTestAssertException("Staebe nicht erkannt: " + a.headY() + "/" + b.headY());
             if (a.locked() || b.locked()) throw new GameTestAssertException("Neuer Stab ist schon gesperrt");
             if (a.open() != 1f) throw new GameTestAssertException("Rahmen ohne Sperre nicht offen: " + a.open());
             be.setShaftLocked(0, true);
@@ -2148,7 +2156,7 @@ public final class NuclearGameTests {
             if (a.locked() || a.shown() != 0f || a.open() != 1f || a.isDriven(false)) {
                 throw new GameTestAssertException("Freigegebener Stab nicht oben/offen: Weg " + a.shown() + ", Rahmen " + a.open());
             }
-            if (h.getLevel().getBlockState(be.rodBase(a).above(7)).getValue(ReactorProps.DRIVEN)) {
+            if (h.getLevel().getBlockState(be.rodBase(a).above(8)).getValue(ReactorProps.DRIVEN)) {
                 throw new GameTestAssertException("Freigegebener Stab bleibt unsichtbar");
             }
             if (bad[1]) throw new GameTestAssertException("Nicht gesperrter Stab wurde eingezogen");
@@ -2174,7 +2182,7 @@ public final class NuclearGameTests {
         charge(be);
         fill(be, "hydraulic_in", Fluids.WATER, 4000);
         RodShaft a = be.shafts()[0];
-        BlockPos head = be.rodBase(a).above(9);
+        BlockPos head = be.rodBase(a).above(10);
         for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
             BlockPos q = head.below(i);
             h.getLevel().setBlock(q, com.sqc.nuclearsq.multiblock.Waterlog.at(ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState()
@@ -2196,7 +2204,7 @@ public final class NuclearGameTests {
             }
             if (dry > 0) throw new GameTestAssertException(dry + " Felder im gefluteten Antrieb ohne Wasser");
             if (shells == 0) throw new GameTestAssertException("Keine Kollisions-Hilfsbloecke gesetzt");
-            if (a.headY() != 9) throw new GameTestAssertException("Stab unter Wasser nicht erkannt: " + a.headY());
+            if (a.headY() != 10) throw new GameTestAssertException("Stab unter Wasser nicht erkannt: " + a.headY());
             be.setShaftLocked(0, true);
             be.setRodTarget(15);
         });
@@ -2551,6 +2559,9 @@ public final class NuclearGameTests {
             if (h.getLevel().getBlockEntity(q) instanceof BigMachineBlockEntity b && b.machine() == BigMachine.SHAFT_GENERATOR) gen = b;
         }
         if (gen == null) throw new GameTestAssertException("Wellengenerator-Controller fehlt (" + genPos + ")");
+        java.util.Set<Long> chunks = new java.util.HashSet<>();
+        for (BlockPos q : placed) chunks.add(net.minecraft.world.level.ChunkPos.asLong(q.getX() >> 4, q.getZ() >> 4));
+        for (long c : chunks) h.getLevel().setChunkForced(net.minecraft.world.level.ChunkPos.getX(c), net.minecraft.world.level.ChunkPos.getZ(c), true);
         BigMachineBlockEntity g = gen;
         int[] start = new int[3];
         h.runAfterDelay(40, () -> {
@@ -2576,6 +2587,7 @@ public final class NuclearGameTests {
                 if (tb.lastShaft() <= 0) throw new GameTestAssertException("Turbine meldet keine Wellenleistung");
             } finally {
                 clear(h, placed);
+                for (long c : chunks) h.getLevel().setChunkForced(net.minecraft.world.level.ChunkPos.getX(c), net.minecraft.world.level.ChunkPos.getZ(c), false);
             }
             h.succeed();
         });
@@ -3136,9 +3148,9 @@ public final class NuclearGameTests {
     }
 
     private static final java.util.Set<String> NO_RECIPE = java.util.Set.of(
-            "oil_well_sqc",
+            "oil_well_sqc", "composter_controller_sqc",
             "turbine_port_energy_sqc", "turbine_port_steam_sqc", "turbine_port_water_sqc", "coal_generator_controller_sqc",
-            "small_parts_assembler_controller_sqc", "micro_assembler_controller_sqc", "equipment_assembler_controller_sqc", "plate_mill_controller_sqc", "hammer_mill_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "fluid_buffer_controller_sqc", "exo_station_controller_sqc",
+            "small_parts_assembler_controller_sqc", "micro_assembler_controller_sqc", "equipment_assembler_controller_sqc", "plate_mill_controller_sqc", "cnc_mill_controller_sqc", "solder_machine_controller_sqc", "hammer_mill_controller_sqc", "kiln_controller_sqc", "blast_furnace_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "storage_tank_small_controller_sqc", "storage_tank_large_controller_sqc", "storage_tank_huge_controller_sqc", "greenhouse_small_controller_sqc", "greenhouse_large_controller_sqc", "greenhouse_mini_controller_sqc", "exo_station_controller_sqc",
             "server_rack_small_controller_sqc", "compute_cluster_controller_sqc", "server_rack_controller_sqc", "server_rack_large_controller_sqc", "pattern_rack_controller_sqc",
             "spent_fuel_sqc", "filter_residue_sqc", "radioactive_fallout_sqc", "bred_blanket_sqc", "bred_neptunium_sqc",
             "hot_coolant_bucket_sqc", "feedwater_bucket_sqc", "preheated_feedwater_bucket_sqc",
@@ -3147,7 +3159,7 @@ public final class NuclearGameTests {
             "creative_energy_source_sqc", "creative_fluid_source_sqc",
             "reactor_detonator_sqc",
             "lithium_ore_sqc", "deepslate_lithium_ore_sqc", "raw_lithium_sqc", "worn_wall_tile_sqc",
-            "contaminated_rubble_sqc");
+            "contaminated_rubble_sqc", "reactor_rubble_sqc", "corium_sqc");
 
     private static boolean noRecipeNeeded(String path) {
         return NO_RECIPE.contains(path) || path.startsWith("header_") || path.equals("spacer_sqc")
@@ -3210,6 +3222,7 @@ public final class NuclearGameTests {
         }
         java.util.Map<String, com.sqc.nuclearsq.progression.RecipeSources.Where> expect = java.util.Map.of(
                 "small_parts_assembler_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.WORKBENCH,
+                "kiln_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.WORKBENCH,
                 "reactor_assembler_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
                 "uranium_fragment_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.BLAST_FURNACE,
                 "steel_sheet_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,

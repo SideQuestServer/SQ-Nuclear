@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/accelerator_segment_sqc"
+    }
+  }
+}

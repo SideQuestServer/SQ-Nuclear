@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "side": "nuclearsq:block/fluid_buffer_controller_sqc",
-    "top": "nuclearsq:block/fluid_buffer_controller_sqc_top",
-    "bottom": "nuclearsq:block/fluid_buffer_controller_sqc_top"
-  }
-}

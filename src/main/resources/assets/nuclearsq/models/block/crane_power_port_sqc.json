@@ -1,0 +1,8 @@
+{
+  "parent": "nuclearsq:block/crane_rail_sqc",
+  "textures": {
+    "s": "nuclearsq:block/crane_power_port_sqc_side",
+    "t": "nuclearsq:block/crane_rail_sqc_top",
+    "particle": "nuclearsq:block/crane_power_port_sqc_side"
+  }
+}

@@ -175,7 +175,54 @@ public final class ExplosionFlowTests {
             if (!h.getLevel().getFluidState(h.absolutePos(slab)).isEmpty()) throw new GameTestAssertException("waterlogged block still holds water");
             BlockPos c = h.absolutePos(new BlockPos(7, 4, 7));
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-16, -8, -16), c.offset(16, 16, 16)))
-                if (h.getLevel().getBlockState(p).getBlock() instanceof com.sqc.nuclearsq.radiation.FalloutBlock)
+                if (h.getLevel().getBlockState(p).getBlock() instanceof com.sqc.nuclearsq.radiation.FalloutBlock || wreck(h.getLevel().getBlockState(p)))
+                    h.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        });
+    }
+
+    private static boolean wreck(BlockState st) {
+        return st.is(com.sqc.nuclearsq.registry.BombRegistry.CORIUM.get()) || st.is(com.sqc.nuclearsq.registry.BombRegistry.REACTOR_RUBBLE.get());
+    }
+
+    @GameTest(template = FLOOR, batch = "blast_wreck", timeoutTicks = 200)
+    public static void reactorBlastLeavesRubbleAndCorium(GameTestHelper h) {
+        double yield = NuclearConfig.REACTOR_YIELD.get();
+        int falloutMax = NuclearConfig.FALLOUT_MAX_RADIUS.get();
+        boolean ash = NuclearConfig.ASH_LAYER.get();
+        BlockPos coreRel = new BlockPos(7, 6, 7);
+        NuclearConfig.REACTOR_YIELD.set(0.0000029);
+        NuclearConfig.FALLOUT_MAX_RADIUS.set(10);
+        NuclearConfig.ASH_LAYER.set(false);
+        Vec3 core = Vec3.atCenterOf(h.absolutePos(coreRel));
+        try {
+            NuclearExplosion.detonate(h.getLevel(), core);
+            com.sqc.nuclearsq.radiation.RadiationWorldData.get(h.getLevel()).removeCoresAt(core);
+        } finally {
+            NuclearConfig.REACTOR_YIELD.set(yield);
+            NuclearConfig.FALLOUT_MAX_RADIUS.set(falloutMax);
+            NuclearConfig.ASH_LAYER.set(ash);
+        }
+        BlockPos c = h.absolutePos(coreRel);
+        h.succeedWhen(() -> {
+            settled();
+            BlockPos foot = null;
+            int rubble = 0;
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-6, -6, -6), c.offset(6, 6, 6))) {
+                BlockState st = h.getLevel().getBlockState(p);
+                if (st.is(com.sqc.nuclearsq.registry.BombRegistry.CORIUM.get()) && (foot == null || p.getY() < foot.getY())) foot = p.immutable();
+                if (st.is(com.sqc.nuclearsq.registry.BombRegistry.REACTOR_RUBBLE.get())) rubble++;
+            }
+            if (!h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class, new net.minecraft.world.phys.AABB(c).inflate(8)).isEmpty())
+                throw new GameTestAssertException("rubble still flying");
+            if (foot == null) throw new GameTestAssertException("no corium below the core");
+            if (foot.getY() >= c.getY()) throw new GameTestAssertException("corium did not flow down: " + foot.getY() + " vs core " + c.getY());
+            if (h.getLevel().getBlockState(foot.below()).canBeReplaced()) throw new GameTestAssertException("corium floats at " + foot);
+            if (!(h.getLevel().getBlockEntity(foot) instanceof com.sqc.nuclearsq.explosion.wreck.WreckBlockEntity be) || be.sv() <= 0
+                    || be.sv() > com.sqc.nuclearsq.explosion.wreck.ReactorWreck.CORIUM_SV_H * 0.001)
+                throw new GameTestAssertException("corium radiation not scaled to the small blast");
+            if (rubble == 0) throw new GameTestAssertException("no reactor rubble on the ground");
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-16, -8, -16), c.offset(16, 16, 16)))
+                if (h.getLevel().getBlockState(p).getBlock() instanceof com.sqc.nuclearsq.radiation.FalloutBlock || wreck(h.getLevel().getBlockState(p)))
                     h.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 3);
         });
     }

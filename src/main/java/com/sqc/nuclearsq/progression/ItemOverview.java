@@ -28,7 +28,7 @@ public final class ItemOverview {
 
     private static final String[][] RULES = {
             {"fusion", "lithium|tritium|deuterium|fusion|plasma|first_wall"},
-            {"waste_bombs", "bomb|detonator|spent|waste|ash|castor|plutonium|neptunium|strontium|glass_canister|rubble|slag|weapons|tsar"},
+            {"waste_bombs", "bomb|detonator|spent|waste|ash|castor|plutonium|neptunium|strontium|glass_canister|rubble|corium|slag|weapons|tsar"},
             {"uranium_fuel", "uran|yellowcake|uf6|fuel_rod|mox|enriched|depleted|thorium|pellet"},
             {"robotics", "robot|robo_|nano|exo_|drone|link_tool|remote"},
             {"protection", "hazmat|respirator|geiger|dosimeter|anti_rad|medicine|decon|filter|lead_glass|sensor|area_monitor|survey"},
@@ -55,7 +55,7 @@ public final class ItemOverview {
         ItemStack r = s.result();
         if (r.is(com.sqc.nuclearsq.machine.big.BigCrafter.MICRO_PRODUCTS)) return passed.contains("micro");
         if (r.is(com.sqc.nuclearsq.machine.big.BigCrafter.CLEAN_ROOM_PRODUCTS)) return passed.contains("clean_room") && passed.contains("robot_arm");
-        if (r.is(com.sqc.nuclearsq.machine.big.BigCrafter.ARM_PRODUCTS)) return passed.contains("robot_arm");
+        if (r.is(com.sqc.nuclearsq.machine.big.BigCrafter.SOLDER_PRODUCTS)) return passed.contains("solder_machine");
         return true;
     }
 

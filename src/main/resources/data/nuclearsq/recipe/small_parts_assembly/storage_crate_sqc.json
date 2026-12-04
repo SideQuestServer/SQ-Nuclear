@@ -3,13 +3,13 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:steel_sheet_sqc"
+        "item": "minecraft:iron_ingot"
       },
       "count": 6
     },
     {
       "ingredient": {
-        "item": "nuclearsq:control_board_1_sqc"
+        "item": "nuclearsq:basic_circuit_sqc"
       },
       "count": 1
     },

@@ -18,7 +18,7 @@ public class DataInstrumentBlock extends DataPanelBlock implements EntityBlock {
     public final int kind;
 
     public DataInstrumentBlock(Properties props, int kind) {
-        super(props, true, 1, 1, 0, 15, 15, 3);
+        super(props, true, 0, 0, 0, 16, 16, 3);
         this.kind = kind;
     }
 

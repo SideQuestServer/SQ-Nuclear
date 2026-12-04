@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nuclearsq:block/camera_monitor_sqc"
+    },
+    "facing=east": {
+      "model": "nuclearsq:block/camera_monitor_sqc",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nuclearsq:block/camera_monitor_sqc",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nuclearsq:block/camera_monitor_sqc",
+      "y": 270
+    }
+  }
+}

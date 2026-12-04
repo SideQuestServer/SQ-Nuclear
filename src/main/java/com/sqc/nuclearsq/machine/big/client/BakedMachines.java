@@ -66,6 +66,7 @@ public final class BakedMachines {
     private static long lastBakeTick = -1;
     private static final Matrix4f MV = new Matrix4f();
     private static net.minecraft.client.renderer.culling.Frustum viewFrustum;
+    public static boolean offscreen;
     private static double camX, camY, camZ;
 
     public static boolean active() {
@@ -197,7 +198,7 @@ public final class BakedMachines {
             cacheLevel = level;
         }
         long now = level.getGameTime();
-        boolean replay = com.sqc.nuclearsq.compat.iris.IrisCompat.shaderPackInUse();
+        boolean replay = com.sqc.nuclearsq.compat.iris.IrisCompat.shaderPackInUse() || RtxBatchBufferSource.isRtxBuffer(buffers);
         Key key = new Key(kind, rot, replay, replay ? 0 : light, variant);
         Entry e = CACHE.get(key);
         if (e == null) {
@@ -213,18 +214,7 @@ public final class BakedMachines {
         e.used = now;
         if (e.failed || e.parts.isEmpty()) return false;
         boolean shadow = com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass();
-        if (!shadow) {
-            var mc = Minecraft.getInstance();
-            try {
-                viewFrustum = mc.levelRenderer.getFrustum();
-            } catch (RuntimeException ex) {
-                viewFrustum = null;
-            }
-            var cam = mc.gameRenderer.getMainCamera().getPosition();
-            camX = cam.x;
-            camY = cam.y;
-            camZ = cam.z;
-        }
+        if (!shadow) view();
         if (shadow) {
             double d = NuclearClientConfig.shadowDistance();
             if (NuclearClientConfig.cameraDistSq(pos) > d * d) return true;
@@ -243,7 +233,7 @@ public final class BakedMachines {
             }
             if (p.rec() != null) {
                 float push = glowOnly && p.glow() ? Math.min(0.03f, 0.003f + 0.0002f * (float) Math.sqrt(NuclearClientConfig.cameraDistSq(pos))) : 0f;
-                int sent = p.rec().replay(buffers.getBuffer(type), pose.last(), !shadow, e.light, light, push);
+                int sent = p.rec().replay(buffers.getBuffer(type), pose.last(), !shadow && !offscreen, e.light, light, push);
                 if (com.sqc.nuclearsq.client.PerfProbe.on) {
                     com.sqc.nuclearsq.client.PerfProbe.sentVertices += sent;
                     com.sqc.nuclearsq.client.PerfProbe.kind(kind, sent);
@@ -251,6 +241,19 @@ public final class BakedMachines {
             } else drawPart(type, p.buffer(), pose);
         }
         return true;
+    }
+
+    static void view() {
+        var mc = Minecraft.getInstance();
+        try {
+            viewFrustum = mc.levelRenderer.getFrustum();
+        } catch (RuntimeException ex) {
+            viewFrustum = null;
+        }
+        var cam = mc.gameRenderer.getMainCamera().getPosition();
+        camX = cam.x;
+        camY = cam.y;
+        camZ = cam.z;
     }
 
     private static Entry bake(Painter painter, int rot, int light, Object machine, long now, boolean replay) {
@@ -321,12 +324,16 @@ public final class BakedMachines {
     }
 
     static Map<RenderType, Rec> record(Painter painter) {
+        return record(painter, true);
+    }
+
+    static Map<RenderType, Rec> record(Painter painter, boolean clean) {
         Map<RenderType, Rec> recs = new IdentityHashMap<>();
         BigMachineGlowLayer.capture = true;
         try {
             painter.paint(new PoseStack(), type -> recs.computeIfAbsent(type, t -> new Rec()));
             for (Map.Entry<RenderType, Rec> en : recs.entrySet()) {
-                if (en.getValue().count > 0 && !en.getKey().sortOnUpload() && !isGlow(en.getKey())) {
+                if (clean && en.getValue().count > 0 && !en.getKey().sortOnUpload() && !isGlow(en.getKey())) {
                     en.getValue().dropInternal();
                     en.getValue().snapNearPlanes();
                     en.getValue().dropOverlaps();
@@ -743,6 +750,8 @@ public final class BakedMachines {
                 net.minecraft.client.renderer.culling.Frustum fr = skip && boxes != null ? viewFrustum : null;
                 double wx = camX + tx, wy = camY + ty, wz = camZ + tz;
                 final int span = CLUSTER * 4;
+                Object writer = count % 4 == 0 ? SodiumPush.writer(vc) : null;
+                long mem = writer != null ? SodiumPush.memory(count) : 0L;
                 for (int i = 0, o = 0; i < count; i++, o += N) {
                     if (fr != null && i % span == 0) {
                         int b = i / span * 6;
@@ -764,6 +773,15 @@ public final class BakedMachines {
                         }
                     }
                     int c = col[i];
+                    if (writer != null) {
+                        SodiumPush.put(mem + (long) emitted * SodiumPush.STRIDE,
+                                data[o] + tx + data[o + 10] * push, data[o + 1] + ty + data[o + 11] * push, data[o + 2] + tz + data[o + 12] * push,
+                                c, data[o + 4], data[o + 5], ((int) data[o + 6] & 0xFFFF) | (int) data[o + 7] << 16,
+                                (lu(data[o + 8], bu, nu, data[o + 9], bv) & 0xFFFF) | lv(data[o + 8], bu, data[o + 9], bv, nv) << 16,
+                                data[o + 10], data[o + 11], data[o + 12]);
+                        emitted++;
+                        continue;
+                    }
                     vc.addVertex(data[o] + tx + data[o + 10] * push, data[o + 1] + ty + data[o + 11] * push, data[o + 2] + tz + data[o + 12] * push)
                             .setColor(c >> 16 & 255, c >> 8 & 255, c & 255, c >>> 24)
                             .setUv(data[o + 4], data[o + 5])
@@ -772,6 +790,7 @@ public final class BakedMachines {
                             .setNormal(data[o + 10], data[o + 11], data[o + 12]);
                     emitted++;
                 }
+                if (writer != null && !SodiumPush.push(writer, mem, emitted)) return replay(vc, pose, cull, baseLight, light, push);
                 return emitted;
             }
             for (int i = 0, o = 0; i < count; i++, o += N) {

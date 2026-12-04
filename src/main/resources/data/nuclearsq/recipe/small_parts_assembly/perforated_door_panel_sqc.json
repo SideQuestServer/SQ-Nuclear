@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_bars"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_trapdoor"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:perforated_door_panel_sqc",
+    "count": 16
+  }
+}

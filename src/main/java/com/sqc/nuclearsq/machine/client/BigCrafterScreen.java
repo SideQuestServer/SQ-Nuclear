@@ -36,7 +36,7 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
     }
 
     private boolean rack() {
-        return menu.machine == BigMachine.SPENT_FUEL_RACK;
+        return menu.machine.isSpentFuelRack();
     }
 
     private boolean gen() {
@@ -66,6 +66,52 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
     private int segX() { return asm() || particle() ? 120 : 8; }
     private int segY() { return asm() ? 102 : particle() ? 114 : rack() ? 54 : 84; }
 
+    private int clearX() { return asm() ? 112 : 120; }
+    private int clearY() { return asm() ? 89 : 36; }
+    private static final int CLEAR_W = 74, CLEAR_H = 11, FILL_X = 196, FILL_W = 36;
+
+    private int ghostFor = -1;
+    @javax.annotation.Nullable
+    private net.minecraft.world.item.crafting.Recipe<?> ghost;
+
+    @javax.annotation.Nullable
+    private net.minecraft.world.item.crafting.Recipe<?> ghost() {
+        int lock = menu.lockable() ? menu.lock() : 0;
+        if (lock != ghostFor && minecraft != null && minecraft.level != null) {
+            ghostFor = lock;
+            var ids = com.sqc.nuclearsq.progression.MachineRecipes.ids(menu.machine, minecraft.level.getRecipeManager());
+            ghost = lock > 0 && lock <= ids.size() ? minecraft.level.getRecipeManager().byKey(ids.get(lock - 1))
+                    .map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null) : null;
+        }
+        return ghost;
+    }
+
+    private void ghosts(GuiGraphics g, int x, int y, int mx, int my) {
+        var r = ghost();
+        if (r == null || minecraft == null || minecraft.level == null) return;
+        int own = menu.slots.size() - 36;
+        net.minecraft.world.item.ItemStack[] st = com.sqc.nuclearsq.progression.MachineRecipes.ghost(r, BigCrafter.GRID + 1,
+                minecraft.level.registryAccess(), net.minecraft.Util.getMillis());
+        for (int i = 0; i < own; i++) {
+            Slot s = menu.slots.get(i);
+            int k = s instanceof net.neoforged.neoforge.items.SlotItemHandler h ? h.getSlotIndex() : -1;
+            if (s.hasItem() || k < 0 || k >= st.length || st[k].isEmpty()) continue;
+            g.renderFakeItem(st[k], x + s.x, y + s.y);
+            g.renderItemDecorations(font, st[k], x + s.x, y + s.y);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 250);
+            g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, (TermKit.col(TermKit.SCREEN) & 0xFFFFFF) | 0xA0000000);
+            g.pose().popPose();
+            tip(s.x - 1, s.y - 1, 18, 18, st[k].getHoverName(), t("tip.ghost"));
+        }
+        boolean hover = in(mx, my, clearX(), clearY(), CLEAR_W, CLEAR_H);
+        TermKit.button(g, font, x + clearX(), y + clearY(), CLEAR_W, CLEAR_H, t("ghost.clear"), AMBER, true, hover, false);
+        tip(clearX(), clearY(), CLEAR_W, CLEAR_H, t("ghost.clear"), t("tip.ghost.clear"));
+        boolean fh = in(mx, my, FILL_X, clearY(), FILL_W, CLEAR_H);
+        TermKit.button(g, font, x + FILL_X, y + clearY(), FILL_W, CLEAR_H, t("ghost.fill"), GREEN, true, fh, false);
+        tip(FILL_X, clearY(), FILL_W, CLEAR_H, t("ghost.fill"), t("tip.ghost.fill"), t("tip.ghost.fill.all"));
+    }
+
     private int rightsX() { int rx = segX() + segW() + 6; return rx + 44 > W - 8 ? W - 52 : rx; }
     private int rightsY() { return segX() + segW() + 6 + 44 > W - 8 ? segY() + SEG_H + 4 : segY() + 1; }
 
@@ -89,6 +135,14 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
         int shaft = rack() && button == 0 ? shaftAt(mx, my) : -1;
         if (shaft >= 0 && placeState(shaft) != BigCrafter.RackView.EMPTY) {
             PacketDistributor.sendToServer(new DeviceControlPayload(DeviceControlPayload.RACK_TOGGLE, shaft));
+            return true;
+        }
+        if (button == 0 && ghost() != null && in(mx, my, clearX(), clearY(), CLEAR_W, CLEAR_H)) {
+            PacketDistributor.sendToServer(new DeviceControlPayload(DeviceControlPayload.RECIPE_LOCK, 0));
+            return true;
+        }
+        if (button == 0 && ghost() != null && in(mx, my, FILL_X, clearY(), FILL_W, CLEAR_H)) {
+            PacketDistributor.sendToServer(new DeviceControlPayload(DeviceControlPayload.RECIPE_FILL, hasShiftDown() ? 1 : 0));
             return true;
         }
         if (button == 0 && in(mx, my, rightsX(), rightsY(), 44, 12)) {
@@ -135,6 +189,7 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, own ? MID : TermKit.FAINT);
         }
 
+        ghosts(g, x, y, mx, my);
         int cap = Math.max(1, menu.capacity());
         float fe = menu.energy() / (float) cap;
         boolean powerOk = st != BigCrafter.NO_POWER;
@@ -155,7 +210,7 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
                     deep ? TermKit.CYAN : RED);
             tip(colX, cy - 1, fw, 10, t("column"), t("tip.column", menu.columnNeeded()));
             int hover = shaftAt(mx, my);
-            for (int i = 0; i < BigCrafter.SHAFTS; i++) shaftField(g, x, y, i, i == hover);
+            for (int i = 0; i < menu.machine.rackShafts(); i++) shaftField(g, x, y, i, i == hover);
         }
         if (asm()) {
             TermKit.field(g, font, x + cx, y + cy + 20, cw, t("use"), Component.literal(menu.energyPerTick() + " FE/t"), MID);
@@ -188,9 +243,9 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
             py = y + BigCrafterMenu.ASM_OY + 5;
             pw = BigCrafterMenu.ASM_OX - 112 - 6;
         } else if (rack()) {
-            px = x + 116;
+            px = x + BigCrafterMenu.rackBarX(menu.machine);
             py = y + 57;
-            pw = W - 8 - 116 - 24;
+            pw = W - 8 - BigCrafterMenu.rackBarX(menu.machine) - 24;
         } else {
             px = x + BigCrafterMenu.IN_X + 22;
             py = y + BigCrafterMenu.IN_Y + 5;
@@ -272,12 +327,17 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
         }
     }
 
-    private static int shaftX(int i) { return 8 + (i % 3) * (BigCrafterMenu.SHAFT_W + 4); }
-    private static int shaftY(int i) { return BigCrafterMenu.SHAFT_Y + (i / 3) * BigCrafterMenu.SHAFT_DY; }
+    private int shaftX(int i) {
+        return 8 + (i % menu.machine.rackSide()) * (BigCrafterMenu.shaftW(menu.machine) + 4);
+    }
+
+    private int shaftY(int i) {
+        return BigCrafterMenu.SHAFT_Y + (i / menu.machine.rackSide()) * BigCrafterMenu.shaftDy(menu.machine);
+    }
 
     private int shaftAt(double mx, double my) {
-        for (int i = 0; i < BigCrafter.SHAFTS; i++) {
-            if (in(mx, my, shaftX(i), shaftY(i), BigCrafterMenu.SHAFT_W, BigCrafterMenu.SHAFT_H)) return i;
+        for (int i = 0; i < menu.machine.rackShafts(); i++) {
+            if (in(mx, my, shaftX(i), shaftY(i), BigCrafterMenu.shaftW(menu.machine), BigCrafterMenu.shaftH(menu.machine))) return i;
         }
         return -1;
     }
@@ -288,7 +348,7 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
         int v = menu.rackPlace(i), pct = v & 127, state = placeState(i);
         boolean locked = (v & BigCrafterMenu.PLACE_LOCKED) != 0, inPlace = (v & BigCrafterMenu.PLACE_IN) != 0;
         boolean released = (v & BigCrafterMenu.PLACE_RELEASED) != 0, moving = (v & BigCrafterMenu.PLACE_MOVING) != 0;
-        int fx = shaftX(i), fy = shaftY(i), w = BigCrafterMenu.SHAFT_W, h = BigCrafterMenu.SHAFT_H;
+        int fx = shaftX(i), fy = shaftY(i), w = BigCrafterMenu.shaftW(menu.machine), h = BigCrafterMenu.shaftH(menu.machine);
         String key;
         int color;
         if (state == BigCrafter.RackView.EMPTY) {
@@ -311,12 +371,19 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
             color = RED;
         }
         TermKit.frame(g, font, x + fx, y + fy, w, h, null, hover && state != BigCrafter.RackView.EMPTY ? GREEN : state == BigCrafter.RackView.EMPTY ? TermKit.FAINT : MID);
-        TermKit.text(g, font, t("place", i + 1), x + fx + 4, y + fy + 3, MID);
         Component label = t("place." + key, pct);
-        TermKit.text(g, font, label, x + fx + 4, y + fy + 13, color);
+        boolean small = BigCrafterMenu.smallShafts(menu.machine);
+        if (small) {
+            TermKit.text(g, font, Component.literal(String.valueOf(i + 1)), x + fx + 3, y + fy + 4, MID);
+            TermKit.right(g, font, t("place.short." + key, Math.min(pct, 99)), x + fx + w - 3, y + fy + 4, color);
+        } else {
+            TermKit.text(g, font, t("place", i + 1), x + fx + 4, y + fy + 3, MID);
+            TermKit.text(g, font, label, x + fx + 4, y + fy + 13, color);
+        }
         if (state == BigCrafter.RackView.HOT || state == BigCrafter.RackView.COOLED) {
             int heat = state == BigCrafter.RackView.COOLED ? 0 : 100 - pct;
-            TermKit.bar(g, x + fx + 4, y + fy + h - 4, w - 8, 2, heat / 100f, heat > 50 ? RED : heat > 15 ? AMBER : GREEN);
+            TermKit.bar(g, x + fx + (small ? 3 : 4), y + fy + h - (small ? 3 : 4), w - (small ? 6 : 8), small ? 1 : 2, heat / 100f,
+                    heat > 50 ? RED : heat > 15 ? AMBER : GREEN);
         }
         Component action = state == BigCrafter.RackView.EMPTY ? t("tip.place.empty") : t(released || !locked ? "tip.place.lower" : "tip.place.raise");
         tip(fx, fy, w, h, t("place", i + 1), label, t("tip.place." + key, pct, Math.round(25 + 2.75f * (100 - pct))), action);

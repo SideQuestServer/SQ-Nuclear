@@ -1,7 +1,6 @@
 {
   "textures": {
     "cable": "nuclearsq:block/cable_superconductor_sqc",
-    "sleeve": "nuclearsq:block/cable_superconductor_sleeve_sqc",
     "particle": "nuclearsq:block/cable_superconductor_sqc"
   },
   "elements": [
@@ -54,44 +53,6 @@
             10
           ],
           "rotation": 90
-        }
-      }
-    },
-    {
-      "from": [
-        5.5,
-        0.75,
-        7
-      ],
-      "to": [
-        10.5,
-        5.5,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#sleeve",
-          "tintindex": 0
-        },
-        "east": {
-          "texture": "#sleeve",
-          "tintindex": 0
-        },
-        "south": {
-          "texture": "#sleeve",
-          "tintindex": 0
-        },
-        "west": {
-          "texture": "#sleeve",
-          "tintindex": 0
-        },
-        "up": {
-          "texture": "#sleeve",
-          "tintindex": 0
-        },
-        "down": {
-          "texture": "#sleeve",
-          "tintindex": 0
         }
       }
     }

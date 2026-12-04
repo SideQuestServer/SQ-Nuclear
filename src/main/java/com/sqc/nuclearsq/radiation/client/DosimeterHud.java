@@ -71,7 +71,7 @@ public final class DosimeterHud {
                 reduction(com.sqc.nuclearsq.radiation.RadiationValues.MEDICINE_PROTECT_FACTOR)) : null;
         Component filterLine = !mask ? null : d.filter() > 0
                 ? Component.translatable("hud.nuclearsq.dosimeter.filter", time(d.filter() * 20),
-                        reduction(1.0 - com.sqc.nuclearsq.radiation.RespiratorItem.DUST_BLOCK))
+                        reduction(1.0 - com.sqc.nuclearsq.radiation.HelmetFilter.DUST_BLOCK))
                 : Component.translatable("hud.nuclearsq.dosimeter.filter_empty");
         int w = 156;
         w = Math.max(w, font.width(title) + (fix != null ? font.width(fix) + 8 : 0) + 6);
@@ -114,7 +114,7 @@ public final class DosimeterHud {
             ly += 11;
         }
         if (filterLine != null) {
-            boolean low = d.filter() <= com.sqc.nuclearsq.radiation.RespiratorItem.WARN_SECONDS;
+            boolean low = d.filter() <= com.sqc.nuclearsq.radiation.HelmetFilter.WARN_SECONDS;
             g.drawString(font, filterLine, x + 3, ly, low ? 0xFFFF6A5A : 0xFF7BD4FF, false);
         }
         HudLayout.outline(g, ID);

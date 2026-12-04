@@ -41,7 +41,9 @@ public final class BlastJobs extends SavedData {
             BlastAftermath.FlattenJob.TYPE,
             BlastAftermath.GlowJob.TYPE,
             AshFall.Job.TYPE,
-            FalloutScatterJob.TYPE);
+            FalloutScatterJob.TYPE,
+            DebrisFlightJob.TYPE,
+            SteamVentJob.TYPE);
     private static final Map<String, BlastJob.Type<?>> BY_ID = new LinkedHashMap<>();
     static {
         for (BlastJob.Type<?> t : TYPES) BY_ID.put(t.id(), t);

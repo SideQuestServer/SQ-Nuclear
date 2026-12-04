@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lapis_lazuli"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:emerald"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:pickaxe_upgrade_fortune_sqc",
+    "count": 1
+  }
+}

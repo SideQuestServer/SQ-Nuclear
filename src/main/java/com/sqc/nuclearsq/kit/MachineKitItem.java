@@ -49,6 +49,7 @@ public class MachineKitItem extends Item {
         }
         if (!MachineKits.place(level, pl, player)) return InteractionResult.FAIL;
         MachineKits.restoreEnergy(level, pl, ctx.getItemInHand().getOrDefault(ModDataComponents.STORED_ENERGY.get(), 0));
+        MachineKits.restoreFluid(level, pl, ctx.getItemInHand().getOrDefault(ModDataComponents.STORED_FLUID.get(), net.neoforged.neoforge.fluids.SimpleFluidContent.EMPTY));
         Component name = getName(ctx.getItemInHand());
         if (!player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         player.displayClientMessage(Component.translatable("message.nuclearsq.kit.placed", name), true);
@@ -61,6 +62,8 @@ public class MachineKitItem extends Item {
         tip.add(Component.translatable("item.nuclearsq.kit.size", s.width(), s.height(), s.depth()).withStyle(ChatFormatting.GRAY));
         int fe = stack.getOrDefault(ModDataComponents.STORED_ENERGY.get(), 0);
         if (fe > 0) tip.add(Component.translatable("item.nuclearsq.kit.stored_energy", String.format("%,d", fe)).withStyle(ChatFormatting.GOLD));
+        net.neoforged.neoforge.fluids.SimpleFluidContent fl = stack.getOrDefault(ModDataComponents.STORED_FLUID.get(), net.neoforged.neoforge.fluids.SimpleFluidContent.EMPTY);
+        if (!fl.isEmpty()) tip.add(Component.translatable("item.nuclearsq.kit.stored_fluid", String.format("%,d", fl.getAmount()), fl.copy().getHoverName()).withStyle(ChatFormatting.AQUA));
         tip.add(Component.translatable("item.nuclearsq.kit.tip1").withStyle(ChatFormatting.DARK_AQUA));
         tip.add(Component.translatable("item.nuclearsq.kit.tip2").withStyle(ChatFormatting.DARK_GRAY));
     }

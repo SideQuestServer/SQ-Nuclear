@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class DataMultiBlock extends DataPanelBlock implements EntityBlock {
     public DataMultiBlock(Properties props) {
-        super(props, true, 1, 1, 0, 15, 15, 3);
+        super(props, true, 0, 0, 0, 16, 16, 3);
     }
 
     @Override

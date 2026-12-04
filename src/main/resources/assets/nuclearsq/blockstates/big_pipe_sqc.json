@@ -1,40 +1,472 @@
 {
   "variants": {
-    "axis=x,quad=0": {
+    "axis=x,bend=0,quad=0": {
       "model": "nuclearsq:block/big_pipe_x0_sqc"
     },
-    "axis=x,quad=1": {
+    "axis=x,bend=1,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=2,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=3,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=4,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=5,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=6,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=7,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=8,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=9,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=10,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=11,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=x,bend=12,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=0,quad=1": {
       "model": "nuclearsq:block/big_pipe_x1_sqc"
     },
-    "axis=x,quad=2": {
+    "axis=x,bend=1,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=2,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=3,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=4,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=5,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=6,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=7,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=8,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=9,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=10,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=11,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=12,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=0,quad=2": {
       "model": "nuclearsq:block/big_pipe_x2_sqc"
     },
-    "axis=x,quad=3": {
+    "axis=x,bend=1,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=2,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=3,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=4,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=5,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=6,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=7,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=8,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=9,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=10,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=11,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=12,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=0,quad=3": {
       "model": "nuclearsq:block/big_pipe_x3_sqc"
     },
-    "axis=y,quad=0": {
+    "axis=x,bend=1,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=2,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=3,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=4,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=5,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=6,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=7,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=8,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=9,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=10,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=11,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=x,bend=12,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=0,quad=0": {
       "model": "nuclearsq:block/big_pipe_y0_sqc"
     },
-    "axis=y,quad=1": {
+    "axis=y,bend=1,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=2,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=3,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=4,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=5,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=6,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=7,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=8,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=9,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=10,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=11,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=y,bend=12,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=0,quad=1": {
       "model": "nuclearsq:block/big_pipe_y1_sqc"
     },
-    "axis=y,quad=2": {
+    "axis=y,bend=1,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=2,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=3,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=4,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=5,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=6,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=7,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=8,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=9,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=10,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=11,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=12,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=0,quad=2": {
       "model": "nuclearsq:block/big_pipe_y2_sqc"
     },
-    "axis=y,quad=3": {
+    "axis=y,bend=1,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=2,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=3,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=4,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=5,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=6,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=7,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=8,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=9,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=10,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=11,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=12,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=0,quad=3": {
       "model": "nuclearsq:block/big_pipe_y3_sqc"
     },
-    "axis=z,quad=0": {
+    "axis=y,bend=1,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=2,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=3,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=4,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=5,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=6,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=7,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=8,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=9,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=10,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=11,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=y,bend=12,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=0,quad=0": {
       "model": "nuclearsq:block/big_pipe_z0_sqc"
     },
-    "axis=z,quad=1": {
+    "axis=z,bend=1,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=2,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=3,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=4,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=5,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=6,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=7,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=8,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=9,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=10,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=11,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_sqc"
+    },
+    "axis=z,bend=12,quad=0": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=0,quad=1": {
       "model": "nuclearsq:block/big_pipe_z1_sqc"
     },
-    "axis=z,quad=2": {
+    "axis=z,bend=1,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=2,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=3,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=4,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=5,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=6,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=7,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=8,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=9,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=10,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=11,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=12,quad=1": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=0,quad=2": {
       "model": "nuclearsq:block/big_pipe_z2_sqc"
     },
-    "axis=z,quad=3": {
+    "axis=z,bend=1,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=2,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=3,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=4,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=5,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=6,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=7,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=8,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=9,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=10,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=11,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=12,quad=2": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=0,quad=3": {
       "model": "nuclearsq:block/big_pipe_z3_sqc"
+    },
+    "axis=z,bend=1,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=2,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=3,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=4,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=5,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=6,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=7,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=8,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=9,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=10,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=11,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
+    },
+    "axis=z,bend=12,quad=3": {
+      "model": "nuclearsq:block/big_pipe_bend_empty_sqc"
     }
   }
 }

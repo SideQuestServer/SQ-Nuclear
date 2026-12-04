@@ -3,15 +3,15 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:scaffolding"
+        "item": "minecraft:iron_ingot"
       },
-      "count": 15
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "nuclearsq:steel_sheet_sqc"
+        "item": "minecraft:stick"
       },
-      "count": 1
+      "count": 4
     }
   ],
   "result": {

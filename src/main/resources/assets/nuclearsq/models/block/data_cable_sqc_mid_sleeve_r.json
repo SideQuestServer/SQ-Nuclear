@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "sleeve": "nuclearsq:block/data_cable_sleeve_sqc",
+    "particle": "nuclearsq:block/data_cable_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        0.75,
+        5.5,
+        7
+      ],
+      "to": [
+        5.5,
+        10.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeve"
+        },
+        "east": {
+          "texture": "#sleeve"
+        },
+        "south": {
+          "texture": "#sleeve"
+        },
+        "west": {
+          "texture": "#sleeve"
+        },
+        "up": {
+          "texture": "#sleeve"
+        },
+        "down": {
+          "texture": "#sleeve"
+        }
+      }
+    }
+  ]
+}

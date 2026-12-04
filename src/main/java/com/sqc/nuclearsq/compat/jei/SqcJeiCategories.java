@@ -26,6 +26,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -92,21 +93,21 @@ final class SqcJeiCategories {
         @Override public int getHeight() { return h; }
     }
 
-    record Needs(List<Ingredient> ingredients, List<Integer> counts, ItemStack result, int time, int fe) {}
+    record Needs(List<Ingredient> ingredients, List<Integer> counts, ItemStack result, int time, int fe, ResourceLocation id) {}
 
-    static Needs needs(AssemblyRecipe r) {
+    static Needs needs(AssemblyRecipe r, ResourceLocation id) {
         return new Needs(r.ingredients().stream().map(AssemblyRecipe.Need::ingredient).toList(),
-                r.ingredients().stream().map(AssemblyRecipe.Need::count).toList(), r.result(), r.time(), r.energyPerTick());
+                r.ingredients().stream().map(AssemblyRecipe.Need::count).toList(), r.result(), r.time(), r.energyPerTick(), id);
     }
 
-    static Needs needs(SmallPartsRecipe r) {
+    static Needs needs(SmallPartsRecipe r, ResourceLocation id) {
         return new Needs(r.ingredients().stream().map(SmallPartsRecipe.Need::ingredient).toList(),
-                r.ingredients().stream().map(SmallPartsRecipe.Need::count).toList(), r.result(), r.time(), r.energyPerTick());
+                r.ingredients().stream().map(SmallPartsRecipe.Need::count).toList(), r.result(), r.time(), r.energyPerTick(), id);
     }
 
     static final class Formless extends Base<Needs> {
         Formless(IGuiHelper gui, RecipeType<Needs> type, String madeIn, ItemStack icon) {
-            super(gui, type, madeIn.equals("micro_assembler") ? t("micro") : Component.translatable("compendium.made_in." + madeIn), icon, 150, 62);
+            super(gui, type, madeIn.equals("micro_assembler") ? t("micro") : madeIn.equals("clean_room") ? Component.translatable("compendium.clean_room.title") : Component.translatable("compendium.made_in." + madeIn), icon, 150, 62);
         }
 
         @Override

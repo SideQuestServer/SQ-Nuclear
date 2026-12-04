@@ -42,8 +42,13 @@ public final class MachineThumbs {
     public static void drawStack(GuiGraphics g, ItemStack st, int x, int y) {
         if (st.isEmpty()) return;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(st.getItem());
-        if (id.getNamespace().equals(NuclearSQ.MODID) && has(id.getPath())) drawImage(g, id.getPath(), x - 1, y - 1, 18, 1f);
+        if (id.getNamespace().equals(NuclearSQ.MODID) && has(id.getPath())) drawImage(g, id.getPath(), x + 1, y + 1, 14, 1f);
         else g.renderItem(st, x, y);
+    }
+
+    public static void drawPart(GuiGraphics g, ItemStack st, int x, int y) {
+        if (!st.isEmpty() && BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().endsWith("_controller_sqc")) g.renderItem(st, x, y);
+        else drawStack(g, st, x, y);
     }
 
     public static boolean draw(GuiGraphics g, String itemId, int x, int y, int size, float zoom) {

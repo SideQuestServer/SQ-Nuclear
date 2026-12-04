@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:steel_sheet_sqc"
+        "item": "minecraft:iron_ingot"
       },
       "count": 4
     },
@@ -17,7 +17,7 @@
       "ingredient": {
         "item": "nuclearsq:copper_coil_sqc"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {

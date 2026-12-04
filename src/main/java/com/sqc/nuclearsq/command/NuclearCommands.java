@@ -1,19 +1,13 @@
 package com.sqc.nuclearsq.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.sqc.nuclearsq.NuclearSQ;
-import com.sqc.nuclearsq.oil.OilClearJob;
 import com.sqc.nuclearsq.radiation.RadiationDebug;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -38,12 +32,6 @@ public final class NuclearCommands {
                                 .executes(c -> radiation(c.getSource(), null))
                                 .then(Commands.literal("on").executes(c -> radiation(c.getSource(), true)))
                                 .then(Commands.literal("off").executes(c -> radiation(c.getSource(), false)))))
-                .then(Commands.literal("oil")
-                        .then(Commands.literal("clear")
-                                .then(Commands.literal("all").executes(c -> oilClear(c.getSource(), -1)))
-                                .then(Commands.literal("stop").executes(c -> OilClearJob.stop(c.getSource())))
-                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 256))
-                                        .executes(c -> oilClear(c.getSource(), IntegerArgumentType.getInteger(c, "radius"))))))
                 .then(Commands.literal("account")
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
@@ -59,16 +47,6 @@ public final class NuclearCommands {
             node = node.then(Commands.literal(name).executes(c -> loop(c.getSource(), name)));
         }
         return node;
-    }
-
-    private static int oilClear(CommandSourceStack src, int radius) {
-        ServerLevel level = src.getServer().overworld();
-        if (src.getLevel().dimension() != Level.OVERWORLD) {
-            src.sendFailure(Component.translatable("commands.nuclearsq.oil.overworld"));
-            return 0;
-        }
-        if (radius < 0) return OilClearJob.startAll(level, src);
-        return OilClearJob.startRadius(level, src, new ChunkPos(BlockPos.containing(src.getPosition())), radius);
     }
 
     private static int accountReset(CommandSourceStack src, java.util.Collection<com.mojang.authlib.GameProfile> profiles) {

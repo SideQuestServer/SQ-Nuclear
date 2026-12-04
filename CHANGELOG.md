@@ -1,5 +1,129 @@
 # Changelog
 
+## 0.99.7
+
+Changes since 0.99.6.2
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+### Added
+- Overhead crane with crane rail, trolley, hook, cable festoon, docker gripper head, control desk, remote and crane monitor (CRT style, clickable map and fields, large text, shows the spent fuel racks).
+- Crane automation: grabbing picks up the fuel rod, releasing sets it down correctly.
+- Security camera and camera monitor (up to 12x8 blocks, real models in the image, control fields, camera list with Shift+right click).
+- Portal with dial device, 5 symbol addresses and address book, fixed addresses to the Tunnel world and the Meteor world (shaders off there, black sky).
+- Pickaxes in three tiers with modules (Ore Chain, Yield, Tunneling, Collector, 3x3 Area Mining while ^ is held), tool bench to install and remove modules.
+- Quarry (based on PR #10 by Zakharfsk) with gantry, carriage and drill head.
+- Storage tanks small, large and huge (up to 6,144,000 mB) with round hitbox and fill level display, replacing the fluid buffer.
+- Greenhouse in three sizes: walkable, growth x4 and x8, automatic harvest, plants and fells trees, rain once a day, removes snow.
+- Greenhouse with Venlo sawtooth roof, lamps in the gables, outdoor lamp above the door, switch box, water line below the ridge and ports in two rows.
+- Greenhouse coupling: up to 5 identical houses side by side, the inner walls disappear.
+- Composter with agitator and sight glass turns plant waste into compost for the greenhouse.
+- Well (2 blocks tall, ports in the base): supplies water to pipes, tanks and machines without power, right click with an empty bucket fills it.
+- High voltage pylons 10, 25 and 100 blocks tall, with thick conductor cables, a wide cross arm and a warning sign on the large pylon.
+- Large spent fuel rack 6x6 with 36 slots.
+- Control room screen as wall panel, walls from 1x1.
+- Shielding insert makes blocks radiation proof, plus 7 radiation shielding decoration blocks.
+- Feet for pipes, item pipes and large pipe, large pipe with bends, pipes and cables stackable on a shared rack.
+- ComputerCraft peripherals for machines, reactor, data network, displays and instruments, control room screen, logbook, power monitor, storage, controls, image monitor, bank, Power Grid and Create (full list below).
+- Server config [compendium] noBookOnJoin: false (default) gives the SQ-Nuclear book on the first join as before, true gives no book and the welcome message names the recipe.
+- Client config [menu] loadingPictures: false turns off the SQ-Nuclear loading pictures and menu background and shows the vanilla panorama, the logo stays.
+
+### Changed
+- Fuel rod drive is now a closed pressure vessel with open shafts, piston clamping jaws and a round top up to the containment, primary nozzles on level 5, terminal through the console. In old worlds, reconnect the primary pipes; fuel rods from old drives are placed in a chest next to them.
+- Reactor explosion reworked: tumbling debris, parts of the fuel rod drive, a large debris pile with an elephant's foot at the crater bottom, stronger steam explosion with lingering steam, fallout and ash no longer pass through walls.
+- Reactor steam as soft plumes instead of cloud dots and a smoke column.
+- Main coolant pump in a new 3x5x3 shape. Old pumps are removed on load, their kit is placed in a chest next to them.
+- Fuel rod docker: all tiers use the shape of the hardened docker with a bail handle for the crane.
+- The breathing filter now goes into the protective helmet, the filter mask is removed.
+- Nanobot menu simplified: quick wheel with start in the middle, window in steps, tidier tabs.
+- Compendium reorganized: sections, chapters, titles and start texts. New machine page with summary box and 3D view, short texts in 6 languages, item search in All Items, new logo, adjustable size. The pages about the book and the materials are clearer, the Guided Start has collapsible steps.
+- Compendium: industrial plant tier 1 and 2 on one page, controllers show as real items in recipes like in JEI.
+- Compendium power tree: RTG below the gas generator, substation before the pylons, pictures for solar panel, collector and RTG.
+- Recipe grid in the machine tooltip, reverse recipes hidden under "Made in".
+- Resource calculator in the compendium: grid cards, resource checklist, collapsible recipes, only our own materials, no reverse recipes. The calculator item has been removed again.
+- Unified item icons, new icons for module casing and reinforced reactor casing, new textures for CPU and RAM modules, nuggets in vanilla shape with ingot colors.
+- Pipe and item pipe in industrial look, round splitters, cable splitter as a sleeve, data cable with junction box.
+- Control room look for data, storage, crafting and bank terminals, crafting panel and wall panels, controller monitors easier to read.
+- Storage tank fill level stays correct after filling from outside, the huge tank has a glowing display, the display is visible up to 224 blocks.
+- Warning stripe concrete: stripes continue across matching neighbor blocks.
+- Machine textures without the dirt edge at the bottom of plates.
+- Blast furnace: melt in the ladle as a flat surface, lava flows the other way.
+- Sounds: new machine sounds (also greenhouse, quarry, rain sound without thunder), Geiger counter clicks randomly, reactor core only during fission, wind turbine only while the rotor turns, quieter with distance and behind walls.
+- Turbine balance: the largest reactor supplies 3 turbines.
+- Costs: copper, iron and steel lowered, doors, gates and tool bench without steel, data cable from any wool, Conduit Frame 1 iron and 4 sticks, mini greenhouse cheap, larger ones more expensive, buckets instead of pumps in the greenhouse price.
+- Heavy Assembler spreads ingredients evenly, Component Assembler with 5x5 template, JEI with Clean Room category and plus button for pattern and filling.
+- Build preview stutters less, step bar wraps.
+- No radiation in creative and spectator mode.
+
+### Fixes and performance
+- Containment and rod drive cast shadows with shaders, also outside the view, no more sky or sunlight through the roof, no gaps at the sloped wall plates.
+- More FPS: containment and drive recorded once, cooling tower steam with half the faces, shader machines sent to Iris as one block.
+- Greenhouse glass visible with shaders and without flickering, no z-fighting at the glass and gable corner, door wing no longer clips, walls no longer hide things when culling.
+- No more z-fighting at the crane railing and turbine casing rings.
+- Cranes no longer vanish after reloading (relink remotes once).
+- Camera image complete with shaders.
+- Storage tank shell without spots, large storage tank loads without errors.
+- Greenhouse: glass with vanilla glass texture, ports further from the glass, pumpkins and melons only grow inside.
+- Pylons: vanilla texture density on large pylons too, insulators no longer jump with Sodium.
+- No more z-fighting at the containment, clamping jaws, docker and spent fuel rack, no shadow below the fuel rod drive.
+- Solar collector: the turning panel is now visible as far as large machines (before it disappeared from 64 blocks).
+
+### ComputerCraft peripherals
+- `sqc_machine`: all large machines (controller and ports), turbine and turbine ports, solar panel, solar collector, radioisotope generator, large castor cask, decontamination shower, spot and area radiation sensor, contamination monitor, robot arm, Wi-Fi adapter, item port, network pipe adapter and storage crate. Read status, values, tanks, jobs and crafting, change settings, switch on and off, dump tanks (getInfo, getMachineType, getName, getStatus, getValues, getValue, getTanks, getJobs, getCraft, getSettable, set, setEnabled, isEnabled, dumpTank). Event `sqc_state` when the state changes.
+- `sqc_reactor`: fuel rod drive controller and its signal and terminal ports. Formed, status, rod depth, power, fuel, heat, cooling and primary flow, set depth and SCRAM (isFormed, getStatus, getDepth, setDepth, scram, getPower, getMaxPower, hasRod, getFuel, getHeat, isOverheated, getCooling, getPrimaryFlow, getHotPrimaryStored). Event `sqc_overheat`.
+- `sqc_network`: Data Terminal, Command Console, Control Desk (controller and terminal port), Multi Display, Needle Gauge, Bar Display, Digital Display, Control Room Screen and Storage Monitor, also as wall panels. Reads and controls every machine on the data network (list, count, getInfo, getStatus, getTanks, getValue, set, setEnabled, setThrottle, setDepth, scram, setRodTarget, setRodMode, setChannel, lockRod, setManual, dumpTank). Event `sqc_state` for every machine on the network.
+- `sqc_logbook`: Logbook Monitor, read entries (count, get, getLast). Event `sqc_log` for new entries.
+- `sqc_power`: Power Monitor, totals, history, producers, consumers and storages (status, history, producers, consumers, storages).
+- `sqc_storage`: Storage Terminal and Crafting Terminal, also as wall panels. Racks, items, search, craftable items and crafting orders (getInfo, getRacks, getItemCount, list, find, getItem, getCraftables, order).
+- `sqc_control`: Data Button, Data Lever and Data Slider (getKind, getValue, isBound). Event `sqc_control` when used.
+- `sqc_image_monitor`: Image Monitor, pixel graphics, images and text in several sizes (getSize, getResolution, setResolution, clear, setPixel, getPixel, fill, drawPixels, drawImage, drawText, measureText, batch). Events `sqc_touch`, `sqc_resize` and keyboard and mouse input from the screen window.
+- `sqc_bank`: Bank Terminal and Bank Modem. Account and balance, chat, deposit and withdraw, transfers, money requests, loans, market offers and the exchange (status, balance, transfer, requestMoney, offerLoan, listItem, search, buy, claim, exchangePlace and more).
+- `sqc_grid_terminal` (with Power Grid): Grid Terminal, energy and capacity (getEnergy, getCapacity, getInfo).
+- `sqc_shaft` (with Create): Create Shaft Output, speed and stress (getRpm, getStress, getInfo).
+
+### Commands
+Everyone:
+- `/nsqtitle` lists your titles and your current streak, `/nsqtitle <id>` selects a title, `/nsqtitle none` removes it.
+- `/nsqaccess list` shows owner and rights of the machine you are looking at.
+- `/nsqaccess add player|team <name> use|admin` and `/nsqaccess remove player|team <name>` give or take rights on the machine you are looking at (needs the grant rights right).
+- `/nsqteam create <team>`, `/nsqteam delete <team>`, `/nsqteam add <team> <player>`, `/nsqteam remove <team> <player>`, `/nsqteam list` manage groups for machine rights.
+- `/nsqteam achievements [shared|individual]` (also `/nsqteam erfolge [geteilt|einzeln]`) shows or sets whether achievements are shared in your FTB team, only the team owner can change it.
+
+Client only (no OP needed, only affects your own game):
+- `/nsqperf chunk` toggles chunk baking until the game is restarted (helps with dark, flickering or overlapping textures).
+- `/nsqperf baked` toggles baking of large machines.
+
+Operators (permission level 2):
+- `/nuclearsq debug radiation [on|off]` outlines radiating blocks within 32 blocks.
+- `/nuclearsq account reset <player>` deletes a player's account for the app monitors.
+- `/nuclearsq testbuild primary|extended|full|clustermachine` builds an example plant in front of you.
+
+## 0.99.6.2
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+### Added
+- Compendium tab **Calculator**: raw material calculator for a whole list, including vanilla items.
+- Crafting terminal as wall panel.
+- Ores spawn in normal veins with 2 to 4 poor ore per vein. New poor ore blocks and nuggets, also for iron, copper and gold (new chunks only).
+- New large turbine 19x9x42 with data port, spinning shaft and more detail.
+
+### Changed
+- Blast furnace smelts everything that becomes ingots (ores, raw blocks, zinc, modded ores).
+- Doors render from a greater distance.
+- Solar: movement reworked.
+- Create shaft output and SU translator: 8 SU per FE/t.
+- Old turbines are dismantled on load and refunded as a crate with their materials.
+
+### Fixed
+- Lost drill rigs and distillers: dismantled machines return the crate with the correct kit.
+- Storage crate: item pipes pull all item types, not just the first.
+- Item pipes: items no longer get stuck in the line, pipes no longer clog up with a single item type.
+- Heavy Assembler: with a recipe template set, item pipes also fill empty grid slots.
+- Missing port type texts (large water, acid, high voltage).
+- Blast furnace lava flows down on the sides.
+- Dark shadow after old turbines were removed.
+
 ## 0.99.5-beta.1
 
 Minecraft 1.21.1 · NeoForge 21.1.234

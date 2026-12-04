@@ -3,9 +3,9 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "minecraft:black_wool"
+        "tag": "minecraft:wool"
       },
-      "count": 23
+      "count": 1
     },
     {
       "ingredient": {

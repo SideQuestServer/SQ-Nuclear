@@ -11,11 +11,14 @@
           "c:ingots/steel"
         ]
       },
-      "count": 7
+      "count": 4
     }
   ],
   "result": {
     "id": "nuclearsq:steel_sheet_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    7
+  ]
 }

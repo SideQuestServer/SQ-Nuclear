@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "com.sqc.nuclearsq.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["NeoForgeLoadingOverlayMixin", "PanoramaRendererMixin", "TitleScreenMixin", "MinecraftFitScaleMixin"],
+  "mixins": ["SpreadingSnowyDirtBlockMixin"],
+  "client": ["NeoForgeLoadingOverlayMixin", "PanoramaRendererMixin", "TitleScreenMixin", "MinecraftFitScaleMixin", "ClientLevelCameraMixin"],
   "injectors": {"defaultRequire": 1}
 }

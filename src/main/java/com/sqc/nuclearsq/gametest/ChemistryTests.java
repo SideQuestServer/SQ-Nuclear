@@ -113,7 +113,7 @@ public final class ChemistryTests {
     public static void moxRodsAreDetectedAndCarryTheirComponent(GameTestHelper h) {
         BigMachineBlockEntity drive = buildDrive(h);
         for (int k = 0; k < 9; k++) {
-            BlockPos head = drive.rodBase(drive.shafts()[k]).above(9);
+            BlockPos head = drive.rodBase(drive.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 BlockPos p = head.below(i);
                 h.getLevel().setBlockAndUpdate(p, ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));

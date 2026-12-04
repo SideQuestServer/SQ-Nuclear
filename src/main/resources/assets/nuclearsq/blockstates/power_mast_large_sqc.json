@@ -167,6 +167,538 @@
     "axis=z,part=23": {
       "model": "nuclearsq:block/power_mast_large_23_sqc",
       "y": 90
+    },
+    "axis=x,part=24": {
+      "model": "nuclearsq:block/power_mast_large_24_sqc"
+    },
+    "axis=z,part=24": {
+      "model": "nuclearsq:block/power_mast_large_24_sqc",
+      "y": 90
+    },
+    "axis=x,part=25": {
+      "model": "nuclearsq:block/power_mast_large_25_sqc"
+    },
+    "axis=z,part=25": {
+      "model": "nuclearsq:block/power_mast_large_25_sqc",
+      "y": 90
+    },
+    "axis=x,part=26": {
+      "model": "nuclearsq:block/power_mast_large_26_sqc"
+    },
+    "axis=z,part=26": {
+      "model": "nuclearsq:block/power_mast_large_26_sqc",
+      "y": 90
+    },
+    "axis=x,part=27": {
+      "model": "nuclearsq:block/power_mast_large_27_sqc"
+    },
+    "axis=z,part=27": {
+      "model": "nuclearsq:block/power_mast_large_27_sqc",
+      "y": 90
+    },
+    "axis=x,part=28": {
+      "model": "nuclearsq:block/power_mast_large_28_sqc"
+    },
+    "axis=z,part=28": {
+      "model": "nuclearsq:block/power_mast_large_28_sqc",
+      "y": 90
+    },
+    "axis=x,part=29": {
+      "model": "nuclearsq:block/power_mast_large_29_sqc"
+    },
+    "axis=z,part=29": {
+      "model": "nuclearsq:block/power_mast_large_29_sqc",
+      "y": 90
+    },
+    "axis=x,part=30": {
+      "model": "nuclearsq:block/power_mast_large_30_sqc"
+    },
+    "axis=z,part=30": {
+      "model": "nuclearsq:block/power_mast_large_30_sqc",
+      "y": 90
+    },
+    "axis=x,part=31": {
+      "model": "nuclearsq:block/power_mast_large_31_sqc"
+    },
+    "axis=z,part=31": {
+      "model": "nuclearsq:block/power_mast_large_31_sqc",
+      "y": 90
+    },
+    "axis=x,part=32": {
+      "model": "nuclearsq:block/power_mast_large_32_sqc"
+    },
+    "axis=z,part=32": {
+      "model": "nuclearsq:block/power_mast_large_32_sqc",
+      "y": 90
+    },
+    "axis=x,part=33": {
+      "model": "nuclearsq:block/power_mast_large_33_sqc"
+    },
+    "axis=z,part=33": {
+      "model": "nuclearsq:block/power_mast_large_33_sqc",
+      "y": 90
+    },
+    "axis=x,part=34": {
+      "model": "nuclearsq:block/power_mast_large_34_sqc"
+    },
+    "axis=z,part=34": {
+      "model": "nuclearsq:block/power_mast_large_34_sqc",
+      "y": 90
+    },
+    "axis=x,part=35": {
+      "model": "nuclearsq:block/power_mast_large_35_sqc"
+    },
+    "axis=z,part=35": {
+      "model": "nuclearsq:block/power_mast_large_35_sqc",
+      "y": 90
+    },
+    "axis=x,part=36": {
+      "model": "nuclearsq:block/power_mast_large_36_sqc"
+    },
+    "axis=z,part=36": {
+      "model": "nuclearsq:block/power_mast_large_36_sqc",
+      "y": 90
+    },
+    "axis=x,part=37": {
+      "model": "nuclearsq:block/power_mast_large_37_sqc"
+    },
+    "axis=z,part=37": {
+      "model": "nuclearsq:block/power_mast_large_37_sqc",
+      "y": 90
+    },
+    "axis=x,part=38": {
+      "model": "nuclearsq:block/power_mast_large_38_sqc"
+    },
+    "axis=z,part=38": {
+      "model": "nuclearsq:block/power_mast_large_38_sqc",
+      "y": 90
+    },
+    "axis=x,part=39": {
+      "model": "nuclearsq:block/power_mast_large_39_sqc"
+    },
+    "axis=z,part=39": {
+      "model": "nuclearsq:block/power_mast_large_39_sqc",
+      "y": 90
+    },
+    "axis=x,part=40": {
+      "model": "nuclearsq:block/power_mast_large_40_sqc"
+    },
+    "axis=z,part=40": {
+      "model": "nuclearsq:block/power_mast_large_40_sqc",
+      "y": 90
+    },
+    "axis=x,part=41": {
+      "model": "nuclearsq:block/power_mast_large_41_sqc"
+    },
+    "axis=z,part=41": {
+      "model": "nuclearsq:block/power_mast_large_41_sqc",
+      "y": 90
+    },
+    "axis=x,part=42": {
+      "model": "nuclearsq:block/power_mast_large_42_sqc"
+    },
+    "axis=z,part=42": {
+      "model": "nuclearsq:block/power_mast_large_42_sqc",
+      "y": 90
+    },
+    "axis=x,part=43": {
+      "model": "nuclearsq:block/power_mast_large_43_sqc"
+    },
+    "axis=z,part=43": {
+      "model": "nuclearsq:block/power_mast_large_43_sqc",
+      "y": 90
+    },
+    "axis=x,part=44": {
+      "model": "nuclearsq:block/power_mast_large_44_sqc"
+    },
+    "axis=z,part=44": {
+      "model": "nuclearsq:block/power_mast_large_44_sqc",
+      "y": 90
+    },
+    "axis=x,part=45": {
+      "model": "nuclearsq:block/power_mast_large_45_sqc"
+    },
+    "axis=z,part=45": {
+      "model": "nuclearsq:block/power_mast_large_45_sqc",
+      "y": 90
+    },
+    "axis=x,part=46": {
+      "model": "nuclearsq:block/power_mast_large_46_sqc"
+    },
+    "axis=z,part=46": {
+      "model": "nuclearsq:block/power_mast_large_46_sqc",
+      "y": 90
+    },
+    "axis=x,part=47": {
+      "model": "nuclearsq:block/power_mast_large_47_sqc"
+    },
+    "axis=z,part=47": {
+      "model": "nuclearsq:block/power_mast_large_47_sqc",
+      "y": 90
+    },
+    "axis=x,part=48": {
+      "model": "nuclearsq:block/power_mast_large_48_sqc"
+    },
+    "axis=z,part=48": {
+      "model": "nuclearsq:block/power_mast_large_48_sqc",
+      "y": 90
+    },
+    "axis=x,part=49": {
+      "model": "nuclearsq:block/power_mast_large_49_sqc"
+    },
+    "axis=z,part=49": {
+      "model": "nuclearsq:block/power_mast_large_49_sqc",
+      "y": 90
+    },
+    "axis=x,part=50": {
+      "model": "nuclearsq:block/power_mast_large_50_sqc"
+    },
+    "axis=z,part=50": {
+      "model": "nuclearsq:block/power_mast_large_50_sqc",
+      "y": 90
+    },
+    "axis=x,part=51": {
+      "model": "nuclearsq:block/power_mast_large_51_sqc"
+    },
+    "axis=z,part=51": {
+      "model": "nuclearsq:block/power_mast_large_51_sqc",
+      "y": 90
+    },
+    "axis=x,part=52": {
+      "model": "nuclearsq:block/power_mast_large_52_sqc"
+    },
+    "axis=z,part=52": {
+      "model": "nuclearsq:block/power_mast_large_52_sqc",
+      "y": 90
+    },
+    "axis=x,part=53": {
+      "model": "nuclearsq:block/power_mast_large_53_sqc"
+    },
+    "axis=z,part=53": {
+      "model": "nuclearsq:block/power_mast_large_53_sqc",
+      "y": 90
+    },
+    "axis=x,part=54": {
+      "model": "nuclearsq:block/power_mast_large_54_sqc"
+    },
+    "axis=z,part=54": {
+      "model": "nuclearsq:block/power_mast_large_54_sqc",
+      "y": 90
+    },
+    "axis=x,part=55": {
+      "model": "nuclearsq:block/power_mast_large_55_sqc"
+    },
+    "axis=z,part=55": {
+      "model": "nuclearsq:block/power_mast_large_55_sqc",
+      "y": 90
+    },
+    "axis=x,part=56": {
+      "model": "nuclearsq:block/power_mast_large_56_sqc"
+    },
+    "axis=z,part=56": {
+      "model": "nuclearsq:block/power_mast_large_56_sqc",
+      "y": 90
+    },
+    "axis=x,part=57": {
+      "model": "nuclearsq:block/power_mast_large_57_sqc"
+    },
+    "axis=z,part=57": {
+      "model": "nuclearsq:block/power_mast_large_57_sqc",
+      "y": 90
+    },
+    "axis=x,part=58": {
+      "model": "nuclearsq:block/power_mast_large_58_sqc"
+    },
+    "axis=z,part=58": {
+      "model": "nuclearsq:block/power_mast_large_58_sqc",
+      "y": 90
+    },
+    "axis=x,part=59": {
+      "model": "nuclearsq:block/power_mast_large_59_sqc"
+    },
+    "axis=z,part=59": {
+      "model": "nuclearsq:block/power_mast_large_59_sqc",
+      "y": 90
+    },
+    "axis=x,part=60": {
+      "model": "nuclearsq:block/power_mast_large_60_sqc"
+    },
+    "axis=z,part=60": {
+      "model": "nuclearsq:block/power_mast_large_60_sqc",
+      "y": 90
+    },
+    "axis=x,part=61": {
+      "model": "nuclearsq:block/power_mast_large_61_sqc"
+    },
+    "axis=z,part=61": {
+      "model": "nuclearsq:block/power_mast_large_61_sqc",
+      "y": 90
+    },
+    "axis=x,part=62": {
+      "model": "nuclearsq:block/power_mast_large_62_sqc"
+    },
+    "axis=z,part=62": {
+      "model": "nuclearsq:block/power_mast_large_62_sqc",
+      "y": 90
+    },
+    "axis=x,part=63": {
+      "model": "nuclearsq:block/power_mast_large_63_sqc"
+    },
+    "axis=z,part=63": {
+      "model": "nuclearsq:block/power_mast_large_63_sqc",
+      "y": 90
+    },
+    "axis=x,part=64": {
+      "model": "nuclearsq:block/power_mast_large_64_sqc"
+    },
+    "axis=z,part=64": {
+      "model": "nuclearsq:block/power_mast_large_64_sqc",
+      "y": 90
+    },
+    "axis=x,part=65": {
+      "model": "nuclearsq:block/power_mast_large_65_sqc"
+    },
+    "axis=z,part=65": {
+      "model": "nuclearsq:block/power_mast_large_65_sqc",
+      "y": 90
+    },
+    "axis=x,part=66": {
+      "model": "nuclearsq:block/power_mast_large_66_sqc"
+    },
+    "axis=z,part=66": {
+      "model": "nuclearsq:block/power_mast_large_66_sqc",
+      "y": 90
+    },
+    "axis=x,part=67": {
+      "model": "nuclearsq:block/power_mast_large_67_sqc"
+    },
+    "axis=z,part=67": {
+      "model": "nuclearsq:block/power_mast_large_67_sqc",
+      "y": 90
+    },
+    "axis=x,part=68": {
+      "model": "nuclearsq:block/power_mast_large_68_sqc"
+    },
+    "axis=z,part=68": {
+      "model": "nuclearsq:block/power_mast_large_68_sqc",
+      "y": 90
+    },
+    "axis=x,part=69": {
+      "model": "nuclearsq:block/power_mast_large_69_sqc"
+    },
+    "axis=z,part=69": {
+      "model": "nuclearsq:block/power_mast_large_69_sqc",
+      "y": 90
+    },
+    "axis=x,part=70": {
+      "model": "nuclearsq:block/power_mast_large_70_sqc"
+    },
+    "axis=z,part=70": {
+      "model": "nuclearsq:block/power_mast_large_70_sqc",
+      "y": 90
+    },
+    "axis=x,part=71": {
+      "model": "nuclearsq:block/power_mast_large_71_sqc"
+    },
+    "axis=z,part=71": {
+      "model": "nuclearsq:block/power_mast_large_71_sqc",
+      "y": 90
+    },
+    "axis=x,part=72": {
+      "model": "nuclearsq:block/power_mast_large_72_sqc"
+    },
+    "axis=z,part=72": {
+      "model": "nuclearsq:block/power_mast_large_72_sqc",
+      "y": 90
+    },
+    "axis=x,part=73": {
+      "model": "nuclearsq:block/power_mast_large_73_sqc"
+    },
+    "axis=z,part=73": {
+      "model": "nuclearsq:block/power_mast_large_73_sqc",
+      "y": 90
+    },
+    "axis=x,part=74": {
+      "model": "nuclearsq:block/power_mast_large_74_sqc"
+    },
+    "axis=z,part=74": {
+      "model": "nuclearsq:block/power_mast_large_74_sqc",
+      "y": 90
+    },
+    "axis=x,part=75": {
+      "model": "nuclearsq:block/power_mast_large_75_sqc"
+    },
+    "axis=z,part=75": {
+      "model": "nuclearsq:block/power_mast_large_75_sqc",
+      "y": 90
+    },
+    "axis=x,part=76": {
+      "model": "nuclearsq:block/power_mast_large_76_sqc"
+    },
+    "axis=z,part=76": {
+      "model": "nuclearsq:block/power_mast_large_76_sqc",
+      "y": 90
+    },
+    "axis=x,part=77": {
+      "model": "nuclearsq:block/power_mast_large_77_sqc"
+    },
+    "axis=z,part=77": {
+      "model": "nuclearsq:block/power_mast_large_77_sqc",
+      "y": 90
+    },
+    "axis=x,part=78": {
+      "model": "nuclearsq:block/power_mast_large_78_sqc"
+    },
+    "axis=z,part=78": {
+      "model": "nuclearsq:block/power_mast_large_78_sqc",
+      "y": 90
+    },
+    "axis=x,part=79": {
+      "model": "nuclearsq:block/power_mast_large_79_sqc"
+    },
+    "axis=z,part=79": {
+      "model": "nuclearsq:block/power_mast_large_79_sqc",
+      "y": 90
+    },
+    "axis=x,part=80": {
+      "model": "nuclearsq:block/power_mast_large_80_sqc"
+    },
+    "axis=z,part=80": {
+      "model": "nuclearsq:block/power_mast_large_80_sqc",
+      "y": 90
+    },
+    "axis=x,part=81": {
+      "model": "nuclearsq:block/power_mast_large_81_sqc"
+    },
+    "axis=z,part=81": {
+      "model": "nuclearsq:block/power_mast_large_81_sqc",
+      "y": 90
+    },
+    "axis=x,part=82": {
+      "model": "nuclearsq:block/power_mast_large_82_sqc"
+    },
+    "axis=z,part=82": {
+      "model": "nuclearsq:block/power_mast_large_82_sqc",
+      "y": 90
+    },
+    "axis=x,part=83": {
+      "model": "nuclearsq:block/power_mast_large_83_sqc"
+    },
+    "axis=z,part=83": {
+      "model": "nuclearsq:block/power_mast_large_83_sqc",
+      "y": 90
+    },
+    "axis=x,part=84": {
+      "model": "nuclearsq:block/power_mast_large_84_sqc"
+    },
+    "axis=z,part=84": {
+      "model": "nuclearsq:block/power_mast_large_84_sqc",
+      "y": 90
+    },
+    "axis=x,part=85": {
+      "model": "nuclearsq:block/power_mast_large_85_sqc"
+    },
+    "axis=z,part=85": {
+      "model": "nuclearsq:block/power_mast_large_85_sqc",
+      "y": 90
+    },
+    "axis=x,part=86": {
+      "model": "nuclearsq:block/power_mast_large_86_sqc"
+    },
+    "axis=z,part=86": {
+      "model": "nuclearsq:block/power_mast_large_86_sqc",
+      "y": 90
+    },
+    "axis=x,part=87": {
+      "model": "nuclearsq:block/power_mast_large_87_sqc"
+    },
+    "axis=z,part=87": {
+      "model": "nuclearsq:block/power_mast_large_87_sqc",
+      "y": 90
+    },
+    "axis=x,part=88": {
+      "model": "nuclearsq:block/power_mast_large_88_sqc"
+    },
+    "axis=z,part=88": {
+      "model": "nuclearsq:block/power_mast_large_88_sqc",
+      "y": 90
+    },
+    "axis=x,part=89": {
+      "model": "nuclearsq:block/power_mast_large_89_sqc"
+    },
+    "axis=z,part=89": {
+      "model": "nuclearsq:block/power_mast_large_89_sqc",
+      "y": 90
+    },
+    "axis=x,part=90": {
+      "model": "nuclearsq:block/power_mast_large_90_sqc"
+    },
+    "axis=z,part=90": {
+      "model": "nuclearsq:block/power_mast_large_90_sqc",
+      "y": 90
+    },
+    "axis=x,part=91": {
+      "model": "nuclearsq:block/power_mast_large_91_sqc"
+    },
+    "axis=z,part=91": {
+      "model": "nuclearsq:block/power_mast_large_91_sqc",
+      "y": 90
+    },
+    "axis=x,part=92": {
+      "model": "nuclearsq:block/power_mast_large_92_sqc"
+    },
+    "axis=z,part=92": {
+      "model": "nuclearsq:block/power_mast_large_92_sqc",
+      "y": 90
+    },
+    "axis=x,part=93": {
+      "model": "nuclearsq:block/power_mast_large_93_sqc"
+    },
+    "axis=z,part=93": {
+      "model": "nuclearsq:block/power_mast_large_93_sqc",
+      "y": 90
+    },
+    "axis=x,part=94": {
+      "model": "nuclearsq:block/power_mast_large_94_sqc"
+    },
+    "axis=z,part=94": {
+      "model": "nuclearsq:block/power_mast_large_94_sqc",
+      "y": 90
+    },
+    "axis=x,part=95": {
+      "model": "nuclearsq:block/power_mast_large_95_sqc"
+    },
+    "axis=z,part=95": {
+      "model": "nuclearsq:block/power_mast_large_95_sqc",
+      "y": 90
+    },
+    "axis=x,part=96": {
+      "model": "nuclearsq:block/power_mast_large_96_sqc"
+    },
+    "axis=z,part=96": {
+      "model": "nuclearsq:block/power_mast_large_96_sqc",
+      "y": 90
+    },
+    "axis=x,part=97": {
+      "model": "nuclearsq:block/power_mast_large_97_sqc"
+    },
+    "axis=z,part=97": {
+      "model": "nuclearsq:block/power_mast_large_97_sqc",
+      "y": 90
+    },
+    "axis=x,part=98": {
+      "model": "nuclearsq:block/power_mast_large_98_sqc"
+    },
+    "axis=z,part=98": {
+      "model": "nuclearsq:block/power_mast_large_98_sqc",
+      "y": 90
+    },
+    "axis=x,part=99": {
+      "model": "nuclearsq:block/power_mast_large_99_sqc"
+    },
+    "axis=z,part=99": {
+      "model": "nuclearsq:block/power_mast_large_99_sqc",
+      "y": 90
     }
   }
 }
