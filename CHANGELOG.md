@@ -25,6 +25,8 @@ Minecraft 1.21.1 · NeoForge 21.1.234
 - Shielding insert makes blocks radiation proof, plus 7 radiation shielding decoration blocks.
 - Feet for pipes, item pipes and large pipe, large pipe with bends, pipes and cables stackable on a shared rack.
 - ComputerCraft peripherals for machines, reactor, data network, displays and instruments, control room screen, logbook, power monitor, storage, controls, image monitor, bank, Power Grid and Create (full list below).
+
+### Config
 - Server config [compendium] noBookOnJoin: false (default) gives the SQ-Nuclear book on the first join as before, true gives no book and the welcome message names the recipe.
 - Client config [menu] loadingPictures: false turns off the SQ-Nuclear loading pictures and menu background and shows the vanilla panorama, the logo stays.
 
