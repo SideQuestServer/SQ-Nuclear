@@ -69,4 +69,9 @@ public class SolarCollectorRenderer implements BlockEntityRenderer<SolarCollecto
     public AABB getRenderBoundingBox(SolarCollectorBlockEntity be) {
         return new AABB(be.getBlockPos()).expandTowards(1, 0, 1);
     }
+
+    @Override
+    public int getViewDistance() {
+        return com.sqc.nuclearsq.NuclearClientConfig.viewDistance();
+    }
 }

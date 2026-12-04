@@ -21,9 +21,9 @@
     },
     {
       "ingredient": {
-        "item": "nuclearsq:brass_bearing_sqc"
+        "item": "nuclearsq:pump_basic_sqc"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {

@@ -42,6 +42,7 @@ public final class DataRegistry {
     public static final DeferredBlock<DataCableBlock> CABLE = block("data_cable_sqc", DataCableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.5f).sound(SoundType.WOOL).noOcclusion().dynamicShape());
     public static final DeferredBlock<DataTerminalBlock> TERMINAL = block("data_terminal_sqc", DataTerminalBlock::new, device());
+    public static final DeferredBlock<DataTerminalBlock> TERMINAL_PANEL = block("data_terminal_panel_sqc", p -> new DataTerminalBlock(p, true), device());
     public static final DeferredBlock<DataConsoleBlock> CONSOLE = block("data_console_sqc", DataConsoleBlock::new, device());
     public static final DeferredBlock<LogbookBlock> LOGBOOK = block("data_logbook_sqc", LogbookBlock::new, device());
     public static final DeferredBlock<PowerMonitorBlock> POWER = block("data_power_sqc", PowerMonitorBlock::new, device());
@@ -59,6 +60,8 @@ public final class DataRegistry {
     public static final DeferredBlock<DataControlBlock> SLIDER = block("data_slider_sqc",
             p -> new DataControlBlock(p, DataControlBlock.SLIDER), device());
     public static final DeferredBlock<ControlWallBlock> WALL = block("control_wall_sqc", ControlWallBlock::new,
+            device().lightLevel(s -> 6));
+    public static final DeferredBlock<ControlWallBlock> WALL_PANEL = block("control_wall_panel_sqc", p -> new ControlWallBlock(p, true),
             device().lightLevel(s -> 6));
     public static final DeferredBlock<AreaMonitorBlock> AREA_MONITOR = block("area_monitor_sqc", AreaMonitorBlock::new,
             device().lightLevel(s -> s.getValue(AreaMonitorBlock.ALARM) ? 7 : 0));
@@ -78,7 +81,7 @@ public final class DataRegistry {
             BLOCK_ENTITIES.register("data_control", () -> BlockEntityType.Builder.of(DataControlBlockEntity::new,
                     BUTTON.get(), LEVER.get(), SLIDER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControlWallBlockEntity>> WALL_BE =
-            BLOCK_ENTITIES.register("control_wall", () -> BlockEntityType.Builder.of(ControlWallBlockEntity::new, WALL.get()).build(null));
+            BLOCK_ENTITIES.register("control_wall", () -> BlockEntityType.Builder.of(ControlWallBlockEntity::new, WALL.get(), WALL_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AreaMonitorBlockEntity>> AREA_MONITOR_BE =
             BLOCK_ENTITIES.register("area_monitor", () -> BlockEntityType.Builder.of(AreaMonitorBlockEntity::new, AREA_MONITOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AreaSensorBlockEntity>> AREA_SENSOR_BE =
@@ -96,7 +99,7 @@ public final class DataRegistry {
             MENUS.register("data_multi", () -> IMenuTypeExtension.create(DataMultiMenu::new));
 
     public static List<DeferredBlock<? extends Block>> blocks() {
-        return List.of(CABLE, TERMINAL, CONSOLE, LOGBOOK, POWER, GAUGE, BAR, DISPLAY, MULTI, BUTTON, LEVER, SLIDER, WALL, AREA_MONITOR, AREA_SENSOR);
+        return List.of(CABLE, TERMINAL, TERMINAL_PANEL, CONSOLE, LOGBOOK, POWER, GAUGE, BAR, DISPLAY, MULTI, BUTTON, LEVER, SLIDER, WALL, WALL_PANEL, AREA_MONITOR, AREA_SENSOR);
     }
 
     public static BlockItem item(DeferredBlock<? extends Block> b) {

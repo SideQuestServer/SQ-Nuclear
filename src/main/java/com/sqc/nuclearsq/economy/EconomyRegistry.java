@@ -28,17 +28,19 @@ public final class EconomyRegistry {
 
     public static final DeferredBlock<BankServerBlock> SERVER = BLOCKS.register("bank_server_sqc", () -> new BankServerBlock(device()));
     public static final DeferredBlock<BankTerminalBlock> TERMINAL = BLOCKS.register("bank_terminal_sqc", () -> new BankTerminalBlock(device().noOcclusion()));
+    public static final DeferredBlock<BankTerminalBlock> TERMINAL_PANEL = BLOCKS.register("bank_terminal_panel_sqc", () -> new BankTerminalBlock(device().noOcclusion(), true));
     public static final DeferredBlock<BankModemBlock> MODEM = BLOCKS.register("bank_modem_sqc", () -> new BankModemBlock(device()));
     static {
         ITEMS.registerSimpleBlockItem("bank_server_sqc", SERVER);
         ITEMS.registerSimpleBlockItem("bank_terminal_sqc", TERMINAL);
+        ITEMS.registerSimpleBlockItem("bank_terminal_panel_sqc", TERMINAL_PANEL);
         ITEMS.registerSimpleBlockItem("bank_modem_sqc", MODEM);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BankServerBlockEntity>> SERVER_BE =
             BLOCK_ENTITIES.register("bank_server", () -> BlockEntityType.Builder.of(BankServerBlockEntity::new, SERVER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BankTerminalBlockEntity>> TERMINAL_BE =
-            BLOCK_ENTITIES.register("bank_terminal", () -> BlockEntityType.Builder.of(BankTerminalBlockEntity::new, TERMINAL.get()).build(null));
+            BLOCK_ENTITIES.register("bank_terminal", () -> BlockEntityType.Builder.of(BankTerminalBlockEntity::new, TERMINAL.get(), TERMINAL_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BankModemBlockEntity>> MODEM_BE =
             BLOCK_ENTITIES.register("bank_modem", () -> BlockEntityType.Builder.of(BankModemBlockEntity::new, MODEM.get()).build(null));
 

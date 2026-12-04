@@ -12,7 +12,7 @@
     "sounds": [
       {
         "name": "nuclearsq:turbine_loop",
-        "attenuation_distance": 24
+        "attenuation_distance": 64
       }
     ]
   },
@@ -21,7 +21,7 @@
     "sounds": [
       {
         "name": "nuclearsq:pump_loop",
-        "attenuation_distance": 16
+        "attenuation_distance": 48
       }
     ]
   },
@@ -61,6 +61,786 @@
     "sounds": [
       {
         "name": "nuclearsq:monitor_on"
+      }
+    ]
+  },
+  "ore_mill": {
+    "sounds": [
+      {
+        "name": "nuclearsq:ore_mill_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "hammer_mill": {
+    "sounds": [
+      {
+        "name": "nuclearsq:hammer_mill_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "composter": {
+    "sounds": [
+      {
+        "name": "nuclearsq:composter_loop",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "coal_generator": {
+    "sounds": [
+      {
+        "name": "nuclearsq:coal_generator_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "fusion_reactor": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fusion_reactor_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "derrick": {
+    "sounds": [
+      {
+        "name": "nuclearsq:derrick_loop",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "cooling_tower": {
+    "sounds": [
+      {
+        "name": "nuclearsq:cooling_tower_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gas_generator": {
+    "sounds": [
+      {
+        "name": "nuclearsq:gas_generator_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "centrifuge": {
+    "sounds": [
+      {
+        "name": "nuclearsq:centrifuge_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "steam_generator": {
+    "sounds": [
+      {
+        "name": "nuclearsq:steam_generator_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "turbine_start": {
+    "sounds": [
+      {
+        "name": "nuclearsq:turbine_start",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "fusion_ignition": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fusion_ignition",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "wind_small": {
+    "sounds": [
+      {
+        "name": "nuclearsq:wind_turbine_small_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "wind_medium": {
+    "sounds": [
+      {
+        "name": "nuclearsq:wind_turbine_medium_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "wind_large": {
+    "sounds": [
+      {
+        "name": "nuclearsq:wind_turbine_large_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "shaft_generator": {
+    "sounds": [
+      {
+        "name": "nuclearsq:shaft_generator_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fuel_cell": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fuel_cell_loop",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "rtg": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rtg_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "battery": {
+    "sounds": [
+      {
+        "name": "nuclearsq:battery_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "buffer_storage": {
+    "sounds": [
+      {
+        "name": "nuclearsq:buffer_storage_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "solar_field": {
+    "sounds": [
+      {
+        "name": "nuclearsq:solar_field_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "solar_module": {
+    "sounds": [
+      {
+        "name": "nuclearsq:solar_module_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "solar_collector": {
+    "sounds": [
+      {
+        "name": "nuclearsq:solar_collector_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rolling_mill": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rolling_mill_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "cnc_mill": {
+    "sounds": [
+      {
+        "name": "nuclearsq:cnc_mill_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "blast_furnace": {
+    "sounds": [
+      {
+        "name": "nuclearsq:blast_furnace_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "foundry": {
+    "sounds": [
+      {
+        "name": "nuclearsq:foundry_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "kiln": {
+    "sounds": [
+      {
+        "name": "nuclearsq:kiln_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "waste_shredder": {
+    "sounds": [
+      {
+        "name": "nuclearsq:waste_shredder_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "soldering": {
+    "sounds": [
+      {
+        "name": "nuclearsq:soldering_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "soldering_done": {
+    "sounds": [
+      {
+        "name": "nuclearsq:soldering_done",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "big_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:big_assembler_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "reactor_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:reactor_assembler_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "small_parts_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:small_parts_assembler_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "micro_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:micro_assembler_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "equipment_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:equipment_assembler_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "component_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:component_assembler_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "compute_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:compute_assembler_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "particle_assembler": {
+    "sounds": [
+      {
+        "name": "nuclearsq:particle_assembler_loop",
+        "attenuation_distance": 48,
+        "stream": true
+      }
+    ]
+  },
+  "assembler_done": {
+    "sounds": [
+      {
+        "name": "nuclearsq:assembler_done",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "electrolysis": {
+    "sounds": [
+      {
+        "name": "nuclearsq:electrolysis_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "acid_plant": {
+    "sounds": [
+      {
+        "name": "nuclearsq:acid_plant_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "boric_acid": {
+    "sounds": [
+      {
+        "name": "nuclearsq:boric_acid_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ion_exchanger": {
+    "sounds": [
+      {
+        "name": "nuclearsq:ion_exchanger_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "heavy_water": {
+    "sounds": [
+      {
+        "name": "nuclearsq:heavy_water_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "polymer": {
+    "sounds": [
+      {
+        "name": "nuclearsq:polymer_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "vitrification": {
+    "sounds": [
+      {
+        "name": "nuclearsq:vitrification_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chem_lab": {
+    "sounds": [
+      {
+        "name": "nuclearsq:chem_lab_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "leaching": {
+    "sounds": [
+      {
+        "name": "nuclearsq:leaching_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "uf6": {
+    "sounds": [
+      {
+        "name": "nuclearsq:uf6_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fuel_factory": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fuel_factory_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "reprocessing": {
+    "sounds": [
+      {
+        "name": "nuclearsq:reprocessing_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "weapons_material": {
+    "sounds": [
+      {
+        "name": "nuclearsq:weapons_material_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "deuterium": {
+    "sounds": [
+      {
+        "name": "nuclearsq:deuterium_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "high_column": {
+    "sounds": [
+      {
+        "name": "nuclearsq:high_column_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "cracker": {
+    "sounds": [
+      {
+        "name": "nuclearsq:cracker_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "reactor_core": {
+    "sounds": [
+      {
+        "name": "nuclearsq:reactor_core_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "fast_breeder": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fast_breeder_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "cooling_tower_xl": {
+    "sounds": [
+      {
+        "name": "nuclearsq:cooling_tower_xl_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "feedwater_pump": {
+    "sounds": [
+      {
+        "name": "nuclearsq:feedwater_pump_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "extraction_pump": {
+    "sounds": [
+      {
+        "name": "nuclearsq:extraction_pump_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "emergency_cooling": {
+    "sounds": [
+      {
+        "name": "nuclearsq:emergency_cooling_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "hp_injection": {
+    "sounds": [
+      {
+        "name": "nuclearsq:hp_injection_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pressurizer_blowoff": {
+    "sounds": [
+      {
+        "name": "nuclearsq:pressurizer_blowoff",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "relief_tank": {
+    "sounds": [
+      {
+        "name": "nuclearsq:relief_tank",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "recombiner": {
+    "sounds": [
+      {
+        "name": "nuclearsq:recombiner_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "xenon_filter": {
+    "sounds": [
+      {
+        "name": "nuclearsq:xenon_filter_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "decay_rack": {
+    "sounds": [
+      {
+        "name": "nuclearsq:decay_rack_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "repository": {
+    "sounds": [
+      {
+        "name": "nuclearsq:repository_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "steam_separator": {
+    "sounds": [
+      {
+        "name": "nuclearsq:steam_separator_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "steam_dryer": {
+    "sounds": [
+      {
+        "name": "nuclearsq:steam_dryer_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "steam_cleaner": {
+    "sounds": [
+      {
+        "name": "nuclearsq:steam_cleaner_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "reheater": {
+    "sounds": [
+      {
+        "name": "nuclearsq:reheater_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "feedwater_heater": {
+    "sounds": [
+      {
+        "name": "nuclearsq:feedwater_heater_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "condenser": {
+    "sounds": [
+      {
+        "name": "nuclearsq:condenser_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "water_treatment": {
+    "sounds": [
+      {
+        "name": "nuclearsq:water_treatment_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "substation": {
+    "sounds": [
+      {
+        "name": "nuclearsq:substation_loop",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "server_rack": {
+    "sounds": [
+      {
+        "name": "nuclearsq:server_rack_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "compute_cluster": {
+    "sounds": [
+      {
+        "name": "nuclearsq:compute_cluster_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "quantum_computer": {
+    "sounds": [
+      {
+        "name": "nuclearsq:quantum_computer_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "control_desk": {
+    "sounds": [
+      {
+        "name": "nuclearsq:control_desk_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pattern_rack": {
+    "sounds": [
+      {
+        "name": "nuclearsq:pattern_rack_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "containment_door": {
+    "sounds": [
+      {
+        "name": "nuclearsq:containment_door",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "crane_motor": {
+    "sounds": [
+      {
+        "name": "nuclearsq:crane_motor_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "crane_start": {
+    "sounds": [
+      {
+        "name": "nuclearsq:crane_start",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "crane_stop": {
+    "sounds": [
+      {
+        "name": "nuclearsq:crane_stop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "portal_hum": {
+    "sounds": [
+      {
+        "name": "nuclearsq:portal_hum_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "portal_rollers": {
+    "sounds": [
+      {
+        "name": "nuclearsq:portal_rollers_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "portal_open": {
+    "sounds": [
+      {
+        "name": "nuclearsq:portal_open",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "portal_close": {
+    "sounds": [
+      {
+        "name": "nuclearsq:portal_close",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "grabber_arm": {
+    "sounds": [
+      {
+        "name": "nuclearsq:grabber_arm_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rod_grabber": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rod_grabber_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "camera_pan": {
+    "sounds": [
+      {
+        "name": "nuclearsq:camera_pan",
+        "attenuation_distance": 16,
+        "stream": true
+      }
+    ]
+  },
+  "exo_dock": {
+    "sounds": [
+      {
+        "name": "nuclearsq:exo_dock",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "decon_dock": {
+    "sounds": [
+      {
+        "name": "nuclearsq:decon_dock",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "greenhouse_rain": {
+    "sounds": [
+      {
+        "name": "nuclearsq:greenhouse_rain_loop",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "quarry": {
+    "sounds": [
+      {
+        "name": "nuclearsq:quarry_loop",
+        "attenuation_distance": 48
       }
     ]
   }

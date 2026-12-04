@@ -1,0 +1,51 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "^SLS^",
+    "LA@AL",
+    "SwBmS",
+    "LZGZL",
+    "^cSc^"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:spent_fuel_rack_large_controller_sqc"
+    },
+    "A": {
+      "item": "nuclearsq:brass_bearing_sqc"
+    },
+    "B": {
+      "item": "nuclearsq:control_board_1_sqc"
+    },
+    "G": {
+      "item": "nuclearsq:glass_seal_sqc"
+    },
+    "L": {
+      "item": "nuclearsq:lead_shielding_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "Z": {
+      "item": "nuclearsq:zircaloy_sheet_sqc"
+    },
+    "^": {
+      "item": "nuclearsq:spent_fuel_rack_kit_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    },
+    "w": {
+      "item": "nuclearsq:machine_port_water_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:spent_fuel_rack_large_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 5760
+}

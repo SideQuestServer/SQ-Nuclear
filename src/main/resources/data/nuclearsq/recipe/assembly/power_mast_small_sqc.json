@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_bars"
+      },
+      "count": 10
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:power_mast_small_sqc",
+    "count": 1
+  }
+}

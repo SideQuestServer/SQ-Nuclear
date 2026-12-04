@@ -7,7 +7,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nuclearsq:lead_block_sqc"
+          "name": "nuclearsq:lead_block_sqc",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "nuclearsq:lead_block_sqc",
+              "properties": [
+                "sealed"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

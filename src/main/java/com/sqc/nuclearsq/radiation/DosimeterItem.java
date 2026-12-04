@@ -95,8 +95,8 @@ public class DosimeterItem extends Item {
     }
 
     private static int filterOf(Player p) {
-        var mask = RespiratorItem.worn(p);
-        return mask.isEmpty() ? -1 : RespiratorItem.filterLeft(mask);
+        var helmet = HelmetFilter.worn(p);
+        return helmet.isEmpty() ? -1 : HelmetFilter.filterLeft(helmet);
     }
 
     public static boolean isPinned(Player p) {

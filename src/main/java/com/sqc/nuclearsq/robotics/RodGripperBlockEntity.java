@@ -83,6 +83,8 @@ public class RodGripperBlockEntity extends BlockEntity implements MenuProvider {
         }
     };
 
+    private long soundAt = -100;
+
     public RodGripperBlockEntity(BlockPos pos, BlockState state) {
         super(RoboticsRegistry.GRIPPER_BE.get(), pos, state);
     }
@@ -168,6 +170,10 @@ public class RodGripperBlockEntity extends BlockEntity implements MenuProvider {
         }
         if (hook.act(sl, worldPosition, inputs, energy.getEnergyStored() >= COST)) {
             energy.consume(COST);
+            if (sl.getGameTime() - soundAt >= 40) {
+                soundAt = sl.getGameTime();
+                sl.playSound(null, worldPosition, com.sqc.nuclearsq.registry.ModSounds.get("rod_grabber"), net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 1f);
+            }
             cooldown = STEP_TICKS;
             setChanged();
         }

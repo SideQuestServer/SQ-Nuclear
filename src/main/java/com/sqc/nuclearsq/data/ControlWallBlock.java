@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -22,12 +23,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
-    public static final int MIN_W = 3, MIN_H = 2, MAX_W = 5, MAX_H = 3;
+    public static final int MIN_W = 1, MIN_H = 1, MAX_W = 5, MAX_H = 3;
     public static final float[] TILE = {2f, 1.5f, 1f, 0.75f, 0.5f};
     public static final int PAGE_TICKS = 100;
 
+    public final boolean panel;
+
     public ControlWallBlock(Properties props) {
-        super(props, false, 0, 0, 0, 16, 16, 16);
+        this(props, false);
+    }
+
+    public ControlWallBlock(Properties props, boolean panel) {
+        super(props, panel, 0, 0, 0, 16, 16, panel ? 3 : 16);
+        this.panel = panel;
     }
 
     public record Layout(BlockPos origin, int w, int h, Direction right, int col, int row) {
@@ -49,11 +57,20 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
     }
 
     public static Grid grid(int w, int h, int count) {
-        for (int k = 0; k < TILE.length; k++) {
-            Grid g = fixed(w, h, TILE[k]);
-            if (g.tiles() >= count) return g;
+        float min = TILE[TILE.length - 1], max = TILE[0];
+        Grid best = null;
+        float bestSize = 0;
+        int n = Math.max(1, count);
+        for (int cols = 1; cols <= n && w / (float) cols >= min - 1e-4f; cols++) {
+            int rows = (n + cols - 1) / cols;
+            if (h / (float) rows < min - 1e-4f) continue;
+            float size = Math.min(max, Math.min(w / (float) cols, h / (float) rows));
+            if (best == null || size > bestSize + 1e-4f || (size > bestSize - 1e-4f && cols * rows < best.tiles())) {
+                best = new Grid(cols, rows);
+                bestSize = size;
+            }
         }
-        return fixed(w, h, TILE[TILE.length - 1]);
+        return best != null ? best : fixed(w, h, min);
     }
 
     public static int tileIndex(Grid g, int col, int row, int count, long gameTime) {
@@ -62,9 +79,9 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
         return i < count ? i : -1;
     }
 
-    private static boolean same(BlockGetter level, BlockPos p, Direction facing) {
+    private static boolean same(BlockGetter level, BlockPos p, Block block, Direction facing) {
         BlockState s = level.getBlockState(p);
-        return s.getBlock() instanceof ControlWallBlock && s.getValue(FACING) == facing;
+        return s.is(block) && s.getValue(FACING) == facing;
     }
 
     public static boolean originCandidate(BlockGetter level, BlockPos pos) {
@@ -72,7 +89,8 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
         if (!(st.getBlock() instanceof ControlWallBlock)) return false;
         Direction facing = st.getValue(FACING);
         Direction left = facing.getClockWise();
-        return !same(level, pos.relative(left), facing) && !same(level, pos.below(), facing);
+        Block b = st.getBlock();
+        return !same(level, pos.relative(left), b, facing) && !same(level, pos.below(), b, facing);
     }
 
     @Nullable
@@ -81,18 +99,19 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
         if (!(st.getBlock() instanceof ControlWallBlock)) return null;
         Direction facing = st.getValue(FACING);
         Direction right = facing.getCounterClockWise(), left = right.getOpposite();
+        Block b = st.getBlock();
         BlockPos o = pos;
-        for (int i = 0; i < MAX_W && same(level, o.relative(left), facing); i++) o = o.relative(left);
-        for (int i = 0; i < MAX_H && same(level, o.below(), facing); i++) o = o.below();
-        if (same(level, o.relative(left), facing) || same(level, o.below(), facing)) return null;
+        for (int i = 0; i < MAX_W && same(level, o.relative(left), b, facing); i++) o = o.relative(left);
+        for (int i = 0; i < MAX_H && same(level, o.below(), b, facing); i++) o = o.below();
+        if (same(level, o.relative(left), b, facing) || same(level, o.below(), b, facing)) return null;
         int w = 1, h = 1;
-        while (w <= MAX_W && same(level, o.relative(right, w), facing)) w++;
-        while (h <= MAX_H && same(level, o.above(h), facing)) h++;
+        while (w <= MAX_W && same(level, o.relative(right, w), b, facing)) w++;
+        while (h <= MAX_H && same(level, o.above(h), b, facing)) h++;
         if (w > MAX_W || h > MAX_H || w < MIN_W || h < MIN_H) return null;
         for (int y = -1; y <= h; y++) {
             for (int x = -1; x <= w; x++) {
                 boolean inside = x >= 0 && y >= 0 && x < w && y < h;
-                if (same(level, o.relative(right, x).above(y), facing) != inside) return null;
+                if (same(level, o.relative(right, x).above(y), b, facing) != inside) return null;
             }
         }
         int col = -1, row = -1;

@@ -26,6 +26,7 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
 public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> {
     private static final Direction[] FACING = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final float RACK_GLOW_CLIP = 0.305f;
+    private static final double QUARRY_OUTLINE_REACH = 2;
 
     public BigMachineRenderer(BlockEntityRendererProvider.Context context) {
         super(new BigMachineGeoModel());
@@ -36,6 +37,10 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     public void renderCube(PoseStack poseStack, software.bernie.geckolib.cache.object.GeoCube cube, VertexConsumer buffer, int packedLight,
                            int packedOverlay, int colour) {
         if (com.sqc.nuclearsq.machine.big.client.GlowCubes.skip(cube)) return;
+        if (glassUv) {
+            net.minecraft.world.phys.Vec3 s = cube.size();
+            glassAxis = s.x() <= s.y() && s.x() <= s.z() ? Direction.Axis.X : s.y() <= s.z() ? Direction.Axis.Y : Direction.Axis.Z;
+        }
         super.renderCube(poseStack, cube, faceLit != null && packedLight != net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
                 ? faceLit.to(buffer) : buffer, packedLight, packedOverlay, colour);
     }
@@ -45,10 +50,12 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     @Override
     public void render(BigMachineBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        if (com.sqc.nuclearsq.client.PerfProbe.hide) return;
         long t0 = com.sqc.nuclearsq.client.PerfProbe.start();
         try {
             renderMachine(be, partialTick, poseStack, RtxBatchBufferSource.wrap(bufferSource), packedLight, packedOverlay);
         } finally {
+            com.sqc.nuclearsq.client.PerfProbe.time(be.machine(), t0);
             com.sqc.nuclearsq.client.PerfProbe.end(t0);
         }
     }
@@ -57,14 +64,16 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
 
     private void renderMachine(BigMachineBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
+        final boolean hullPart = be.machine() == BigMachine.CONTAINMENT || be.containmentOnTop() != null;
+        if (com.sqc.nuclearsq.NuclearClientConfig.noShadow() && !hullPart) return;
         int rot = be.formedRot();
         if (rot < 0 || be.getLevel() == null) return;
         long tp = com.sqc.nuclearsq.client.PerfProbe.start();
         final boolean sub = be.substation() != null;
+        final boolean caster = hullPart && com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass();
         final AABB box = getRenderBoundingBox(be);
-        final boolean vis = sub || com.sqc.nuclearsq.client.OcclusionCull.visible(be.getLevel(), be.getBlockPos(), box);
-        if (!sub) {
+        final boolean vis = sub || caster || com.sqc.nuclearsq.client.OcclusionCull.visible(be.getLevel(), be.getBlockPos(), box);
+        if (!sub && !caster) {
             long gt = be.getLevel().getGameTime();
             if (be.occTick != gt || be.occVal != vis) {
                 be.occTick = gt;
@@ -84,7 +93,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
             if (com.sqc.nuclearsq.client.PerfProbe.on) com.sqc.nuclearsq.client.PerfProbe.hullCulled++;
             return;
         }
-        if (!sub && !(vis && com.sqc.nuclearsq.client.OcclusionCull.inFrustum(box))) {
+        if (!sub && !caster && !(vis && com.sqc.nuclearsq.client.OcclusionCull.inFrustum(box))) {
             if (com.sqc.nuclearsq.client.PerfProbe.on) {
                 com.sqc.nuclearsq.client.PerfProbe.viewCulled++;
                 com.sqc.nuclearsq.client.PerfProbe.pre(tp);
@@ -112,17 +121,87 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
             renderParticleResult(be, partialTick, poseStack, bufferSource, light, packedOverlay);
         }
         if (be.exo() != null && !be.exo().piece().getItem(0).isEmpty()) renderExoPiece(be, rot, anchor.subtract(pos), poseStack, bufferSource, light, packedOverlay);
-        if (m == BigMachine.EXO_STATION && !com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass()) renderGlass(be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor);
+        if (m.hasGlass() && !com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass()) renderGlass(be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor);
         if (m == BigMachine.CONTROL_DESK && com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos) <= com.sqc.nuclearsq.client.PanelCull.MAX_DIST * com.sqc.nuclearsq.client.PanelCull.MAX_DIST) com.sqc.nuclearsq.data.client.DeskScreens.render(be, rot, partialTick, poseStack, bufferSource);
         if (be.substation() != null) com.sqc.nuclearsq.transport.client.GridWireRenderer.renderLinks(be.getLevel(), be.substation(), pos, poseStack, bufferSource);
+        if (be.quarry() != null) renderQuarry(be, partialTick, poseStack, bufferSource);
         for (RodShaft s : be.shafts()) {
             renderRod(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
             renderClamp(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
         }
     }
 
+    public void renderOffscreen(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource) {
+        int rot = be.formedRot();
+        if (rot < 0 || be.getLevel() == null) return;
+        BigMachine m = be.machine();
+        BlockPos pos = be.getBlockPos(), anchor = m.structure.world(pos, rot, m.ax, m.ay, m.az);
+        int light = LevelRenderer.getLightColor(be.getLevel(), anchor.above(m.h));
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        if (BakedMachines.eligible(be) && BakedMachines.active()) {
+            var geo = getGeoModel();
+            BakedMachines.Dyn d = BakedMachines.dyn(be.machine(), geo.getBakedModel(geo.getModelResource(be, this)), geo.getAnimationResource(be));
+            BakedMachines.Painter painter = (pose, buffers) -> {
+                pose.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
+                d.hideDynamic();
+                try {
+                    super.render(be, 0f, pose, buffers, light, overlay);
+                } finally {
+                    d.reset();
+                }
+            };
+            BakedMachines.offscreen = true;
+            boolean drawn;
+            try {
+                drawn = BakedMachines.draw(be.getLevel(), pos, rot, be.machine(), poseStack, bufferSource, light, null, painter);
+            } finally {
+                BakedMachines.offscreen = false;
+            }
+            if (drawn) {
+                renderRods(be, partialTick, poseStack, bufferSource, light, overlay);
+                return;
+            }
+        }
+        poseStack.pushPose();
+        poseStack.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
+        super.render(be, partialTick, poseStack, bufferSource, light, overlay);
+        poseStack.popPose();
+        renderRods(be, partialTick, poseStack, bufferSource, light, overlay);
+    }
+
+    private void renderRods(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay) {
+        for (RodShaft s : be.shafts()) {
+            renderRod(be, s, partialTick, poseStack, bufferSource, light, overlay);
+            renderClamp(be, s, partialTick, poseStack, bufferSource, light, overlay);
+        }
+    }
+
     private void renderModel(BigMachineBlockEntity be, int rot, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
                              int light, int packedOverlay, BlockPos pos, BlockPos anchor) {
+        if (HullCache.handles(be) && BakedMachines.active()) {
+            var geo = getGeoModel();
+            BakedMachines.Dyn hd = BakedMachines.dyn(be.machine(), geo.getBakedModel(geo.getModelResource(be, this)), geo.getAnimationResource(be));
+            if (hd != null) {
+                int hf = BigMachineGlowLayer.glowFrame(be);
+                RenderType hullGlow = hf < 0 || !BigMachineGlowLayer.inRange(be) ? null : BigMachineGlowLayer.type(be.machine(), hf);
+                BakedMachines.Painter hullPainter = (pose, buffers) -> {
+                    pose.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
+                    hd.hideDynamic();
+                    FaceLitBuffer prev = faceLit;
+                    faceLit = new FaceLitBuffer(be.getLevel(), net.minecraft.world.phys.Vec3.atLowerCornerOf(pos));
+                    try {
+                        super.render(be, partialTick, pose, buffers, light, packedOverlay);
+                    } finally {
+                        faceLit = prev;
+                        hd.reset();
+                    }
+                };
+                if (HullCache.draw(be, rot, poseStack, bufferSource, hullGlow, hullPainter)) {
+                    renderDynamic(hd, be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor, hullGlow);
+                    return;
+                }
+            }
+        }
         BakedMachines.Dyn dyn = null;
         if (BakedMachines.eligible(be) && BakedMachines.active()) {
             var geo = getGeoModel();
@@ -130,7 +209,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         }
         final BakedMachines.Dyn d = dyn;
         int gf = d == null ? -1 : BigMachineGlowLayer.glowFrame(be);
-        RenderType glow = gf < 0 || !com.sqc.nuclearsq.NuclearClientConfig.inGlowRange(pos) ? null : BigMachineGlowLayer.type(be.machine(), gf);
+        RenderType glow = gf < 0 || !BigMachineGlowLayer.inRange(be) ? null : BigMachineGlowLayer.type(be.machine(), gf);
         BakedMachines.Painter painter = d == null ? null : (pose, buffers) -> {
             pose.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
             d.hideDynamic();
@@ -234,33 +313,68 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         pose.popPose();
     }
 
-    private static final RenderType EXO_GLASS = RenderType.create("nuclearsq_exo_glass", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
-            com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 1536, true, true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(net.minecraft.client.renderer.RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                    .setTextureState(new net.minecraft.client.renderer.RenderStateShard.TextureStateShard(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "textures/block/" + BigMachine.EXO_STATION.id + ".png"), false, false))
-                    .setTransparencyState(net.minecraft.client.renderer.RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(net.minecraft.client.renderer.RenderStateShard.NO_CULL)
-                    .setLightmapState(net.minecraft.client.renderer.RenderStateShard.LIGHTMAP)
-                    .setOverlayState(net.minecraft.client.renderer.RenderStateShard.OVERLAY)
-                    .setWriteMaskState(net.minecraft.client.renderer.RenderStateShard.COLOR_WRITE)
-                    .createCompositeState(false));
+    private static final net.minecraft.resources.ResourceLocation VANILLA_GLASS = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/glass.png");
 
-    private static final RenderType EXO_GLASS_SHADER = RenderType.entityTranslucent(
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "textures/block/" + BigMachine.EXO_STATION.id + ".png"));
+    private static final java.util.Map<BigMachine, RenderType[]> GLASS = new java.util.EnumMap<>(BigMachine.class);
+
+    private static RenderType glassType(BigMachine m, boolean shader) {
+        if (m.isGreenhouse()) return RenderType.entityCutoutNoCull(VANILLA_GLASS);
+        RenderType[] t = GLASS.computeIfAbsent(m, k -> {
+            net.minecraft.resources.ResourceLocation tex = k.isGreenhouse() ? VANILLA_GLASS
+                    : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "textures/block/" + k.id + ".png");
+            return new RenderType[] {RenderType.create("nuclearsq_glass_" + k.id, com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                    com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 1536, true, true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(net.minecraft.client.renderer.RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                            .setTextureState(new net.minecraft.client.renderer.RenderStateShard.TextureStateShard(tex, false, false))
+                            .setTransparencyState(net.minecraft.client.renderer.RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(net.minecraft.client.renderer.RenderStateShard.NO_CULL)
+                            .setLightmapState(net.minecraft.client.renderer.RenderStateShard.LIGHTMAP)
+                            .setOverlayState(net.minecraft.client.renderer.RenderStateShard.OVERLAY)
+                            .setWriteMaskState(net.minecraft.client.renderer.RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)),
+                    RenderType.entityTranslucent(tex)};
+        });
+        return t[shader ? 1 : 0];
+    }
 
     private boolean glassPass;
+    private boolean glassUv;
+    private Direction.Axis glassAxis = Direction.Axis.Y;
+
+    @Override
+    public void createVerticesOfQuad(software.bernie.geckolib.cache.object.GeoQuad quad, org.joml.Matrix4f pose, org.joml.Vector3f normal,
+                                     VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+        if (!glassUv) {
+            super.createVerticesOfQuad(quad, pose, normal, buffer, packedLight, packedOverlay, colour);
+            return;
+        }
+        if (quad.direction().getAxis() != glassAxis || quad.direction().getAxisDirection() != Direction.AxisDirection.POSITIVE) return;
+        software.bernie.geckolib.cache.object.GeoVertex[] vs = quad.vertices();
+        software.bernie.geckolib.cache.object.GeoVertex[] out = new software.bernie.geckolib.cache.object.GeoVertex[vs.length];
+        for (int i = 0; i < vs.length; i++) {
+            org.joml.Vector3f p = vs[i].position();
+            out[i] = switch (quad.direction().getAxis()) {
+                case X -> vs[i].withUVs(p.z(), -p.y());
+                case Y -> vs[i].withUVs(p.x(), p.z());
+                case Z -> vs[i].withUVs(p.x(), -p.y());
+            };
+        }
+        super.createVerticesOfQuad(new software.bernie.geckolib.cache.object.GeoQuad(out, quad.normal(), quad.direction()), pose, normal, buffer,
+                packedLight, packedOverlay, colour);
+    }
 
     private void renderGlass(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
                              int light, int packedOverlay, BlockPos pos, BlockPos anchor) {
         poseStack.pushPose();
         poseStack.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
         glassPass = true;
+        glassUv = be.machine().isGreenhouse();
         try {
             super.render(be, partialTick, poseStack, bufferSource, light, packedOverlay);
         } finally {
             glassPass = false;
+            glassUv = false;
             poseStack.popPose();
         }
     }
@@ -269,8 +383,19 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     public void renderRecursively(PoseStack poseStack, BigMachineBlockEntity be, software.bernie.geckolib.cache.object.GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
                                   int packedOverlay, int colour) {
-        if (be.machine() == BigMachine.EXO_STATION && bone.getParent() != null && glassPass != "glass".equals(bone.getName())) return;
+        if (be.machine().hasGlass() && bone.getParent() != null && glassPass != bone.getName().startsWith("glass")) return;
+        if (be.machine().isGreenhouse() && joinHidden(be, bone.getName())) return;
         super.renderRecursively(poseStack, be, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+    }
+
+    private static boolean joinHidden(BigMachineBlockEntity be, String name) {
+        return switch (name) {
+            case "glass_wall_w", "wall_w" -> com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, false);
+            case "glass_wall_e", "wall_e" -> com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, true);
+            case "join_w" -> !com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, false);
+            case "join_e" -> !com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, true);
+            default -> false;
+        };
     }
 
     private void renderExoPiece(BigMachineBlockEntity be, int rot, BlockPos off, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -306,22 +431,88 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
                              int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
         BakedModel frame = mc.getModelManager().getModel(BigMachineClient.CLAMP_FRAME);
-        BakedModel jaw = mc.getModelManager().getModel(BigMachineClient.CLAMP_JAW_RACK);
+        boolean rack = be.machine().isSpentFuelRack();
+        BakedModel jaw = mc.getModelManager().getModel(rack ? BigMachineClient.CLAMP_JAW_RACK : BigMachineClient.CLAMP_JAW);
         ModelBlockRenderer mr = mc.getBlockRenderer().getModelRenderer();
         VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
         BlockPos base = be.rodBase(s), pos = be.getBlockPos();
         pose.pushPose();
         pose.translate(base.getX() - pos.getX(), base.getY() - pos.getY() + be.inletY() - 0.25f + 0.004f, base.getZ() - pos.getZ());
         mr.renderModel(pose.last(), vc, null, frame, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.cutout());
-        float out = s.open(partialTick) * 0.5f / 16f;
+        float out = s.open(partialTick) * (rack ? 0.5f : 2.5f) / 16f;
         for (int i = 0; i < 4; i++) {
             pose.pushPose();
             pose.translate(0.5f, 0f, 0.5f);
             pose.mulPose(Axis.YP.rotationDegrees(90f * i));
             pose.translate(-0.5f, 0f, -0.5f - out);
+            if (i >= 2) {
+                pose.translate(0.5f, 0.34375f, 0.09375f);
+                pose.scale(0.96f, 0.96f, 0.96f);
+                pose.translate(-0.5f, -0.34375f, -0.09375f);
+            }
             mr.renderModel(pose.last(), vc, null, jaw, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.cutout());
             pose.popPose();
         }
+        pose.popPose();
+    }
+
+    private void renderQuarry(BigMachineBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        com.sqc.nuclearsq.machine.big.QuarryCore q = be.quarry();
+        if (q.min() == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        renderQuarryOutline(be, q, mc, pose, buffers);
+        if (q.phase() < com.sqc.nuclearsq.machine.big.QuarryCore.MINE) return;
+        var models = mc.getModelManager();
+        VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
+        int top = q.top();
+        double hx = q.headX(partialTick), hy = Math.min(q.headY(partialTick), top - 2), hz = q.headZ(partialTick);
+        BakedModel gantry = models.getModel(BigMachineClient.QUARRY_GANTRY);
+        double camX = mc.gameRenderer.getMainCamera().getPosition().x;
+        int from = Math.max(q.min().getX() + 1, (int) camX - 96), to = Math.min(q.max().getX() - 1, (int) camX + 96);
+        for (int x = from; x <= to; x++) quarryPart(be, pose, vc, gantry, x, top, hz, 0f);
+        BakedModel trolley = models.getModel(BigMachineClient.QUARRY_TROLLEY);
+        quarryPart(be, pose, vc, trolley, q.min().getX(), top, hz, 0f);
+        quarryPart(be, pose, vc, trolley, q.max().getX(), top, hz, 0f);
+        quarryPart(be, pose, vc, models.getModel(BigMachineClient.QUARRY_CARRIAGE), hx, top, hz, 0f);
+        BakedModel shaft = models.getModel(BigMachineClient.QUARRY_SHAFT);
+        float spin = be.isRunning() ? (be.getLevel().getGameTime() % 360 + partialTick) * 24f : 0f;
+        double low = hy + 2;
+        for (double y = top - 1; y > low - 1; y--) {
+            double b = Math.max(y, low);
+            quarryPart(be, pose, vc, shaft, hx, b, hz, spin, (float) (y + 1 - b));
+        }
+        quarryPart(be, pose, vc, models.getModel(BigMachineClient.QUARRY_MOTOR), hx, hy + 1, hz, 0f);
+        quarryPart(be, pose, vc, models.getModel(BigMachineClient.QUARRY_BIT), hx, hy, hz, spin);
+    }
+
+    private void renderQuarryOutline(BigMachineBlockEntity be, com.sqc.nuclearsq.machine.big.QuarryCore q, Minecraft mc, PoseStack pose, MultiBufferSource buffers) {
+        if (mc.player == null) return;
+        int rot = Math.max(be.formedRot(), 0);
+        MultiblockStructure s = be.machine().structure;
+        AABB machine = AABB.encapsulatingFullBlocks(s.world(be.getBlockPos(), rot, 0, 0, 0), s.world(be.getBlockPos(), rot, be.machine().w - 1, be.machine().h - 1, be.machine().d - 1));
+        if (!machine.inflate(QUARRY_OUTLINE_REACH).contains(mc.player.position())) return;
+        BlockPos pos = be.getBlockPos();
+        AABB area = new AABB(q.min().getX(), q.min().getY(), q.min().getZ(), q.max().getX() + 1, q.top() + 1, q.max().getZ() + 1).move(-pos.getX(), -pos.getY(), -pos.getZ());
+        LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), area, 1f, 0.25f, 0.2f, 1f);
+    }
+
+    private void quarryPart(BigMachineBlockEntity be, PoseStack pose, VertexConsumer vc, BakedModel model, double x, double y, double z, float spin) {
+        quarryPart(be, pose, vc, model, x, y, z, spin, 1f);
+    }
+
+    private void quarryPart(BigMachineBlockEntity be, PoseStack pose, VertexConsumer vc, BakedModel model, double x, double y, double z, float spin, float height) {
+        BlockPos pos = be.getBlockPos();
+        int light = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(x + 0.5, y + 0.5, z + 0.5));
+        pose.pushPose();
+        pose.translate(x - pos.getX(), y - pos.getY(), z - pos.getZ());
+        if (spin != 0f) {
+            pose.translate(0.5f, 0f, 0.5f);
+            pose.mulPose(Axis.YP.rotationDegrees(spin));
+            pose.translate(-0.5f, 0f, -0.5f);
+        }
+        if (height != 1f) pose.scale(1f, height, 1f);
+        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), vc, null, model, 1f, 1f, 1f, light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
         pose.popPose();
     }
 
@@ -336,7 +527,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         Minecraft mc = Minecraft.getInstance();
         BakedModel model = mc.getBlockRenderer().getBlockModel(st);
         float shown = s.shown(partialTick);
-        boolean rack = be.machine() == BigMachine.SPENT_FUEL_RACK;
+        boolean rack = be.machine().isSpentFuelRack();
         pose.pushPose();
         pose.translate(base.getX() - pos.getX(), base.getY() - pos.getY() + headY - shown, base.getZ() - pos.getZ());
         VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
@@ -354,7 +545,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
 
     @Override
     public RenderType getRenderType(BigMachineBlockEntity be, net.minecraft.resources.ResourceLocation texture, MultiBufferSource buffers, float partialTick) {
-        return glassPass ? (com.sqc.nuclearsq.compat.iris.IrisCompat.shaderPackInUse() ? EXO_GLASS_SHADER : EXO_GLASS) : super.getRenderType(be, texture, buffers, partialTick);
+        return glassPass ? glassType(be.machine(), !be.machine().isGreenhouse() && com.sqc.nuclearsq.compat.iris.IrisCompat.shaderPackInUse()) : super.getRenderType(be, texture, buffers, partialTick);
     }
 
     @Override
@@ -366,7 +557,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     public AABB getRenderBoundingBox(BigMachineBlockEntity be) {
         int rot = Math.max(be.formedRot(), 0);
         BigMachine m = be.machine();
-        boolean fixed = m != BigMachine.CONTROL_ROD_DRIVE && m != BigMachine.SPENT_FUEL_RACK;
+        boolean fixed = m != BigMachine.CONTROL_ROD_DRIVE && !m.isSpentFuelRack() && m != BigMachine.QUARRY;
         if (fixed && be.renderBoxCache != null && be.renderBoxRot == rot) return be.renderBoxCache;
         AABB made = computeRenderBox(be, rot, m);
         if (fixed) {
@@ -380,7 +571,11 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         MultiblockStructure s = m.structure;
         AABB box = AABB.encapsulatingFullBlocks(s.world(be.getBlockPos(), rot, 0, 0, 0),
                 s.world(be.getBlockPos(), rot, m.w - 1, m.h - 1, m.d - 1));
-        return m == BigMachine.CONTROL_ROD_DRIVE || m == BigMachine.SPENT_FUEL_RACK
+        var q = be.quarry();
+        if (q != null && q.min() != null) {
+            box = box.minmax(new AABB(q.min().getX(), Math.min(q.layerY(), q.min().getY()) - 1, q.min().getZ(), q.max().getX() + 1, q.top() + 2, q.max().getZ() + 1));
+        }
+        return m == BigMachine.CONTROL_ROD_DRIVE || m.isSpentFuelRack()
                 ? box.setMaxY(Math.max(box.maxY, box.minY + m.ay + be.maxHeadY() + 1)) : box;
     }
 

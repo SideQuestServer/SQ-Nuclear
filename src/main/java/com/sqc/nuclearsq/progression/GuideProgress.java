@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
+import com.sqc.nuclearsq.NuclearConfig;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import com.sqc.nuclearsq.registry.ModCreativeTabs;
@@ -142,8 +143,9 @@ public final class GuideProgress {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         sync(sp);
-        giveBook(sp);
-        if (sp.getStats().getValue(Stats.CUSTOM.get(Stats.LEAVE_GAME)) == 0) welcome(sp);
+        boolean noBook = NuclearConfig.value(NuclearConfig.NO_BOOK_ON_JOIN);
+        if (!noBook) giveBook(sp);
+        if (sp.getStats().getValue(Stats.CUSTOM.get(Stats.LEAVE_GAME)) == 0) welcome(sp, noBook);
     }
 
     public static boolean giveBook(ServerPlayer sp) {
@@ -188,11 +190,11 @@ public final class GuideProgress {
 
     private static final String DISCORD = "https://discord.gg/9DUcANyAvV";
 
-    private static void welcome(ServerPlayer sp) {
+    private static void welcome(ServerPlayer sp, boolean noBook) {
         Component link = Component.literal(DISCORD).withStyle(s -> s
                 .withColor(ChatFormatting.AQUA).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, DISCORD)));
-        sp.sendSystemMessage(Component.translatable("message.nuclearsq.welcome").withStyle(ChatFormatting.GREEN));
+        sp.sendSystemMessage(Component.translatable(noBook ? "message.nuclearsq.welcome_no_book" : "message.nuclearsq.welcome").withStyle(ChatFormatting.GREEN));
         sp.sendSystemMessage(Component.translatable("message.nuclearsq.welcome_discord", link));
     }
 

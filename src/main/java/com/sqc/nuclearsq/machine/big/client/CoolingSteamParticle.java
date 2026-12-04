@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 public class CoolingSteamParticle extends TextureSheetParticle {
-    private static final int MAX_LIVE = 360;
+    private static final int MAX_LIVE = 180;
     private static int live = 0;
 
     private final float baseSize;
@@ -39,7 +39,8 @@ public class CoolingSteamParticle extends TextureSheetParticle {
         this.rCol = g;
         this.gCol = g;
         this.bCol = Math.min(1f, g + 0.02f);
-        this.maxAlpha = 0.36f + random.nextFloat() * 0.16f;
+        float a = 0.36f + random.nextFloat() * 0.16f;
+        this.maxAlpha = 1f - (1f - a) * (1f - a);
         this.alpha = 0f;
         this.friction = 0.985f;
         this.gravity = 0f;

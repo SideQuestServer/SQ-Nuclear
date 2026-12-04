@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nuclearsq:block/portal_dialer_sqc"
+    },
+    "facing=east": {
+      "model": "nuclearsq:block/portal_dialer_sqc",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nuclearsq:block/portal_dialer_sqc",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nuclearsq:block/portal_dialer_sqc",
+      "y": 270
+    }
+  }
+}

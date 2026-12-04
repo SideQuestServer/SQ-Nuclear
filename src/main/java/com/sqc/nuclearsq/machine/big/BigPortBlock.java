@@ -61,7 +61,8 @@ public class BigPortBlock extends TurbinePartBlock implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigPortBlockEntity be) {
             BigMachineBlockEntity c = kind == BigPortKind.TERMINAL ? be.findController() : null;
-            if (c != null && player instanceof net.minecraft.server.level.ServerPlayer sp) c.use(sp);
+            if (c != null && c.machine() == BigMachine.CONTROL_ROD_DRIVE) c.consoleOnly(player);
+            else if (c != null && player instanceof net.minecraft.server.level.ServerPlayer sp) c.use(sp);
             else be.sendInfo(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -74,14 +75,14 @@ public class BigPortBlock extends TurbinePartBlock implements EntityBlock {
         if (kind == BigPortKind.ITEM && com.sqc.nuclearsq.spent.SpentFuel.isWaste(stack) && level.getBlockEntity(pos) instanceof BigPortBlockEntity pb) {
             BigMachineBlockEntity c = pb.findController();
             if (c != null && (c.machine() == BigMachine.WASTE_REPOSITORY
-                    || c.machine() == BigMachine.SPENT_FUEL_RACK && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(stack))) {
+                    || c.machine().isSpentFuelRack() && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(stack))) {
                 if (!level.isClientSide) c.acceptHeld(player, hand);
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
         }
         if (kind.isFluid() && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent() && level.getBlockEntity(pos) instanceof BigPortBlockEntity pb) {
             BigMachineBlockEntity c = pb.findController();
-            if (c != null && c.machine() == BigMachine.FLUID_BUFFER) {
+            if (c != null && c.machine().isStorageTank()) {
                 if (!level.isClientSide) c.acceptHeld(player, hand);
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }

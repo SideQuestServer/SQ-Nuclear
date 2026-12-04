@@ -29,6 +29,36 @@
      ]
     },
     {
+     "id": "machines",
+     "name": {
+      "de": "Maschinen-Grundlagen",
+      "en": "Machine basics"
+     },
+     "pages": [
+      {
+       "id": "mach_blueprint",
+       "anim": "NONE"
+      },
+      {
+       "id": "mach_terminals",
+       "anim": "PANEL"
+      },
+      {
+       "id": "mach_tests",
+       "anim": "NONE"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression",
+   "name": {
+    "de": "Fortschritt",
+    "en": "Progression"
+   },
+   "chapters": [
+    {
      "id": "guide",
      "name": {
       "de": "Geführter Einstieg",
@@ -108,28 +138,103 @@
        "anim": "GUIDE"
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "grp_energy",
+   "name": {
+    "de": "Energie",
+    "en": "Energy"
+   },
+   "chapters": [
     {
-     "id": "machines",
+     "id": "renewable",
      "name": {
-      "de": "Maschinen-Grundlagen",
-      "en": "Machine basics"
+      "de": "Stromquellen",
+      "en": "Power Sources"
      },
      "pages": [
       {
-       "id": "mach_blueprint",
+       "id": "line_power",
+       "anim": "LINE"
+      },
+      {
+       "id": "energy_start",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "energy_solar",
        "anim": "NONE"
       },
       {
-       "id": "mach_terminals",
-       "anim": "PANEL"
+       "id": "energy_wind",
+       "anim": "NONE"
       },
       {
-       "id": "mach_menus",
-       "anim": "PANEL"
+       "id": "energy_rtg",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "transport",
+     "name": {
+      "de": "Kabel & Stromnetz",
+      "en": "Cables & Power Grid"
+     },
+     "pages": [
+      {
+       "id": "transport_cables",
+       "anim": "NONE"
       },
       {
-       "id": "mach_tests",
+       "id": "transport_frame",
+       "anim": "NONE"
+      },
+      {
+       "id": "transport_battery",
+       "anim": "NONE"
+      },
+      {
+       "id": "transport_grid",
+       "anim": "NONE"
+      },
+      {
+       "id": "transport_substation",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "pipes_tanks",
+     "name": {
+      "de": "Rohre & Tanks",
+      "en": "Pipes & Tanks"
+     },
+     "pages": [
+      {
+       "id": "transport_pipes",
+       "anim": "NONE"
+      },
+      {
+       "id": "transport_item_pipes",
+       "anim": "NONE"
+      },
+      {
+       "id": "well",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_tank_small",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_tank_large",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_tank_huge",
        "anim": "NONE"
       }
      ]
@@ -204,6 +309,18 @@
        "anim": "MACHINE"
       },
       {
+       "id": "quarry",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "quarry_modules",
+       "anim": "NONE"
+      },
+      {
+       "id": "tools_pickaxe",
+       "anim": "NONE"
+      },
+      {
        "id": "plate_mill",
        "anim": "MACHINE"
       },
@@ -221,6 +338,31 @@
       },
       {
        "id": "rod_foundry",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "farming",
+     "name": {
+      "de": "Anbau",
+      "en": "Farming"
+     },
+     "pages": [
+      {
+       "id": "composter",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "greenhouse_mini",
+       "anim": "NONE"
+      },
+      {
+       "id": "greenhouse_small",
+       "anim": "NONE"
+      },
+      {
+       "id": "greenhouse_large",
        "anim": "NONE"
       }
      ]
@@ -384,100 +526,6 @@
       {
        "id": "gas_generator",
        "anim": "NONE"
-      },
-      {
-       "id": "fluid_buffer",
-       "anim": "NONE"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "grp_robotic",
-   "name": {
-    "de": "Robotic",
-    "en": "Robotics"
-   },
-   "chapters": [
-    {
-     "id": "robots",
-     "name": {
-      "de": "Roboter",
-      "en": "Robots"
-     },
-     "pages": [
-      {
-       "id": "line_robots",
-       "anim": "LINE"
-      },
-      {
-       "id": "line_exo",
-       "anim": "LINE"
-      },
-      {
-       "id": "robot_arm",
-       "anim": "NONE"
-      },
-      {
-       "id": "robot_arm_dock",
-       "anim": "NONE"
-      },
-      {
-       "id": "rod_gripper",
-       "anim": "NONE"
-      },
-      {
-       "id": "tools_nanobots",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_robot",
-       "anim": "NONE"
-      },
-      {
-       "id": "decon_dock",
-       "anim": "NONE"
-      },
-      {
-       "id": "robo_pets",
-       "anim": "NONE"
-      },
-      {
-       "id": "survey_drone",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_station",
-       "anim": "MACHINE"
-      },
-      {
-       "id": "exo_modules",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_modules_more",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_modules_mining",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_modules_rd",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_modules_hotbar",
-       "anim": "NONE"
-      },
-      {
-       "id": "exo_modules_battery",
-       "anim": "NONE"
       }
      ]
     }
@@ -536,55 +584,6 @@
      ]
     },
     {
-     "id": "data",
-     "name": {
-      "de": "Datennetz & Leitstand",
-      "en": "Data Network & Control Room"
-     },
-     "pages": [
-      {
-       "id": "data_net",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_console",
-       "anim": "PANEL"
-      },
-      {
-       "id": "data_logbook",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_power",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_scanner",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_instruments",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_wall",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_monitor",
-       "anim": "NONE"
-      },
-      {
-       "id": "data_desk",
-       "anim": "MACHINE"
-      },
-      {
-       "id": "data_cc",
-       "anim": "NONE"
-      }
-     ]
-    },
-    {
      "id": "storage",
      "name": {
       "de": "Digitaler Speicher",
@@ -637,6 +636,59 @@
       },
       {
        "id": "storage_wifi",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "data",
+     "name": {
+      "de": "Datennetz & Leitstand",
+      "en": "Data Network & Control Room"
+     },
+     "pages": [
+      {
+       "id": "data_net",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_console",
+       "anim": "PANEL"
+      },
+      {
+       "id": "data_logbook",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_power",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_scanner",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_instruments",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_wall",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_monitor",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_camera",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_desk",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "data_cc",
        "anim": "NONE"
       }
      ]
@@ -701,81 +753,6 @@
    ]
   },
   {
-   "id": "grp_energy",
-   "name": {
-    "de": "Energie",
-    "en": "Energy"
-   },
-   "chapters": [
-    {
-     "id": "renewable",
-     "name": {
-      "de": "Stromquellen",
-      "en": "Power Sources"
-     },
-     "pages": [
-      {
-       "id": "line_power",
-       "anim": "LINE"
-      },
-      {
-       "id": "energy_start",
-       "anim": "MACHINE"
-      },
-      {
-       "id": "energy_solar",
-       "anim": "NONE"
-      },
-      {
-       "id": "energy_wind",
-       "anim": "NONE"
-      },
-      {
-       "id": "energy_rtg",
-       "anim": "NONE"
-      }
-     ]
-    },
-    {
-     "id": "transport",
-     "name": {
-      "de": "Leitungen",
-      "en": "Conduits"
-     },
-     "pages": [
-      {
-       "id": "transport_pipes",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_item_pipes",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_cables",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_frame",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_battery",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_grid",
-       "anim": "NONE"
-      },
-      {
-       "id": "transport_substation",
-       "anim": "NONE"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "id": "grp_reactor",
    "name": {
     "de": "Reaktor",
@@ -785,8 +762,8 @@
     {
      "id": "rod_basic",
      "name": {
-      "de": "Brennstab",
-      "en": "Fuel Rod"
+      "de": "Brennstoff & Endlagerung",
+      "en": "Fuel & Spent Fuel"
      },
      "pages": [
       {
@@ -803,6 +780,26 @@
       },
       {
        "id": "rod_fuel",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_spent",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_spent_large",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_castor",
+       "anim": "NONE"
+      },
+      {
+       "id": "fast_breeder",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_repository",
        "anim": "NONE"
       }
      ]
@@ -823,6 +820,22 @@
        "anim": "NONE"
       },
       {
+       "id": "reactor_core",
+       "anim": "HEAT"
+      },
+      {
+       "id": "rod_vessel",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_drive",
+       "anim": "ROD"
+      },
+      {
+       "id": "reactor_terminal",
+       "anim": "PANEL"
+      },
+      {
        "id": "reactor_pwr_loop",
        "anim": "PRIMARY"
       },
@@ -835,35 +848,19 @@
        "anim": "PRIMARY_FULL"
       },
       {
-       "id": "reactor_fluids",
-       "anim": "FLUIDS"
-      },
-      {
        "id": "energy_loop",
        "anim": "LOOP"
       },
       {
-       "id": "rod_drive",
-       "anim": "ROD"
-      },
-      {
-       "id": "reactor_core",
-       "anim": "HEAT"
-      },
-      {
-       "id": "reactor_terminal",
-       "anim": "PANEL"
-      },
-      {
-       "id": "rod_vessel",
-       "anim": "NONE"
-      },
-      {
-       "id": "rod_water",
-       "anim": "NONE"
+       "id": "reactor_fluids",
+       "anim": "FLUIDS"
       },
       {
        "id": "reactor_water",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_exchanger",
        "anim": "NONE"
       },
       {
@@ -871,7 +868,7 @@
        "anim": "NONE"
       },
       {
-       "id": "rod_exchanger",
+       "id": "rod_water",
        "anim": "NONE"
       }
      ]
@@ -912,8 +909,8 @@
     {
      "id": "energy",
      "name": {
-      "de": "Kreislauf & Turbine",
-      "en": "Loop & Turbine"
+      "de": "Dampf & Turbine",
+      "en": "Steam & Turbine"
      },
      "pages": [
       {
@@ -935,16 +932,7 @@
       {
        "id": "energy_parts",
        "anim": "NONE"
-      }
-     ]
-    },
-    {
-     "id": "efficiency",
-     "name": {
-      "de": "Wirkungsgrad",
-      "en": "Efficiency"
-     },
-     "pages": [
+      },
       {
        "id": "eff_overview",
        "anim": "NONE"
@@ -956,16 +944,7 @@
       {
        "id": "eff_preheater",
        "anim": "MACHINE"
-      }
-     ]
-    },
-    {
-     "id": "cooling_plant",
-     "name": {
-      "de": "Kreislauf-Großanlagen",
-      "en": "Loop Plants"
-     },
-     "pages": [
+      },
       {
        "id": "cool_plant",
        "anim": "MACHINE"
@@ -1071,26 +1050,54 @@
      ]
     },
     {
-     "id": "fuel_end",
+     "id": "protection",
      "name": {
-      "de": "Abgebrannter Brennstoff",
-      "en": "Spent Fuel"
+      "de": "Strahlenschutz",
+      "en": "Radiation Protection"
      },
      "pages": [
       {
-       "id": "rod_spent",
+       "id": "prot_basics",
        "anim": "NONE"
       },
       {
-       "id": "rod_castor",
+       "id": "prot_sickness",
        "anim": "NONE"
       },
       {
-       "id": "fast_breeder",
+       "id": "prot_suit",
        "anim": "NONE"
       },
       {
-       "id": "rod_repository",
+       "id": "prot_mask",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_dosimeter",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_geiger",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_zones",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_shielding",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_shower",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_doors",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_airlock",
        "anim": "NONE"
       }
      ]
@@ -1120,6 +1127,122 @@
       },
       {
        "id": "fusion_deuterium",
+       "anim": "NONE"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grp_robotic",
+   "name": {
+    "de": "Robotic",
+    "en": "Robotics"
+   },
+   "chapters": [
+    {
+     "id": "cranes",
+     "name": {
+      "de": "Kräne & Greifer",
+      "en": "Cranes & Grippers"
+     },
+     "pages": [
+      {
+       "id": "robot_arm",
+       "anim": "NONE"
+      },
+      {
+       "id": "robot_arm_dock",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_gripper",
+       "anim": "NONE"
+      },
+      {
+       "id": "crane",
+       "anim": "NONE"
+      },
+      {
+       "id": "portal",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "robots",
+     "name": {
+      "de": "Roboter & Begleiter",
+      "en": "Robots & Companions"
+     },
+     "pages": [
+      {
+       "id": "line_robots",
+       "anim": "LINE"
+      },
+      {
+       "id": "tools_nanobots",
+       "anim": "NONE"
+      },
+      {
+       "id": "prot_robot",
+       "anim": "NONE"
+      },
+      {
+       "id": "decon_dock",
+       "anim": "NONE"
+      },
+      {
+       "id": "robo_pets",
+       "anim": "NONE"
+      },
+      {
+       "id": "survey_drone",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "exoskeleton",
+     "name": {
+      "de": "Exoskelett",
+      "en": "Exoskeleton"
+     },
+     "pages": [
+      {
+       "id": "line_exo",
+       "anim": "LINE"
+      },
+      {
+       "id": "exo",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_station",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "exo_modules",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_modules_more",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_modules_mining",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_modules_rd",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_modules_hotbar",
+       "anim": "NONE"
+      },
+      {
+       "id": "exo_modules_battery",
        "anim": "NONE"
       }
      ]
@@ -1161,13 +1284,13 @@
       "de": "Übersicht",
       "en": "Overview"
      },
+     "flat": true,
      "pages": [
       {
        "id": "examples_all",
        "anim": "EXAMPLES"
       }
-     ],
-     "flat": true
+     ]
     },
     {
      "id": "examples_manufacturing",
@@ -1323,10 +1446,6 @@
        "anim": "BUILD"
       },
       {
-       "id": "example_base_power",
-       "anim": "BUILD"
-      },
-      {
        "id": "example_base_oil",
        "anim": "BUILD"
       },
@@ -1363,64 +1482,6 @@
       {
        "id": "the_mod_all",
        "anim": "SCOPE"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "protection",
-   "name": {
-    "de": "Strahlenschutz",
-    "en": "Radiation Protection"
-   },
-   "chapters": [
-    {
-     "id": "protection",
-     "name": {
-      "de": "Strahlenschutz",
-      "en": "Radiation Protection"
-     },
-     "pages": [
-      {
-       "id": "prot_basics",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_sickness",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_suit",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_mask",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_dosimeter",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_geiger",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_zones",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_shower",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_doors",
-       "anim": "NONE"
-      },
-      {
-       "id": "prot_airlock",
-       "anim": "NONE"
       }
      ]
     }

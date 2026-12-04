@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:hangar_door_panel_sqc",
+    "count": 16
+  }
+}

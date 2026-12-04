@@ -12,11 +12,14 @@
           "c:plates/iron"
         ]
       },
-      "count": 15
+      "count": 8
     }
   ],
   "result": {
     "id": "nuclearsq:reactor_plate_sqc",
     "count": 2
-  }
+  },
+  "hardcore_counts": [
+    15
+  ]
 }

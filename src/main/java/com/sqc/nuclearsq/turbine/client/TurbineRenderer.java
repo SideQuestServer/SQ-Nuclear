@@ -33,6 +33,17 @@ public class TurbineRenderer extends GeoBlockRenderer<TurbineControllerBlockEnti
     @Override
     public void render(TurbineControllerBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        if (com.sqc.nuclearsq.client.PerfProbe.hide) return;
+        long t0 = com.sqc.nuclearsq.client.PerfProbe.start();
+        try {
+            renderTurbine(be, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        } finally {
+            com.sqc.nuclearsq.client.PerfProbe.time("turbine", t0);
+        }
+    }
+
+    private void renderTurbine(TurbineControllerBlockEntity be, float partialTick, PoseStack poseStack,
+                               MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
         bufferSource = RtxBatchBufferSource.wrap(bufferSource);
         int rot = be.formedRot();

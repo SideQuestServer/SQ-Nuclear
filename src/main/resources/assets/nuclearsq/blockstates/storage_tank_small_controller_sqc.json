@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/storage_tank_small_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/storage_tank_small_shell_sqc"
+    }
+  }
+}

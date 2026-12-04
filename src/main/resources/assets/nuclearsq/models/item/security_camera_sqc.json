@@ -1,0 +1,22 @@
+{
+  "parent": "nuclearsq:block/security_camera_sqc_floor",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.34,
+        3.27,
+        0
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ]
+    }
+  }
+}

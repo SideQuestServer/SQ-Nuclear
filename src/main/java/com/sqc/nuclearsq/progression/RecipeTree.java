@@ -35,18 +35,17 @@ public final class RecipeTree {
     }
 
     public static Part build(RecipeManager recipes, HolderLookup.Provider regs, ItemStack target, int count, Map<Item, Integer> choice) {
-        return node(recipes, regs, target.copyWithCount(1), Math.max(1, count), null, choice, new HashMap<>(), new HashSet<>(), 0);
+        return node(recipes, regs, ResourceCalc.of(recipes, regs), target.copyWithCount(1), Math.max(1, count), null, choice, new HashMap<>(), new HashSet<>(), 0);
     }
 
-    private static Part node(RecipeManager recipes, HolderLookup.Provider regs, ItemStack stack, int count, @Nullable Need need,
+    private static Part node(RecipeManager recipes, HolderLookup.Provider regs, ResourceCalc calc, ItemStack stack, int count, @Nullable Need need,
                              Map<Item, Integer> choice, Map<Item, List<Source>> cache, Set<Item> path, int depth) {
         Item item = stack.getItem();
         List<Source> all = path.contains(item) || depth >= MAX_DEPTH ? List.of()
-                : depth == 0 ? sources(recipes, regs, item, true)
-                : cache.computeIfAbsent(item, i -> sources(recipes, regs, i, false));
+                : depth == 0 ? sources(recipes, regs, calc, item, true)
+                : cache.computeIfAbsent(item, i -> sources(recipes, regs, calc, i, false));
         if (all.isEmpty()) return new Part(stack, count, null, List.of(), List.of(), true, need);
-        int pick = choice.getOrDefault(item, 0);
-        if (pick < 0 || pick >= all.size()) pick = 0;
+        int pick = Math.floorMod(choice.getOrDefault(item, 0), all.size());
         Source src = all.get(pick);
         List<Source> alt = new ArrayList<>(all);
         alt.remove(pick);
@@ -55,21 +54,49 @@ public final class RecipeTree {
         path.add(item);
         List<Part> kids = new ArrayList<>();
         for (Need n : src.needs()) {
-            ItemStack[] items = n.ingredient().getItems();
+            ItemStack[] items = ResourceCalc.own(n.ingredient());
             ItemStack show = items.length == 0 ? new ItemStack(Items.BARRIER) : items[0].copyWithCount(1);
-            kids.add(node(recipes, regs, show, sat((long) runs * n.count()), n, choice, cache, path, depth + 1));
+            kids.add(node(recipes, regs, calc, show, sat((long) runs * n.count()), n, choice, cache, path, depth + 1));
         }
         path.remove(item);
         return new Part(stack, count, src, List.copyOf(alt), List.copyOf(kids), kids.isEmpty(), need);
     }
 
-    private static List<Source> sources(RecipeManager recipes, HolderLookup.Provider regs, Item item, boolean top) {
-        boolean mod = BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(NuclearSQ.MODID);
-        return RecipeSources.forItem(recipes, regs, item).stream()
-                .filter(s -> mod || s.type().getNamespace().equals(NuclearSQ.MODID))
-                .filter(s -> top || !(s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE
-                        || !mod && s.where() == Where.ORE_MILLING))
-                .toList();
+    private static List<Source> sources(RecipeManager recipes, HolderLookup.Provider regs, ResourceCalc calc, Item item, boolean top) {
+        String ns = BuiltInRegistries.ITEM.getKey(item).getNamespace();
+        boolean mod = ns.equals(NuclearSQ.MODID), own = mod || ns.equals("minecraft");
+        List<Source> out = new ArrayList<>(), oven = new ArrayList<>(), low = new ArrayList<>();
+        for (Source s : RecipeSources.forItem(recipes, regs, item)) {
+            boolean mc = s.type().getNamespace().equals("minecraft");
+            if (!s.type().getNamespace().equals(NuclearSQ.MODID) && !(own && mc)) continue;
+            if (top && lowGrade(s) && !mc) low.add(s);
+            if (lowGrade(s) || mc && calc.reverts(s.needs(), Math.max(1, s.result().getCount()), item)) continue;
+            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || !mod && s.where() == Where.ORE_MILLING)) {
+                if (s.where() == Where.FURNACE && !ore(s)) oven.add(s);
+                continue;
+            }
+            out.add(s);
+        }
+        return !out.isEmpty() ? out : !oven.isEmpty() ? oven : low;
+    }
+
+    private static boolean ore(Source s) {
+        for (Need n : s.needs())
+            for (ItemStack st : n.ingredient().getItems()) {
+                String path = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+                if (path.contains("_ore") || path.contains("raw_")) return true;
+            }
+        return false;
+    }
+
+    private static boolean lowGrade(Source s) {
+        boolean ingot = BuiltInRegistries.ITEM.getKey(s.result().getItem()).getPath().contains("ingot");
+        for (Need n : s.needs())
+            for (ItemStack st : n.ingredient().getItems()) {
+                String path = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+                if (path.contains("poor_") || ingot && path.contains("nugget")) return true;
+            }
+        return false;
     }
 
     public static Map<Item, Integer> rawTotals(Part root) {

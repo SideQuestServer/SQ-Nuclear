@@ -179,6 +179,14 @@ public final class MachineKits {
         }
     }
 
+    public static void restoreFluid(Level level, Placement pl, net.neoforged.neoforge.fluids.SimpleFluidContent fluid) {
+        if (!fluid.isEmpty() && level.getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity be && be.machine().isStorageTank()
+                && be.tank("fluid_in") != null) {
+            be.tank("fluid_in").fill(fluid.copy(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            be.setChanged();
+        }
+    }
+
     public static boolean mayDismantle(ServerLevel level, Placement pl, Player player, BlockPos clicked) {
         return player.mayBuild() && level.mayInteract(player, clicked) && level.mayInteract(player, pl.anchor()) && mayTake(level, pl, player);
     }

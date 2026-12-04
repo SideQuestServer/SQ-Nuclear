@@ -99,7 +99,10 @@ public class XenonFilterBlockEntity extends BlockEntity {
             BlockPos p = BlockPos.of(l);
             if (Math.abs(p.getX() - center.getX()) <= range && Math.abs(p.getY() - center.getY()) <= range
                     && Math.abs(p.getZ() - center.getZ()) <= range && level.isLoaded(p)
-                    && level.getBlockEntity(p) instanceof XenonFilterBlockEntity be && be.run(ticks, use)) n++;
+                    && level.getBlockEntity(p) instanceof XenonFilterBlockEntity be && be.run(ticks, use)) {
+                n++;
+                if (use && level.getGameTime() % 40 < 20) level.playSound(null, p, com.sqc.nuclearsq.registry.ModSounds.get("xenon_filter"), net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 1f);
+            }
         }
         return n;
     }

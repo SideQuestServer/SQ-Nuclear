@@ -1,0 +1,148 @@
+{
+  "id": "storage_tank_small",
+  "size": [
+    7,
+    10,
+    7
+  ],
+  "controller": [
+    3,
+    0,
+    0
+  ],
+  "anchor": [
+    3,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "fluid_in",
+      "type": "acid",
+      "dir": "in",
+      "cell": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "fluid_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        6,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
+        0,
+        6
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:storage_tank_small_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RRR@aRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRa",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRtRRR"
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   R   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "       ",
+      "       ",
+      "       ",
+      "       "
+    ]
+  ]
+}

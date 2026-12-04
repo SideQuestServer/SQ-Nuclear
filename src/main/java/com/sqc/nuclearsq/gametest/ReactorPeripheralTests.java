@@ -32,7 +32,7 @@ public final class ReactorPeripheralTests {
         for (MultiblockStructure.Cell c : m.structure.cells(ctrl, 0)) h.getLevel().setBlockAndUpdate(c.pos(), c.block().defaultBlockState());
         if (!(h.getLevel().getBlockEntity(ctrl) instanceof BigMachineBlockEntity be)) throw new GameTestAssertException("Antrieb ohne Controller");
         for (int k = 0; k < 9; k++) {
-            BlockPos head = be.rodBase(be.shafts()[k]).above(9);
+            BlockPos head = be.rodBase(be.shafts()[k]).above(10);
             for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
                 h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));
             }

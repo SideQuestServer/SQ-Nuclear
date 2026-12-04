@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "nuclearsq:block/shield_deco/lead_plating_sqc_0111",
+    "south": "nuclearsq:block/shield_deco/lead_plating_sqc_1011",
+    "east": "nuclearsq:block/shield_deco/lead_plating_sqc_1111",
+    "west": "nuclearsq:block/shield_deco/lead_plating_sqc_1111",
+    "up": "nuclearsq:block/shield_deco/lead_plating_sqc_1011",
+    "down": "nuclearsq:block/shield_deco/lead_plating_sqc_1011",
+    "particle": "nuclearsq:block/shield_deco/lead_plating_sqc_0000"
+  }
+}

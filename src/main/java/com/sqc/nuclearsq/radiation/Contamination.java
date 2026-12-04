@@ -147,7 +147,7 @@ public final class Contamination {
         double b = body(p) * BODY_DECAY;
         float ground = underFoot(lv, p);
         if (fallout(lv, p)) ground = Math.max(ground, (float) RadiationValues.FALLOUT_SV_H);
-        if (ground > 0) b += ground * PICKUP * com.sqc.nuclearsq.NuclearConfig.radiationFactor() * (1.0 - shielding) * RadiationManager.iodineFactor(p) * RespiratorItem.dustFactor(p);
+        if (ground > 0) b += ground * PICKUP * com.sqc.nuclearsq.NuclearConfig.radiationFactor() * (1.0 - shielding) * RadiationManager.iodineFactor(p) * HelmetFilter.dustFactor(p);
         double lose = b * RadiationValues.BODY_SPREAD;
         if (b >= RadiationValues.BODY_SPREAD_MIN_SV_H && lose >= CLEAN_SV_H) {
             BlockPos at = p.blockPosition();

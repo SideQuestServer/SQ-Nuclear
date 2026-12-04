@@ -76,8 +76,8 @@ public final class NuclearExplosion {
     public static final int STEAM_RADIUS = 12;
     private static final double STEAM_LIFT = 0.5;
     private static final double STEAM_DRY = 1.5;
-    private static final int STEAM_DEBRIS = 32;
-    private static final String DEBRIS_TAG = "nuclearsq_debris";
+    private static final int STEAM_DEBRIS = 64;
+    static final String DEBRIS_TAG = "nuclearsq_debris";
     private static final float NEAR_SOUND_VOLUME = 5f;
     private static final double PARTICLE_RANGE = 512;
 
@@ -169,11 +169,15 @@ public final class NuclearExplosion {
         static final MapCodec<CraterJob> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 BlockPos.CODEC.fieldOf("center").forGetter(j -> j.center),
                 Codec.INT.fieldOf("radius").forGetter(j -> j.radius),
-                Codec.INT.fieldOf("section").forGetter(j -> j.section)
-        ).apply(i, CraterJob::new));
+                Codec.INT.fieldOf("section").forGetter(j -> j.section),
+                BlockPos.CODEC.optionalFieldOf("corium").forGetter(j -> java.util.Optional.ofNullable(j.corium)),
+                Codec.FLOAT.optionalFieldOf("corium_scale", 1f).forGetter(j -> j.coriumScale)
+        ).apply(i, (c, r, s, k, f) -> new CraterJob(c, r, s, k.orElse(null), f)));
         static final Type<CraterJob> TYPE = new Type<>("crater", CODEC);
 
         final BlockPos center;
+        final BlockPos corium;
+        final float coriumScale;
         final int radius, seed;
         final long[] sections;
         int section;
@@ -188,7 +192,13 @@ public final class NuclearExplosion {
         java.util.concurrent.CompletableFuture<?> lightWait;
 
         CraterJob(BlockPos center, int radius, int section) {
+            this(center, radius, section, null, 1f);
+        }
+
+        CraterJob(BlockPos center, int radius, int section, BlockPos corium, float coriumScale) {
             this.center = center;
+            this.corium = corium;
+            this.coriumScale = coriumScale;
             this.radius = radius;
             this.seed = craterSeed(center);
             this.sections = sectionsOf(center, radius);
@@ -372,8 +382,12 @@ public final class NuclearExplosion {
         Vec3 core = c;
         if (steam) {
             c = c.add(0, blast.radius() * STEAM_LIFT, 0);
-            sendFar(level, ParticleTypes.CLOUD, c, 120, blast.radius() * 0.4, blast.radius(), blast.radius() * 0.4);
-            sendFar(level, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, c, 60, blast.radius() * 0.3, blast.radius() * 0.5, blast.radius() * 0.3);
+            sendFar(level, com.sqc.nuclearsq.registry.ModParticles.BLAST_STEAM.get(), c, 320, blast.radius() * 0.6, blast.radius() * 1.0, blast.radius() * 0.6);
+            sendFar(level, com.sqc.nuclearsq.registry.ModParticles.BLAST_STEAM.get(), core, 120, blast.radius() * 0.9, blast.radius() * 0.2, blast.radius() * 0.9);
+            sendFar(level, ParticleTypes.LARGE_SMOKE, c, 120, blast.radius() * 0.6, blast.radius() * 0.4, blast.radius() * 0.6);
+            sendFar(level, ParticleTypes.LAVA, core, 60, blast.radius() * 0.3, blast.radius() * 0.3, blast.radius() * 0.3);
+            sendFar(level, ParticleTypes.FLAME, core, 80, blast.radius() * 0.4, blast.radius() * 0.3, blast.radius() * 0.4);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, NEAR_SOUND_VOLUME, 0.6f);
         } else {
             PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, blast.flashRange(), new ExplosionFlashPayload(blast.flashTicks(), c.x, c.y, c.z, (float) blast.flashRange()));
             PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, blast.cloudRange(),
@@ -382,7 +396,7 @@ public final class NuclearExplosion {
 
         level.explode(null, c.x, c.y, c.z, blast.heavy() ? 10.0f : 6.0f, Level.ExplosionInteraction.NONE);
         double spread = steam ? blast.radius() * 0.5 : 30 * blast.scale();
-        sendFar(level, ParticleTypes.EXPLOSION_EMITTER, c, Math.min(40, Math.round(12 * blast.scale() * blast.scale())), spread, spread, spread);
+        sendFar(level, ParticleTypes.EXPLOSION_EMITTER, c, steam ? Math.max(1, Math.round(28 * Math.min(1f, blast.scale()))) : Math.min(40, Math.round(12 * blast.scale() * blast.scale())), spread, spread, spread);
         if (!steam) sendFar(level, ParticleTypes.FLASH, c, blast.heavy() ? 16 : 6, 2.0 * blast.scale(), 2.0 * blast.scale(), 2.0 * blast.scale());
         if (blast.heavy()) {
             level.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y + 2, c.z, 24, 6, 3, 6, 0.0);
@@ -394,7 +408,7 @@ public final class NuclearExplosion {
         if (NuclearConfig.DESTROY_BLOCKS.get()) vaporize(level, c, blast.radius());
         if (steam && NuclearConfig.DESTROY_BLOCKS.get()) {
             evaporate(level, BlockPos.containing(core), (int) Math.round(blast.radius() * STEAM_DRY));
-            debris(level, BlockPos.containing(c), blast.radius());
+            debris(level, BlockPos.containing(c), core, blast.radius(), blast.scale());
         }
 
         ShockJob shock = new ShockJob(c, blast, List.of(), 0);
@@ -403,13 +417,13 @@ public final class NuclearExplosion {
 
         RadiationManager.addCore(level, core, blast.scale());
         RadiationManager.scatterFallout(level, core, blast.radius(), blast.scale(), blast.falloutRadius());
-        AshFall.start(level, c, blast.radius());
+        AshFall.start(level, c, blast.radius(), steam);
 
         BlockPos center = BlockPos.containing(c);
         if (NuclearConfig.DESTROY_BLOCKS.get()) {
             LOGGER.info("Nuclear detonation at {}: crater radius {}, light damage range {}, fallout radius {}, yield {}",
                     center, blast.radius(), Math.round(blast.damageRange()), blast.falloutRadius(), Math.round(blast.yield() * 100) / 100.0);
-            BlastJobs.add(level, new CraterJob(center, blast.radius(), 0));
+            BlastJobs.add(level, steam ? new CraterJob(center, blast.radius(), 0, BlockPos.containing(core), blast.scale()) : new CraterJob(center, blast.radius(), 0));
             BlastJobs.add(level, new BurnJob(center, (int) Math.round(blast.radius() * RIM_WIDTH), steam ? blast.radius() / 2 : blast.burnWidth(), 0));
             BlastAftermath.shatter(level, c, (int) Math.round(blast.radius() * RIM_WIDTH), (int) Math.ceil(blast.damageRange()));
             BlastAftermath.flatten(level, c, (int) Math.round(blast.radius() * RIM_WIDTH * 0.85),
@@ -441,9 +455,13 @@ public final class NuclearExplosion {
         }
     }
 
-    private static void debris(ServerLevel level, BlockPos center, int r) {
+    private static void debris(ServerLevel level, BlockPos center, Vec3 core, int r, float scale) {
         int seed = craterSeed(center);
         var rnd = level.random;
+        List<DebrisFlightJob.Piece> pieces = new ArrayList<>();
+        double pace = Math.max(0.3, Math.min(1.0, r / (double) STEAM_RADIUS));
+        if (!BlastShield.blocked(level, center, BlockPos.containing(core).getX() >> 4, BlockPos.containing(core).getZ() >> 4))
+            pieces.addAll(com.sqc.nuclearsq.explosion.wreck.ReactorWreck.pieces(level, core, r, scale));
         for (int i = 0, n = 0; i < STEAM_DEBRIS * 8 && n < STEAM_DEBRIS; i++) {
             int dx = rnd.nextInt(2 * r + 1) - r, dy = rnd.nextInt(2 * r + 1) - r, dz = rnd.nextInt(2 * r + 1) - r;
             BlockPos p = center.offset(dx, dy, dz);
@@ -452,14 +470,13 @@ public final class NuclearExplosion {
                     || "nuclearsq".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace())
                     || !inCrater(r, seed, p.getX(), p.getZ(), dx, dy, dz, 1) || BlastShield.blocked(level, center, p.getX() >> 4, p.getZ() >> 4))
                 continue;
-            FallingBlockEntity fb = FallingBlockEntity.fall(level, p, st);
-            double a = rnd.nextDouble() * Math.PI * 2, v = 0.5 + rnd.nextDouble() * 0.7;
-            fb.setDeltaMovement(Math.cos(a) * v, 0.7 + rnd.nextDouble() * 0.7, Math.sin(a) * v);
-            fb.dropItem = false;
-            fb.addTag(DEBRIS_TAG);
-            fb.hurtMarked = true;
+            double a = rnd.nextDouble() * Math.PI * 2, v = (0.3 + rnd.nextDouble() * 1.1) * pace;
+            float size = 0.35f + rnd.nextFloat() * 0.65f;
+            pieces.add(new DebrisFlightJob.Piece(st, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                    Math.cos(a) * v, (0.6 + rnd.nextDouble() * 1.0) * pace, Math.sin(a) * v, size, size >= 0.6f, 0));
             n++;
         }
+        DebrisFlightJob.launch(level, center, pieces);
     }
 
     private static void vaporize(ServerLevel level, Vec3 c, int r) {
@@ -582,6 +599,8 @@ public final class NuclearExplosion {
         if (!relight(lv, job)) return false;
         vaporize(lv, Vec3.atCenterOf(job.center), job.radius);
         BlastAftermath.glow(lv, job.center, job.radius);
+        if (job.corium != null && !BlastShield.blocked(lv, job.center, job.corium.getX() >> 4, job.corium.getZ() >> 4))
+            com.sqc.nuclearsq.explosion.wreck.ReactorWreck.form(lv, job.corium, job.radius, job.coriumScale);
         LOGGER.info("Nuclear crater at {} finished ({} sections)", job.center, job.sections.length);
         return true;
     }

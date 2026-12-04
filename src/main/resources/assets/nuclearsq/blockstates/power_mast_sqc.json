@@ -83,6 +83,97 @@
     "axis=z,part=11": {
       "model": "nuclearsq:block/power_mast_11_sqc",
       "y": 90
+    },
+    "axis=x,part=12": {
+      "model": "nuclearsq:block/power_mast_12_sqc"
+    },
+    "axis=z,part=12": {
+      "model": "nuclearsq:block/power_mast_12_sqc",
+      "y": 90
+    },
+    "axis=x,part=13": {
+      "model": "nuclearsq:block/power_mast_13_sqc"
+    },
+    "axis=z,part=13": {
+      "model": "nuclearsq:block/power_mast_13_sqc",
+      "y": 90
+    },
+    "axis=x,part=14": {
+      "model": "nuclearsq:block/power_mast_14_sqc"
+    },
+    "axis=z,part=14": {
+      "model": "nuclearsq:block/power_mast_14_sqc",
+      "y": 90
+    },
+    "axis=x,part=15": {
+      "model": "nuclearsq:block/power_mast_15_sqc"
+    },
+    "axis=z,part=15": {
+      "model": "nuclearsq:block/power_mast_15_sqc",
+      "y": 90
+    },
+    "axis=x,part=16": {
+      "model": "nuclearsq:block/power_mast_16_sqc"
+    },
+    "axis=z,part=16": {
+      "model": "nuclearsq:block/power_mast_16_sqc",
+      "y": 90
+    },
+    "axis=x,part=17": {
+      "model": "nuclearsq:block/power_mast_17_sqc"
+    },
+    "axis=z,part=17": {
+      "model": "nuclearsq:block/power_mast_17_sqc",
+      "y": 90
+    },
+    "axis=x,part=18": {
+      "model": "nuclearsq:block/power_mast_18_sqc"
+    },
+    "axis=z,part=18": {
+      "model": "nuclearsq:block/power_mast_18_sqc",
+      "y": 90
+    },
+    "axis=x,part=19": {
+      "model": "nuclearsq:block/power_mast_19_sqc"
+    },
+    "axis=z,part=19": {
+      "model": "nuclearsq:block/power_mast_19_sqc",
+      "y": 90
+    },
+    "axis=x,part=20": {
+      "model": "nuclearsq:block/power_mast_20_sqc"
+    },
+    "axis=z,part=20": {
+      "model": "nuclearsq:block/power_mast_20_sqc",
+      "y": 90
+    },
+    "axis=x,part=21": {
+      "model": "nuclearsq:block/power_mast_21_sqc"
+    },
+    "axis=z,part=21": {
+      "model": "nuclearsq:block/power_mast_21_sqc",
+      "y": 90
+    },
+    "axis=x,part=22": {
+      "model": "nuclearsq:block/power_mast_22_sqc"
+    },
+    "axis=z,part=22": {
+      "model": "nuclearsq:block/power_mast_22_sqc",
+      "y": 90
+    },
+    "axis=x,part=23": {
+      "model": "nuclearsq:block/power_mast_23_sqc"
+    },
+    "axis=z,part=23": {
+      "model": "nuclearsq:block/power_mast_23_sqc",
+      "y": 90
+    },
+    "axis=x,part=24": {
+      "model": "nuclearsq:block/power_mast_24_sqc"
+    },
+    "axis=z,part=24": {
+      "model": "nuclearsq:block/power_mast_24_sqc",
+      "y": 90
     }
   }
 }

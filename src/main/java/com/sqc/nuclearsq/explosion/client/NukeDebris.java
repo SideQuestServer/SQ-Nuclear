@@ -50,6 +50,7 @@ public final class NukeDebris {
         float angle, oAngle;
         int age, bounces;
         final int life;
+        boolean lands;
 
         Chunk(BlockState state, float size, double x, double y, double z, double vx, double vy, double vz, RandomSource r) {
             this.state = state; this.size = size;
@@ -80,6 +81,22 @@ public final class NukeDebris {
         }
         float size = 0.25f + big * (0.5f + r.nextFloat() * 0.55f);
         CHUNKS.add(new Chunk(state, size, x, y, z, vx, vy, vz, r));
+    }
+
+    public static void throwPieces(com.sqc.nuclearsq.network.WreckDebrisPayload p) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || max() <= 0) return;
+        for (var c : p.pieces()) {
+            if (CHUNKS.size() >= max()) {
+                if (!c.lands()) continue;
+                CHUNKS.remove(0);
+            }
+            BlockState state = net.minecraft.world.level.block.Block.stateById(c.state());
+            if (state.isAir()) continue;
+            Chunk k = new Chunk(state, c.size(), c.x(), c.y(), c.z(), c.vx(), c.vy(), c.vz(), level.random);
+            k.lands = c.lands();
+            CHUNKS.add(k);
+        }
     }
 
     public static void throwTop(ClientLevel level, double x, double z, double vx, double vy, double vz, float big) {
@@ -114,6 +131,13 @@ public final class NukeDebris {
             double nx = c.x + c.vx, ny = c.y + c.vy, nz = c.z + c.vz;
             BlockPos at = BlockPos.containing(nx, ny - c.size * 0.5, nz);
             if (c.vy < 0 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+                if (c.lands) {
+                    for (int k = 0; k < 6; k++)
+                        level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, c.state), nx, at.getY() + 1.05, nz,
+                                (level.random.nextDouble() - 0.5) * 0.3, 0.15, (level.random.nextDouble() - 0.5) * 0.3);
+                    CHUNKS.remove(i);
+                    continue;
+                }
                 ny = at.getY() + 1 + c.size * 0.5;
                 c.vy = -c.vy * 0.35;
                 c.vx *= 0.55; c.vz *= 0.55;

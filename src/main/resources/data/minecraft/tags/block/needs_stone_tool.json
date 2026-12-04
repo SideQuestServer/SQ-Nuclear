@@ -21,6 +21,9 @@
     "nuclearsq:poor_iron_ore_sqc",
     "nuclearsq:deepslate_poor_iron_ore_sqc",
     "nuclearsq:poor_copper_ore_sqc",
-    "nuclearsq:deepslate_poor_copper_ore_sqc"
+    "nuclearsq:deepslate_poor_copper_ore_sqc",
+    "nuclearsq:lead_bricks_sqc",
+    "nuclearsq:lead_plating_sqc",
+    "nuclearsq:steel_lead_composite_sqc"
   ]
 }

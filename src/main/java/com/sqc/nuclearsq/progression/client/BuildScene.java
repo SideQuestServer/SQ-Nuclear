@@ -17,12 +17,14 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -96,9 +98,19 @@ final class BuildScene {
 
     private float[][] mBox;
 
-    private List<Q> cachedQuads, cachedGhost, cachedFlat, cachedSolid;
+    private List<Q> cachedQuads, cachedGhost, cachedFlat, cachedSolid, cachedPipes;
     private float[][] cachedBox;
-    private int sceneSig;
+    private int sceneSig, pipeSig, partSig, gpuVersion;
+    private Part[] parts;
+
+    private record Part(float q, ModelMesh mesh, List<Q> quads, List<Q> ghosts, float[] box) {}
+
+    private record Run(ResourceLocation tex, VertexBuffer buffer, boolean depth) {}
+
+    private static final List<VertexBuffer> BUFFERS = new ArrayList<>();
+    private static final List<Run> RUNS = new ArrayList<>();
+    private static BuildScene uploadedBy;
+    private static int uploadedVersion;
     private static JsonObject cooling;
     private final Map<String, JsonObject> mbCache = new HashMap<>();
 
@@ -295,13 +307,26 @@ final class BuildScene {
             for (float[] corner : polygon) { centerX += corner[0]; centerY += corner[1]; centerZ += corner[2]; }
             float faceDepth = depth(centerX / polygon.size(), centerY / polygon.size(), centerZ / polygon.size());
 
-            for (int k = 1; k + 1 < polygon.size(); k++) {
+            int n = polygon.size();
+            float[] screen = new float[n * 2], z = new float[n];
+            for (int k = 0; k < n; k++) {
+                float[] corner = polygon.get(k), p = proj(corner[0], corner[1], corner[2]);
+                screen[k * 2] = p[0];
+                screen[k * 2 + 1] = p[1];
+                z[k] = DEPTH_SCALE * depth(corner[0], corner[1], corner[2]);
+            }
+            if (n == 4) {
+                float[] a = polygon.get(0), b = polygon.get(1), c = polygon.get(2), d = polygon.get(3);
+                Q quad = new Q(group, faceDepth, screen, new float[] {a[3], a[4], b[3], b[4], c[3], c[4], d[3], d[4]}, color, mesh.tex);
+                quad.z = z;
+                out.add(quad);
+                continue;
+            }
+            for (int k = 1; k + 1 < n; k++) {
                 float[] first = polygon.get(0), second = polygon.get(k), third = polygon.get(k + 1);
-                float[] screenFirst = proj(first[0], first[1], first[2]), screenSecond = proj(second[0], second[1], second[2]), screenThird = proj(third[0], third[1], third[2]);
-                Q quad = new Q(group, faceDepth, new float[] {screenFirst[0], screenFirst[1], screenSecond[0], screenSecond[1], screenThird[0], screenThird[1], screenThird[0], screenThird[1]},
+                Q quad = new Q(group, faceDepth, new float[] {screen[0], screen[1], screen[k * 2], screen[k * 2 + 1], screen[k * 2 + 2], screen[k * 2 + 3], screen[k * 2 + 2], screen[k * 2 + 3]},
                         new float[] {first[3], first[4], second[3], second[4], third[3], third[4], third[3], third[4]}, color, mesh.tex);
-                float zFirst = DEPTH_SCALE * depth(first[0], first[1], first[2]), zSecond = DEPTH_SCALE * depth(second[0], second[1], second[2]), zThird = DEPTH_SCALE * depth(third[0], third[1], third[2]);
-                quad.z = new float[] {zFirst, zSecond, zThird, zThird};
+                quad.z = new float[] {z[0], z[k], z[k + 1], z[k + 1]};
                 out.add(quad);
             }
         }
@@ -387,7 +412,7 @@ final class BuildScene {
         visibleTop = areaTop;
         visibleHeight = h;
         ax = x; ay = y; aw = w; ah = h;
-        if (!single && w != stripWidth) { stripWidth = w; stripHeight = 40 + 10 * maxTextLines(font, w - 12); }
+        if (!single && w != stripWidth) { stripWidth = w; stripHeight = 40 + chipExtra(w) + 10 * maxTextLines(font, w - 12); }
         vh = h - stripHeight;
         g.enableScissor(x, areaTop, x + w, areaTop + h);
         long now = System.currentTimeMillis();
@@ -409,50 +434,54 @@ final class BuildScene {
         float[] prog = new float[machines.size()];
         for (int i = 0; i < prog.length; i++) prog[i] = machineProgress(i);
 
-        int sig = java.util.Objects.hash(yaw, pitch, scale, baseX, baseY, aw, vh, java.util.Arrays.hashCode(prog), java.util.Arrays.hashCode(meshes));
+        int camSig = java.util.Objects.hash(yaw, pitch, scale, baseX, baseY, aw, vh);
+        int sig = java.util.Objects.hash(camSig, java.util.Arrays.hashCode(prog), java.util.Arrays.hashCode(meshes));
         if (cachedQuads == null || sig != sceneSig) {
+            if (parts == null || camSig != partSig) { parts = new Part[machines.size()]; partSig = camSig; }
             List<Q> qs = new ArrayList<>(), ghosts = new ArrayList<>();
-            java.util.Arrays.fill(mBox, null);
             flat(qs, -1e9f, -1e9f, proj(0, 0, 0), proj(groundWidth, 0, 0), proj(groundWidth, 0, groundDepth), proj(0, 0, groundDepth), 0xFF232A33);
             for (int i = 0; i <= groundWidth; i += 2) line(qs, -1e9f + 1, -1e9f + 1, proj(i, 0, 0), proj(i, 0, groundDepth), 1f, withAlpha(0xFFFFFF, i % 8 == 0 ? 34 : 14));
             for (int i = 0; i <= groundDepth; i += 2) line(qs, -1e9f + 1, -1e9f + 1, proj(0, 0, i), proj(groundWidth, 0, i), 1f, withAlpha(0xFFFFFF, i % 8 == 0 ? 34 : 14));
             for (int i = 0; i < machines.size(); i++) {
-                float q = prog[i];
-                Machine m = machines.get(i);
-                if (q <= 0) { footprint(qs, m); continue; }
-                ModelMesh me = mesh(i);
-                if (me != null) drawMesh(qs, m, me, q, data.machineOpen.get(i));
-                else box(qs, m, q);
-                if (q < 1f) ghost(ghosts, m);
-                mBox[i] = bbox(m, me != null ? me.maxY : m.cornerY() + m.height());
+                Part part = part(i, prog[i]);
+                qs.addAll(part.quads());
+                ghosts.addAll(part.ghosts());
+                mBox[i] = part.box();
             }
             qs.sort((p, q) -> p.group != q.group ? Float.compare(p.group, q.group) : Float.compare(p.d, q.d));
             cachedQuads = qs;
             cachedFlat = new ArrayList<>();
             cachedSolid = new ArrayList<>();
             for (Q quad : qs) (quad.z == null ? cachedFlat : cachedSolid).add(quad);
-            cachedSolid.sort(java.util.Comparator.comparing(quad -> quad.tex == null ? "" : quad.tex.toString()));
+            Map<ResourceLocation, String> texNames = new HashMap<>();
+            cachedSolid.sort(java.util.Comparator.comparing(quad -> quad.tex == null ? "" : texNames.computeIfAbsent(quad.tex, ResourceLocation::toString)));
             cachedGhost = ghosts;
             cachedBox = mBox.clone();
             sceneSig = sig;
+            gpuVersion++;
         }
         List<Q> over = new ArrayList<>(cachedGhost);
         mBox = cachedBox;
 
-        List<Q> pipeQuads = new ArrayList<>();
         hoverPipe = drag < 0 && inView(mx, my) ? pipeAt(mx, my) : -1;
         hoverMachine = !single && hoverPipe < 0 && drag < 0 && inView(mx, my) ? machineAt(mx, my) : -1;
         if (hoverMachine >= 0) highlight(over, machines.get(hoverMachine));
-        hitSegs.clear();
-        drawPipeBlocks(pipeQuads);
-        pipeQuads.sort((p, q) -> p.group != q.group ? Float.compare(p.group, q.group) : Float.compare(p.d, q.d));
+        float[] pipeProg = new float[pipes.size()];
+        for (int i = 0; i < pipeProg.length; i++) pipeProg[i] = pipeProgress(i);
+        int pSig = java.util.Objects.hash(sig, hoverPipe, java.util.Arrays.hashCode(pipeProg), java.util.Arrays.hashCode(blockMeshes));
+        if (cachedPipes == null || pSig != pipeSig) {
+            List<Q> pipeQuads = new ArrayList<>();
+            hitSegs.clear();
+            drawPipeBlocks(pipeQuads);
+            pipeQuads.sort((p, q) -> p.group != q.group ? Float.compare(p.group, q.group) : Float.compare(p.d, q.d));
+            cachedPipes = pipeQuads;
+            pipeSig = java.util.Objects.hash(sig, hoverPipe, java.util.Arrays.hashCode(pipeProg), java.util.Arrays.hashCode(blockMeshes));
+            gpuVersion++;
+        }
         g.enableScissor(x + 1, y + 1, x + w - 1, y + vh - 1);
         g.flush();
-        List<Q> flatQuads = cachedFlat, solidQuads = new ArrayList<>(cachedSolid);
-        solidQuads.addAll(pipeQuads);
         RenderSystem.clear(256, Minecraft.ON_OSX);
-        flushQuads(g, flatQuads, false);
-        flushQuads(g, solidQuads, true);
+        drawCached(g);
         RenderSystem.clear(256, Minecraft.ON_OSX);
         flushQuads(g, over, false);
 
@@ -507,6 +536,96 @@ final class BuildScene {
         if (hoverPipe >= 0) tooltip(g, font, mx, my);
         else if (hoverPort >= 0) portTooltip(g, font, mx, my);
         else if (hoverMachine >= 0) machineTooltip(g, font, mx, my);
+    }
+
+    private Part part(int i, float q) {
+        ModelMesh mesh = q <= 0 ? null : mesh(i);
+        Part old = parts[i];
+        if (old != null && old.q() == q && old.mesh() == mesh) return old;
+        Machine m = machines.get(i);
+        List<Q> quads = new ArrayList<>(), ghosts = new ArrayList<>();
+        float[] box = null;
+        if (q <= 0) footprint(quads, m);
+        else {
+            if (mesh != null) drawMesh(quads, m, mesh, q, data.machineOpen.get(i));
+            else box(quads, m, q);
+            if (q < 1f) ghost(ghosts, m);
+            box = bbox(m, mesh != null ? mesh.maxY : m.cornerY() + m.height());
+        }
+        return parts[i] = new Part(q, mesh, quads, ghosts, box);
+    }
+
+    private void drawCached(GuiGraphics g) {
+        if (uploadedBy != this || uploadedVersion != gpuVersion) {
+            RUNS.clear();
+            upload(cachedFlat, false);
+            upload(cachedSolid, true);
+            upload(cachedPipes, true);
+            uploadedBy = this;
+            uploadedVersion = gpuVersion;
+        }
+        Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(g.pose().last().pose());
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        for (Run run : RUNS) {
+            if (run.depth()) {
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthFunc(515);
+                RenderSystem.depthMask(true);
+            } else {
+                RenderSystem.disableDepthTest();
+            }
+            AbstractTexture at = null;
+            ShaderInstance shader;
+            if (run.tex() == null) {
+                shader = GameRenderer.getPositionColorShader();
+            } else {
+                if (!run.tex().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)) {
+                    at = Minecraft.getInstance().getTextureManager().getTexture(run.tex());
+                    at.setFilter(true, false);
+                }
+                RenderSystem.setShaderTexture(0, run.tex());
+                shader = GameRenderer.getPositionTexColorShader();
+            }
+            if (shader != null) {
+                run.buffer().bind();
+                run.buffer().drawWithShader(view, RenderSystem.getProjectionMatrix(), shader);
+                VertexBuffer.unbind();
+            }
+            if (at != null) at.setFilter(false, false);
+        }
+        RenderSystem.disableBlend();
+        RenderSystem.enableDepthTest();
+    }
+
+    private static void upload(List<Q> list, boolean depthTested) {
+        int i = 0;
+        while (i < list.size()) {
+            ResourceLocation tex = list.get(i).tex;
+            int j = i;
+            while (j < list.size() && list.get(j).tex == tex) j++;
+            BufferBuilder b;
+            if (tex == null) {
+                b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+                for (int k = i; k < j; k++) {
+                    Q q = list.get(k);
+                    for (int v = 0; v < 4; v++) b.addVertex(q.xy[v * 2], q.xy[v * 2 + 1], q.z == null ? 0f : q.z[v]).setColor(q.c);
+                }
+            } else {
+                b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                for (int k = i; k < j; k++) {
+                    Q q = list.get(k);
+                    for (int v = 0; v < 4; v++) b.addVertex(q.xy[v * 2], q.xy[v * 2 + 1], q.z == null ? 0f : q.z[v]).setUv(q.uv[v * 2], q.uv[v * 2 + 1]).setColor(q.c);
+                }
+            }
+            if (BUFFERS.size() <= RUNS.size()) BUFFERS.add(new VertexBuffer(VertexBuffer.Usage.STATIC));
+            VertexBuffer buffer = BUFFERS.get(RUNS.size());
+            buffer.bind();
+            buffer.upload(b.buildOrThrow());
+            VertexBuffer.unbind();
+            RUNS.add(new Run(tex, buffer, depthTested));
+            i = j;
+        }
     }
 
     private float[] bbox(Machine m, double top) {
@@ -1037,19 +1156,19 @@ final class BuildScene {
         button(g, bx + 17, by, bs, 1, mx, my, playing);
         button(g, bx + 34, by, bs, 2, mx, my, false);
         button(g, bx + 51, by, bs, 3, mx, my, false);
-        int sx = bx + 74;
+        int sx = bx + 74, per = chipsPerRow(w), extra = chipExtra(w);
         for (int k = 0; k < steps.size(); k++) {
-            int x0 = sx + k * 16;
+            int x0 = sx + (k % per) * 16, y0 = by + (k / per) * 16;
             boolean act = k == step, done = k < step;
-            boolean hov = mx >= x0 && mx < x0 + 14 && my >= by && my < by + bs;
-            g.fill(x0, by, x0 + 14, by + bs, act ? 0xFFE8A33D : hov ? 0xFF3A3D46 : done ? 0xFF2D4A38 : 0xFF2A2A2D);
+            boolean hov = mx >= x0 && mx < x0 + 14 && my >= y0 && my < y0 + bs;
+            g.fill(x0, y0, x0 + 14, y0 + bs, act ? 0xFFE8A33D : hov ? 0xFF3A3D46 : done ? 0xFF2D4A38 : 0xFF2A2A2D);
             String n = Integer.toString(k + 1);
-            g.drawString(font, n, x0 + 7 - font.width(n) / 2, by + 3, act ? 0xFF101216 : 0xFFDDDDE0, false);
-            buttons.add(new int[] {x0, by, x0 + 14, by + bs, 10 + k});
+            g.drawString(font, n, x0 + 7 - font.width(n) / 2, y0 + 3, act ? 0xFF101216 : 0xFFDDDDE0, false);
+            buttons.add(new int[] {x0, y0, x0 + 14, y0 + bs, 10 + k});
         }
         String head = tr("compendium.build.step").formatted(step + 1, steps.size()) + " " + titleOf(step);
-        g.drawString(font, Component.literal(font.plainSubstrByWidth(head, w - 12)).withStyle(net.minecraft.ChatFormatting.BOLD), x + 6, y + 24, 0xFFFFFFFF, false);
-        int ly = y + 35;
+        g.drawString(font, Component.literal(font.plainSubstrByWidth(head, w - 12)).withStyle(net.minecraft.ChatFormatting.BOLD), x + 6, y + 24 + extra, 0xFFFFFFFF, false);
+        int ly = y + 35 + extra;
         List<FormattedCharSequence> lines = font.split(Component.literal(textOf(step)), w - 12);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x + 6, ly + i * 10, 0xFFB4B8C0, false);
         float total = 0, doneT = 0;
@@ -1057,6 +1176,14 @@ final class BuildScene {
         doneT += Math.min(t, steps.get(step).totalSeconds());
         g.fill(x, y + stripHeight - 2, x + w, y + stripHeight, 0xFF101216);
         g.fill(x, y + stripHeight - 2, x + (int) (w * doneT / total), y + stripHeight, 0xFFE8A33D);
+    }
+
+    private static int chipsPerRow(int w) {
+        return Math.max(1, (w - 84) / 16);
+    }
+
+    private int chipExtra(int w) {
+        return (steps.size() - 1) / chipsPerRow(w) * 16;
     }
 
     private int maxTextLines(Font font, int width) {

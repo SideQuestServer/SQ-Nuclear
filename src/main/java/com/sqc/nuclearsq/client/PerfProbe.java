@@ -22,13 +22,14 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class PerfProbe {
     private PerfProbe() {}
 
-    public static boolean on;
+    public static boolean on, hide;
     public static long preNanos, sPre;
     public static long machines, nanos, replayVertices, bufferDraws, bakes, shadowMachines, shadowNanos, hullCulled, viewCulled, drawn, clusterCulled, sentVertices, chunked, chunkedIdle;
     private static long sChunkedIdle, sChunked, sMachines, sNanos, sVertices, sDraws, sBakes, sShadow, sShadowNanos, sHull, sView, sDrawn, sCluster, sSent;
     private static final java.util.HashMap<Object, Long> KIND = new java.util.HashMap<>();
     private static final java.util.HashMap<Object, long[]> DYN = new java.util.HashMap<>();
-    private static String topKinds = "", topDyn = "";
+    private static final java.util.HashMap<Object, Long> TIME = new java.util.HashMap<>();
+    private static String topKinds = "", topDyn = "", topTime = "";
     private static int cacheSize;
 
     public static long start() {
@@ -55,6 +56,11 @@ public final class PerfProbe {
         KIND.merge(k, vertices, Long::sum);
     }
 
+    public static void time(Object k, long t0) {
+        if (!on || t0 == 0L || com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass()) return;
+        TIME.merge(k, System.nanoTime() - t0, Long::sum);
+    }
+
     public static void dynamic(Object k, long nanos) {
         long[] a = DYN.computeIfAbsent(k, x -> new long[2]);
         a[0]++;
@@ -78,9 +84,13 @@ public final class PerfProbe {
         topDyn = DYN.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[1], a.getValue()[1])).limit(4)
                 .map(e -> e.getKey() + " " + e.getValue()[0] + "x " + String.format("%.1f", e.getValue()[1] / 1e6) + "ms")
                 .collect(java.util.stream.Collectors.joining(", "));
+        topTime = TIME.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(5)
+                .map(e -> e.getKey() + " " + String.format("%.2f", e.getValue() / 1e6) + "ms")
+                .collect(java.util.stream.Collectors.joining(", "));
         com.sqc.nuclearsq.machine.big.client.ChunkMachines.snapshotCounters();
         DYN.clear();
         KIND.clear();
+        TIME.clear();
         machines = nanos = replayVertices = bufferDraws = bakes = shadowMachines = shadowNanos = hullCulled = viewCulled = drawn = clusterCulled = sentVertices = chunked = chunkedIdle = 0;
     }
 
@@ -115,15 +125,8 @@ public final class PerfProbe {
 
     @SubscribeEvent
     public static void onCommands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(net.minecraft.commands.Commands.literal("nsqperf").executes(c -> {
-            on = !on;
-            c.getSource().sendSuccess(() -> Component.literal("NuclearSQ Zaehler: " + (on ? "an" : "aus")), false);
-            return Command.SINGLE_SUCCESS;
-        }).then(net.minecraft.commands.Commands.literal("drawn").executes(c -> {
-            listNext = true;
-            c.getSource().sendSuccess(() -> Component.literal("NuclearSQ: naechstes Bild wird ausgewertet"), false);
-            return Command.SINGLE_SUCCESS;
-        })).then(net.minecraft.commands.Commands.literal("chunk").executes(c -> {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("nsqperf")
+                .then(net.minecraft.commands.Commands.literal("chunk").executes(c -> {
             boolean now = !com.sqc.nuclearsq.NuclearClientConfig.chunkBaking();
             com.sqc.nuclearsq.NuclearClientConfig.setChunkBakingNow(now);
             com.sqc.nuclearsq.machine.big.client.ChunkMachines.reset();
@@ -137,14 +140,7 @@ public final class PerfProbe {
             Minecraft.getInstance().levelRenderer.allChanged();
             c.getSource().sendSuccess(() -> Component.literal("NuclearSQ Backen: " + (now ? "an" : "aus")), false);
             return Command.SINGLE_SUCCESS;
-        })).then(net.minecraft.commands.Commands.literal("holes").then(net.minecraft.commands.Commands.argument("modus",
-                com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 3)).executes(c -> {
-            int m = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "modus");
-            com.sqc.nuclearsq.machine.big.client.ChunkMachines.holeMode = m;
-            Minecraft.getInstance().levelRenderer.allChanged();
-            c.getSource().sendSuccess(() -> Component.literal("NuclearSQ Loecher-Modus: " + m), false);
-            return Command.SINGLE_SUCCESS;
-        }))));
+        })));
     }
 
     @SubscribeEvent
@@ -156,7 +152,7 @@ public final class PerfProbe {
         if (!on) return;
         var font = Minecraft.getInstance().font;
         String[] lines = {
-            "Maschinen: Aufrufe " + sMachines + ", gezeichnet " + sDrawn + "  (" + String.format("%.2f", sNanos / 1e6) + " ms, davon Vorpruefung " + String.format("%.2f", sPre / 1e6) + " ms)",
+            (hide ? "AUSGEBLENDET (/nsqperf hide)  " : "") + "Maschinen: Aufrufe " + sMachines + ", gezeichnet " + sDrawn + "  (" + String.format("%.2f", sNanos / 1e6) + " ms, davon Vorpruefung " + String.format("%.2f", sPre / 1e6) + " ms)",
             "Eckpunkte: gesendet " + sSent + " von " + sVertices + "  Puffer-Aufrufe: " + sDraws,
             "Backen-Eintraege: " + cacheSize + "  Neu gebacken: " + sBakes,
             "Schattenpass: " + sShadow + " Maschinen (" + String.format("%.2f", sShadowNanos / 1e6) + " ms)",
@@ -172,6 +168,7 @@ public final class PerfProbe {
             "Sichtbar gemeldet wegen: " + com.sqc.nuclearsq.client.OcclusionCull.snapReasons,
             "Weggelassen: Huelle " + sHull + ", Sicht/Verdeckung " + sView + ", Blickfeld-Gruppen " + sCluster,
             "Eckpunkte je Art: " + topKinds,
+            "Zeit je Art: " + topTime,
             "Bewegte Teile je Art (Anzahl, Zeit): " + topDyn};
         for (int i = 0; i < lines.length; i++) g.drawString(font, lines[i], 4, 4 + i * 10, 0xFFFFFF, true);
     }

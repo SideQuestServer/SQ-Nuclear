@@ -7,8 +7,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -32,6 +34,7 @@ public final class CalcStore {
     public static final List<ResourceCalc.Line> LINES = new ArrayList<>();
     public static final Map<ResourceCalc.Res, Integer> CHOICE = new HashMap<>();
     public static final Map<Item, Integer> PICKS = new HashMap<>();
+    public static final Set<String> DONE = new HashSet<>();
     private static boolean loaded;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -65,10 +68,12 @@ public final class CalcStore {
                 Item it = item(e.getKey());
                 if (it != Items.AIR) PICKS.put(it, e.getValue().getAsInt());
             }
+            if (o.has("done")) for (var e : o.getAsJsonArray("done")) DONE.add(e.getAsString());
         } catch (Exception e) {
             LINES.clear();
             CHOICE.clear();
             PICKS.clear();
+            DONE.clear();
         }
     }
 
@@ -88,6 +93,9 @@ public final class CalcStore {
         JsonObject pk = new JsonObject();
         for (var e : PICKS.entrySet()) if (e.getValue() != 0) pk.addProperty(BuiltInRegistries.ITEM.getKey(e.getKey()).toString(), e.getValue());
         o.add("picks", pk);
+        JsonArray dn = new JsonArray();
+        for (String k : DONE) dn.add(k);
+        o.add("done", dn);
         try {
             Files.createDirectories(file().getParent());
             try (Writer w = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
@@ -128,6 +136,12 @@ public final class CalcStore {
 
     public static void clear() {
         LINES.clear();
+        DONE.clear();
+        save();
+    }
+
+    public static void toggle(String key) {
+        if (!DONE.remove(key)) DONE.add(key);
         save();
     }
 }

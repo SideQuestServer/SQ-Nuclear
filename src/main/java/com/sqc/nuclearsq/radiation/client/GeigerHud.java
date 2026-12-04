@@ -29,6 +29,7 @@ public final class GeigerHud {
     public static void receive(GeigerPayload p) {
         rate = p.rate();
         lastMs = System.currentTimeMillis();
+        GeigerClicks.receive(p.rate());
         GeigerCompass.receive(p);
     }
 

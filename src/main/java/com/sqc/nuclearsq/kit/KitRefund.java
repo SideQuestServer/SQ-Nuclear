@@ -72,7 +72,7 @@ public final class KitRefund {
     }
 
     @Nullable
-    private static BlockPos spot(ServerLevel level, BlockPos pos) {
+    static BlockPos spot(ServerLevel level, BlockPos pos) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos p = pos.relative(d);
             if (level.isLoaded(p) && MachineKits.free(level, p) && !KitMarks.marked(level, p)) return p;

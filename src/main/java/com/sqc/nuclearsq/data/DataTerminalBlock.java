@@ -13,7 +13,11 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class DataTerminalBlock extends DataPanelBlock {
     public DataTerminalBlock(Properties props) {
-        super(props, false, 1, 0, 2, 15, 14, 14);
+        this(props, false);
+    }
+
+    public DataTerminalBlock(Properties props, boolean panel) {
+        super(props, panel, panel ? 0 : 1, 0, panel ? 0 : 2, panel ? 16 : 15, panel ? 16 : 14, panel ? 3 : 14);
     }
 
     @Override

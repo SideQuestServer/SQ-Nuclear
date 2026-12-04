@@ -21,7 +21,9 @@ public final class DataCcCompat {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new DataNetworkPeripheral(level, pos),
-                DataRegistry.TERMINAL.get(), DataRegistry.CONSOLE.get(), BigMachineRegistry.CONTROLLERS.get(BigMachine.CONTROL_DESK).get());
+                DataRegistry.TERMINAL.get(), DataRegistry.TERMINAL_PANEL.get(), DataRegistry.CONSOLE.get(), BigMachineRegistry.CONTROLLERS.get(BigMachine.CONTROL_DESK).get(),
+                DataRegistry.MULTI.get(), DataRegistry.GAUGE.get(), DataRegistry.BAR.get(), DataRegistry.DISPLAY.get(), DataRegistry.WALL.get(), DataRegistry.WALL_PANEL.get(),
+                com.sqc.nuclearsq.storage.StorageRegistry.MONITOR.get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> {
             if (!(be instanceof BigPortBlockEntity port)) return null;
             var c = port.findController();
@@ -32,7 +34,8 @@ public final class DataCcCompat {
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new PowerPeripheral(level, pos),
                 DataRegistry.POWER.get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new StoragePeripheral(level, pos),
-                com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL.get());
+                com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL_PANEL.get(),
+                com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL_PANEL.get());
         registerMachines(event);
         event.registerBlockEntity(PeripheralCapability.get(), DataRegistry.CONTROL_BE.get(), (be, side) -> new ControlPeripheral(be));
         event.registerBlockEntity(PeripheralCapability.get(), com.sqc.nuclearsq.monitor.ImageMonitorRegistry.MONITOR_BE.get(),

@@ -7,6 +7,7 @@ import java.util.Map;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.EventPriority;
@@ -39,6 +40,7 @@ public final class KitRegistry {
     }
 
     public static void register(IEventBus modBus) {
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "fluid_buffer_kit_sqc"), ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "storage_tank_small_kit_sqc"));
         ITEMS.register(modBus);
         KitMarks.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> KitMarks.tick());
@@ -46,6 +48,12 @@ public final class KitRegistry {
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> KitRefund.onLoad(e));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> KitRefund.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> KitRefund.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyBuffer.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyBuffer.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyPump.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyPump.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyRods.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyRods.clear());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockEvent.BreakEvent.class, KitRegistry::onBreak);
     }
 

@@ -6,7 +6,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.sqc.nuclearsq.assembler.AssemblyRecipe;
+import com.sqc.nuclearsq.assembler.HeavyAssemblyRecipe;
 import com.sqc.nuclearsq.assembler.SmallPartsRecipe;
+import com.sqc.nuclearsq.registry.HeavyAssemblyRegistry;
 import com.sqc.nuclearsq.registry.SmallPartsRegistry;
 
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +21,7 @@ import net.minecraft.world.level.Level;
 public final class PatternRecipes {
     private PatternRecipes() {}
 
-    public static final int NONE = 0, CRAFTING = 1, SMALL_PARTS = 2, ASSEMBLER = 3;
+    public static final int NONE = 0, CRAFTING = 1, SMALL_PARTS = 2, ASSEMBLER = 3, HEAVY = 4;
 
     public record Match(Pattern pattern, int kind) {}
 
@@ -38,6 +40,19 @@ public final class PatternRecipes {
         if (m == null) m = assembler(level, stacks);
         if (m == null && piles) m = crafting(level, grid);
         return m;
+    }
+
+    @Nullable
+    public static Match heavy(Level level, List<ItemStack> grid) {
+        int n = HeavyAssemblyRecipe.SIZE * HeavyAssemblyRecipe.SIZE;
+        List<ItemStack> ones = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) ones.add(i < grid.size() && !grid.get(i).isEmpty() ? grid.get(i).copyWithCount(1) : ItemStack.EMPTY);
+        HeavyAssemblyRecipe.Grid in = new HeavyAssemblyRecipe.Grid(ones);
+        var found = level.getRecipeManager().getRecipeFor(HeavyAssemblyRegistry.TYPE.get(), in, level);
+        if (found.isEmpty()) return null;
+        ItemStack out = found.get().value().assemble(in, level.registryAccess());
+        if (out.isEmpty()) return null;
+        return new Match(new Pattern(Pattern.merge(ones), new Pattern.Part(out, out.getCount()), List.of()), HEAVY);
     }
 
     @Nullable

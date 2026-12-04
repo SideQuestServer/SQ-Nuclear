@@ -97,8 +97,9 @@ public class GeigerCounterItem extends Item {
         }
         int clicks = poisson(sl.random, clicksPerSecond(rate) / 20.0, MAX_SOUNDS_PER_TICK);
         float base = inHand ? 0.45f : 0.22f;
+        Player except = player instanceof ServerPlayer && !(player instanceof FakePlayer) ? player : null;
         for (int k = 0; k < clicks; k++) {
-            sl.playSound(null, player.getX(), player.getY() + 1, player.getZ(), com.sqc.nuclearsq.registry.ModSounds.GEIGER.get(),
+            sl.playSound(except, player.getX(), player.getY() + 1, player.getZ(), com.sqc.nuclearsq.registry.ModSounds.GEIGER.get(),
                     SoundSource.PLAYERS, base * (0.85f + sl.random.nextFloat() * 0.3f), 0.9f + sl.random.nextFloat() * 0.2f);
         }
     }

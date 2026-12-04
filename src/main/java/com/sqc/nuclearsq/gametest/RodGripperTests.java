@@ -174,7 +174,7 @@ public final class RodGripperTests {
         BlockPos ctrl = h.absolutePos(new BlockPos(4, 60, 4)).subtract(m.structure.world(BlockPos.ZERO, 0, 0, 0, 0));
         for (MultiblockStructure.Cell c : m.structure.cells(ctrl, 0)) h.getLevel().setBlockAndUpdate(c.pos(), c.block().defaultBlockState());
         if (!(h.getLevel().getBlockEntity(ctrl) instanceof BigMachineBlockEntity drive)) throw new GameTestAssertException("Antrieb ohne Controller");
-        BlockPos base = drive.rodBase(drive.shafts()[0]), head = base.above(8), gripper = base.above(12);
+        BlockPos base = drive.rodBase(drive.shafts()[0]), head = base.above(9), gripper = base.above(13);
         for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
             h.getLevel().setBlockAndUpdate(head.below(i), ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));
         }
@@ -186,7 +186,7 @@ public final class RodGripperTests {
         int[] phase = {0};
         h.onEachTick(() -> {
             if (phase[0] == 0) {
-                if (drive.shafts()[0].headY() != 8) return;
+                if (drive.shafts()[0].headY() != 9) return;
                 drive.setShaftLocked(0, true);
                 phase[0] = 1;
             } else if (phase[0] == 1) {

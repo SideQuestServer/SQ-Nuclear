@@ -71,16 +71,33 @@ public final class ResourceCalc {
     public record FluidNeed(Fluid fluid, int amount) {}
 
     public record Src(Res out, int perRun, float chance, List<Need> needs, List<FluidNeed> fluids, @Nullable Where where,
-                      ResourceLocation type, ItemStack machine) {}
+                      ResourceLocation type, ItemStack machine, @Nullable RecipeSources.Grid grid) {}
 
     public record Line(Item item, long count) {}
 
     public record Result(List<Res> order, Map<Res, Long> demand, Map<Res, Long> runs, Map<Res, Long> left, Set<Res> raw,
                          Map<Res, Src> chosen, Map<Res, Integer> options, Map<Res, Item> pickOf, Map<Item, Long> machines,
-                         Set<Res> targets) {
+                         Set<Res> targets, Set<Item> timed) {
         public List<Res> rawItems() { return raw.stream().filter(r -> !r.isFluid()).sorted(byDemand()).toList(); }
         public List<Res> rawFluids() { return raw.stream().filter(Res::isFluid).sorted(byDemand()).toList(); }
         public List<Res> intermediates() { return order.stream().filter(r -> chosen.containsKey(r) && !targets.contains(r)).toList(); }
+        public Map<Res, Long> direct(Map<Item, Integer> picks) {
+            Map<Res, Long> out = new LinkedHashMap<>();
+            for (Res t : targets) {
+                Src s = chosen.get(t);
+                if (s == null) {
+                    out.merge(t, demand.getOrDefault(t, 0L), ResourceCalc::sum);
+                    continue;
+                }
+                long n = runs.getOrDefault(t, 0L);
+                for (Need nd : s.needs()) {
+                    if (nd.ingredient().isEmpty()) continue;
+                    out.merge(Res.of(pick(nd.ingredient(), picks)), mul(n, nd.count()), ResourceCalc::sum);
+                }
+                for (FluidNeed f : s.fluids()) out.merge(Res.of(f.fluid()), mul(n, f.amount()), ResourceCalc::sum);
+            }
+            return out;
+        }
         private Comparator<Res> byDemand() {
             return Comparator.comparingLong((Res r) -> -demand.getOrDefault(r, 0L)).thenComparing(Res::key);
         }
@@ -100,7 +117,7 @@ public final class ResourceCalc {
         }
         c.addMachines();
         for (List<Src> l : c.sources.values())
-            l.sort(Comparator.comparingInt((Src s) -> s.where() == null ? Integer.MAX_VALUE : s.where().ordinal()).thenComparing(s -> -s.chance()));
+            l.sort(Comparator.comparingInt((Src s) -> s.where() == null ? Integer.MAX_VALUE : s.where().ordinal()).thenComparing(s -> -s.chance()).thenComparingInt(s -> has(s, "raw_") ? 1 : 0));
         return c;
     }
 
@@ -127,10 +144,10 @@ public final class ResourceCalc {
                 if (fluid != null) fl.add(new FluidNeed(fluid, f.amount()));
             }
             for (var res : rr.results())
-                if (!res.stack().isEmpty()) put(new Src(Res.of(res.stack().getItem()), res.stack().getCount(), res.chance(), List.copyOf(in), List.copyOf(fl), where, type, machine));
+                if (!res.stack().isEmpty()) put(new Src(Res.of(res.stack().getItem()), res.stack().getCount(), res.chance(), List.copyOf(in), List.copyOf(fl), where, type, machine, null));
             for (var fo : rr.fluidResults()) {
                 Fluid f = BuiltInRegistries.FLUID.get(fo.fluid());
-                if (f != Fluids.EMPTY && fo.amount() > 0) put(new Src(Res.of(f), fo.amount(), 1f, List.copyOf(in), List.copyOf(fl), where, type, machine));
+                if (f != Fluids.EMPTY && fo.amount() > 0) put(new Src(Res.of(f), fo.amount(), 1f, List.copyOf(in), List.copyOf(fl), where, type, machine, null));
             }
             return;
         }
@@ -138,7 +155,7 @@ public final class ResourceCalc {
         if (out.isEmpty()) return;
         Source s = RecipeSources.of(r, regs, out.getItem());
         if (s == null) return;
-        put(new Src(Res.of(out.getItem()), Math.max(1, out.getCount()), 1f, s.needs(), List.of(), where, type, machine));
+        put(new Src(Res.of(out.getItem()), Math.max(1, out.getCount()), 1f, s.needs(), List.of(), where, type, machine, s.grid()));
     }
 
     private void addMachines() {
@@ -150,17 +167,17 @@ public final class ResourceCalc {
         for (var e : List.of(Map.entry(ModFluids.NAPHTHA, "naphtha_pm"), Map.entry(ModFluids.DIESEL, "diesel_pm"), Map.entry(ModFluids.TAR, "tar_pm"))) {
             int per = crude * col.extra(e.getValue()) / 1000;
             if (crude > 0 && per > 0)
-                put(new Src(Res.of(e.getKey().source.get()), per, 1f, List.of(), List.of(new FluidNeed(crudeOil, crude)), null, type, colItem));
+                put(new Src(Res.of(e.getKey().source.get()), per, 1f, List.of(), List.of(new FluidNeed(crudeOil, crude)), null, type, colItem, null));
         }
         BigMachine cr = BigMachine.CRACKER;
         int naphtha = cr.extra("naphtha_mb_t"), eth = naphtha * cr.extra("ethylene_pm") / 1000;
         if (naphtha > 0 && eth > 0)
-            put(new Src(Res.of(ModFluids.ETHYLENE.source.get()), eth, 1f, List.of(), List.of(new FluidNeed(ModFluids.NAPHTHA.source.get(), naphtha)), null, type, controller(cr)));
+            put(new Src(Res.of(ModFluids.ETHYLENE.source.get()), eth, 1f, List.of(), List.of(new FluidNeed(ModFluids.NAPHTHA.source.get(), naphtha)), null, type, controller(cr), null));
         BigMachine wt = BigMachine.WATER_TREATMENT;
         var win = wt.port("water_in");
         var pout = wt.port("primary_out");
         if (win != null && pout != null && win.rate() > 0 && pout.rate() > 0)
-            put(new Src(Res.of(ModFluids.PRIMARY_WATER.source.get()), pout.rate(), 1f, List.of(), List.of(new FluidNeed(Fluids.WATER, win.rate())), null, type, controller(wt)));
+            put(new Src(Res.of(ModFluids.PRIMARY_WATER.source.get()), pout.rate(), 1f, List.of(), List.of(new FluidNeed(Fluids.WATER, win.rate())), null, type, controller(wt), null));
     }
 
     private static ItemStack controller(BigMachine m) {
@@ -192,35 +209,82 @@ public final class ResourceCalc {
         if (r.isFluid()) return all;
         String ns = BuiltInRegistries.ITEM.getKey(r.item()).getNamespace();
         boolean mod = ns.equals(NuclearSQ.MODID), vanilla = ns.equals("minecraft");
-        List<Src> out = new ArrayList<>();
+        List<Src> out = new ArrayList<>(), oven = new ArrayList<>();
         for (Src s : all) {
-            boolean vt = vanilla && s.type().getNamespace().equals("minecraft");
-            if (!mod && !vt && !s.type().getNamespace().equals(NuclearSQ.MODID)) continue;
-            if (vt && reverts(s, r.item())) continue;
-            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || !mod && s.where() == Where.ORE_MILLING)) continue;
+            boolean mc = s.type().getNamespace().equals("minecraft"), vt = vanilla && mc;
+            if (!vt && !s.type().getNamespace().equals(NuclearSQ.MODID) && !(mod && mc)) continue;
+            if (lowGrade(s) || mc && reverts(s, r.item())) continue;
+            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || !mod && s.where() == Where.ORE_MILLING)) {
+                if (s.where() == Where.FURNACE && !has(s, "_ore") && !has(s, "raw_")) oven.add(s);
+                continue;
+            }
             out.add(s);
         }
-        return out;
+        return out.isEmpty() ? oven : out;
     }
 
     private boolean reverts(Src s, Item item) {
+        return reverts(s.needs(), s.perRun(), item);
+    }
+
+    public boolean reverts(List<Need> needs, int perRun, Item item) {
+        int in = 0;
+        for (Need n : needs) in += n.count();
+        if (perRun <= in) return false;
+        Set<Item> seen = new HashSet<>();
+        for (Need n : needs)
+            for (ItemStack st : n.ingredient().getItems())
+                if (leadsTo(st.getItem(), item, 3, seen)) return true;
+        return false;
+    }
+
+    private boolean leadsTo(Item from, Item item, int depth, Set<Item> seen) {
+        if (depth <= 0 || !seen.add(from)) return false;
+        for (Src o : sources.getOrDefault(Res.of(from), List.of())) {
+            if (lowGrade(o) || depth < 3 && !o.type().getNamespace().equals("minecraft")) continue;
+            for (Need m : o.needs()) {
+                if (m.ingredient().test(new ItemStack(item))) return true;
+                for (ItemStack st : m.ingredient().getItems())
+                    if (leadsTo(st.getItem(), item, depth - 1, seen)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean lowGrade(Src s) {
+        if (s.out().isFluid()) return false;
+        return has(s, "poor_") || has(s, "nugget") && BuiltInRegistries.ITEM.getKey(s.out().item()).getPath().contains("ingot");
+    }
+
+    private static boolean has(Src s, String part) {
         for (Need n : s.needs())
             for (ItemStack st : n.ingredient().getItems())
-                for (Src o : sources.getOrDefault(Res.of(st.getItem()), List.of()))
-                    for (Need m : o.needs()) if (m.ingredient().test(new ItemStack(item))) return true;
+                if (BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().contains(part)) return true;
         return false;
     }
 
     public static Item pick(Ingredient in, Map<Item, Integer> picks) {
-        ItemStack[] items = in.getItems();
-        if (items.length == 0) return Items.BARRIER;
-        Item first = items[0].getItem();
+        ItemStack[] all = in.getItems();
+        if (all.length == 0) return Items.BARRIER;
+        ItemStack[] items = own(in);
+        Item first = all[0].getItem();
         int k = Math.floorMod(picks.getOrDefault(first, 0), items.length);
         return items[k].getItem();
     }
 
     public static int optionCount(Ingredient in) {
-        return in.getItems().length;
+        return own(in).length;
+    }
+
+    public static ItemStack[] own(Ingredient in) {
+        ItemStack[] all = in.getItems();
+        ItemStack[] mine = java.util.Arrays.stream(all).filter(st -> ownItem(st.getItem())).toArray(ItemStack[]::new);
+        return mine.length == 0 ? all : mine;
+    }
+
+    public static boolean ownItem(Item item) {
+        String ns = BuiltInRegistries.ITEM.getKey(item).getNamespace();
+        return ns.equals(NuclearSQ.MODID) || ns.equals("minecraft");
     }
 
     private List<Res> inputs(Src s, Map<Item, Integer> picks) {
@@ -246,6 +310,7 @@ public final class ResourceCalc {
         for (int i = 0; i < order.size(); i++) pos.put(order.get(i), i);
         Map<Res, Long> demand = new HashMap<>(targets), runs = new HashMap<>(), left = new HashMap<>();
         Map<Item, Long> machines = new LinkedHashMap<>();
+        Set<Item> timed = new HashSet<>();
         for (int i = 0; i < order.size(); i++) {
             Res r = order.get(i);
             Src s = chosen.get(r);
@@ -255,7 +320,10 @@ public final class ResourceCalc {
             long n = (long) Math.ceil(d / per - 1e-9);
             runs.put(r, n);
             if (s.chance() >= 1f) left.put(r, n * s.perRun() - d);
-            if (!s.machine().isEmpty()) machines.merge(s.machine().getItem(), n, ResourceCalc::sum);
+            if (!s.machine().isEmpty()) {
+                machines.merge(s.machine().getItem(), n, ResourceCalc::sum);
+                if (s.type().getPath().equals("machine")) timed.add(s.machine().getItem());
+            }
             List<Res> in = inputs(s, picks);
             for (int k = 0; k < in.size(); k++) {
                 Integer p = pos.get(in.get(k));
@@ -266,7 +334,7 @@ public final class ResourceCalc {
         }
         Map<Item, Long> sorted = new LinkedHashMap<>();
         machines.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).forEach(e -> sorted.put(e.getKey(), e.getValue()));
-        return new Result(List.copyOf(order), demand, runs, left, raw, chosen, options, pickOf, sorted, targets.keySet());
+        return new Result(List.copyOf(order), demand, runs, left, raw, chosen, options, pickOf, sorted, targets.keySet(), timed);
     }
 
     private void walk(Res r, boolean top, Set<Res> path, int depth, Map<Res, Src> chosen, Map<Res, Integer> options, Set<Res> raw,

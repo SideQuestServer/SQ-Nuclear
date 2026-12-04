@@ -28,7 +28,7 @@ public class WifiAdapterBlock extends DataPanelBlock implements EntityBlock {
     public static final IntegerProperty ANTENNAS = IntegerProperty.create("antennas", 0, MAX_SHOWN);
 
     public WifiAdapterBlock(Properties props) {
-        super(props, false, 3, 0, 3, 13, 16, 13);
+        super(props, false, 2, 0, 2, 14, 16, 14);
     }
 
     @Override

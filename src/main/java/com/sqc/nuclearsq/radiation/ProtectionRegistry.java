@@ -74,18 +74,6 @@ public final class ProtectionRegistry {
         }
     }
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> RESPIRATOR_MATERIAL = MATERIALS.register("respirator", () -> {
-        Map<ArmorItem.Type, Integer> def = new EnumMap<>(ArmorItem.Type.class);
-        def.put(ArmorItem.Type.HELMET, 1);
-        def.put(ArmorItem.Type.CHESTPLATE, 0);
-        def.put(ArmorItem.Type.LEGGINGS, 0);
-        def.put(ArmorItem.Type.BOOTS, 0);
-        def.put(ArmorItem.Type.BODY, 0);
-        return new ArmorMaterial(def, 8, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.EMPTY,
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "respirator"))), 0f, 0f);
-    });
-    public static final DeferredItem<RespiratorItem> RESPIRATOR =
-            ITEMS.register("respirator_mask_sqc", () -> new RespiratorItem(RESPIRATOR_MATERIAL, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<RespiratorFilterItem> RESPIRATOR_FILTER =
             ITEMS.register("respirator_filter_sqc", () -> new RespiratorFilterItem(new Item.Properties().stacksTo(16), false));
     public static final DeferredItem<RespiratorFilterItem> RESPIRATOR_FILTER_IODINE =
@@ -113,13 +101,13 @@ public final class ProtectionRegistry {
                     () -> BlockEntityType.Builder.of(ContaminationMonitorBlockEntity::new, MONITOR.get()).build(null));
 
     public static final DeferredBlock<Block> LEAD_BLOCK = BLOCKS.register("lead_block_sqc",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+            () -> new ShieldBlock(RadiationValues.SHIELD_LEAD, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
                     .strength(5.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
-    public static final DeferredItem<BlockItem> LEAD_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("lead_block_sqc", LEAD_BLOCK);
+    public static final DeferredItem<BlockItem> LEAD_BLOCK_ITEM = ITEMS.register("lead_block_sqc", () -> new ShieldBlockItem(LEAD_BLOCK.get(), new Item.Properties()));
     public static final DeferredBlock<Block> RADIATION_CONCRETE = BLOCKS.register("radiation_concrete_sqc",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+            () -> new ShieldBlock(RadiationValues.SHIELD_HEAVY_CONCRETE, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
                     .strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
-    public static final DeferredItem<BlockItem> RADIATION_CONCRETE_ITEM = ITEMS.registerSimpleBlockItem("radiation_concrete_sqc", RADIATION_CONCRETE);
+    public static final DeferredItem<BlockItem> RADIATION_CONCRETE_ITEM = ITEMS.register("radiation_concrete_sqc", () -> new ShieldBlockItem(RADIATION_CONCRETE.get(), new Item.Properties()));
     public static final DeferredBlock<TransparentBlock> LEAD_GLASS = BLOCKS.register("lead_glass_sqc",
             () -> new TransparentBlock(BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.HAT).strength(0.6f, 6.0f)
                     .sound(SoundType.GLASS).noOcclusion().isValidSpawn((st, lv, pos, type) -> false)
@@ -127,13 +115,33 @@ public final class ProtectionRegistry {
                     .isViewBlocking((st, lv, pos) -> false)));
     public static final DeferredItem<BlockItem> LEAD_GLASS_ITEM = ITEMS.registerSimpleBlockItem("lead_glass_sqc", LEAD_GLASS);
 
+    public static final List<DeferredBlock<Block>> DECO = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> DECO_ITEMS = new ArrayList<>();
+
+    private static DeferredBlock<Block> deco(String name, MapColor color, SoundType sound, float hardness) {
+        DeferredBlock<Block> block = BLOCKS.register(name, () -> new ConnectedShieldBlock(BlockBehaviour.Properties.of().mapColor(color)
+                .strength(hardness, 6.0f).sound(sound).requiresCorrectToolForDrops()));
+        DECO.add(block);
+        DECO_ITEMS.add(ITEMS.register(name, () -> new ShieldBlockItem(block.get(), new Item.Properties())));
+        return block;
+    }
+
+    public static final DeferredBlock<Block> CONCRETE_BRICKS = deco("radiation_concrete_bricks_sqc", MapColor.STONE, SoundType.STONE, 1.5f);
+    public static final DeferredBlock<Block> CONCRETE_FORMED = deco("radiation_concrete_formed_sqc", MapColor.STONE, SoundType.STONE, 1.5f);
+    public static final DeferredBlock<Block> CONCRETE_HAZARD = deco("radiation_concrete_hazard_sqc", MapColor.COLOR_YELLOW, SoundType.STONE, 1.5f);
+    public static final DeferredBlock<Block> LEAD_BRICKS = deco("lead_bricks_sqc", MapColor.COLOR_GRAY, SoundType.METAL, 5.0f);
+    public static final DeferredBlock<Block> LEAD_PLATING = deco("lead_plating_sqc", MapColor.COLOR_GRAY, SoundType.METAL, 5.0f);
+    public static final DeferredBlock<Block> HDPE_BLOCK = deco("hdpe_shield_block_sqc", MapColor.SNOW, SoundType.STONE, 1.5f);
+    public static final DeferredBlock<Block> COMPOSITE = deco("steel_lead_composite_sqc", MapColor.METAL, SoundType.METAL, 5.0f);
+
+    public static final DeferredItem<Item> SHIELD_INSERT = ITEMS.register("shield_insert_sqc", () -> new Item(new Item.Properties()));
+
     public static final DeferredItem<IodineItem> IODINE =
             ITEMS.register("iodine_tablets_sqc", () -> new IodineItem(new Item.Properties().stacksTo(16)));
 
     public static List<Item> tabItems() {
         List<Item> out = new ArrayList<>();
         for (var set : SUIT) for (var i : set) out.add(i.get());
-        out.add(RESPIRATOR.get());
         out.add(RESPIRATOR_FILTER.get());
         out.add(RESPIRATOR_FILTER_IODINE.get());
         out.add(DOSIMETER.get());
@@ -144,6 +152,8 @@ public final class ProtectionRegistry {
         out.add(LEAD_BLOCK_ITEM.get());
         out.add(RADIATION_CONCRETE_ITEM.get());
         out.add(LEAD_GLASS_ITEM.get());
+        for (var i : DECO_ITEMS) out.add(i.get());
+        out.add(SHIELD_INSERT.get());
         return out;
     }
 
@@ -154,6 +164,7 @@ public final class ProtectionRegistry {
     public static void register(IEventBus modBus) {
         MATERIALS.register(modBus);
         BLOCKS.register(modBus);
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "respirator_mask_sqc"), ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "respirator_filter_sqc"));
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         modBus.addListener(ProtectionRegistry::capabilities);

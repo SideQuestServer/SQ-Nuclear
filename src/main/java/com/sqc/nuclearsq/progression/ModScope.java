@@ -61,7 +61,7 @@ public final class ModScope {
         }
     }
 
-    private static boolean side(String section) { return section.equals("grp_start") || section.equals("achievements"); }
+    private static boolean side(String section) { return section.equals("grp_start") || section.equals("progression") || section.equals("achievements"); }
 
     private static final class Cell {
         final List<Integer> items = new ArrayList<>();

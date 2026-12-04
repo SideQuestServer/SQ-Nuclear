@@ -7,6 +7,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -18,12 +19,25 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BankTerminalBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
+    private static final VoxelShape[] PANEL = {Shapes.box(0, 0, 0, 1, 1, 3 / 16.0), Shapes.box(1 - 3 / 16.0, 0, 0, 1, 1, 1),
+            Shapes.box(0, 0, 1 - 3 / 16.0, 1, 1, 1), Shapes.box(0, 0, 0, 3 / 16.0, 1, 1)};
+
+    private final boolean panel;
+
     public BankTerminalBlock(Properties props) {
+        this(props, false);
+    }
+
+    public BankTerminalBlock(Properties props, boolean panel) {
         super(props);
+        this.panel = panel;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -34,7 +48,13 @@ public class BankTerminalBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        Direction face = ctx.getClickedFace();
+        return defaultBlockState().setValue(FACING, panel && face.getAxis().isHorizontal() ? face : ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return panel ? PANEL[state.getValue(FACING).get2DDataValue()] : super.getShape(state, level, pos, ctx);
     }
 
     @Override

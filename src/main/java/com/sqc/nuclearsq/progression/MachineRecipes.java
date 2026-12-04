@@ -172,7 +172,7 @@ public final class MachineRecipes {
         if (r instanceof ReprocessingRecipe rr) return rr.kind() == m.recipeKind();
         boolean auto = m.isAutocrafter();
         if (r instanceof EquipmentRecipe) return m == BigMachine.EQUIPMENT_ASSEMBLER;
-        if (r instanceof HeavyAssemblyRecipe) return m == BigMachine.HEAVY_ASSEMBLER;
+        if (r instanceof HeavyAssemblyRecipe) return auto || m == BigMachine.HEAVY_ASSEMBLER;
         if (r instanceof SmallPartsRecipe s) {
             if (auto) return true;
             boolean micro = s.result().is(BigCrafter.MICRO_PRODUCTS), clean = s.result().is(BigCrafter.CLEAN_ROOM_PRODUCTS), cnc = s.result().is(BigCrafter.CNC_PRODUCTS), solder = s.result().is(BigCrafter.SOLDER_PRODUCTS);

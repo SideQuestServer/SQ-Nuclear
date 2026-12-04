@@ -32,6 +32,10 @@ public final class ClientPayloadHandler {
         MushroomCloud.start(p.x(), p.y(), p.z(), p.scale(), p.heavy());
     }
 
+    public static void wreckDebris(com.sqc.nuclearsq.network.WreckDebrisPayload p) {
+        com.sqc.nuclearsq.explosion.client.NukeDebris.throwPieces(p);
+    }
+
     public static void dataOutput(DataPayloads.Output p) {
         DataConsoleScreen.receive(p.lines());
     }

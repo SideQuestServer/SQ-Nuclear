@@ -19,17 +19,19 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class ComponentAssemblerMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 196, HEIGHT = 280, DATA = 18;
+    public static final int PANEL = 196, WIDTH = PANEL, HEIGHT = 298, DATA = 18;
     public static final int GRID_X = 10, GRID_Y = 32, PREVIEW_X = 78, PREVIEW_Y = 50, BLANK_X = 112, BLANK_Y = 32,
-            CARD_X = 112, CARD_Y = 68, CARDS_Y = 106, JOB_X = 10, JOB_Y = 134, INV_Y = 198, UPG_X = 134, UPG_Y = 50;
+            CARD_X = 112, CARD_Y = 68, CARDS_Y = 124, JOB_X = 10, JOB_Y = 152, INV_Y = 216, UPG_X = 134, UPG_Y = 50,
+            HEAVY_X = GRID_X, HEAVY_Y = GRID_Y, BIG_PREVIEW_X = 112, BIG_PREVIEW_Y = 50;
     public static final int PREVIEW = 9, JOB = 10, CARDS = 11, BLANK = CARDS + ComponentAssembler.CARDS, WRITTEN = BLANK + 1,
-            UPG = WRITTEN + 1, INV = UPG + 1;
+            UPG = WRITTEN + 1, HEAVY = UPG + 1, INV = HEAVY + ComponentAssembler.HEAVY_GRID;
     public static final int BTN_WRITE = 0, BTN_CLEAR = 1, BTN_CANCEL = 2, BTN_CANCEL_ALL = 3;
 
     public final BlockPos pos;
     private final ComponentAssembler assembler;
     private final ContainerData data;
     private final Player player;
+    public boolean big;
 
     public ComponentAssemblerMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, buf.readBlockPos(), new ComponentAssembler(BigMachine.COMPONENT_ASSEMBLER, new MachineEnergy(1, 0, 0),
@@ -43,25 +45,33 @@ public class ComponentAssemblerMenu extends AbstractContainerMenu {
         this.data = data;
         this.player = inv.player;
         for (int i = 0; i < ComponentAssembler.GRID; i++) {
-            addSlot(new Ghost(assembler.template(), i, GRID_X + (i % 3) * 18, GRID_Y + (i / 3) * 18));
+            addSlot(new Ghost(assembler.template(), i, 1, GRID_X + (i % 3) * 18, GRID_Y + (i / 3) * 18));
         }
-        addSlot(new Ghost(assembler.display(), 0, PREVIEW_X, PREVIEW_Y));
-        addSlot(new Ghost(assembler.display(), 1, JOB_X, JOB_Y));
-        int cx = (WIDTH - ComponentAssembler.CARDS * 18) / 2 + 1;
+        addSlot(new Ghost(assembler.display(), 0, 1, PREVIEW_X, PREVIEW_Y));
+        addSlot(new Ghost(assembler.display(), 1, 0, JOB_X, JOB_Y));
+        int cx = (PANEL - ComponentAssembler.CARDS * 18) / 2 + 1;
         for (int i = 0; i < ComponentAssembler.CARDS; i++) addSlot(new SlotItemHandler(assembler.cards(), i, cx + i * 18, CARDS_Y));
         addSlot(new SlotItemHandler(assembler.encode(), 0, BLANK_X, BLANK_Y));
         addSlot(new SlotItemHandler(assembler.encode(), 1, CARD_X, CARD_Y));
         addSlot(new SlotItemHandler(assembler.upgrades(), 0, UPG_X, UPG_Y));
-        int px = (WIDTH - 162) / 2 + 1;
+        for (int i = 0; i < ComponentAssembler.HEAVY_GRID; i++) {
+            addSlot(new Ghost(assembler.heavy(), i, 2, HEAVY_X + (i % 5) * 18, HEAVY_Y + (i / 5) * 18));
+        }
+        int px = (PANEL - 162) / 2 + 1;
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, px + c * 18, INV_Y + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, px + c * 18, INV_Y + 58));
         addDataSlots(data);
     }
 
-    private static final class Ghost extends SlotItemHandler {
-        Ghost(IItemHandler h, int index, int x, int y) {
+    private final class Ghost extends SlotItemHandler {
+        private final int mode;
+
+        Ghost(IItemHandler h, int index, int mode, int x, int y) {
             super(h, index, x, y);
+            this.mode = mode;
         }
+
+        @Override public boolean isActive() { return mode == 0 || (mode == 2) == big; }
 
         @Override public boolean mayPlace(ItemStack stack) { return false; }
         @Override public boolean mayPickup(Player p) { return false; }
@@ -128,15 +138,18 @@ public class ComponentAssemblerMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slotId, int button, ClickType type, Player p) {
         if (slotId >= 0 && slotId < ComponentAssembler.GRID) {
-            ghostClick(slotId, button, type);
+            ghostClick(assembler.template(), assembler.heavy(), slotId, button, type);
+            return;
+        }
+        if (slotId >= HEAVY && slotId < INV) {
+            ghostClick(assembler.heavy(), assembler.template(), slotId - HEAVY, button, type);
             return;
         }
         if (slotId == PREVIEW || slotId == JOB) return;
         super.clicked(slotId, button, type, p);
     }
 
-    private void ghostClick(int i, int button, ClickType type) {
-        ItemStackHandler t = assembler.template();
+    private void ghostClick(ItemStackHandler t, ItemStackHandler other, int i, int button, ClickType type) {
         ItemStack cur = t.getStackInSlot(i), held = getCarried();
         ItemStack next = cur;
         if (type == ClickType.QUICK_MOVE || type == ClickType.THROW) next = ItemStack.EMPTY;
@@ -146,6 +159,7 @@ public class ComponentAssemblerMenu extends AbstractContainerMenu {
             else next = ItemStack.isSameItemSameComponents(cur, held) ? cur.copyWithCount(Math.min(cur.getCount() + 1, 64)) : held.copyWithCount(1);
         } else return;
         t.setStackInSlot(i, next);
+        if (!next.isEmpty()) clear(other);
         if (!player.level().isClientSide) assembler.updatePreview(player.level());
     }
 
@@ -157,7 +171,8 @@ public class ComponentAssemblerMenu extends AbstractContainerMenu {
                 if (!assembler.writeCard(p.level())) return false;
             }
             case BTN_CLEAR -> {
-                for (int i = 0; i < ComponentAssembler.GRID; i++) assembler.template().setStackInSlot(i, ItemStack.EMPTY);
+                clear(assembler.template());
+                clear(assembler.heavy());
                 assembler.updatePreview(p.level());
             }
             case BTN_CANCEL -> assembler.cancel(false);
@@ -172,16 +187,23 @@ public class ComponentAssemblerMenu extends AbstractContainerMenu {
         if (!(player.level().getBlockEntity(pos) instanceof BigMachineBlockEntity be) || be.assembler() != assembler) return;
         var r = player.level().getRecipeManager().byKey(id).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
         if (r == null || !com.sqc.nuclearsq.progression.MachineRecipes.makes(be.machine(), r)) return;
-        ItemStack[] grid = com.sqc.nuclearsq.progression.MachineRecipes.template(r, ComponentAssembler.GRID, player.level().registryAccess());
+        boolean big = r instanceof com.sqc.nuclearsq.assembler.HeavyAssemblyRecipe;
+        ItemStackHandler target = big ? assembler.heavy() : assembler.template();
+        ItemStack[] grid = com.sqc.nuclearsq.progression.MachineRecipes.template(r, target.getSlots(), player.level().registryAccess());
         if (grid == null) return;
-        for (int i = 0; i < ComponentAssembler.GRID; i++) assembler.template().setStackInSlot(i, grid[i]);
+        clear(big ? assembler.template() : assembler.heavy());
+        for (int i = 0; i < target.getSlots(); i++) target.setStackInSlot(i, grid[i]);
         assembler.updatePreview(player.level());
         be.setChanged();
     }
 
+    private static void clear(ItemStackHandler h) {
+        for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty()) h.setStackInSlot(i, ItemStack.EMPTY);
+    }
+
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
-        if (index < CARDS) return ItemStack.EMPTY;
+        if (index < CARDS || index >= HEAVY && index < INV) return ItemStack.EMPTY;
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), copy = stack.copy();

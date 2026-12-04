@@ -40,7 +40,7 @@ public final class BigCrafter {
     public static final int SMALL_GRID = 9, SMALL_OUT = SMALL_GRID;
     public static final int OK = 0, INCOMPLETE = 1, NO_INPUT = 2, NEED_MORE = 3, OUTPUT_FULL = 4, NO_POWER = 5, OFF = 6, NO_WATER = 7,
             NO_FEED = 8, SHALLOW = 9, NO_ACID = 10, NO_AUX = 11, NO_ARM = 12;
-    public static final int SHAFTS = 9;
+    public static final int SHAFTS = 9, MAX_SHAFTS = 36;
 
     public interface RackView {
         int EMPTY = 0, HOT = 1, COOLED = 2, FRESH = 3;
@@ -60,7 +60,7 @@ public final class BigCrafter {
     @Nullable
     private final FluidTank water;
     private final Map<String, FluidTank> tanks;
-    private final int[] cool = new int[SHAFTS];
+    private final int[] cool;
     @Nullable
     private RackView rackView;
     private int column;
@@ -97,6 +97,7 @@ public final class BigCrafter {
 
     BigCrafter(BigMachine machine, @Nullable ItemStackHandler items, @Nullable MachineEnergy energy, Map<String, FluidTank> tanks) {
         this.machine = machine;
+        this.cool = new int[machine.rackShafts()];
         this.items = items;
         this.energy = energy;
         this.tanks = tanks;
@@ -114,7 +115,7 @@ public final class BigCrafter {
     public com.sqc.nuclearsq.module.ModuleBonus modules() { return modules; }
 
     public static boolean usesModules(BigMachine m) {
-        return handles(m) && m != BigMachine.COAL_GENERATOR && m != BigMachine.SPENT_FUEL_RACK;
+        return handles(m) && m != BigMachine.COAL_GENERATOR && !m.isSpentFuelRack();
     }
 
     private int tier;
@@ -146,7 +147,7 @@ public final class BigCrafter {
 
     public static boolean handles(BigMachine m) {
         return m == BigMachine.HEAVY_ASSEMBLER || m == BigMachine.REACTOR_ASSEMBLER || m == BigMachine.COMPUTE_ASSEMBLER || m == BigMachine.COAL_GENERATOR
-                || m == BigMachine.SPENT_FUEL_RACK || m == BigMachine.PARTICLE_ASSEMBLER || m == BigMachine.SMALL_PARTS_ASSEMBLER
+                || m.isSpentFuelRack() || m == BigMachine.PARTICLE_ASSEMBLER || m == BigMachine.SMALL_PARTS_ASSEMBLER
                 || m == BigMachine.MICRO_ASSEMBLER || m == BigMachine.CLEAN_ROOM || m == BigMachine.EQUIPMENT_ASSEMBLER || m == BigMachine.CNC_MILL || m == BigMachine.SOLDER_MACHINE || m.recipeKind() != null;
     }
 
@@ -194,7 +195,7 @@ public final class BigCrafter {
             lockIndex = i + 1;
             dirty = true;
         }
-        if (machine == BigMachine.SPENT_FUEL_RACK) return rack(formed, enabled);
+        if (machine.isSpentFuelRack()) return rack(formed, enabled);
         if (machine == BigMachine.COAL_GENERATOR) return generate(formed, enabled);
         if (machine == BigMachine.REACTOR_ASSEMBLER || machine == BigMachine.COMPUTE_ASSEMBLER) return assembleSmall(level, formed, enabled);
         if (machine == BigMachine.SMALL_PARTS_ASSEMBLER || machine == BigMachine.MICRO_ASSEMBLER || machine == BigMachine.CLEAN_ROOM
@@ -273,7 +274,7 @@ public final class BigCrafter {
 
     private int rack(boolean formed, boolean enabled) {
         int hot = 0, sum = 0, done = coolTicks();
-        for (int i = 0; i < SHAFTS; i++) {
+        for (int i = 0; i < cool.length; i++) {
             if (rackView == null || rackView.state(i) != RackView.HOT) {
                 cool[i] = 0;
             } else {
@@ -293,7 +294,7 @@ public final class BigCrafter {
         else status = OK;
         if (status != OK) return 0;
         boolean drained = false;
-        for (int i = 0; i < SHAFTS; i++) {
+        for (int i = 0; i < cool.length; i++) {
             if (rackView.state(i) != RackView.HOT || !rackView.inPlace(i)) continue;
             if (!drained) water.drain(flow(), IFluidHandler.FluidAction.EXECUTE);
             drained = true;
@@ -312,7 +313,7 @@ public final class BigCrafter {
         if (rackView == null) return 0;
         boolean wet = submerged(formed);
         double sv = 0;
-        for (int i = 0; i < SHAFTS; i++) {
+        for (int i = 0; i < cool.length; i++) {
             if (rackView.state(i) == RackView.HOT) sv += (1.0 - coolPercent(i) / 100.0) * (wet ? SpentFuel.POOL_SV_H : SpentFuel.DRY_SV_H);
         }
         return sv;
@@ -365,6 +366,7 @@ public final class BigCrafter {
             for (int slot : r.usedSlots(offset)) items.extractItem(slot, 1, false);
             items.insertItem(ASM_OUT, r.result().copy(), false);
             dirty = true;
+            done(level);
         }
         return 1;
     }
@@ -393,10 +395,10 @@ public final class BigCrafter {
             dirty = false;
         }
         int fe = fe(smallEnergy(r)), time = r != null && r.time() > 0 ? r.time() : Math.max(1, machine.extra("craft_ticks"));
-        return craft(formed, enabled, r == null ? null : r.result(), fe, time, () -> r.plan(smallGrid()));
+        return craft(level, formed, enabled, r == null ? null : r.result(), fe, time, () -> r.plan(smallGrid()));
     }
 
-    private int craft(boolean formed, boolean enabled, @Nullable ItemStack result, int fe, int time, java.util.function.Supplier<int[][]> plan) {
+    private int craft(Level level, boolean formed, boolean enabled, @Nullable ItemStack result, int fe, int time, java.util.function.Supplier<int[][]> plan) {
         maxProgress = result == null ? 0 : time;
         energyPerTick = fe;
         needed = 0;
@@ -416,8 +418,15 @@ public final class BigCrafter {
             consume(plan.get());
             items.insertItem(SMALL_OUT, result.copy(), false);
             dirty = true;
+            done(level);
         }
         return 1;
+    }
+
+    private void done(Level level) {
+        if (level.isClientSide || where == null || machine == BigMachine.CNC_MILL) return;
+        level.playSound(null, where, com.sqc.nuclearsq.registry.ModSounds.get(machine == BigMachine.SOLDER_MACHINE ? "soldering_done" : "assembler_done"),
+                net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 1f);
     }
 
     private int smallEnergy(@Nullable AssemblyRecipe r) {
@@ -504,7 +513,7 @@ public final class BigCrafter {
         SmallPartsRecipe r = parts;
         int fe = fe(r != null && r.energyPerTick() > 0 ? r.energyPerTick() : Math.max(1, machine.extra("fe_per_tick")));
         int time = r != null && r.time() > 0 ? r.time() : Math.max(1, machine.extra("craft_ticks"));
-        return craft(formed, enabled, r == null ? null : r.result(), fe, time, () -> r.plan(smallGrid()));
+        return craft(level, formed, enabled, r == null ? null : r.result(), fe, time, () -> r.plan(smallGrid()));
     }
 
     public int cardTier() {
@@ -881,7 +890,11 @@ public final class BigCrafter {
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
                 if (!isItemValid(slot, stack)) return stack;
-                return items.insertItem(slot, stack, simulate);
+                int room = asm ? spread(level, slot) : Integer.MAX_VALUE;
+                if (room <= 0) return stack;
+                if (room >= stack.getCount()) return items.insertItem(slot, stack, simulate);
+                ItemStack rest = items.insertItem(slot, stack.copyWithCount(room), simulate);
+                return stack.copyWithCount(stack.getCount() - room + rest.getCount());
             }
 
             @Override
@@ -914,14 +927,26 @@ public final class BigCrafter {
     }
 
     private boolean pattern(Level level, int slot, ItemStack stack) {
+        com.sqc.nuclearsq.progression.RecipeSources.Need[] n = patternNeeds(level);
+        return n != null && n[slot] != null && n[slot].ingredient().test(stack);
+    }
+
+    @Nullable
+    private com.sqc.nuclearsq.progression.RecipeSources.Need[] patternNeeds(Level level) {
         net.minecraft.world.item.crafting.Recipe<?> r = lock == null ? null : level.getRecipeManager().byKey(lock).map(RecipeHolder::value).orElse(null);
-        if (r == null) return false;
+        if (r == null) return null;
         com.sqc.nuclearsq.progression.RecipeSources.Need[] n = com.sqc.nuclearsq.progression.MachineRecipes.needs(r, GRID, level.registryAccess());
         for (int i = 0; i < GRID; i++) {
             ItemStack s = items.getStackInSlot(i);
-            if (!s.isEmpty() && (n[i] == null || !n[i].ingredient().test(s))) return false;
+            if (!s.isEmpty() && (n[i] == null || !n[i].ingredient().test(s))) return null;
         }
-        return n[slot] != null && n[slot].ingredient().test(stack);
+        return n;
+    }
+
+    private int spread(Level level, int slot) {
+        if (slot >= GRID) return Integer.MAX_VALUE;
+        com.sqc.nuclearsq.progression.RecipeSources.Need[] n = patternNeeds(level);
+        return n != null && n[slot] != null ? n[slot].count() - items.getStackInSlot(slot).getCount() : Integer.MAX_VALUE;
     }
 
     CompoundTag save(net.minecraft.core.HolderLookup.Provider registries) {
@@ -933,7 +958,7 @@ public final class BigCrafter {
         }
         if (lock != null) t.putString("lock", lock.toString());
         if (xp > 0f) t.putFloat("xp", xp);
-        if (machine == BigMachine.SPENT_FUEL_RACK) t.putIntArray("cool", cool);
+        if (machine.isSpentFuelRack()) t.putIntArray("cool", cool);
         if (machine == BigMachine.COAL_GENERATOR) {
             t.putInt("burn", burn);
             t.putInt("burn_total", burnTotal);

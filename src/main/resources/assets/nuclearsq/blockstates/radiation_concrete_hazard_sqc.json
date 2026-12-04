@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "down=false,east=false,north=false,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000000"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000001"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000010"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000011"
+    },
+    "down=false,east=false,north=false,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000100"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000101"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000110"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_000111"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001000"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001001"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001010"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001011"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001100"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001101"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001110"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_001111"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010000"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010001"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010010"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010011"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010100"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010101"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010110"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_010111"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011000"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011001"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011010"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011011"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011100"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011101"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011110"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_011111"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100000"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100001"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100010"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100011"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100100"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100101"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100110"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_100111"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101000"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101001"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101010"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101011"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101100"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101101"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101110"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_101111"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110000"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110001"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110010"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110011"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110100"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110101"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110110"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_110111"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111000"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111001"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111010"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=false": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111011"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111100"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111101"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111110"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=true": {
+      "model": "nuclearsq:block/shield_deco/radiation_concrete_hazard_sqc_111111"
+    }
+  }
+}

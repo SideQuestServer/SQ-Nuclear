@@ -1,0 +1,151 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_hardened_sqc",
+    "particle": "nuclearsq:block/cable_hardened_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        8,
+        10,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            8,
+            11,
+            10,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            11,
+            8,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            6,
+            8,
+            8
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            8,
+            6,
+            10,
+            8
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            11,
+            8,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            8,
+            11,
+            10,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            8,
+            6,
+            10,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            8,
+            6,
+            10,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5858,
+        6.01,
+        6.5858
+      ],
+      "to": [
+        9.4142,
+        9.99,
+        9.4142
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "nuclearsq:block/crane_rail_sqc"
+    },
+    "axis=x": {
+      "model": "nuclearsq:block/crane_rail_sqc",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,268 @@
+{
+    "multipart": [
+        {
+            "when": {
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_core_sqc"
+            }
+        },
+        {
+            "when": {
+                "up": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_tower_sqc"
+            }
+        },
+        {
+            "when": {
+                "up": "true",
+                "down": "false"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_foot_sqc"
+            }
+        },
+        {
+            "when": {
+                "up": "false",
+                "down": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_head_sqc"
+            }
+        },
+        {
+            "when": {
+                "up": "true",
+                "down": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_brace_sqc"
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "top": "false",
+                        "up": "false",
+                        "north": "true"
+                    },
+                    {
+                        "top": "false",
+                        "up": "false",
+                        "north": "false",
+                        "east": "true"
+                    },
+                    {
+                        "top": "false",
+                        "up": "false",
+                        "north": "false",
+                        "east": "false",
+                        "south": "true"
+                    },
+                    {
+                        "top": "false",
+                        "up": "false",
+                        "north": "false",
+                        "east": "false",
+                        "south": "false",
+                        "west": "true"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_deck_sqc"
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "top": "false",
+                        "inner": "north",
+                        "north": "false",
+                        "south": "false",
+                        "east": "true"
+                    },
+                    {
+                        "top": "false",
+                        "inner": "north",
+                        "north": "false",
+                        "south": "false",
+                        "west": "true"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_rail_sqc"
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "top": "false",
+                        "inner": "east",
+                        "east": "false",
+                        "west": "false",
+                        "north": "true"
+                    },
+                    {
+                        "top": "false",
+                        "inner": "east",
+                        "east": "false",
+                        "west": "false",
+                        "south": "true"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_rail_sqc",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "top": "false",
+                        "inner": "south",
+                        "south": "false",
+                        "north": "false",
+                        "east": "true"
+                    },
+                    {
+                        "top": "false",
+                        "inner": "south",
+                        "south": "false",
+                        "north": "false",
+                        "west": "true"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_rail_sqc",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "top": "false",
+                        "inner": "west",
+                        "west": "false",
+                        "east": "false",
+                        "north": "true"
+                    },
+                    {
+                        "top": "false",
+                        "inner": "west",
+                        "west": "false",
+                        "east": "false",
+                        "south": "true"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_rail_sqc",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "false",
+                "north": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_sqc"
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "true",
+                "north": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_end_sqc"
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "false",
+                "east": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_sqc",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "true",
+                "east": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_end_sqc",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "false",
+                "south": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_sqc",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "true",
+                "south": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_end_sqc",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "false",
+                "west": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_sqc",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "top": "true",
+                "down": "true",
+                "west": "true"
+            },
+            "apply": {
+                "model": "nuclearsq:block/quarry_frame_guide_end_sqc",
+                "y": 270
+            }
+        }
+    ]
+}

@@ -95,7 +95,7 @@ public final class RadiationManager {
             if (any) {
                 for (LivingEntity e : candidates(lv, data)) {
                     if (!e.isAlive()) continue;
-                    if (e instanceof Player pl && pl.isSpectator()) continue;
+                    if (immune(e)) continue;
                     seen.add(e.getUUID());
                     tickEntity(lv, e, now);
                 }
@@ -107,7 +107,7 @@ public final class RadiationManager {
                     it.remove();
                     continue;
                 }
-                double d = e instanceof Player pl && pl.isSpectator() ? 0.0 : doseOf(e) * DECAY;
+                double d = immune(e) ? 0.0 : doseOf(e) * DECAY;
                 storeDose(e, d);
                 if (d < 1e-9) it.remove();
                 if (e instanceof ServerPlayer sp) sendDose(sp, d);
@@ -240,7 +240,7 @@ public final class RadiationManager {
         if (shield > 0) HazmatArmorItem.wear(e, outside);
         if (e instanceof Player p) {
             Contamination.tickBody(lv, p, shield);
-            RespiratorItem.tick(lv, p, outside);
+            HelmetFilter.tick(lv, p, outside);
             ItemContamination.tickPlayer(lv, p);
         }
         double rate = (outside * (1 - shield) + (e instanceof Player p ? carried(p) : 0)) * medicineFactor(e);
@@ -291,15 +291,19 @@ public final class RadiationManager {
         }
         double r2 = RadiationValues.LEAK_DEPOSIT_RANGE * RadiationValues.LEAK_DEPOSIT_RANGE;
         for (ServerPlayer p : lv.players()) {
-            if (p.isSpectator() || p.position().distanceToSqr(Vec3.atCenterOf(pos)) > r2) continue;
+            if (immune(p) || p.position().distanceToSqr(Vec3.atCenterOf(pos)) > r2) continue;
             breatheLeak(p);
         }
     }
 
+    public static boolean immune(LivingEntity e) {
+        return e instanceof Player p && (p.isCreative() || p.isSpectator());
+    }
+
     public static void breatheLeak(Player p) {
         double shield = HazmatArmorItem.shielding(p);
-        Contamination.setBody(p, Contamination.body(p) + RadiationValues.LEAK_AIR_BODY_SV_H * (1 - shield) * iodineFactor(p) * RespiratorItem.airFactor(p));
-        RespiratorItem.leakWear(p);
+        Contamination.setBody(p, Contamination.body(p) + RadiationValues.LEAK_AIR_BODY_SV_H * (1 - shield) * iodineFactor(p) * HelmetFilter.airFactor(p));
+        HelmetFilter.leakWear(p);
     }
 
     public static void depositAround(ServerLevel lv, BlockPos pos, double svH) {
@@ -367,7 +371,7 @@ public final class RadiationManager {
     }
 
     public static double iodineFactor(Player p) {
-        return iodineActive(p) || RespiratorItem.comboActive(p) ? RadiationValues.IODINE_FACTOR : 1.0;
+        return iodineActive(p) || HelmetFilter.comboActive(p) ? RadiationValues.IODINE_FACTOR : 1.0;
     }
 
     public static double rateAt(ServerLevel lv, Vec3 ep) {

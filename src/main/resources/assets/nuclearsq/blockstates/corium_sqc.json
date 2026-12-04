@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "nuclearsq:block/corium_sqc"
+      },
+      {
+        "model": "nuclearsq:block/corium_sqc",
+        "y": 90
+      },
+      {
+        "model": "nuclearsq:block/corium_sqc",
+        "y": 180
+      },
+      {
+        "model": "nuclearsq:block/corium_sqc",
+        "y": 270
+      }
+    ]
+  }
+}

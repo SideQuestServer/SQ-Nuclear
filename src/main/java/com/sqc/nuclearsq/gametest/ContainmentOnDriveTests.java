@@ -73,7 +73,7 @@ public final class ContainmentOnDriveTests {
         MachineKits.Placement[] cont = new MachineKits.Placement[1];
         h.runAfterDelay(25, () -> {
             if (!drive.isFormed()) throw new GameTestAssertException("Antrieb nicht aufgebaut");
-            if (drive.inletY() != RodShaft.FULL_HEAD_Y) throw new GameTestAssertException("Einlass ohne Huelle bei " + drive.inletY());
+            if (drive.inletY() != BigMachine.CONTROL_ROD_DRIVE.h - BigMachine.CONTROL_ROD_DRIVE.ay) throw new GameTestAssertException("Einlass ohne Huelle bei " + drive.inletY());
             while (drive.energy().receiveEnergy(1000, false) > 0) { }
             drive.tank("hydraulic_in").fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
             BlockPos top = BigMachine.CONTROL_ROD_DRIVE.structure.world(drive.getBlockPos(), drivePl.rot(), 1, BigMachine.CONTROL_ROD_DRIVE.h - 1, 3);
