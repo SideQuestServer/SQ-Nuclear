@@ -4441,12 +4441,12 @@
             {
               "type": "projecte:fake",
               "description": "alt_9",
-              "amount": 30
+              "amount": 12
             },
             {
               "type": "projecte:item",
               "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 8
+              "amount": 5
             }
           ],
           "output": {
@@ -10459,7 +10459,7 @@
             {
               "type": "projecte:item",
               "tag": "c:ingots/lead",
-              "amount": 34
+              "amount": 9
             }
           ],
           "output": {
@@ -10688,35 +10688,22 @@
           "ingredients": [
             {
               "type": "projecte:item",
-              "id": "nuclearsq:battery_small_controller_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:control_board_1_sqc"
-            },
-            {
-              "type": "projecte:item",
               "id": "nuclearsq:copper_coil_sqc",
               "amount": 2
             },
             {
               "type": "projecte:item",
               "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 9
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:reactor_casing_sqc",
-              "amount": 4
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:machine_port_energy_sqc",
               "amount": 2
             },
             {
               "type": "projecte:item",
-              "id": "nuclearsq:machine_port_terminal_sqc"
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone_block",
+              "amount": 2
             }
           ],
           "output": {

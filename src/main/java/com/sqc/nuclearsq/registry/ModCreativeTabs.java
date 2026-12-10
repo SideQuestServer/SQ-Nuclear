@@ -84,6 +84,7 @@ public final class ModCreativeTabs {
                 spacerId = 0;
                 java.util.List<ItemLike> assembly = new java.util.ArrayList<>(java.util.List.of(PROGRESSION_BOOK.get(),
                         com.sqc.nuclearsq.transport.TransportRegistry.WRENCH.get(),
+                        com.sqc.nuclearsq.transport.TransportRegistry.PIPE_FILTER.get(),
                         com.sqc.nuclearsq.transport.TransportRegistry.STEEL_PICKAXE.get(),
                         com.sqc.nuclearsq.transport.TransportRegistry.OSMIUM_PICKAXE.get(),
                         com.sqc.nuclearsq.transport.TransportRegistry.ZIRCALOY_PICKAXE.get(),

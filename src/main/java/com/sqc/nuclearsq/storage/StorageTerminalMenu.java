@@ -130,7 +130,7 @@ public class StorageTerminalMenu extends AbstractContainerMenu {
                 if (!carried.isEmpty() || proto.isEmpty()) return;
                 ItemKey key = StoragePayloads.resolve(a.list(), proto, sp.level().registryAccess());
                 int max = key.maxStack();
-                int want = mode == TAKE ? max : (int) Math.min(max, (a.available(key) + 1) / 2);
+                int want = mode == TAKE ? 1 : (max + 1) / 2;
                 setCarried(a.extractStack(key, want, false));
             }
             case TAKE_SHIFT -> {

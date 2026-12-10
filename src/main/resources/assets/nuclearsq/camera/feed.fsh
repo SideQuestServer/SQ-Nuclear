@@ -26,7 +26,7 @@ uniform vec4 EntCol[48];
 in vec2 uv;
 out vec4 fragColor;
 
-const ivec3 SIZE = ivec3(128, 64, 128);
+uniform ivec3 VolSize;
 
 vec4 sprite(uint id, vec2 st) {
     int i = int(id & 0x7FFFu);
@@ -35,7 +35,7 @@ vec4 sprite(uint id, vec2 st) {
 }
 
 bool inVolume(ivec3 c) {
-    return all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, SIZE));
+    return all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, VolSize));
 }
 
 float lightAt(ivec3 c) {

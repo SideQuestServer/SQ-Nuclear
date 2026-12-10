@@ -18,7 +18,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class GreenhouseMenu extends AbstractContainerMenu {
     public static final int DATA = 19;
     public static final int SEEDS = GreenhouseCore.SEED_SLOTS, FERT = GreenhouseCore.FERT_SLOTS, OUT = GreenhouseCore.OUT_SLOTS, OWN = SEEDS + FERT + OUT;
-    public static final int W = 272, SLOT_Y = 94, SEED_X = 9, FERT_X = 73, OUT_X = 103, INV_Y = 180;
+    public static final int W = 288, SLOT_Y = 94, SEED_X = 9, FERT_X = 89, OUT_X = 119, INV_Y = 180;
     public static final int INV_X = (W - 9 * 18) / 2 + 1;
 
     public final BlockPos pos;

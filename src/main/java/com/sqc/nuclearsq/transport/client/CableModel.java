@@ -77,12 +77,25 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
         for (Direction d : Direction.values()) {
             event.register(port(false, d));
             event.register(port(true, d));
+            event.register(filter(d));
         }
     }
 
     private static ModelResourceLocation port(boolean items, Direction d) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID,
                 "block/conduit_port_" + (items ? "item_pipe" : "pipe") + "_" + d.getName()));
+    }
+
+    private static ModelResourceLocation filter(Direction d) {
+        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "block/item_pipe_filter_" + d.getName()));
+    }
+
+    private static List<BakedModel> filters(ModelData data) {
+        Integer f = data.get(ConduitBlockEntity.FILTERS);
+        List<BakedModel> out = new ArrayList<>();
+        if (f == null) return out;
+        for (Direction d : Direction.values()) if ((f >> d.ordinal() & 1) != 0) out.add(Minecraft.getInstance().getModelManager().getModel(filter(d)));
+        return out;
     }
 
     private static List<BakedModel> ports(BlockState state, ModelData data) {
@@ -209,6 +222,13 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
                     lists.add(m.getQuads(state, side, RandomSource.create(seed), data, renderType));
                 }
             }
+            if (camo == null) {
+                for (BakedModel m : filters(data)) {
+                    if (renderType == null || m.getRenderTypes(state, rand, ModelData.EMPTY).contains(renderType)) {
+                        lists.add(m.getQuads(state, side, RandomSource.create(seed), ModelData.EMPTY, renderType));
+                    }
+                }
+            }
             return ConcatenatedListView.of(lists);
         }
 
@@ -223,6 +243,7 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
                 return ChunkRenderTypeSet.union(sets);
             }
             for (BakedModel m : select(state, data)) sets.add(m.getRenderTypes(state, rand, data));
+            if (camo == null) for (BakedModel m : filters(data)) sets.add(m.getRenderTypes(state, rand, ModelData.EMPTY));
             return ChunkRenderTypeSet.union(sets);
         }
 

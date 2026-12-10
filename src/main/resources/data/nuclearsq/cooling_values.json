@@ -339,7 +339,7 @@
     },
     "battery_small": {
       "energy": {
-        "capacity": 4000000,
+        "capacity": 500000,
         "use": 0
       },
       "ports": {
@@ -1030,6 +1030,7 @@
       "ticks_per_block": 20,
       "frame_fe": 1500,
       "frame_ticks": 0,
+      "fill_per_tick": 64,
       "max_chips": 8,
       "chip_speed_ticks": 2,
       "chip_speed_energy_pct": 15,
@@ -1038,6 +1039,7 @@
       "chip_output_energy_pct": 5,
       "ports": {
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 9},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "energy_in": {"type": "energy", "dir": "in", "rate": 4000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }

@@ -320,7 +320,7 @@ public class GreenhouseCore {
             return 0;
         }
         flush();
-        int use = machine.energy.use();
+        int use = plants == 0 && (!auto || hintNow() != 0) ? 0 : machine.energy.use();
         if (fertTicks > 0) use = use * Math.max(100, machine.extra("fert_use_pct")) / 100;
         if (energy.getEnergyStored() < use) {
             factor = 0;

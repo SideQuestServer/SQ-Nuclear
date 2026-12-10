@@ -11,13 +11,13 @@
           "c:ingots/osmium"
         ]
       },
-      "count": 30
+      "count": 12
     },
     {
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 8
+      "count": 5
     }
   ],
   "result": {

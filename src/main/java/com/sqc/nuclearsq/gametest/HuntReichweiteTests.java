@@ -67,6 +67,7 @@ public final class HuntReichweiteTests {
             while (pump[0].energy().receiveEnergy(1000, false) > 0) { }
             pump[0].tank("primary_in").fill(new FluidStack(ModFluids.PRIMARY_WATER.source.get(), 64000), IFluidHandler.FluidAction.EXECUTE);
         });
+        h.runAfterDelay(80, () -> PipeLink.connect(h.getLevel(), pump[0], "primary_out", drive, "primary_cold_in", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         int[] flow = {0};
         h.onEachTick(() -> {
             if (pump[0] != null) {
@@ -74,7 +75,7 @@ public final class HuntReichweiteTests {
                 pump[0].tank("primary_out").drain(100000, IFluidHandler.FluidAction.EXECUTE);
             }
         });
-        h.runAfterDelay(100, () -> {
+        h.runAfterDelay(140, () -> {
             BigMachineBlockEntity p = pump[0];
             if (!p.isFormed()) throw new GameTestAssertException("Pumpe nicht aufgebaut");
             net.minecraft.world.phys.Vec3 pc = net.minecraft.world.phys.Vec3.atCenterOf(

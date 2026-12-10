@@ -62,6 +62,21 @@ public final class PipeHoldTests {
         });
     }
 
+    @GameTest(template = "floor", batch = "pipe_hold_corner", timeoutTicks = 60)
+    public static void pipeCornerKeepsSpacing(GameTestHelper h) {
+        Level lv = h.getLevel();
+        BlockState pipe = TransportRegistry.PIPES.get(TransportTier.BASIC).get().defaultBlockState();
+        BlockPos o = h.absolutePos(new BlockPos(0, 5, 3));
+        BlockPos c = o.east(Math.floorMod(-(o.getX() + 1), 4));
+        lv.setBlockAndUpdate(c.south(), pipe);
+        for (int x = 0; x <= 5; x++) lv.setBlockAndUpdate(c.east(x), pipe);
+        h.runAfterDelay(5, () -> {
+            if ((hold(lv, c) & DOWN) == 0) fail("Rohr-Ecke ohne Stuetze: " + hold(lv, c));
+            if (hold(lv, c.east()) != 0) fail("Stuetze direkt neben der Ecke: " + hold(lv, c.east()));
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "floor", batch = "pipe_hold_big", timeoutTicks = 60)
     public static void bigPipeBendsAndStands(GameTestHelper h) {
         Level lv = h.getLevel();

@@ -32,7 +32,7 @@ public final class CameraFeeds {
     @Nullable
     private static ClientLevel level;
     private static int turn;
-    private static long lastFrameAt, frameNs;
+    private static long lastFrameAt, frameNs, lastRenderAt;
 
     private CameraFeeds() {}
 
@@ -113,10 +113,15 @@ public final class CameraFeeds {
         CameraFeed next = null;
         for (CameraFeed f : ACTIVE) {
             if (!f.due(now)) continue;
-            if (CameraHold.active(f.camera)) f.render(level, partial, now);
-            else if (next == null || f.lastFrame() < next.lastFrame()) next = f;
+            if (CameraHold.active(f.camera)) {
+                f.render(level, partial, now);
+                lastRenderAt = now;
+            } else if (next == null || f.lastFrame() < next.lastFrame()) next = f;
         }
-        if (next != null) next.render(level, partial, now);
+        if (next != null && now - lastRenderAt >= Math.max(1_000_000_000L / Math.max(1, CameraConfig.fps()), 2 * frameNs)) {
+            next.render(level, partial, now);
+            lastRenderAt = now;
+        }
     }
 
     @SubscribeEvent

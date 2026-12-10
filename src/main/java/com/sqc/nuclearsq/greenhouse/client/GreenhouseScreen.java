@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class GreenhouseScreen extends AbstractContainerScreen<GreenhouseMenu> {
-    private static final int W = GreenhouseMenu.W, SEG_Y = 152, SEG_H = 14, ON_X = 8, ON_W = 76, AUTO_X = 92, AUTO_W = 110, RIGHTS_X = W - 52;
+    private static final int W = GreenhouseMenu.W, SEG_Y = 152, SEG_H = 14, ON_X = 8, ON_W = 76, AUTO_X = 92, AUTO_W = 138, RIGHTS_X = W - 52;
     private static final int HALF = (W - 24) / 2, RIGHT_X = 16 + HALF;
 
     public GreenhouseScreen(GreenhouseMenu menu, Inventory inv, Component title) {
@@ -110,14 +110,15 @@ public class GreenhouseScreen extends AbstractContainerScreen<GreenhouseMenu> {
         TermKit.field(gr, font, x + RIGHT_X, y + 70, HALF, g("harvested"), Component.literal(String.valueOf(menu.data32(13))), TermKit.MID);
 
         TermKit.text(gr, font, g("seeds"), x + GreenhouseMenu.SEED_X - 1, y + GreenhouseMenu.SLOT_Y - 11, TermKit.MID);
-        TermKit.text(gr, font, g("fert_slot"), x + GreenhouseMenu.FERT_X - 1, y + GreenhouseMenu.SLOT_Y - 11, TermKit.MID);
+        TermKit.right(gr, font, g("fert_slot"), x + GreenhouseMenu.FERT_X + 17, y + GreenhouseMenu.SLOT_Y - 11, TermKit.MID);
         TermKit.text(gr, font, g("output"), x + GreenhouseMenu.OUT_X - 1, y + GreenhouseMenu.SLOT_Y - 11, TermKit.MID);
         for (Slot s : menu.slots) {
             boolean own = s.index < GreenhouseMenu.OWN;
             TermKit.frame(gr, font, x + s.x - 1, y + s.y - 1, 18, 18, null, own ? TermKit.MID : TermKit.FAINT);
         }
         tip(GreenhouseMenu.SEED_X - 1, GreenhouseMenu.SLOT_Y - 12, 54, 10, g("seeds"), g("tip.seeds"));
-        tip(GreenhouseMenu.FERT_X - 1, GreenhouseMenu.SLOT_Y - 12, 24, 10, g("fert_slot"), g("tip.fert_slot"));
+        int fw = TermKit.width(font, g("fert_slot"));
+        tip(GreenhouseMenu.FERT_X + 17 - fw, GreenhouseMenu.SLOT_Y - 12, fw, 10, g("fert_slot"), g("tip.fert_slot"));
 
         boolean on = menu.data(15) == 1;
         int hv = in(mx, my, ON_X, SEG_Y, ON_W, SEG_H) ? Mth.clamp((mx - x - ON_X) * 2 / ON_W, 0, 1) : -1;

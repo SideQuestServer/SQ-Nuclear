@@ -92,11 +92,15 @@ public final class BakedMachines {
         final java.util.Set<GeoBone> hasDyn = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
         final List<GeoBone> roots = new ArrayList<>();
         final java.util.Set<GeoBone> dyn = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        final boolean dynGlass;
 
         Dyn(BakedGeoModel model, java.util.Set<String> animated) {
             this.model = model;
             for (GeoBone b : model.topLevelBones()) walk(b, animated, false);
             for (GeoBone b : model.topLevelBones()) mark(b);
+            boolean g = false;
+            for (GeoBone b : dyn) g |= b.getName().startsWith("glass");
+            dynGlass = g;
         }
 
         private boolean mark(GeoBone b) {
@@ -180,6 +184,9 @@ public final class BakedMachines {
         return d;
     }
 
+    static float inset;
+    static boolean raw;
+
     public static boolean draw(Level level, BlockPos pos, int rot, Object kind, PoseStack pose, MultiBufferSource buffers, int light,
                         RenderType glow, Painter painter) {
         return draw(level, pos, rot, kind, pose, buffers, light, glow, painter, false);
@@ -232,11 +239,20 @@ public final class BakedMachines {
                 else com.sqc.nuclearsq.client.PerfProbe.bufferDraws++;
             }
             if (p.rec() != null) {
-                float push = glowOnly && p.glow() ? Math.min(0.03f, 0.003f + 0.0002f * (float) Math.sqrt(NuclearClientConfig.cameraDistSq(pos))) : 0f;
-                int sent = p.rec().replay(buffers.getBuffer(type), pose.last(), !shadow && !offscreen, e.light, light, push);
+                float push = glowOnly && p.glow() ? Math.min(0.03f, 0.003f + 0.0002f * (float) Math.sqrt(NuclearClientConfig.cameraDistSq(pos))) : -inset;
+                int sent = p.rec().replay(buffers.getBuffer(type), pose.last(), !shadow && !offscreen && !raw, e.light, light, push);
                 if (com.sqc.nuclearsq.client.PerfProbe.on) {
                     com.sqc.nuclearsq.client.PerfProbe.sentVertices += sent;
                     com.sqc.nuclearsq.client.PerfProbe.kind(kind, sent);
+                }
+            } else if (glowOnly && p.glow()) {
+                RenderSystem.enablePolygonOffset();
+                RenderSystem.polygonOffset(-1f, -10f);
+                try {
+                    drawPart(type, p.buffer(), pose);
+                } finally {
+                    RenderSystem.polygonOffset(0f, 0f);
+                    RenderSystem.disablePolygonOffset();
                 }
             } else drawPart(type, p.buffer(), pose);
         }
@@ -312,7 +328,7 @@ public final class BakedMachines {
 
     private static void bakeReplay(Entry e, Painter painter, Object machine) {
         try {
-            for (Map.Entry<RenderType, Rec> en : record(painter).entrySet()) {
+            for (Map.Entry<RenderType, Rec> en : record(painter, !raw).entrySet()) {
                 e.vertices += en.getValue().count;
                 e.parts.add(new Part(en.getKey(), null, en.getValue(), isGlow(en.getKey())));
             }
@@ -807,7 +823,7 @@ public final class BakedMachines {
         }
     }
 
-    private static void drawPart(RenderType type, VertexBuffer buffer, PoseStack pose) {
+    static void drawPart(RenderType type, VertexBuffer buffer, PoseStack pose) {
         type.setupRenderState();
         try {
             ShaderInstance shader = RenderSystem.getShader();
