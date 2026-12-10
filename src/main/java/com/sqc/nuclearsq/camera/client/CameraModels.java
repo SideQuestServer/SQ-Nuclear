@@ -70,6 +70,8 @@ final class CameraModels {
         var dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         int reach = (int) Math.ceil(far) + 16;
         int ex = (int) Math.floor(eye.x), ez = (int) Math.floor(eye.z);
+        BlockPos o = volume.origin;
+        AABB area = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + VoxelVolume.SX, o.getY() + VoxelVolume.SY, o.getZ() + VoxelVolume.SZ);
         for (int cx = (ex - reach) >> 4; cx <= (ex + reach) >> 4; cx++)
             for (int cz = (ez - reach) >> 4; cz <= (ez + reach) >> 4; cz++) {
                 LevelChunk c = level.getChunkSource().getChunk(cx, cz, false);
@@ -77,9 +79,10 @@ final class CameraModels {
                 for (BlockEntity be : c.getBlockEntities().values()) {
                     BlockEntityRenderer<BlockEntity> r = dispatcher.getRenderer(be);
                     if (r == null) continue;
-                    boolean wanted = be instanceof BigMachineBlockEntity m ? m.formedRot() >= 0
+                    AABB box = r.getRenderBoundingBox(be);
+                    boolean wanted = be instanceof BigMachineBlockEntity m ? m.formedRot() >= 0 && box.intersects(area)
                             : !(be instanceof MonitorBlockEntity) && volume.contains(be.getBlockPos());
-                    if (wanted && near(r.getRenderBoundingBox(be), eye, far)) machines.add(be);
+                    if (wanted && near(box, eye, far)) machines.add(be);
                 }
             }
     }

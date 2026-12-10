@@ -81,6 +81,13 @@ public final class TransportRegistry {
         BLOCK_ITEMS.add(CONDUIT_FRAME_ITEM);
     }
 
+    public static final DeferredItem<PipeFilterItem> PIPE_FILTER =
+            ITEMS.register("pipe_filter_sqc", () -> new PipeFilterItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, NuclearSQ.MODID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<PipeFilterMenu>> PIPE_FILTER_MENU =
+            MENUS.register("pipe_filter", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(PipeFilterMenu::new));
+
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.register("wrench_sqc", () -> new WrenchItem(new Item.Properties().stacksTo(1)));
 
@@ -137,6 +144,7 @@ public final class TransportRegistry {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        MENUS.register(modBus);
         modBus.addListener(TransportRegistry::registerCapabilities);
     }
 

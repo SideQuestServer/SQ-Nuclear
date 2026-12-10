@@ -25,7 +25,11 @@ public final class CameraConfig {
 
     public static final ModConfigSpec.IntValue VIEW_DISTANCE = BUILDER
             .comment("A monitor shows a live picture only if you are at most this many blocks away and can see it. Further away it stays black.")
-            .defineInRange("viewDistance", 20, 8, 24);
+            .defineInRange("liveDistance", 128, 8, 128);
+
+    public static final ModConfigSpec.IntValue RANGE = BUILDER
+            .comment("How many blocks far a camera can see (64 to 128). Higher needs about 4 times the graphics memory at 128 and the picture takes longer to load. Applies after a restart.")
+            .defineInRange("pictureRange", 128, 64, 128);
 
     public static final ModConfigSpec.IntValue BUDGET_MICROS = BUILDER
             .comment("Time per frame (microseconds) for reading blocks around the cameras. Lower = smoother, pictures build up slower.")
@@ -55,6 +59,10 @@ public final class CameraConfig {
 
     public static int viewDistance() {
         return SPEC.isLoaded() ? VIEW_DISTANCE.get() : VIEW_DISTANCE.getDefault();
+    }
+
+    public static int range() {
+        return SPEC.isLoaded() ? RANGE.get() : RANGE.getDefault();
     }
 
     public static int budgetMicros() {

@@ -37,7 +37,7 @@ public class StorageTerminalScreen<M extends StorageTerminalMenu> extends Abstra
     private List<Entry> shown = List.of();
     private int seenVersion = -1, scroll;
     private String filtered = null;
-    private boolean dragging;
+    private boolean dragging, frozen;
     private java.util.Set<com.sqc.nuclearsq.storage.ItemKey> craftKeys = java.util.Set.of();
     private ItemStack ordering = ItemStack.EMPTY;
     private EditBox amount;
@@ -124,7 +124,10 @@ public class StorageTerminalScreen<M extends StorageTerminalMenu> extends Abstra
 
     private void refresh() {
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
-        if (seenVersion == menu.version() && q.equals(filtered)) return;
+        boolean hold = Screen.hasShiftDown();
+        if (seenVersion == menu.version() && q.equals(filtered) && hold == frozen) return;
+        boolean keep = hold && q.equals(filtered);
+        frozen = hold;
         seenVersion = menu.version();
         filtered = q;
         lastSearch = search.getValue();
@@ -142,6 +145,11 @@ public class StorageTerminalScreen<M extends StorageTerminalMenu> extends Abstra
         craftKeys = craft;
         Comparator<Entry> name = Comparator.comparing(e -> e.stack().getHoverName().getString().toLowerCase(Locale.ROOT));
         out.sort(byName ? name : Comparator.comparingLong((Entry e) -> -e.count()).thenComparing(name));
+        if (keep) {
+            java.util.Map<com.sqc.nuclearsq.storage.ItemKey, Integer> pos = new java.util.HashMap<>();
+            for (int i = 0; i < shown.size(); i++) pos.putIfAbsent(com.sqc.nuclearsq.storage.ItemKey.of(shown.get(i).stack()), i);
+            out.sort(Comparator.comparingInt((Entry e) -> pos.getOrDefault(com.sqc.nuclearsq.storage.ItemKey.of(e.stack()), Integer.MAX_VALUE)));
+        }
         shown = out;
         scroll = Mth.clamp(scroll, 0, maxScroll());
     }

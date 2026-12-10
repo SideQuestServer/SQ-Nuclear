@@ -55,6 +55,7 @@ public class ControlWallRenderer implements BlockEntityRenderer<ControlWallBlock
         }
         float cw = l.w() * 64, ch = l.h() * 64;
         d.push(0, -(l.h() - 1) * 64, 1);
+        if (d.cached(be, cw, ch)) return;
         d.fill(2, 2, cw - 2, ch - 2, GLASS);
         d.layer();
         var tiles = be.tiles();

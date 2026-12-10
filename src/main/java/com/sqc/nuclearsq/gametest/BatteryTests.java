@@ -83,10 +83,10 @@ public final class BatteryTests {
         int rate = BigMachine.BATTERY_SMALL.port("energy_out").rate();
         h.runAfterDelay(25, () -> {
             formed(be);
-            be.energy().setStored(1_000_000);
+            be.energy().setStored(400_000);
             formed(sink);
             h.runAfterDelay(20, () -> {
-                int moved = 1_000_000 - be.energy().getEnergyStored(), got = sink.energy().getEnergyStored();
+                int moved = 400_000 - be.energy().getEnergyStored(), got = sink.energy().getEnergyStored();
                 if (got <= 0) throw new GameTestAssertException("Ausgang gibt nichts ab");
                 if (got != moved) throw new GameTestAssertException("Abgabe " + moved + " FE, angekommen " + got);
                 if (moved > rate * 21) throw new GameTestAssertException("Ausgang schneller als " + rate + " FE/t: " + moved);
@@ -169,7 +169,7 @@ public final class BatteryTests {
         BigMachineBlockEntity medium = build(h, BigMachine.BATTERY_MEDIUM, new BlockPos(5, 2, 1));
         BigMachineBlockEntity large = build(h, BigMachine.BATTERY_LARGE, new BlockPos(1, 2, 5));
         h.runAfterDelay(25, () -> {
-            int[][] want = {{4_000_000, 4000}, {16_000_000, 16000}, {64_000_000, 131072}};
+            int[][] want = {{500_000, 4000}, {16_000_000, 16000}, {64_000_000, 131072}};
             List<BigMachineBlockEntity> all = List.of(small, medium, large);
             for (int i = 0; i < 3; i++) {
                 BigMachineBlockEntity be = all.get(i);

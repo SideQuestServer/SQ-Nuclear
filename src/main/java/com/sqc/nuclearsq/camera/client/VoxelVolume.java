@@ -43,7 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 final class VoxelVolume {
-    static final int SX = 128, SY = 64, SZ = 128, UNIT_Z = 16, SECTIONS = (SX / 16) * (SY / 16) * (SZ / 16);
+    static final int SX = Math.round(com.sqc.nuclearsq.camera.CameraConfig.range() / 16f) * 32, SY = 64, SZ = SX, UNIT_Z = 16, SECTIONS = (SX / 16) * (SY / 16) * (SZ / 16);
     static final int AIR = 0, OPAQUE = 1, CUTOUT = 2, TRANSLUCENT = 3, CROSS = 4, PARTIAL = 5;
     static final int TINT_TOP = 1 << 11, TINT_SIDE = 1 << 12, TINT_BOTTOM = 1 << 13, EMISSIVE = 1 << 14, WATER = 1 << 15;
 

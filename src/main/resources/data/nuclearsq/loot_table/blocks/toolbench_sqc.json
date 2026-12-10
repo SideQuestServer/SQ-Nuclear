@@ -12,6 +12,13 @@
       ],
       "conditions": [
         {
+          "condition": "minecraft:block_state_property",
+          "block": "nuclearsq:toolbench_sqc",
+          "properties": {
+            "second": "false"
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ]

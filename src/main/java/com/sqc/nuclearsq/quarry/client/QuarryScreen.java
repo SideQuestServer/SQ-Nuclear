@@ -15,7 +15,7 @@ import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
-    private static final int W = QuarryMenu.W, SEG_X = 104, SEG_Y = 116, SEG_W = 76, SEG_H = 14, RIGHTS_X = W - 52;
+    private static final int W = QuarryMenu.W, SEG_X = 104, SEG_Y = 116, SEG_W = 76, SEG_H = 14, RIGHTS_X = W - 52, FILL_X = 92, FILL_Y = 87, FILL_W = 64;
 
     public QuarryScreen(QuarryMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -52,6 +52,10 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
             com.sqc.nuclearsq.machine.client.AccessScreen.request(menu.pos);
             return true;
         }
+        if (button == 0 && menu.data(12) != 0 && in(mx, my, FILL_X, FILL_Y, FILL_W, 12) && minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+            return true;
+        }
         if (button == 0 && in(mx, my, SEG_X, SEG_Y, SEG_W, SEG_H)) {
             int v = Mth.clamp((int) (mx - leftPos - SEG_X) * 2 / SEG_W, 0, 1);
             PacketDistributor.sendToServer(new DeviceControlPayload(DeviceControlPayload.BIG_ENABLE, v));
@@ -82,7 +86,11 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
         boolean area = menu.data(1) > 0;
         TermKit.field(g, font, x + 8, y + 64, 148, q("area"), area ? q("area_value", menu.data(1), menu.data(2)) : Component.literal("-"), TermKit.MID);
         TermKit.field(g, font, x + 8, y + 76, 148, q("layer"), area ? Component.literal("Y " + menu.data(3)) : Component.literal("-"), TermKit.MID);
-        TermKit.field(g, font, x + 8, y + 88, 148, q("mined"), Component.literal(String.valueOf(menu.data32(4))), TermKit.MID);
+        TermKit.field(g, font, x + 8, y + 88, FILL_X - 12, q("mined"), Component.literal(String.valueOf(menu.data32(4))), TermKit.MID);
+        int fill = menu.data(12);
+        Component fl = q(fill == 2 ? "fill.stop" : "fill");
+        TermKit.button(g, font, x + FILL_X, y + FILL_Y, FILL_W, 12, fl, TermKit.CYAN, fill != 0, fill != 0 && in(mx, my, FILL_X, FILL_Y, FILL_W, 12), fill == 2);
+        tip(FILL_X, FILL_Y, FILL_W, 12, fl, q(fill == 0 ? "fill.tip.off" : fill == 2 ? "fill.tip.stop" : "fill.tip"));
         TermKit.text(g, font, q("output"), x + QuarryMenu.OUT_X - 1, y + QuarryMenu.OUT_Y - 11, TermKit.MID);
 
         for (Slot s : menu.slots) {
@@ -90,6 +98,8 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, own ? TermKit.MID : TermKit.FAINT);
         }
         TermKit.text(g, font, q("chips"), x + 8, y + QuarryMenu.CHIP_Y - 12, TermKit.MID);
+        TermKit.text(g, font, q("stock"), x + QuarryMenu.INV_X - 1, y + QuarryMenu.STOCK_Y - 11, TermKit.MID);
+        tip(QuarryMenu.INV_X - 1, QuarryMenu.STOCK_Y - 12, 9 * 18, 10, q("stock"), q("stock.tip"));
         for (int i = 0; i < QuarryMenu.CHIP_SLOTS; i++) {
             Slot s = menu.getSlot(i);
             String key = QuarryCore.CHIPS[i].key;

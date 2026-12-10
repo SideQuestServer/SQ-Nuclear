@@ -32,8 +32,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class QuarryCore {
-    public static final int NONE = 0, FRAME = 1, MINE = 2, DONE = 3;
-    public static final int FRAME_HEIGHT = 4, SKIP_PER_TICK = 256;
+    public static final int NONE = 0, FRAME = 1, MINE = 2, DONE = 3, FILL = 4;
+    public static final int FRAME_HEIGHT = 4, SKIP_PER_TICK = 256, STOCK = 9;
     private static final double HEAD_SPEED = 0.15, BIT_DEPTH = 1 / 3.0;
     public static final com.sqc.nuclearsq.quarry.QuarryModule[] CHIPS = com.sqc.nuclearsq.quarry.QuarryModule.values();
     private final net.minecraft.world.SimpleContainer chips;
@@ -42,12 +42,15 @@ public class QuarryCore {
     private final BigMachineBlockEntity be;
     private final MachineEnergy energy;
     private final ItemStackHandler out;
+    private final ItemStackHandler stock;
     private final List<ItemStack> pending = new ArrayList<>();
     @Nullable private BlockPos min, max;
     private int phase, step, layerY, index, wait, mined;
     private String state = "no_area";
     private boolean dirty;
     @Nullable private List<BlockPos> frameCache;
+    @Nullable private int[][] filled;
+    private int fillLo, fillHi = Integer.MIN_VALUE;
     private double hx, hy, hz, px, py, pz;
     private boolean placed, park, registered, repaired;
     @Nullable private BlockPos work, from, seen;
@@ -59,6 +62,17 @@ public class QuarryCore {
         this.be = be;
         this.energy = energy;
         this.out = out;
+        this.stock = new ItemStackHandler(STOCK) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return stack.is(Items.COBBLESTONE) || stack.is(Items.DIRT);
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                be.setChanged();
+            }
+        };
         this.chips = new net.minecraft.world.SimpleContainer(CHIPS.length) {
             @Override
             public void setChanged() {
@@ -142,7 +156,7 @@ public class QuarryCore {
             wait--;
             return 1;
         }
-        return phase == FRAME ? buildFrame(sl) : mine(sl);
+        return phase == FRAME ? buildFrame(sl) : phase == FILL ? fill(sl) : mine(sl);
     }
 
     private void setState(String s) {
@@ -206,9 +220,12 @@ public class QuarryCore {
             if (minable(sl, p, st)) {
                 int fe = cost(be.machine().extra("fe_per_block") + Math.round(st.getDestroySpeed(sl, p) * be.machine().extra("fe_per_hardness")));
                 if (!afford(fe)) return 0;
+                boolean ground = !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES) && st.isCollisionShapeFullBlock(sl, p);
+                int type = st.is(net.minecraft.tags.BlockTags.DIRT) ? 1 : 0;
                 if (breakBlock(sl, p, st)) {
                     energy.drain(fe);
                     mined++;
+                    if (ground) record(p, type, wx, wz);
                 }
             }
             work = null;
@@ -222,6 +239,8 @@ public class QuarryCore {
                 dirty = true;
                 if (layerY < sl.getMinBuildHeight()) {
                     phase = DONE;
+                    work = null;
+                    be.setChanged();
                     setState("done");
                     return 0;
                 }
@@ -234,18 +253,7 @@ public class QuarryCore {
             }
             int fe = cost(be.machine().extra("fe_per_block") + Math.round(st.getDestroySpeed(sl, p) * be.machine().extra("fe_per_hardness")));
             if (!afford(fe)) return 0;
-            int base = Math.max(0, be.machine().extra("ticks_per_block") - be.machine().extra("chip_speed_ticks") * chip(com.sqc.nuclearsq.quarry.QuarryModule.SPEED) - 1);
-            double[] at = from == null ? parkPos() : new double[] {from.getX(), from.getY() + 1 - BIT_DEPTH, from.getZ()};
-            double path = path(at, p);
-            if (path <= 2) {
-                travel = Math.max(1, base * 2 / 3);
-                wait = base;
-            } else {
-                travel = (int) Math.ceil(path / HEAD_SPEED);
-                wait = Math.max(base, travel + base / 3);
-            }
-            work = p;
-            from = p;
+            aim(p);
             dirty = true;
             setState("running");
             return 1;
@@ -253,6 +261,178 @@ public class QuarryCore {
         dirty = true;
         setState("running");
         return 1;
+    }
+
+    private void record(BlockPos p, int type, int wx, int wz) {
+        if (filled == null || filled.length != wx * wz) {
+            filled = new int[wx * wz][];
+            for (int i = 0; i < filled.length; i++) filled[i] = new int[0];
+        }
+        int c = (p.getZ() - min.getZ() - 1) * wx + p.getX() - min.getX() - 1, y = p.getY();
+        int[] r = filled[c];
+        if (r.length > 0) {
+            int v = r[r.length - 1];
+            if ((v & 1) == type && runStart(v) == y + 1 && runLength(v) < 4095) {
+                r[r.length - 1] = pack(y, runLength(v) + 1, type);
+                return;
+            }
+        }
+        r = java.util.Arrays.copyOf(r, r.length + 1);
+        r[r.length - 1] = pack(y, 1, type);
+        filled[c] = r;
+    }
+
+    private static int pack(int start, int length, int type) {
+        return (start + 2048) << 13 | length << 1 | type;
+    }
+
+    private static int runStart(int v) {
+        return (v >>> 13) - 2048;
+    }
+
+    private static int runLength(int v) {
+        return v >> 1 & 0xFFF;
+    }
+
+    private int fill(ServerLevel sl) {
+        int wx = max.getX() - min.getX() - 1, wz = max.getZ() - min.getZ() - 1, layer = wx * wz;
+        if (filled == null || filled.length != layer) return finish(sl);
+        if (fillHi == Integer.MIN_VALUE && !bounds()) return finish(sl);
+        if (layerY < fillLo) {
+            layerY = fillLo;
+            index = 0;
+        }
+        if (work != null) {
+            BlockPos p = work;
+            int type = typeAt(p, wx);
+            if (type >= 0 && open(sl, p)) {
+                if (!take(type == 1 ? Items.DIRT : Items.COBBLESTONE)) {
+                    setState("no_material");
+                    return 0;
+                }
+                sl.setBlock(p, (type == 1 ? Blocks.DIRT : Blocks.COBBLESTONE).defaultBlockState(), Block.UPDATE_ALL);
+            }
+            work = null;
+            index++;
+            dirty = true;
+        }
+        for (int n = 0; n < SKIP_PER_TICK; n++) {
+            if (index >= layer) {
+                index = 0;
+                layerY++;
+                dirty = true;
+                if (layerY > fillHi) return finish(sl);
+            }
+            BlockPos p = cell(index, wx, wz);
+            int type = typeAt(p, wx);
+            if (type < 0 || !open(sl, p)) {
+                index++;
+                continue;
+            }
+            if (!has(type == 1 ? Items.DIRT : Items.COBBLESTONE)) {
+                setState("no_material");
+                return 0;
+            }
+            aim(p);
+            travel = Math.max(1, travel / 2);
+            wait = Math.max(travel, wait / 2);
+            dirty = true;
+            setState("running");
+            return 1;
+        }
+        dirty = true;
+        setState("running");
+        return 1;
+    }
+
+    private int finish(ServerLevel sl) {
+        phase = DONE;
+        filled = null;
+        work = null;
+        layerY = sl.getMinBuildHeight();
+        dirty = true;
+        be.setChanged();
+        setState("done");
+        return 0;
+    }
+
+    private boolean bounds() {
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int[] r : filled) {
+            for (int v : r) {
+                lo = Math.min(lo, runStart(v));
+                hi = Math.max(hi, runStart(v) + runLength(v) - 1);
+            }
+        }
+        fillLo = lo;
+        fillHi = hi;
+        return hi != Integer.MIN_VALUE;
+    }
+
+    private int typeAt(BlockPos p, int wx) {
+        int[] r = filled[(p.getZ() - min.getZ() - 1) * wx + p.getX() - min.getX() - 1];
+        for (int v : r) if (p.getY() >= runStart(v) && p.getY() < runStart(v) + runLength(v)) return v & 1;
+        return -1;
+    }
+
+    private static boolean open(ServerLevel sl, BlockPos p) {
+        return sl.getBlockState(p).canBeReplaced() && sl.getBlockEntity(p) == null;
+    }
+
+    private boolean has(net.minecraft.world.item.Item item) {
+        for (int i = 0; i < stock.getSlots(); i++) if (stock.getStackInSlot(i).is(item)) return true;
+        return false;
+    }
+
+    public boolean canFill() {
+        return phase == DONE && filled != null && be.machine().extra("fill_per_tick") > 0;
+    }
+
+    public boolean startFill() {
+        if (!canFill()) return false;
+        phase = FILL;
+        index = 0;
+        fillHi = Integer.MIN_VALUE;
+        layerY = Integer.MIN_VALUE;
+        work = null;
+        dirty = true;
+        be.setChanged();
+        return true;
+    }
+
+    public boolean stopFill() {
+        if (phase != FILL) return false;
+        phase = DONE;
+        work = null;
+        setState("done");
+        dirty = true;
+        be.setChanged();
+        return true;
+    }
+
+    private void aim(BlockPos p) {
+        int base = Math.max(0, be.machine().extra("ticks_per_block") - be.machine().extra("chip_speed_ticks") * chip(com.sqc.nuclearsq.quarry.QuarryModule.SPEED) - 1);
+        double[] at = from == null ? parkPos() : new double[] {from.getX(), from.getY() + 1 - BIT_DEPTH, from.getZ()};
+        double path = path(at, p), head = HEAD_SPEED * Math.max(1, be.machine().extra("ticks_per_block") - 1) / Math.max(1, base);
+        if (path <= 2) {
+            travel = Math.max(1, base * 2 / 3);
+            wait = base;
+        } else {
+            travel = (int) Math.ceil(path / head);
+            wait = Math.max(base, travel + base / 3);
+        }
+        work = p;
+        from = p;
+    }
+
+    private boolean take(net.minecraft.world.item.Item item) {
+        for (int i = 0; i < stock.getSlots(); i++) {
+            if (stock.getStackInSlot(i).is(item)) {
+                stock.extractItem(i, 1, false);
+                return true;
+            }
+        }
+        return false;
     }
 
     private BlockPos cell(int i, int wx, int wz) {
@@ -265,7 +445,7 @@ public class QuarryCore {
     public BlockPos target() {
         if (min == null) return be.getBlockPos();
         int wx = max.getX() - min.getX() - 1, wz = max.getZ() - min.getZ() - 1;
-        if (phase != MINE) return new BlockPos(min.getX() + 1 + wx / 2, top() - 1, min.getZ() + 1 + wz / 2);
+        if (phase != MINE && phase != FILL) return new BlockPos(min.getX() + 1 + wx / 2, top() - 1, min.getZ() + 1 + wz / 2);
         return cell(Math.min(index, wx * wz - 1), wx, wz);
     }
 
@@ -343,6 +523,7 @@ public class QuarryCore {
         index = 0;
         work = null;
         from = null;
+        filled = null;
         mined = 0;
         dirty = true;
         be.setChanged();
@@ -451,11 +632,19 @@ public class QuarryCore {
     public List<ItemStack> takePending() {
         List<ItemStack> l = new ArrayList<>(pending);
         pending.clear();
+        for (int i = 0; i < stock.getSlots(); i++) {
+            if (!stock.getStackInSlot(i).isEmpty()) l.add(stock.getStackInSlot(i).copy());
+            stock.setStackInSlot(i, ItemStack.EMPTY);
+        }
         return l;
     }
 
+    public ItemStackHandler stock() {
+        return stock;
+    }
+
     public void clientTick() {
-        if (min == null || phase != MINE) {
+        if (min == null || phase != MINE && phase != FILL) {
             placed = false;
             park = true;
             return;
@@ -542,6 +731,16 @@ public class QuarryCore {
         tag.putInt("index", index);
         if (work != null) tag.putLong("work", work.asLong());
         tag.putInt("mined", mined);
+        tag.put("stock", stock.serializeNBT(registries));
+        if (filled != null) {
+            int[] n = new int[filled.length];
+            int total = 0;
+            for (int i = 0; i < n.length; i++) total += n[i] = filled[i].length;
+            int[] all = new int[total];
+            for (int i = 0, k = 0; i < n.length; k += n[i], i++) System.arraycopy(filled[i], 0, all, k, n[i]);
+            tag.putIntArray("filledCount", n);
+            tag.putIntArray("filled", all);
+        }
         int[] counts = new int[CHIPS.length];
         for (int i = 0; i < counts.length; i++) counts[i] = chips.getItem(i).getCount();
         tag.putIntArray("chips", counts);
@@ -562,6 +761,14 @@ public class QuarryCore {
         index = tag.getInt("index");
         work = tag.contains("work") ? BlockPos.of(tag.getLong("work")) : null;
         mined = tag.getInt("mined");
+        fillHi = Integer.MIN_VALUE;
+        if (tag.contains("stock")) stock.deserializeNBT(registries, tag.getCompound("stock"));
+        filled = null;
+        if (tag.contains("filledCount")) {
+            int[] n = tag.getIntArray("filledCount"), all = tag.getIntArray("filled");
+            filled = new int[n.length][];
+            for (int i = 0, k = 0; i < n.length; k += n[i], i++) filled[i] = java.util.Arrays.copyOfRange(all, k, Math.min(all.length, k + n[i]));
+        }
         ownChunk = tag.contains("ownChunk") ? tag.getLong("ownChunk") : Long.MIN_VALUE;
         workChunk = tag.contains("workChunk") ? tag.getLong("workChunk") : Long.MIN_VALUE;
         int[] c = tag.getIntArray("chips");

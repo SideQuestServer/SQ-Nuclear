@@ -44,7 +44,7 @@ public class DeviceMenu extends AbstractContainerMenu {
             case AIRLOCK -> com.sqc.nuclearsq.door.AirlockBlockEntity.DATA;
             case POWER_GATE -> com.sqc.nuclearsq.transport.PowerGateBlockEntity.DATA;
             case BIG_BATTERY -> com.sqc.nuclearsq.machine.big.BigBattery.DATA;
-            case ROD_DRIVE -> ROD_VESSEL + 8 + 8;
+            case ROD_DRIVE -> ROD_VESSEL + 8 + 8 + 4;
             case BIG -> com.sqc.nuclearsq.machine.big.BigMachineBlockEntity.TERM_PORTS
                     + com.sqc.nuclearsq.machine.big.BigMachineBlockEntity.PORT_VALUES * com.sqc.nuclearsq.machine.big.BigMachineBlockEntity.MAX_TERM_PORTS;
             default -> 7;

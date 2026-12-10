@@ -5,7 +5,7 @@
       "ingredient": {
         "item": "minecraft:stone_bricks"
       },
-      "count": 8
+      "count": 1
     },
     {
       "ingredient": {
@@ -16,6 +16,10 @@
   ],
   "result": {
     "id": "nuclearsq:lead_bricks_sqc",
-    "count": 8
-  }
+    "count": 4
+  },
+  "hardcore_counts": [
+    4,
+    1
+  ]
 }

@@ -174,6 +174,17 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         boolean held = be.setHold(b.hold(st, level, pos, be.conn()));
         if (held | changed) level.sendBlockUpdated(pos, st, st, Block.UPDATE_ALL);
         if (held | changed) refreshStack(level, pos);
+        if (changed && !(b instanceof CableBlock)) refreshLine(level, pos);
+    }
+
+    private static void refreshLine(Level level, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            for (int n = 1; n <= 3; n++) {
+                BlockPos p = pos.relative(d, n);
+                if (!(level.getBlockState(p).getBlock() instanceof ConduitBlock c) || c instanceof CableBlock) break;
+                c.refresh(level, p);
+            }
+        }
     }
 
     public static final int RACK = 128;
@@ -190,9 +201,20 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         return ConduitSide.of(conn, Direction.UP) == ConduitSide.NONE && ConduitSide.of(conn, Direction.DOWN) == ConduitSide.NONE;
     }
 
-    static boolean member(BlockGetter level, BlockPos p) {
+    static boolean member(BlockGetter level, BlockPos p, int conn) {
         BlockState s = level.getBlockState(p);
-        return s.getBlock() instanceof ConduitBlock c && c.member(s, level, p, connOf(level, p));
+        return s.getBlock() instanceof ConduitBlock c && c.member(s, level, p, connOf(level, p)) && !crosses(conn, connOf(level, p));
+    }
+
+    static boolean crosses(int a, int b) {
+        int x = axes(a), y = axes(b);
+        return x != 0 && y != 0 && (x & y) == 0;
+    }
+
+    private static int axes(int conn) {
+        int a = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) if (ConduitSide.of(conn, d) != ConduitSide.NONE) a |= d.getAxis() == Direction.Axis.X ? 1 : 2;
+        return a;
     }
 
     static boolean passable(BlockGetter level, BlockPos p, BlockState s) {
@@ -211,6 +233,38 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
     }
 
     protected boolean anchored(Level level, BlockPos pos, Direction.Axis run) {
+        for (Direction d : Direction.values()) {
+            if (d.getAxis() != run) continue;
+            for (int n = 1; n <= 3; n++) {
+                BlockPos p = pos.relative(d, n);
+                if (!(level.getBlockState(p).getBlock() instanceof ConduitBlock c) || !connectsTo(c)) break;
+                int k = connOf(level, p);
+                if (ConduitSide.of(k, d) == ConduitSide.NONE) return true;
+                for (Direction e : Direction.values()) if (e.getAxis() != run && ConduitSide.of(k, e) != ConduitSide.NONE) return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean stacked(Level level, BlockPos pos, int conn) {
+        for (int n = 1; n <= REACH; n++) {
+            BlockPos p = pos.below(n);
+            BlockState b = level.getBlockState(p);
+            if (passable(level, p, b)) {
+                if (!crosses(conn, connOf(level, p))) return true;
+                continue;
+            }
+            if (!b.getCollisionShape(level, p).isEmpty()) break;
+        }
+        for (int n = 1; n <= REACH; n++) {
+            BlockPos p = pos.above(n);
+            BlockState b = level.getBlockState(p);
+            if (passable(level, p, b)) {
+                if (member(level, p, conn)) return true;
+                continue;
+            }
+            if (!b.getCollisionShape(level, p).isEmpty()) break;
+        }
         return false;
     }
 
@@ -221,7 +275,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
             BlockPos p = pos.below(n);
             BlockState b = level.getBlockState(p);
             if (passable(level, p, b)) {
-                if (member(level, p)) {
+                if (member(level, p, conn)) {
                     if (first == 0) first = n;
                     lowest = n;
                     spaced |= spaced(level, p);
@@ -239,7 +293,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
             BlockPos p = pos.above(n);
             BlockState b = level.getBlockState(p);
             if (passable(level, p, b)) {
-                if (member(level, p)) {
+                if (member(level, p, conn)) {
                     highest = n;
                     spaced |= spaced(level, p);
                 }
@@ -317,6 +371,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof PipeFilterItem && items()) return PipeFilterItem.install(stack, state, level, pos, player, hit);
         if (!(stack.getItem() instanceof WrenchItem)) return ConduitFrameBlock.useOnConduit(stack, level, pos, player);
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!WrenchItem.mayUse(level, pos, player)) return ItemInteractionResult.FAIL;
@@ -337,7 +392,8 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return ConduitFrameBlock.clearCamo(level, pos, player);
+        InteractionResult r = items() ? PipeFilterItem.remove(state, level, pos, player, hit) : InteractionResult.PASS;
+        return r != InteractionResult.PASS ? r : ConduitFrameBlock.clearCamo(level, pos, player);
     }
 
     @Override

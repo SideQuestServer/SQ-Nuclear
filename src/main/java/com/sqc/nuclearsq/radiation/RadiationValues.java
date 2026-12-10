@@ -62,6 +62,8 @@ public final class RadiationValues {
     public static final int MEDICINE_PROTECT_TICKS = 20 * 60 * 2;
     public static final double MEDICINE_PROTECT_FACTOR = 0.5;
 
+    public static final double YELLOWCAKE_SV = 2.0;
+
     public static final double SHIELD_LEAD = 0.001;
     public static final double SHIELD_STEEL = 0.02;
     public static final double SHIELD_HULL = 0.1;

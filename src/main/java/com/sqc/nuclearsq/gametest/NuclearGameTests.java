@@ -606,6 +606,7 @@ public final class NuclearGameTests {
         fill(pz, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 16000);
         if (fillPort(pz, "primary_in", ModFluids.HOT_PRIMARY_WATER.source.get(), 100) != 0) throw new GameTestAssertException("Ausgleichsleitung nimmt heisses Primaerwasser an");
         h.onEachTick(() -> charge(pz));
+        h.runAfterDelay(5, () -> PipeLink.connect(h.getLevel(), pz, "primary_in", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         h.runAfterDelay(30, () -> {
             formed(pz);
             if (pz.pressure() <= 0) throw new GameTestAssertException("Druckhalter heizt nicht: " + pz.stateKey() + ", Strom " + pz.energy().getEnergyStored() + ", Primaer " + pz.tank("primary_in").getFluidAmount() + ", Antrieb " + drive.primaryPressure());
@@ -640,18 +641,24 @@ public final class NuclearGameTests {
         BigMachineBlockEntity hpi = buildBig(h, BigMachine.HIGH_PRESSURE_INJECTION, new BlockPos(9, 4, 10));
         fill(ec, "water_in", Fluids.WATER, 4000);
         fill(hpi, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 4000);
+        fill(pz, "primary_in", ModFluids.PRIMARY_WATER.source.get(), pz.tank("primary_in").getCapacity());
         if (fillPort(hpi, "primary_in", ModFluids.HOT_PRIMARY_WATER.source.get(), 100) != 0) throw new GameTestAssertException("Einspeisung nimmt heisses Primaerwasser an");
         h.onEachTick(() -> {
             charge(ec);
             charge(hpi);
+        });
+        h.runAfterDelay(5, () -> {
+            PipeLink.connect(h.getLevel(), pz, "primary_in", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
+            PipeLink.join(h.getLevel(), ec, "primary_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
+            PipeLink.join(h.getLevel(), hpi, "primary_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
         });
         h.runAfterDelay(80, () -> {
             formed(pz);
             formed(hpi);
             if (drive.primaryPressure() != 0) throw new GameTestAssertException("Antrieb kennt den Druck nicht: " + drive.primaryPressure());
             if (ec.manual() || hpi.manual()) throw new GameTestAssertException("Handbetrieb an");
-            if (ec.tank("primary_out").getFluidAmount() <= 0) throw new GameTestAssertException("Notkuehlung startet nicht bei niedrigem Druck: " + ec.stateKey());
-            if (hpi.tank("primary_out").getFluidAmount() <= 0) throw new GameTestAssertException("Hochdruck-Einspeisung startet nicht: " + hpi.stateKey());
+            if (ec.tank("water_in").getFluidAmount() >= 4000 && ec.tank("primary_out").isEmpty()) throw new GameTestAssertException("Notkuehlung startet nicht bei niedrigem Druck: " + ec.stateKey());
+            if (hpi.tank("primary_in").getFluidAmount() >= 4000 && hpi.tank("primary_out").isEmpty()) throw new GameTestAssertException("Hochdruck-Einspeisung startet nicht: " + hpi.stateKey());
             if (!hpi.lowPressureStart()) throw new GameTestAssertException("Einspeisung meldet keinen Auto-Start");
             h.succeed();
         });
@@ -751,6 +758,21 @@ public final class NuclearGameTests {
         });
     }
 
+    @GameTest(template = FLOOR, batch = "big_tube_leak", timeoutTicks = 100)
+    public static void steamGeneratorLeakSteamAtShell(GameTestHelper h) {
+        BigMachineBlockEntity sg = buildBig(h, BigMachine.STEAM_GENERATOR, new BlockPos(2, 4, 2));
+        sg.startTubeLeak();
+        h.runAfterDelay(40, () -> {
+            formed(sg);
+            BlockPos lo = h.absolutePos(new BlockPos(2, 4, 2));
+            net.minecraft.world.phys.Vec3 o = sg.leakOrigin();
+            double dx = o.x - (lo.getX() + 3.5), dz = o.z - (lo.getZ() + 3.5), r = Math.sqrt(dx * dx + dz * dz);
+            if (Math.abs(r - 2.55) > 0.01) throw new GameTestAssertException("Leck " + r + " Bloecke von der Mitte statt an der Huelle");
+            if (o.y < lo.getY() + 3 || o.y > lo.getY() + 9) throw new GameTestAssertException("Leck auf Hoehe " + (o.y - lo.getY()) + " ausserhalb des Rohrbuendels");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = FLOOR, batch = "big_tube_leak", timeoutTicks = 200)
     public static void steamGeneratorTubeLeak(GameTestHelper h) {
         BigMachineBlockEntity sg = buildBig(h, BigMachine.STEAM_GENERATOR, new BlockPos(2, 4, 2));
@@ -801,6 +823,7 @@ public final class NuclearGameTests {
     private static BigMachineBlockEntity primaryLoop(GameTestHelper h, BigMachineBlockEntity drive, BigMachineBlockEntity sg) {
         BigMachineBlockEntity pump = buildBig(h, BigMachine.MAIN_COOLANT_PUMP, new BlockPos(2, 4, 10));
         fill(pump, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 4000);
+        h.runAfterDelay(20, () -> PipeLink.connect(h.getLevel(), pump, "primary_out", drive, "primary_cold_in", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         h.onEachTick(() -> {
             charge(pump);
             move(drive.tank("primary_hot_out"), sg.tank("primary_hot_in"));
@@ -860,6 +883,7 @@ public final class NuclearGameTests {
         h.runAfterDelay(25, () -> {
             formed(drive);
             formed(pump);
+            PipeLink.connect(h.getLevel(), pump, "primary_out", drive, "primary_cold_in", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
             for (int k = 0; k < 9; k++) drive.setShaftLocked(k, true);
             drive.setRodTarget(15);
         });
@@ -1812,9 +1836,10 @@ public final class NuclearGameTests {
                         + h.getLevel().getBlockState(hit.getBlockPos()) + " statt des Terminal-Anschlusses");
             }
             sp.gameMode.useItemOn(sp, h.getLevel(), ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            if (sp.containerMenu instanceof com.sqc.nuclearsq.machine.DeviceMenu) {
-                throw new GameTestAssertException("Drehung " + rot + ": Rechtsklick am Antrieb oeffnet das Terminal, es soll nur ueber die Konsole gehen");
+            if (!(sp.containerMenu instanceof com.sqc.nuclearsq.machine.DeviceMenu rm) || rm.kind != com.sqc.nuclearsq.machine.DeviceMenu.ROD_DRIVE) {
+                throw new GameTestAssertException("Drehung " + rot + ": Rechtsklick am Antrieb oeffnet kein Terminal (" + sp.containerMenu + ")");
             }
+            sp.containerMenu = sp.inventoryMenu;
             be.use(sp);
             if (!(sp.containerMenu instanceof com.sqc.nuclearsq.machine.DeviceMenu dm) || dm.kind != com.sqc.nuclearsq.machine.DeviceMenu.ROD_DRIVE) {
                 throw new GameTestAssertException("Drehung " + rot + ": Konsole oeffnet kein Terminal (" + sp.containerMenu + ")");
@@ -2364,20 +2389,23 @@ public final class NuclearGameTests {
         });
     }
 
-    @GameTest(template = FLOOR, batch = "big_pump", timeoutTicks = 100)
+    @GameTest(template = FLOOR, batch = "big_pump", timeoutTicks = 120)
     public static void bigMainCoolantPumpFeedsDrive(GameTestHelper h) {
         BigMachineBlockEntity drive = rodDrive(h, new BlockPos(2, 4, 2));
         BigMachineBlockEntity be = buildBig(h, BigMachine.MAIN_COOLANT_PUMP, new BlockPos(10, 4, 4));
         charge(be);
         if (fillPort(be, "primary_in", ModFluids.COOLANT.source.get(), 100) != 0) throw new GameTestAssertException("Pumpe nimmt Kuehlmittel an");
         if (fillPort(be, "primary_in", ModFluids.HOT_PRIMARY_WATER.source.get(), 100) != 0) throw new GameTestAssertException("Pumpe nimmt heisses Primaerwasser an");
-        fill(be, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 64000);
         int[] flow = {0};
+        h.runAfterDelay(20, () -> {
+            PipeLink.connect(h.getLevel(), be, "primary_in", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
+            fill(be, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 64000);
+        });
         h.onEachTick(() -> {
             flow[0] = Math.max(flow[0], drive.pumpFlow());
             be.tank("primary_out").drain(100000, IFluidHandler.FluidAction.EXECUTE);
         });
-        h.runAfterDelay(40, () -> {
+        h.runAfterDelay(50, () -> {
             formed(be);
             formed(drive);
             int rate = be.machine().port("primary_in").rate();
@@ -2399,7 +2427,8 @@ public final class NuclearGameTests {
             fill(p, "primary_in", ModFluids.PRIMARY_WATER.source.get(), p.tank("primary_in").getCapacity());
             fill(p, "primary_out", ModFluids.PRIMARY_WATER.source.get(), p.tank("primary_out").getCapacity());
         }
-        h.runAfterDelay(20, () -> {
+        h.runAfterDelay(20, () -> PipeLink.connect(h.getLevel(), be, "primary_in", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
+        h.runAfterDelay(50, () -> {
             formed(be);
             formed(off);
             formed(drive);
@@ -2419,13 +2448,17 @@ public final class NuclearGameTests {
         BigMachineBlockEntity be = buildBig(h, BigMachine.MAIN_COOLANT_PUMP, new BlockPos(10, 4, 7));
         charge(be);
         fill(be, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 64000);
+        h.runAfterDelay(20, () -> {
+            PipeLink.connect(h.getLevel(), be, "primary_in", a, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
+            PipeLink.connect(h.getLevel(), be, "primary_out", b, "primary_cold_in", com.sqc.nuclearsq.transport.TransportTier.REINFORCED);
+        });
         int[] flow = {0, 0};
         h.onEachTick(() -> {
             flow[0] = Math.max(flow[0], a.pumpFlow());
             flow[1] = Math.max(flow[1], b.pumpFlow());
             be.tank("primary_out").drain(100000, IFluidHandler.FluidAction.EXECUTE);
         });
-        h.runAfterDelay(40, () -> {
+        h.runAfterDelay(60, () -> {
             formed(be);
             formed(a);
             formed(b);
@@ -3150,7 +3183,7 @@ public final class NuclearGameTests {
     private static final java.util.Set<String> NO_RECIPE = java.util.Set.of(
             "oil_well_sqc", "composter_controller_sqc",
             "turbine_port_energy_sqc", "turbine_port_steam_sqc", "turbine_port_water_sqc", "coal_generator_controller_sqc",
-            "small_parts_assembler_controller_sqc", "micro_assembler_controller_sqc", "equipment_assembler_controller_sqc", "plate_mill_controller_sqc", "cnc_mill_controller_sqc", "solder_machine_controller_sqc", "hammer_mill_controller_sqc", "kiln_controller_sqc", "blast_furnace_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "storage_tank_small_controller_sqc", "storage_tank_large_controller_sqc", "storage_tank_huge_controller_sqc", "greenhouse_small_controller_sqc", "greenhouse_large_controller_sqc", "greenhouse_mini_controller_sqc", "exo_station_controller_sqc",
+            "small_parts_assembler_controller_sqc", "micro_assembler_controller_sqc", "battery_small_controller_sqc", "equipment_assembler_controller_sqc", "plate_mill_controller_sqc", "cnc_mill_controller_sqc", "solder_machine_controller_sqc", "hammer_mill_controller_sqc", "kiln_controller_sqc", "blast_furnace_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "storage_tank_small_controller_sqc", "storage_tank_large_controller_sqc", "storage_tank_huge_controller_sqc", "greenhouse_small_controller_sqc", "greenhouse_large_controller_sqc", "greenhouse_mini_controller_sqc", "exo_station_controller_sqc",
             "server_rack_small_controller_sqc", "compute_cluster_controller_sqc", "server_rack_controller_sqc", "server_rack_large_controller_sqc", "pattern_rack_controller_sqc",
             "spent_fuel_sqc", "filter_residue_sqc", "radioactive_fallout_sqc", "bred_blanket_sqc", "bred_neptunium_sqc",
             "hot_coolant_bucket_sqc", "feedwater_bucket_sqc", "preheated_feedwater_bucket_sqc",
@@ -3226,7 +3259,8 @@ public final class NuclearGameTests {
                 "reactor_assembler_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
                 "uranium_fragment_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.BLAST_FURNACE,
                 "steel_sheet_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
-                "battery_small_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.HEAVY_ASSEMBLER,
+                "battery_small_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
+                "battery_medium_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.HEAVY_ASSEMBLER,
                 "hard_drive_1_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
                 "copper_dust_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.ORE_MILLING);
         for (var e : expect.entrySet()) {

@@ -36,8 +36,17 @@ public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlo
         ScreenTexture(int width, int height) {
             this.width = width;
             this.height = height;
-            texture = new DynamicTexture(width, height, false);
-            texture.setFilter(false, false);
+            texture = new DynamicTexture(width, height, false) {
+                @Override
+                public void setFilter(boolean blur, boolean mipmap) {
+                    super.setFilter(false, true);
+                }
+            };
+            int levels = 31 - Integer.numberOfLeadingZeros(Math.max(width, height));
+            texture.bind();
+            org.lwjgl.opengl.GL11.glTexParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL12.GL_TEXTURE_MAX_LEVEL, levels);
+            org.lwjgl.opengl.GL11.glTexParameterf(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL12.GL_TEXTURE_MAX_LOD, levels);
+            texture.setFilter(false, true);
             location = Minecraft.getInstance().getTextureManager().register("nuclearsq_monitor", texture);
             LIVE.add(this);
         }
@@ -120,6 +129,8 @@ public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlo
             }
         }
         tex.texture.upload();
+        tex.texture.bind();
+        org.lwjgl.opengl.GL30.glGenerateMipmap(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
         tex.version = be.version;
     }
 
@@ -151,6 +162,6 @@ public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlo
 
     @Override
     public int getViewDistance() {
-        return 96;
+        return 128;
     }
 }

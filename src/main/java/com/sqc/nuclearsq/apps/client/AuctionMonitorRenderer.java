@@ -38,6 +38,7 @@ public class AuctionMonitorRenderer implements BlockEntityRenderer<AuctionMonito
         if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
         if (be.getLevel() == null || com.sqc.nuclearsq.client.PanelCull.skip(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
         PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(AppMonitorBlock.FACING), AppMonitorBlock.DEPTH);
+        if (d.cached(be, 64, 64)) return;
         d.fill(1, 1, 63, 63, FRAME);
         d.layer();
         d.fill(2.5f, 2.5f, 61.5f, 61.5f, GLASS);

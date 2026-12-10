@@ -8,11 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,19 +37,6 @@ public class WrenchItem extends Item {
         if (!MachineKits.mayDismantle(level, pl, p, ctx.getClickedPos())) return InteractionResult.FAIL;
         MachineKits.dismantle(level, pl, true);
         return InteractionResult.CONSUME;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown() || getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE).getType() == HitResult.Type.BLOCK) {
-            return InteractionResultHolder.pass(stack);
-        }
-        if (level.isClientSide) {
-            outline = !outline;
-            player.displayClientMessage(Component.translatable("message.nuclearsq.wrench.outline_" + (outline ? "on" : "off")), true);
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @Override

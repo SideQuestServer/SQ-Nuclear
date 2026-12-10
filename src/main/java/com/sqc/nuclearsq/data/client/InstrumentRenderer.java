@@ -26,6 +26,7 @@ public class InstrumentRenderer implements BlockEntityRenderer<DataInstrumentBlo
         if (com.sqc.nuclearsq.client.PanelCull.skip(be.getLevel(), be.getBlockPos(), net.minecraft.world.phys.AABB.unitCubeFromLowerCorner(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos())))) return;
         if (!(be.getBlockState().getBlock() instanceof DataInstrumentBlock block)) return;
         PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), 3 / 16f);
+        if (d.cached(be, 64, 64)) return;
         d.fill(6, 6, 58, 58, FRAME);
         d.layer();
         d.fill(7, 7, 57, 57, FACE);

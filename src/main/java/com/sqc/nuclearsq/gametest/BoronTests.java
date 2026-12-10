@@ -139,6 +139,7 @@ public final class BoronTests {
         drive.core().chem().setWater(500, 80f);
         fill(ex, "primary_in", ModFluids.PRIMARY_WATER.source.get(), 2000);
         ex.itemsAt("item_in").insertItem(0, new ItemStack(item("ion_resin_sqc")), false);
+        h.runAfterDelay(5, () -> PipeLink.connect(h.getLevel(), ex, "primary_in", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         h.runAfterDelay(520, () -> {
             if (!ex.isFormed() || !drive.isFormed()) throw new GameTestAssertException("Anlage nicht aufgebaut");
             CoreChemistry c = drive.core().chem();

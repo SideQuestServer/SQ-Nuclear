@@ -61,8 +61,7 @@ public class BigPortBlock extends TurbinePartBlock implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigPortBlockEntity be) {
             BigMachineBlockEntity c = kind == BigPortKind.TERMINAL ? be.findController() : null;
-            if (c != null && c.machine() == BigMachine.CONTROL_ROD_DRIVE) c.consoleOnly(player);
-            else if (c != null && player instanceof net.minecraft.server.level.ServerPlayer sp) c.use(sp);
+            if (c != null && player instanceof net.minecraft.server.level.ServerPlayer sp) c.use(sp);
             else be.sendInfo(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

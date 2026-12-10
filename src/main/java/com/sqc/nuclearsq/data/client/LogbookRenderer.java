@@ -54,6 +54,7 @@ public class LogbookRenderer implements BlockEntityRenderer<LogbookBlockEntity> 
         PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), 3 / 16f);
         float cw = l.w() * 64, ch = l.h() * 64, right = cw - 5;
         d.push(0, -(l.h() - 1) * 64, 1);
+        if (d.cached(be, cw, ch)) return;
         d.fill(1, 1, cw - 1, ch - 1, FRAME);
         d.layer();
         d.fill(2.5f, 2.5f, cw - 2.5f, ch - 2.5f, GLASS);

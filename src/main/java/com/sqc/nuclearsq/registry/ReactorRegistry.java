@@ -63,7 +63,7 @@ public final class ReactorRegistry {
     public static final DeferredItem<Item> URANIUM_FRAGMENT = ITEMS.registerSimpleItem("uranium_fragment_sqc");
     public static final DeferredItem<Item> URANIUM_OXIDE = ITEMS.registerSimpleItem("uranium_oxide_sqc");
     public static final DeferredItem<Item> URANIUM_OXIDE_DUST = ITEMS.registerSimpleItem("uranium_oxide_dust_sqc");
-    public static final DeferredItem<Item> YELLOWCAKE = ITEMS.registerSimpleItem("yellowcake_sqc");
+    public static final DeferredItem<Item> YELLOWCAKE = ITEMS.register("yellowcake_sqc", () -> new com.sqc.nuclearsq.radiation.YellowcakeItem(new Item.Properties()));
     public static final DeferredItem<Item> URANIUM_SLUDGE = ITEMS.registerSimpleItem("uranium_sludge_sqc");
     public static final DeferredItem<Item> UF6_CYLINDER = ITEMS.registerSimpleItem("uf6_cylinder_sqc");
     public static final DeferredItem<Item> URANIUM_PELLET = ITEMS.registerSimpleItem("uranium_pellet_sqc");

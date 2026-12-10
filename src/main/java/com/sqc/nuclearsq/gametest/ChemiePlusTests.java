@@ -69,6 +69,7 @@ public final class ChemiePlusTests {
         ec.setManual(true);
         h.onEachTick(() -> ec.energy().receiveEnergy(ec.energy().getMaxEnergyStored(), false));
         fill(ec, "water_in", net.minecraft.world.level.material.Fluids.WATER, 2000);
+        h.runAfterDelay(5, () -> PipeLink.connect(h.getLevel(), ec, "primary_out", drive, "primary_cold_in", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         h.runAfterDelay(100, () -> {
             if (!ec.isFormed() || !drive.isFormed()) throw new GameTestAssertException("Anlage nicht aufgebaut");
             int ppm = drive.core().chem().boron();
@@ -85,6 +86,7 @@ public final class ChemiePlusTests {
         h.onEachTick(() -> ec.energy().receiveEnergy(ec.energy().getMaxEnergyStored(), false));
         fill(ec, "water_in", net.minecraft.world.level.material.Fluids.WATER, 4000);
         fill(drive, "primary_cold_in", ModFluids.PRIMARY_WATER.source.get(), drive.tank("primary_cold_in").getCapacity());
+        h.runAfterDelay(5, () -> PipeLink.connect(h.getLevel(), ec, "primary_out", drive, "primary_hot_out", com.sqc.nuclearsq.transport.TransportTier.REINFORCED));
         h.runAfterDelay(100, () -> {
             if (!ec.isFormed() || !drive.isFormed()) throw new GameTestAssertException("Anlage nicht aufgebaut");
             if (ec.tank("primary_out").getFluidAmount() > 0) throw new GameTestAssertException("Notkuehlung speist in den vollen Kreis: " + ec.tank("primary_out").getFluidAmount() + " mB");

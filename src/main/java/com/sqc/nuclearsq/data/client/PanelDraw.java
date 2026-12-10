@@ -23,6 +23,11 @@ public final class PanelDraw {
     private final MultiBufferSource buffers;
     private final Font font = Minecraft.getInstance().font;
     private float z;
+    private int depth, lpDepth;
+    private PoseStack lp;
+    private java.util.List<PanelTex.Op> rec;
+    private Object key;
+    private boolean noWorld;
 
     private PanelDraw(PoseStack pose, MultiBufferSource buffers) {
         this.pose = pose;
@@ -47,17 +52,73 @@ public final class PanelDraw {
     }
 
     public void end() {
+        if (rec != null) PanelTex.submit(key, rec);
+        rec = null;
         pose.popPose();
+    }
+
+    public boolean cached(Object key, float cw, float ch) {
+        int mode = PanelTex.mode(key, pose.last().pose(), cw, ch);
+        if (mode == PanelTex.DIRECT) return false;
+        if (mode == PanelTex.QUAD || mode == PanelTex.QUAD_REC) {
+            VertexConsumer vc = buffers.getBuffer(RenderType.text(PanelTex.entry(key).location()));
+            Matrix4f m = pose.last().pose();
+            vc.addVertex(m, 0, 0, z).setColor(-1).setUv(0, 1).setLight(FULL_BRIGHT);
+            vc.addVertex(m, 0, ch, z).setColor(-1).setUv(0, 0).setLight(FULL_BRIGHT);
+            vc.addVertex(m, cw, ch, z).setColor(-1).setUv(1, 0).setLight(FULL_BRIGHT);
+            vc.addVertex(m, cw, 0, z).setColor(-1).setUv(1, 1).setLight(FULL_BRIGHT);
+        }
+        if (mode == PanelTex.QUAD) {
+            for (; depth > 0; depth--) pose.popPose();
+            pose.popPose();
+            return true;
+        }
+        this.key = key;
+        noWorld = mode == PanelTex.QUAD_REC;
+        rec = new java.util.ArrayList<>();
+        lp = new PoseStack();
+        return false;
+    }
+
+    private void move(float x, float y, float s) {
+        pose.translate(x, y, 0);
+        pose.scale(s, s, 1);
+        if (lp == null) return;
+        lp.translate(x, y, 0);
+        lp.scale(s, s, 1);
+    }
+
+    private void turn(float x, float y, float deg) {
+        pose.translate(x, y, 0);
+        pose.mulPose(Axis.ZP.rotationDegrees(deg));
+        if (lp == null) return;
+        lp.translate(x, y, 0);
+        lp.mulPose(Axis.ZP.rotationDegrees(deg));
+    }
+
+    private void save() {
+        pose.pushPose();
+        if (lp == null) return;
+        lp.pushPose();
+        lpDepth++;
+    }
+
+    private void restore() {
+        pose.popPose();
+        if (lp == null || lpDepth == 0) return;
+        lp.popPose();
+        lpDepth--;
     }
 
     public void push(float x, float y, float scale) {
-        pose.pushPose();
-        pose.translate(x, y, 0);
-        pose.scale(scale, scale, 1);
+        save();
+        depth++;
+        move(x, y, scale);
     }
 
     public void pop() {
-        pose.popPose();
+        restore();
+        depth--;
     }
 
     public void layer() {
@@ -66,9 +127,11 @@ public final class PanelDraw {
 
     public void fill(float x0, float y0, float x1, float y1, int argb) {
         argb = TermKit.col(argb);
+        float zz = z;
+        if (rec != null) rec.add(new PanelTex.Fill(new Matrix4f(lp.last().pose()), x0, y0, x1, y1, zz, argb));
+        if (noWorld) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.textBackground());
         Matrix4f m = pose.last().pose();
-        float zz = z;
         vc.addVertex(m, x0, y0, zz).setColor(argb).setLight(FULL_BRIGHT);
         vc.addVertex(m, x0, y1, zz).setColor(argb).setLight(FULL_BRIGHT);
         vc.addVertex(m, x1, y1, zz).setColor(argb).setLight(FULL_BRIGHT);
@@ -76,19 +139,17 @@ public final class PanelDraw {
     }
 
     public void needle(float cx, float cy, float deg, float len, float half, int argb) {
-        pose.pushPose();
-        pose.translate(cx, cy, 0);
-        pose.mulPose(Axis.ZP.rotationDegrees(deg));
+        save();
+        turn(cx, cy, deg);
         fill(-half, -len, half, half, argb);
-        pose.popPose();
+        restore();
     }
 
     public void tick(float cx, float cy, float deg, float r0, float r1, float half, int argb) {
-        pose.pushPose();
-        pose.translate(cx, cy, 0);
-        pose.mulPose(Axis.ZP.rotationDegrees(deg));
+        save();
+        turn(cx, cy, deg);
         fill(-half, -r1, half, -r0, argb);
-        pose.popPose();
+        restore();
     }
 
     public int width(Component c) {
@@ -97,10 +158,21 @@ public final class PanelDraw {
 
     public void text(Component c, float x, float y, float scale, int argb) {
         argb = TermKit.tcol(argb);
+        save();
+        move(x, y, scale);
+        draw(c.getVisualOrderText(), 0, argb);
+        restore();
+    }
+
+    private void draw(FormattedCharSequence s, float x, int argb) {
+        if (rec != null) {
+            Matrix4f m = new Matrix4f(lp.last().pose()).translate(0, 0, z + 0.02f);
+            rec.add(new PanelTex.Txt(m, s, x, argb));
+        }
+        if (noWorld) return;
         pose.pushPose();
-        pose.translate(x, y, z + 0.02f);
-        pose.scale(scale, scale, 1);
-        font.drawInBatch(c, 0, 0, argb, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, FULL_BRIGHT);
+        pose.translate(0, 0, z + 0.02f);
+        font.drawInBatch(s, x, 0, argb, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, FULL_BRIGHT);
         pose.popPose();
     }
 
@@ -113,12 +185,11 @@ public final class PanelDraw {
         argb = TermKit.tcol(argb);
         FormattedCharSequence cut = net.minecraft.locale.Language.getInstance().getVisualOrder(
                 font.substrByWidth(c, Math.max(0, max - font.width("..."))));
-        pose.pushPose();
-        pose.translate(x, y, z + 0.02f);
-        pose.scale(scale, scale, 1);
-        float w = font.drawInBatch(cut, 0, 0, argb, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, FULL_BRIGHT);
-        font.drawInBatch("...", w, 0, argb, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, FULL_BRIGHT);
-        pose.popPose();
+        save();
+        move(x, y, scale);
+        draw(cut, 0, argb);
+        draw(Component.literal("...").getVisualOrderText(), font.width(cut), argb);
+        restore();
         return maxW;
     }
 

@@ -18,8 +18,8 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class QuarryMenu extends AbstractContainerMenu {
-    public static final int DATA = 12, CHIP_SLOTS = QuarryCore.CHIPS.length, OUT_SLOTS = 9, OWN = CHIP_SLOTS + OUT_SLOTS;
-    public static final int W = 240, CHIP_X = 9, CHIP_STEP = 22, CHIP_Y = 114, OUT_X = 170, OUT_Y = 52, INV_Y = 146;
+    public static final int DATA = 13, CHIP_SLOTS = QuarryCore.CHIPS.length, OUT_SLOTS = 9, STOCK_SLOTS = QuarryCore.STOCK, OWN = CHIP_SLOTS + OUT_SLOTS + STOCK_SLOTS;
+    public static final int W = 240, CHIP_X = 9, CHIP_STEP = 22, CHIP_Y = 114, OUT_X = 170, OUT_Y = 52, STOCK_Y = 148, INV_Y = 178;
     public static final int INV_X = (W - 9 * 18) / 2 + 1;
 
     public final BlockPos pos;
@@ -52,14 +52,19 @@ public class QuarryMenu extends AbstractContainerMenu {
     }
 
     public QuarryMenu(int id, Inventory inv, BlockPos pos) {
-        this(id, inv, false, new SimpleContainer(CHIP_SLOTS), new ItemStackHandler(OUT_SLOTS), new SimpleContainerData(DATA), pos);
+        this(id, inv, false, new SimpleContainer(CHIP_SLOTS), new ItemStackHandler(OUT_SLOTS), new ItemStackHandler(STOCK_SLOTS) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return stack.is(net.minecraft.world.item.Items.COBBLESTONE) || stack.is(net.minecraft.world.item.Items.DIRT);
+            }
+        }, new SimpleContainerData(DATA), pos);
     }
 
-    public QuarryMenu(int id, Inventory inv, BlockPos pos, Container chips, IItemHandler out, ContainerData data) {
-        this(id, inv, true, chips, out, data, pos);
+    public QuarryMenu(int id, Inventory inv, BlockPos pos, Container chips, IItemHandler out, IItemHandler stock, ContainerData data) {
+        this(id, inv, true, chips, out, stock, data, pos);
     }
 
-    private QuarryMenu(int id, Inventory inv, boolean server, Container chips, IItemHandler out, ContainerData data, BlockPos pos) {
+    private QuarryMenu(int id, Inventory inv, boolean server, Container chips, IItemHandler out, IItemHandler stock, ContainerData data, BlockPos pos) {
         super(QuarryRegistry.MENU.get(), id);
         this.server = server;
         this.pos = pos;
@@ -74,6 +79,7 @@ public class QuarryMenu extends AbstractContainerMenu {
                 }
             });
         }
+        for (int i = 0; i < STOCK_SLOTS; i++) addSlot(new SlotItemHandler(stock, i, INV_X + i * 18, STOCK_Y));
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, INV_X + c * 18, INV_Y + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, INV_X + c * 18, INV_Y + 58));
         addDataSlots(data);
@@ -93,10 +99,16 @@ public class QuarryMenu extends AbstractContainerMenu {
         ItemStack st = slot.getItem();
         if (st.isEmpty()) return ItemStack.EMPTY;
         ItemStack copy = st.copy();
-        if (!(index < OWN ? moveItemStackTo(st, OWN, slots.size(), true) : moveItemStackTo(st, 0, CHIP_SLOTS, false))) return ItemStack.EMPTY;
+        if (!(index < OWN ? moveItemStackTo(st, OWN, slots.size(), true) : moveItemStackTo(st, 0, CHIP_SLOTS, false) || moveItemStackTo(st, CHIP_SLOTS + OUT_SLOTS, OWN, false))) return ItemStack.EMPTY;
         if (st.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         return copy;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id != 0 || !(player.level().getBlockEntity(pos) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) || be.quarry() == null) return false;
+        return be.quarry().phase() == QuarryCore.FILL ? be.quarry().stopFill() : be.quarry().startFill();
     }
 
     @Override

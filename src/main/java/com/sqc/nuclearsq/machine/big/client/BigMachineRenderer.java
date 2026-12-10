@@ -36,7 +36,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     @Override
     public void renderCube(PoseStack poseStack, software.bernie.geckolib.cache.object.GeoCube cube, VertexConsumer buffer, int packedLight,
                            int packedOverlay, int colour) {
-        if (com.sqc.nuclearsq.machine.big.client.GlowCubes.skip(cube)) return;
+        if (com.sqc.nuclearsq.machine.big.client.GlowCubes.skip(cube) || glassUv && GlowCubes.pass != null) return;
         if (glassUv) {
             net.minecraft.world.phys.Vec3 s = cube.size();
             glassAxis = s.x() <= s.y() && s.x() <= s.z() ? Direction.Axis.X : s.y() <= s.z() ? Direction.Axis.Y : Direction.Axis.Z;
@@ -60,7 +60,15 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         }
     }
 
+    private static final java.util.Set<BigMachineBlockEntity> HULL_CASTERS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    public static void addHullCasters(java.util.List<net.minecraft.world.level.block.entity.BlockEntity> list) {
+        for (BigMachineBlockEntity be : HULL_CASTERS)
+            if (!be.isRemoved() && be.getLevel() == Minecraft.getInstance().level && !list.contains(be)) list.add(be);
+    }
+
     private static final double DYNAMIC_MAX_DIST = 224;
+    private static final double CLAMP_JAW_DIST = 48;
 
     private void renderMachine(BigMachineBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
@@ -71,8 +79,10 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         long tp = com.sqc.nuclearsq.client.PerfProbe.start();
         final boolean sub = be.substation() != null;
         final boolean caster = hullPart && com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass();
+        if (hullPart && !caster) HULL_CASTERS.add(be);
         final AABB box = getRenderBoundingBox(be);
-        final boolean vis = sub || caster || com.sqc.nuclearsq.client.OcclusionCull.visible(be.getLevel(), be.getBlockPos(), box);
+        final boolean inView = sub || caster || com.sqc.nuclearsq.client.OcclusionCull.inFrustum(box);
+        final boolean vis = sub || caster || (!inView && be.occVal) || com.sqc.nuclearsq.client.OcclusionCull.visible(be.getLevel(), be.getBlockPos(), box);
         if (!sub && !caster) {
             long gt = be.getLevel().getGameTime();
             if (be.occTick != gt || be.occVal != vis) {
@@ -93,7 +103,7 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
             if (com.sqc.nuclearsq.client.PerfProbe.on) com.sqc.nuclearsq.client.PerfProbe.hullCulled++;
             return;
         }
-        if (!sub && !caster && !(vis && com.sqc.nuclearsq.client.OcclusionCull.inFrustum(box))) {
+        if (!(vis && inView)) {
             if (com.sqc.nuclearsq.client.PerfProbe.on) {
                 com.sqc.nuclearsq.client.PerfProbe.viewCulled++;
                 com.sqc.nuclearsq.client.PerfProbe.pre(tp);
@@ -125,9 +135,10 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         if (m == BigMachine.CONTROL_DESK && com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos) <= com.sqc.nuclearsq.client.PanelCull.MAX_DIST * com.sqc.nuclearsq.client.PanelCull.MAX_DIST) com.sqc.nuclearsq.data.client.DeskScreens.render(be, rot, partialTick, poseStack, bufferSource);
         if (be.substation() != null) com.sqc.nuclearsq.transport.client.GridWireRenderer.renderLinks(be.getLevel(), be.substation(), pos, poseStack, bufferSource);
         if (be.quarry() != null) renderQuarry(be, partialTick, poseStack, bufferSource);
+        boolean frames = renderClampFrames(be, poseStack, bufferSource, light, packedOverlay);
         for (RodShaft s : be.shafts()) {
             renderRod(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
-            renderClamp(be, s, partialTick, poseStack, bufferSource, light, packedOverlay);
+            renderClamp(be, s, partialTick, poseStack, bufferSource, light, packedOverlay, frames);
         }
     }
 
@@ -170,9 +181,10 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
     }
 
     private void renderRods(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay) {
+        boolean frames = renderClampFrames(be, poseStack, bufferSource, light, overlay);
         for (RodShaft s : be.shafts()) {
             renderRod(be, s, partialTick, poseStack, bufferSource, light, overlay);
-            renderClamp(be, s, partialTick, poseStack, bufferSource, light, overlay);
+            renderClamp(be, s, partialTick, poseStack, bufferSource, light, overlay, frames);
         }
     }
 
@@ -227,7 +239,15 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
             renderDynamic(d, be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor, glow);
             return;
         }
-        if (d != null && BakedMachines.draw(be.getLevel(), pos, rot, be.machine(), poseStack, bufferSource, light, glow, painter)) {
+        boolean baked;
+        BakedMachines.inset = d != null && ChunkMachines.pending(be)
+                ? Math.min(0.03f, 0.003f + 0.0002f * (float) Math.sqrt(com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos))) : 0f;
+        try {
+            baked = d != null && BakedMachines.draw(be.getLevel(), pos, rot, be.machine(), poseStack, bufferSource, light, glow, painter);
+        } finally {
+            BakedMachines.inset = 0f;
+        }
+        if (baked) {
             renderDynamic(d, be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor, glow);
             return;
         }
@@ -350,23 +370,71 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
             return;
         }
         if (quad.direction().getAxis() != glassAxis || quad.direction().getAxisDirection() != Direction.AxisDirection.POSITIVE) return;
-        software.bernie.geckolib.cache.object.GeoVertex[] vs = quad.vertices();
-        software.bernie.geckolib.cache.object.GeoVertex[] out = new software.bernie.geckolib.cache.object.GeoVertex[vs.length];
-        for (int i = 0; i < vs.length; i++) {
-            org.joml.Vector3f p = vs[i].position();
-            out[i] = switch (quad.direction().getAxis()) {
-                case X -> vs[i].withUVs(p.z(), -p.y());
-                case Y -> vs[i].withUVs(p.x(), p.z());
-                case Z -> vs[i].withUVs(p.x(), -p.y());
-            };
+        Direction.Axis ax = quad.direction().getAxis();
+        float u0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE, v0 = Float.MAX_VALUE, v1 = -Float.MAX_VALUE, d = 0;
+        for (software.bernie.geckolib.cache.object.GeoVertex g : quad.vertices()) {
+            org.joml.Vector3f p = g.position();
+            float u = ax == Direction.Axis.X ? p.z() : p.x(), v = ax == Direction.Axis.Y ? p.z() : -p.y();
+            u0 = Math.min(u0, u);
+            u1 = Math.max(u1, u);
+            v0 = Math.min(v0, v);
+            v1 = Math.max(v1, v);
+            d = ax == Direction.Axis.X ? p.x() : ax == Direction.Axis.Y ? p.y() : p.z();
         }
-        super.createVerticesOfQuad(new software.bernie.geckolib.cache.object.GeoQuad(out, quad.normal(), quad.direction()), pose, normal, buffer,
-                packedLight, packedOverlay, colour);
+        for (int i = net.minecraft.util.Mth.floor(u0); i < u1; i++) {
+            for (int j = net.minecraft.util.Mth.floor(v0); j < v1; j++) {
+                float a0 = Math.max(u0, i), a1 = Math.min(u1, i + 1), b0 = Math.max(v0, j), b1 = Math.min(v1, j + 1);
+                if (a1 - a0 < 1e-4f || b1 - b0 < 1e-4f) continue;
+                software.bernie.geckolib.cache.object.GeoVertex[] out = {glassVertex(ax, d, a0, b0, i, j), glassVertex(ax, d, a1, b0, i, j),
+                        glassVertex(ax, d, a1, b1, i, j), glassVertex(ax, d, a0, b1, i, j)};
+                super.createVerticesOfQuad(new software.bernie.geckolib.cache.object.GeoQuad(out, quad.normal(), quad.direction()), pose, normal, buffer,
+                        packedLight, packedOverlay, colour);
+            }
+        }
+    }
+
+    private static software.bernie.geckolib.cache.object.GeoVertex glassVertex(Direction.Axis ax, float d, float u, float v, int i, int j) {
+        org.joml.Vector3f p = switch (ax) {
+            case X -> new org.joml.Vector3f(d, -v, u);
+            case Y -> new org.joml.Vector3f(u, d, v);
+            case Z -> new org.joml.Vector3f(u, -v, d);
+        };
+        return new software.bernie.geckolib.cache.object.GeoVertex(p, u - i, v - j);
     }
 
     private void renderGlass(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
                              int light, int packedOverlay, BlockPos pos, BlockPos anchor) {
+        BigMachine m = be.machine();
+        if (BakedMachines.eligible(be) && BakedMachines.active()) {
+            var geo = getGeoModel();
+            BakedMachines.Dyn d = BakedMachines.dyn(m, geo.getBakedModel(geo.getModelResource(be, this)), geo.getAnimationResource(be));
+            if (d != null && !d.dynGlass) {
+                long var = 1L << 62;
+                if (m.isGreenhouse()) {
+                    if (com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, false)) var |= 1;
+                    if (com.sqc.nuclearsq.machine.big.GreenhouseJoin.openSide(be.getLevel(), be, true)) var |= 2;
+                }
+                boolean drawn;
+                BakedMachines.raw = true;
+                try {
+                    drawn = BakedMachines.draw(be.getLevel(), pos, be.formedRot(), m, poseStack, bufferSource, light, null,
+                            (pose, buffers) -> paintGlass(be, 0f, pose, buffers, light, packedOverlay, pos, anchor), false, var);
+                } finally {
+                    BakedMachines.raw = false;
+                }
+                if (drawn) return;
+            }
+        }
         poseStack.pushPose();
+        try {
+            paintGlass(be, partialTick, poseStack, bufferSource, light, packedOverlay, pos, anchor);
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    private void paintGlass(BigMachineBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
+                            int light, int packedOverlay, BlockPos pos, BlockPos anchor) {
         poseStack.translate(anchor.getX() - pos.getX(), anchor.getY() - pos.getY(), anchor.getZ() - pos.getZ());
         glassPass = true;
         glassUv = be.machine().isGreenhouse();
@@ -375,7 +443,6 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         } finally {
             glassPass = false;
             glassUv = false;
-            poseStack.popPose();
         }
     }
 
@@ -427,8 +494,35 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         pose.popPose();
     }
 
+    private boolean renderClampFrames(BigMachineBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (!BakedMachines.active() || be.formedRot() < 0) return false;
+        BlockPos pos = be.getBlockPos();
+        long var = 1L << 61 ^ Float.floatToIntBits((float) be.inletY());
+        boolean any = false;
+        for (RodShaft s : be.shafts()) {
+            BlockPos b = be.rodBase(s);
+            var = var * 0x100000001B3L ^ BlockPos.asLong(b.getX() - pos.getX(), b.getY() - pos.getY(), b.getZ() - pos.getZ());
+            any = true;
+        }
+        if (!any) return false;
+        return BakedMachines.draw(be.getLevel(), pos, be.formedRot(), be.machine(), pose, buffers, light, null, (p, b) -> {
+            Minecraft mc = Minecraft.getInstance();
+            BakedModel frame = mc.getModelManager().getModel(BigMachineClient.CLAMP_FRAME);
+            VertexConsumer vc = b.getBuffer(RenderType.cutout());
+            for (RodShaft s : be.shafts()) {
+                BlockPos base = be.rodBase(s);
+                p.pushPose();
+                p.translate(base.getX() - pos.getX(), base.getY() - pos.getY() + be.inletY() - 0.25f + 0.004f, base.getZ() - pos.getZ());
+                mc.getBlockRenderer().getModelRenderer().renderModel(p.last(), vc, null, frame, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.cutout());
+                p.popPose();
+            }
+        }, false, var);
+    }
+
     private void renderClamp(BigMachineBlockEntity be, RodShaft s, float partialTick, PoseStack pose, MultiBufferSource buffers,
-                             int light, int overlay) {
+                             int light, int overlay, boolean frameDone) {
+        boolean near = com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(be.rodBase(s)) <= CLAMP_JAW_DIST * CLAMP_JAW_DIST;
+        if (frameDone && !near) return;
         Minecraft mc = Minecraft.getInstance();
         BakedModel frame = mc.getModelManager().getModel(BigMachineClient.CLAMP_FRAME);
         boolean rack = be.machine().isSpentFuelRack();
@@ -438,9 +532,9 @@ public class BigMachineRenderer extends GeoBlockRenderer<BigMachineBlockEntity> 
         BlockPos base = be.rodBase(s), pos = be.getBlockPos();
         pose.pushPose();
         pose.translate(base.getX() - pos.getX(), base.getY() - pos.getY() + be.inletY() - 0.25f + 0.004f, base.getZ() - pos.getZ());
-        mr.renderModel(pose.last(), vc, null, frame, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.cutout());
+        if (!frameDone) mr.renderModel(pose.last(), vc, null, frame, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.cutout());
         float out = s.open(partialTick) * (rack ? 0.5f : 2.5f) / 16f;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; near && i < 4; i++) {
             pose.pushPose();
             pose.translate(0.5f, 0f, 0.5f);
             pose.mulPose(Axis.YP.rotationDegrees(90f * i));

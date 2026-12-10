@@ -84,6 +84,8 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
     private int base(int port) { return BigMachineBlockEntity.TERM_PORTS + BigMachineBlockEntity.PORT_VALUES * port; }
     private int amount(int port) { return menu.i32(base(port)); }
     private int capacity(int port) { return menu.i32(base(port) + 2); }
+    private int link(int port) { return menu.u(base(port) + 5); }
+    private int flow(int port) { return menu.u(base(port) + 6); }
 
     private void tip(int rx, int ry, int rw, int rh, Component... lines) {
         TermKit.tip(leftPos + rx, topPos + ry, rw, rh, lines);
@@ -324,13 +326,17 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             Component amount = Component.literal(num(amt) + " / " + num(cap) + " mB");
             TermKit.right(g, font, amount, right, y + 3, frac > 0.95f ? AMBER : GREEN);
             TermKit.fit(g, font, name, x + 16, y + 3, right - TermKit.width(font, amount) - 8 - x - 16, modern ? GREEN : MID);
-            TermKit.bar(g, x, y + 14, w - DUMP_W - 116, 7, frac, frac > 0.95f ? AMBER : modern ? CYAN : GREEN);
+            boolean flowBar = link(i) == BigMachineBlockEntity.LINK_OK;
+            float barFrac = flowBar ? Math.min(1f, flow(i) / (float) Math.max(1, p.rate())) : frac;
+            TermKit.bar(g, x, y + 14, w - DUMP_W - 116, 7, barFrac, !flowBar && frac > 0.95f ? AMBER : modern ? CYAN : GREEN);
             int fw = Math.min(104, TermKit.width(font, fluid));
             TermKit.fit(g, font, fluid, right - fw, y + 14, fw, amt <= 0 ? DIM : CYAN);
             boolean hover = in(mx, my, w + 8 - DUMP_W, ry + 1, DUMP_W, DUMP_H);
             TermKit.button(g, font, x + w - DUMP_W, y + 1, DUMP_W, DUMP_H, t("dump"), AMBER, amt > 0, hover && amt > 0, false);
             tip(w + 8 - DUMP_W, ry + 1, DUMP_W, DUMP_H, t("dump"), t("tip.dump"));
-            txt(g, t("rate", p.rate()), x + w - DUMP_W, y + 14, DIM);
+            if (link(i) == BigMachineBlockEntity.LINK_MISSING) txt(g, t("unlinked"), x + w - DUMP_W, y + 14, RED);
+            else if (link(i) == BigMachineBlockEntity.LINK_OK) txt(g, t("flow", flow(i)), x + w - DUMP_W, y + 14, flow(i) > 0 ? GREEN : DIM);
+            else txt(g, t("rate", p.rate()), x + w - DUMP_W, y + 14, DIM);
             TermKit.rule(g, x, y + PORT_H - 2, w, TermKit.FAINT);
             return;
         }
@@ -342,7 +348,8 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             case ITEM -> t("items_port", menu.u(13), p.slots());
             default -> Component.empty();
         };
-        TermKit.right(g, font, value, x + w, y + 3, p.kind() == BigPortKind.ENERGY && menu.u(6) == 0 && m.energy != null ? AMBER : GREEN);
+        boolean unlinked = link(i) == BigMachineBlockEntity.LINK_MISSING;
+        TermKit.right(g, font, unlinked ? t("unlinked") : value, x + w, y + 3, unlinked ? RED : p.kind() == BigPortKind.ENERGY && menu.u(6) == 0 && m.energy != null ? AMBER : GREEN);
         TermKit.rule(g, x, y + 17, w, TermKit.FAINT);
     }
 

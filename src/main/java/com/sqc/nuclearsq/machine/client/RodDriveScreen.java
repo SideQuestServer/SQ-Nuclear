@@ -213,20 +213,28 @@ public class RodDriveScreen extends AbstractContainerScreen<DeviceMenu> {
         TermKit.rule(g, x + 8, y + V_Y, W - 16, DIM);
         txt(g, t("vessel"), x + 8, y + V_Y + 4, MID);
         tip(8, V_Y + 2, 150, 11, t("vessel"), t("tip.vessel"), t("tip.vessel2"));
-        Component st = dry ? t("v.dry") : mb > 0 ? t("v.hot", mb) : t("v.cold");
-        TermKit.right(g, font, st, x + W - 8, y + V_Y + 4, dry ? RED : mb > 0 ? GREEN : DIM);
+        int mask = menu.u(V + 16);
+        java.util.List<Component> missing = new java.util.ArrayList<>();
+        var ports = com.sqc.nuclearsq.machine.big.BigMachine.CONTROL_ROD_DRIVE.ports;
+        for (int i = 0; i < Math.min(16, ports.size()); i++)
+            if ((mask >> i & 1) != 0) missing.add(Component.translatable("port.nuclearsq.control_rod_drive." + ports.get(i).name()));
+        Component st = !missing.isEmpty() ? t("v.unlinked", missing.size()) : dry ? t("v.dry") : mb > 0 ? t("v.hot", mb) : t("v.cold");
+        TermKit.right(g, font, st, x + W - 8, y + V_Y + 4, !missing.isEmpty() || dry ? RED : mb > 0 ? GREEN : DIM);
         int sw = TermKit.width(font, st);
-        if (dry) tip(W - 8 - sw, V_Y + 2, sw, 11, t("tip.v.dry"), t("tip.v.dry2"));
+        if (!missing.isEmpty()) {
+            missing.add(0, t("tip.v.unlinked"));
+            tip(W - 8 - sw, V_Y + 2, sw, 11, missing.toArray(Component[]::new));
+        } else if (dry) tip(W - 8 - sw, V_Y + 2, sw, 11, t("tip.v.dry"), t("tip.v.dry2"));
 
         int cx = 8;
         stat(g, x + cx, y + V_ROW, V_W, t("v.water"), num(water), water / (float) waterCap, dry ? RED : CYAN);
-        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.water", water, waterCap), t("tip.v.water2", inName));
+        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.water", water, waterCap), t("tip.v.water2", inName), t("tip.v.flow_in", menu.u(V + 17)));
         cx += V_W + V_GAP;
         stat(g, x + cx, y + V_ROW, V_W, t("v.steam"), num(steam), steam / (float) steamCap, steam >= steamCap ? AMBER : GREEN);
-        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.steam", steam, steamCap), t("tip.v.steam2", outName));
+        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.steam", steam, steamCap), t("tip.v.steam2", outName), t("tip.v.flow_out", menu.u(V + 18)));
         cx += V_W + V_GAP;
         stat(g, x + cx, y + V_ROW, V_W, t("v.rate"), String.valueOf(mb), want > 0 ? mb / (float) want : 0f, mb > 0 ? GREEN : DIM);
-        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.rate", mb, want), t("tip.v.rate2"));
+        tip(cx, V_ROW - 1, V_W, 20, t("tip.v.rate", mb, want), t("tip.v.rate2"), t("tip.v.pumps", menu.u(V + 19)));
         cx += V_W + V_GAP;
         stat(g, x + cx, y + V_ROW, V_W, t("v.temp"), temp + "°C", temp / 400f, dry ? RED : temp >= 340 ? AMBER : GREEN);
         tip(cx, V_ROW - 1, V_W, 20, t("tip.v.temp", temp), t("tip.v.temp2"));

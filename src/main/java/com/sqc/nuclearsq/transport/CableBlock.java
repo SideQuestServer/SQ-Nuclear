@@ -180,7 +180,12 @@ public class CableBlock extends ConduitBlock {
     @Override
     protected int hold(BlockState state, Level level, BlockPos pos, int conn) {
         Direction m = state.getValue(MOUNT);
-        if (m == Direction.DOWN && floorRun(conn)) return member(state, level, pos, conn) ? support(level, pos, conn) | RAISED << 6 : 0;
+        if (m == Direction.DOWN && floorRun(conn)) {
+            if (!member(state, level, pos, conn)) return 0;
+            int h = support(level, pos, conn);
+            if (stacked(level, pos, conn)) return h | RAISED << 6;
+            return (h >>> 6 & RACK) != 0 ? stilts(level, pos) : h;
+        }
         BlockPos under = pos.relative(m);
         if (m.getAxis().isHorizontal() && !onTray(m, conn)) {
             if (ConduitSide.of(conn, m.getOpposite()) != ConduitSide.NONE && ((pos.get(m.getAxis()) & 3) != 0 || anchorNear(level, pos, m, m.getAxis()))) return 0;
@@ -244,6 +249,14 @@ public class CableBlock extends ConduitBlock {
             }
         }
         return false;
+    }
+
+    private static int stilts(Level level, BlockPos pos) {
+        for (int n = 1; n <= POST_MAX + 1; n++) {
+            BlockPos p = pos.below(n);
+            if (level.getBlockState(p).getBlock() instanceof ConduitBlock) return 1 << Direction.DOWN.ordinal() | ((barX(level, p) ? 1 : 2) * POST_CABLE + n) << 6;
+        }
+        return 0;
     }
 
     private static int hang(int ceil) {

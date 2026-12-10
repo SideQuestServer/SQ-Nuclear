@@ -81,6 +81,7 @@ public final class ChunkMachines {
     private static final Map<Key, List<BakedQuad>> SLICED = new ConcurrentHashMap<>();
     private static final float PIECE = 4f;
     private static final float SMALL_PIECE = 2f;
+    private static final float SHADER_PIECE = 1f;
 
     private static final int MIN = -7, MAX = 23;
 
@@ -103,7 +104,7 @@ public final class ChunkMachines {
 
     static boolean chunkable(BigMachineBlockEntity be) {
         return be.machine().chunkBaked() && NuclearClientConfig.chunkBaking() && BakedMachines.active()
-                && !shaderOn()
+                && !(be.machine().isCoolingTower() && shaderOn())
                 && !be.isRemoved() && be.formedRot() >= 0 && be.getLevel() != null;
     }
 
@@ -114,15 +115,7 @@ public final class ChunkMachines {
     private static final boolean SODIUM = net.neoforged.fml.ModList.get().isLoaded("sodium");
 
     private static boolean fits(BigMachineBlockEntity be) {
-        BigMachine m = be.machine();
-        if (!SODIUM || m == BigMachine.CONTAINMENT) return false;
-        int rot = be.formedRot();
-        BlockPos pos = be.getBlockPos();
-        BlockPos a = m.structure.world(pos, rot, 0, 0, 0), b = m.structure.world(pos, rot, m.w - 1, m.h - 1, m.d - 1);
-        int lx = pos.getX() & 15, ly = pos.getY() & 15, lz = pos.getZ() & 15;
-        return Math.min(a.getX(), b.getX()) - pos.getX() + lx >= MIN && Math.max(a.getX(), b.getX()) + 1 - pos.getX() + lx <= MAX
-                && Math.min(a.getY(), b.getY()) - pos.getY() + ly >= MIN && Math.max(a.getY(), b.getY()) + 1 - pos.getY() + ly <= MAX
-                && Math.min(a.getZ(), b.getZ()) - pos.getZ() + lz >= MIN && Math.max(a.getZ(), b.getZ()) + 1 - pos.getZ() + lz <= MAX;
+        return false;
     }
 
     public static ModelData modelData(BigMachineBlockEntity be) {
@@ -154,6 +147,7 @@ public final class ChunkMachines {
             notChunkable++;
             return;
         }
+        if (shaderOn()) occluded = false;
         if (occluded) reportsOccluded++;
         long pos = be.getBlockPos().asLong(), now = be.getLevel().getGameTime();
         if (!occluded) {
@@ -182,6 +176,11 @@ public final class ChunkMachines {
             Minecraft.getInstance().levelRenderer.setBlocksDirty(p.getX(), p.getY(), p.getZ(), p.getX(), p.getY(), p.getZ());
         } catch (RuntimeException e) {
         }
+    }
+
+    static boolean pending(BigMachineBlockEntity be) {
+        long pos = be.getBlockPos().asLong();
+        return PLACEMENTS.containsKey(pos) || REQUESTED.containsKey(pos);
     }
 
     private static boolean returning(long pos) {
@@ -242,7 +241,7 @@ public final class ChunkMachines {
         }
         java.util.Set<Long> seen = SEEN.get(pos);
         if (seen != null && !DELIVERED.containsKey(pos)
-                && (seen.containsAll(pl.need()) || !seen.isEmpty() && System.nanoTime() - pl.t0() > 3_000_000_000L)) {
+                && (seen.containsAll(pl.need()) || !seen.isEmpty() && System.nanoTime() - pl.t0() > 12_000_000_000L)) {
             DELIVERED.put(pos, System.nanoTime());
         }
         return delivered(pos);
@@ -297,11 +296,76 @@ public final class ChunkMachines {
                 }
             }
             INFO.put(key, new Info(glow, dynamic));
-            QUADS.put(key, List.copyOf(out));
+            QUADS.put(key, layered(out));
         } catch (RuntimeException ex) {
             NuclearSQ.LOGGER.warn("Chunk-Backen {} fehlgeschlagen, zeichne wie bisher", key, ex);
             FAILED.add(key);
         }
+    }
+
+    private static final float LAYER_STEP = 0.002f, LAYER_NEAR = 0.004f;
+
+    private static List<BakedQuad> layered(List<BakedQuad> in) {
+        int n = in.size();
+        float[][] nm = new float[n][], box = new float[n][];
+        float[] d = new float[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            order[i] = i;
+            int[] v = in.get(i).getVertices();
+            float[] b = new float[] {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (int k = 0; k < 4; k++)
+                for (int a = 0; a < 3; a++) {
+                    float x = Float.intBitsToFloat(v[k * 8 + a]);
+                    b[a] = Math.min(b[a], x);
+                    b[a + 3] = Math.max(b[a + 3], x);
+                }
+            box[i] = b;
+            float ax = Float.intBitsToFloat(v[0]), ay = Float.intBitsToFloat(v[1]), az = Float.intBitsToFloat(v[2]);
+            float ex = Float.intBitsToFloat(v[8]) - ax, ey = Float.intBitsToFloat(v[9]) - ay, ez = Float.intBitsToFloat(v[10]) - az;
+            float fx = Float.intBitsToFloat(v[24]) - ax, fy = Float.intBitsToFloat(v[25]) - ay, fz = Float.intBitsToFloat(v[26]) - az;
+            float cx = ey * fz - ez * fy, cy = ez * fx - ex * fz, cz = ex * fy - ey * fx;
+            float len = (float) Math.sqrt(cx * cx + cy * cy + cz * cz);
+            if (len < 1e-9f) continue;
+            if (cx * (byte) v[7] + cy * (byte) (v[7] >> 8) + cz * (byte) (v[7] >> 16) < 0) len = -len;
+            nm[i] = new float[] {cx / len, cy / len, cz / len};
+            d[i] = nm[i][0] * ax + nm[i][1] * ay + nm[i][2] * az;
+        }
+        java.util.Arrays.sort(order, (x, y) -> d[x] != d[y] ? Float.compare(d[x], d[y]) : Integer.compare(x, y));
+        int[] layer = new int[n];
+        List<BakedQuad> out = new ArrayList<>(in);
+        for (int s = 0; s < n; s++) {
+            int i = order[s];
+            if (nm[i] == null) continue;
+            int best = -1;
+            for (int t = s - 1; t >= 0 && d[i] - d[order[t]] < LAYER_NEAR; t--) {
+                int j = order[t];
+                if (nm[j] == null || nm[i][0] * nm[j][0] + nm[i][1] * nm[j][1] + nm[i][2] * nm[j][2] < 0.9999f) continue;
+                if (overlap(box[i], box[j], nm[i])) best = Math.max(best, layer[j]);
+            }
+            layer[i] = best + 1;
+            if (layer[i] == 0) continue;
+            BakedQuad q = in.get(i);
+            int[] v = q.getVertices().clone();
+            float sh = layer[i] * LAYER_STEP;
+            for (int k = 0; k < 4; k++)
+                for (int a = 0; a < 3; a++) v[k * 8 + a] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * 8 + a]) + nm[i][a] * sh);
+            out.set(i, new BakedQuad(v, q.getTintIndex(), q.getDirection(), q.getSprite(), q.isShade()));
+        }
+        return List.copyOf(out);
+    }
+
+    private static boolean overlap(float[] a, float[] b, float[] n) {
+        int k = Math.abs(n[0]) > 0.99f ? 0 : Math.abs(n[1]) > 0.99f ? 1 : Math.abs(n[2]) > 0.99f ? 2 : -1;
+        int wide = 0;
+        float min = Float.MAX_VALUE;
+        for (int x = 0; x < 3; x++) {
+            float ov = Math.min(a[x + 3], b[x + 3]) - Math.max(a[x], b[x]);
+            if (x == k) continue;
+            if (ov > 1e-3f) wide++;
+            min = Math.min(min, ov);
+        }
+        return k >= 0 ? wide == 2 : wide >= 2 && min > -1e-3f;
     }
 
     private static boolean quads(BakedMachines.Rec r, TextureAtlasSprite sprite, List<BakedQuad> out) {
@@ -512,13 +576,14 @@ public final class ChunkMachines {
     private static Map<Long, List<BakedQuad>> assign(net.minecraft.world.level.Level level, Key key, BlockPos at) {
         Map<Long, List<BakedQuad>> out = new java.util.HashMap<>();
         Map<Long, Boolean> air = new java.util.HashMap<>();
-        for (BakedQuad q : SLICED.computeIfAbsent(key, k -> subdivide(QUADS.getOrDefault(k, List.of()), PIECE))) {
+        final boolean fine = shaderOn();
+        for (BakedQuad q : SLICED.computeIfAbsent(key, k -> subdivide(QUADS.getOrDefault(k, List.of()), fine ? SHADER_PIECE : PIECE))) {
             long s = section(q, at);
             if (!onlyAir(level, s, air)) {
                 out.computeIfAbsent(s, x -> new ArrayList<>()).add(q);
                 continue;
             }
-            for (BakedQuad piece : subdivide(List.of(q), SMALL_PIECE)) {
+            for (BakedQuad piece : subdivide(List.of(q), fine ? SHADER_PIECE : SMALL_PIECE)) {
                 long h = host(level, piece, at, air);
                 out.computeIfAbsent(h, x -> new ArrayList<>()).add(piece);
             }
@@ -680,7 +745,7 @@ public final class ChunkMachines {
         public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
             if (side != null || (renderType != null && renderType != RenderType.cutout())) return List.of();
             Payload p = data.get(PROP);
-            if (p == null) return List.of();
+            if (p == null || shaderOn()) return List.of();
             List<BakedQuad> q = QUADS.get(new Key(p.machine(), p.rot()));
             if (q == null) return List.of();
             DELIVERED.putIfAbsent(p.pos(), System.nanoTime());

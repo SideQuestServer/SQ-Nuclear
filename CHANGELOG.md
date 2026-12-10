@@ -1,5 +1,96 @@
 # Changelog
 
+## 0.99.8
+
+Changes since 0.99.7.1
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+### Important for existing worlds
+- Pumps, steam generators and the other loop machines now connect to the reactor through pipes instead of by range. Check your existing plants that every machine is piped to the reactor, otherwise no water arrives there.
+- If a part is removed or gets a new recipe, a chest with the new part or its ingredients is placed where it used to be.
+- Small Battery now stores only 500,000 FE. Batteries holding more are capped at 500,000 FE.
+
+### Reactor and pipes
+- Pumps, pressurizers, emergency cooling, feed injection, ion exchangers and steam generators now only find the reactor through connected pipes, the range is gone. Reason: all reactors behaved the same and there was no variety.
+- Stronger rods and moderators need more pumps, steam generators, feedwater and extraction pumps.
+- The limit on the drive port is gone, only the pipe tier limits the flow.
+- Every connection shows "not connected" or the flow in mB/t.
+- Pipe leak at the steam generator with a steam jet and hissing.
+- New pipe filter for item pipes.
+- Right-clicking the fuel rod drive or its terminal port opens its window again.
+- The bars at the ports now show the flow, also at the extraction and feedwater pumps.
+- Looking at a pipe with the wrench shows its content, direction and amount. The direction is shown as a yellow compass arrow, pointing up or down for vertical flow.
+- Cables and pipes only snap to the middle when they run in the same line, no longer when crossing.
+- The line outline now only appears with Ctrl + Wrench.
+- The line outline no longer freezes the game on very long lines.
+
+### Quarry
+- Ports on the left and right.
+- When refilling, the quarry rebuilds the terrain layer by layer from the bottom, exactly as before: dirt as dirt, the rest as cobblestone, caves stay open. You deliver the material yourself through its own filler input.
+- Speed modules also work while the drill head travels.
+- Refilling is an optional button after a finished run and is twice as fast as mining.
+- New compendium images.
+
+### Monitors and FPS
+- Monitors faster and sharper, visible with Bliss, text also works with ImmediatelyFast.
+- Camera range up to 128 blocks.
+- Camera images are spread across all cameras and only show machines inside the camera area, which gives more FPS.
+- FPS grid and chunk baking also with shaders, without flickering or gaps.
+- Small machines are baked the same way as large ones.
+- Machines outside your field of view no longer cost render time.
+- Fixed black machines without shaders.
+- Containment shell and fuel rod drive cast shadows with Sodium and shaders, the sun no longer shines through the wall.
+- Cooling towers are no longer baked with shaders, so there is no more hole in the wall.
+- Glass of machines and greenhouses is recorded once instead of being recalculated every frame, which gives more FPS.
+- Containment shells and the clamps of the fuel rod slots are recorded as well, which gives more FPS.
+- Fixed flickering on batteries, pumps and steam generators.
+
+### Compendium
+- Texts updated for the pipe coupling: loop machines connect to the reactor through pipes, no longer to the nearest fuel rod drive.
+- Fixed wrong sizes, among them oil derrick, tall column, blast furnace and water treatment.
+- Quarry pages match the ports in the game.
+- Masts and connections added, wrench display, Ctrl outline and cable crossing described.
+
+### Storage terminal
+- Entries keep their position while Shift is held, so the list no longer jumps around while you take items.
+- Left-click takes one item, right-click takes half a stack.
+
+### Power masts
+- The large mast is slimmer, the vertical rod on the arm is gone.
+- Breaking a mast drops the mast as an item, its wires drop next to it.
+
+### Greenhouse
+- Window without overlapping text, harvest button with full text.
+- No power use without plants.
+
+### Recipes
+- Small Battery can be made in the Small Parts Assembler: 2 copper coils, 2 steel sheets, 1 data cable, 2 redstone blocks.
+- Small Battery now stores only 500,000 FE, the charge and discharge rate stays the same.
+- Shielding: shielding insert from 1 lead ingot + 1 steel sheet gives 8, decorative shielding blocks from 1 base block give 4.
+- Osmium heat plate is cheaper: 12 osmium + 5 steel sheets (was 30 + 8).
+- Lead block in the blast furnace now needs 9 lead ingots (was 34).
+
+### Items
+- Yellowcake is edible. It barely fills you up and gives you a heavy dose of radiation (+2.0 Sv and full body contamination). The tooltip warns you.
+- The toolbench drops only one item when broken (it dropped two before).
+
+### Languages
+- New translations: Spanish, French and Polish, including the full compendium.
+- SQ-Nuclear is now available in 9 languages: English, German, Russian, Ukrainian, Simplified Chinese, Hungarian, Spanish, French and Polish.
+
+## 0.99.7.1
+
+Changes since 0.99.7
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+### Fixes
+- Greenhouse: glass no longer frayed or patchy, with and without shaders.
+- Pickaxes: the yellow and black warning sign on the collar is centered and no longer cut off.
+- Cables: they only sit in the middle when they run in the rack between other cables or pipes, a terminal box sits at the transition, pipe corners no longer get a double foot.
+- The outline when looking at a cable or pipe shows the whole connected line, in yellow.
+
 ## 0.99.7
 
 Changes since 0.99.6.2
@@ -25,6 +116,8 @@ Minecraft 1.21.1 · NeoForge 21.1.234
 - Shielding insert makes blocks radiation proof, plus 7 radiation shielding decoration blocks.
 - Feet for pipes, item pipes and large pipe, large pipe with bends, pipes and cables stackable on a shared rack.
 - ComputerCraft peripherals for machines, reactor, data network, displays and instruments, control room screen, logbook, power monitor, storage, controls, image monitor, bank, Power Grid and Create (full list below).
+
+### Config
 - Server config [compendium] noBookOnJoin: false (default) gives the SQ-Nuclear book on the first join as before, true gives no book and the welcome message names the recipe.
 - Client config [menu] loadingPictures: false turns off the SQ-Nuclear loading pictures and menu background and shows the vanilla panorama, the logo stays.
 

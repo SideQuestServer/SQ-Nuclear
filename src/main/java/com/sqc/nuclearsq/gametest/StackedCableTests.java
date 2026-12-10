@@ -4,6 +4,7 @@ import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.data.DataRegistry;
 import com.sqc.nuclearsq.transport.ConduitBlock;
 import com.sqc.nuclearsq.transport.ConduitBlockEntity;
+import com.sqc.nuclearsq.transport.ConduitSide;
 import com.sqc.nuclearsq.transport.TransportRegistry;
 import com.sqc.nuclearsq.transport.TransportTier;
 
@@ -52,7 +53,7 @@ public final class StackedCableTests {
                 fail("Unteres Kabel traegt das Gestell nicht mit Fuessen zum Boden: " + m);
             lv.setBlockAndUpdate(top, Blocks.AIR.defaultBlockState());
             h.runAfterDelay(3, () -> {
-                if (hold(lv, mid) != RAISED << 6) fail("Gestell bleibt ohne oberes Kabel: " + hold(lv, mid));
+                if (hold(lv, mid) != 0) fail("Gestell bleibt ohne oberes Kabel: " + hold(lv, mid));
                 h.succeed();
             });
         });
@@ -84,9 +85,44 @@ public final class StackedCableTests {
         lv.setBlockAndUpdate(air, power);
         h.runAfterDelay(5, () -> {
             if (hold(lv, on) != 0) fail("Kabel auf dem Boden wird angehoben: " + hold(lv, on));
-            if ((hold(lv, air) >>> 6 & RAISED) == 0) fail("Schwebendes Kabel liegt nicht mittig: " + hold(lv, air));
-            double lowTop = lv.getBlockState(on).getShape(lv, on).bounds().maxY, airTop = lv.getBlockState(air).getShape(lv, air).bounds().maxY;
-            if (airTop < lowTop + 0.3) fail("Trefferbox des schwebenden Kabels nicht angehoben: " + lowTop + " " + airTop);
+            if ((hold(lv, air) & DOWN) == 0 || (hold(lv, air) >>> 6 & RAISED) != 0) fail("Einzelnes schwebendes Kabel springt in die Mitte: " + hold(lv, air));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "floor", batch = "stacked_cable_step", timeoutTicks = 60)
+    public static void lowCableNextToRackGetsBox(GameTestHelper h) {
+        Level lv = h.getLevel();
+        BlockPos low = h.absolutePos(new BlockPos(7, 5, 7)), up = low.above(), side = up.east();
+        BlockState data = DataRegistry.CABLE.get().defaultBlockState();
+        lv.setBlockAndUpdate(low, TransportRegistry.CABLES.get(TransportTier.BASIC).get().defaultBlockState());
+        lv.setBlockAndUpdate(up, data);
+        lv.setBlockAndUpdate(side, data);
+        h.runAfterDelay(5, () -> {
+            if ((hold(lv, up) >>> 6 & RAISED) == 0) fail("Kabel im Gestell liegt nicht mittig: " + hold(lv, up));
+            if ((hold(lv, side) >>> 6 & RAISED) != 0) fail("Kabel neben dem Gestell springt in die Mitte: " + hold(lv, side));
+            Integer shown = lv.getBlockEntity(side) instanceof ConduitBlockEntity be ? be.getModelData().get(ConduitBlockEntity.CONN) : null;
+            if (shown == null || ConduitSide.of(shown, Direction.WEST) != ConduitSide.PORT) fail("Kein Klemmenkasten am Uebergang zum Gestell: " + shown);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "floor", batch = "stacked_cable_cross", timeoutTicks = 60)
+    public static void crossingCablesStayLow(GameTestHelper h) {
+        Level lv = h.getLevel();
+        BlockState power = TransportRegistry.CABLES.get(TransportTier.BASIC).get().defaultBlockState();
+        BlockPos c = h.absolutePos(new BlockPos(3, 5, 3)), l = h.absolutePos(new BlockPos(6, 5, 7));
+        for (int d = -1; d <= 1; d++) {
+            lv.setBlockAndUpdate(c.offset(0, 0, d), power);
+            lv.setBlockAndUpdate(c.offset(d, 2, 0), power);
+            lv.setBlockAndUpdate(l.offset(d, 0, 0), power);
+            lv.setBlockAndUpdate(l.offset(d, 1, 0), DataRegistry.CABLE.get().defaultBlockState());
+        }
+        h.runAfterDelay(5, () -> {
+            if ((hold(lv, c) >>> 6 & RAISED) != 0) fail("Unteres Kabel an der Kreuzung springt in die Mitte: " + hold(lv, c));
+            if ((hold(lv, c.above(2)) >>> 6 & RAISED) != 0) fail("Oberes Kabel an der Kreuzung springt in die Mitte: " + hold(lv, c.above(2)));
+            if ((hold(lv, c.above(2)) >>> 6 & RACK) != 0) fail("Oberes Kabel an der Kreuzung bekommt ein Gestell ohne Mitte: " + hold(lv, c.above(2)));
+            if ((hold(lv, l.above()) >>> 6 & RAISED) == 0) fail("Kabel in einer Linie uebereinander liegt nicht mittig: " + hold(lv, l.above()));
             h.succeed();
         });
     }
