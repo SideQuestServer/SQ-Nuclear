@@ -6,6 +6,7 @@ import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL33;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -43,6 +44,11 @@ final class CameraFeed {
         public void load(ResourceManager manager) {}
 
         @Override
+        public void setFilter(boolean blur, boolean mipmap) {
+            super.setFilter(false, true);
+        }
+
+        @Override
         public void releaseId() {
             this.id = -1;
         }
@@ -55,10 +61,10 @@ final class CameraFeed {
     private final ModelMeshes meshes;
     private TextureTarget target;
     private long lastFrame, lastWanted;
-    private static final float FAR = 90f;
+    private static final float FAR = VoxelVolume.SX * 0.7f;
     private final CameraModels models = new CameraModels();
     private boolean hasFrame, slow, freed;
-    private int query = -1, query2 = -1, slowFrames;
+    private int query = -1, query2 = -1, slowFrames, mipFor = -1;
     private int height = -1, lower;
     private double distSq;
     private boolean queryPending;
@@ -132,6 +138,11 @@ final class CameraFeed {
             target.resize(w, h, Minecraft.ON_OSX);
             target.setFilterMode(GL11.GL_NEAREST);
         }
+        if (mipFor != target.getColorTextureId()) {
+            mipFor = target.getColorTextureId();
+            GlStateManager._bindTexture(mipFor);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 31 - Integer.numberOfLeadingZeros(Math.max(w, h)));
+        }
         texture.use(target.getColorTextureId());
     }
 
@@ -196,6 +207,7 @@ final class CameraFeed {
         float fogDim = 0.55f + 0.45f * Mth.clamp(day, 0f, 1f);
         GL20.glUniform3f(FeedShader.loc("FogColor"), 0.62f * fogDim, 0.7f * fogDim, 0.82f * fogDim);
         GL20.glUniform1f(FeedShader.loc("FarDist"), FAR);
+        GL20.glUniform3i(FeedShader.loc("VolSize"), VoxelVolume.SX, VoxelVolume.SY, VoxelVolume.SZ);
         GL20.glUniform1f(FeedShader.loc("Near"), CameraModels.NEAR);
         GL20.glUniform1f(FeedShader.loc("Seed"), (now / 40_000_000L) % 977);
         GL20.glUniform1i(FeedShader.loc("EntCount"), 0);
@@ -232,6 +244,8 @@ final class CameraFeed {
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        GlStateManager._bindTexture(target.getColorTextureId());
+        GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
         hasFrame = true;
         return true;
     }

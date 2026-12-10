@@ -5,7 +5,7 @@
       "ingredient": {
         "item": "minecraft:polished_deepslate"
       },
-      "count": 8
+      "count": 1
     },
     {
       "ingredient": {
@@ -22,6 +22,11 @@
   ],
   "result": {
     "id": "nuclearsq:steel_lead_composite_sqc",
-    "count": 8
-  }
+    "count": 4
+  },
+  "hardcore_counts": [
+    4,
+    1,
+    1
+  ]
 }

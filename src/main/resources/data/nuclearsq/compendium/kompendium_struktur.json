@@ -222,6 +222,10 @@
        "anim": "NONE"
       },
       {
+       "id": "transport_pipe_filter",
+       "anim": "NONE"
+      },
+      {
        "id": "well",
        "anim": "NONE"
       },

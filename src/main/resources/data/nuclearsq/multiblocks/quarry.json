@@ -22,7 +22,7 @@
       "dir": "in",
       "cell": [
         2,
-        0,
+        1,
         1
       ]
     },
@@ -37,13 +37,23 @@
       ]
     },
     {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
       "name": "data",
       "type": "terminal",
       "dir": "both",
       "cell": [
-        0,
         1,
-        1
+        0,
+        2
       ]
     }
   ],
@@ -57,12 +67,12 @@
   "layers": [
     [
       "R@R",
-      "iRe",
-      "RRR"
+      "iRi",
+      "RtR"
     ],
     [
       "   ",
-      "tR ",
+      " Re",
       "   "
     ],
     [

@@ -24,6 +24,8 @@ public final class DeskScreens {
 
     private DeskScreens() {}
 
+    private record Key(Object be, int slot) {}
+
     public static void render(BigMachineBlockEntity be, int rot, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         ControlDesk desk = be.desk();
         if (desk == null || be.getLevel() == null || !be.isRunning()) return;
@@ -36,14 +38,20 @@ public final class DeskScreens {
         ControlWallBlockEntity.Tile sel = desk.selectedTile();
 
         PanelDraw d = open(pose, buffers, ControlDesk.SCREEN_MAIN);
-        main(d, w(ControlDesk.SCREEN_MAIN), h(ControlDesk.SCREEN_MAIN), sel, tiles.size(), time);
-        d.end();
+        if (!d.cached(new Key(be, 0), w(ControlDesk.SCREEN_MAIN), h(ControlDesk.SCREEN_MAIN))) {
+            main(d, w(ControlDesk.SCREEN_MAIN), h(ControlDesk.SCREEN_MAIN), sel, tiles.size(), time);
+            d.end();
+        }
         d = open(pose, buffers, ControlDesk.SCREEN_LEFT);
-        overview(d, w(ControlDesk.SCREEN_LEFT), h(ControlDesk.SCREEN_LEFT), tiles, desk.selectedIndex(), desk.rows(), time);
-        d.end();
+        if (!d.cached(new Key(be, 1), w(ControlDesk.SCREEN_LEFT), h(ControlDesk.SCREEN_LEFT))) {
+            overview(d, w(ControlDesk.SCREEN_LEFT), h(ControlDesk.SCREEN_LEFT), tiles, desk.selectedIndex(), desk.rows(), time);
+            d.end();
+        }
         d = open(pose, buffers, ControlDesk.SCREEN_RIGHT);
-        alarms(d, w(ControlDesk.SCREEN_RIGHT), h(ControlDesk.SCREEN_RIGHT), desk.alarms(), tiles.size(), desk.rows(), time);
-        d.end();
+        if (!d.cached(new Key(be, 2), w(ControlDesk.SCREEN_RIGHT), h(ControlDesk.SCREEN_RIGHT))) {
+            alarms(d, w(ControlDesk.SCREEN_RIGHT), h(ControlDesk.SCREEN_RIGHT), desk.alarms(), tiles.size(), desk.rows(), time);
+            d.end();
+        }
 
         List<ControlWallBlockEntity.Line> scaled = sel == null ? List.of()
                 : sel.lines().stream().filter(ControlWallBlockEntity.Line::scaled).toList();

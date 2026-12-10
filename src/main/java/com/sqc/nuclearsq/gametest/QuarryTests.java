@@ -23,10 +23,14 @@ public final class QuarryTests {
     private QuarryTests() {}
 
     private static final String FLOOR = "floor";
+    private static final java.util.List<BlockPos> BUILT = new java.util.ArrayList<>();
 
     private static BigMachineBlockEntity build(GameTestHelper h, boolean power) {
         BigMachine m = BigMachine.QUARRY;
         BlockPos ctrl = h.absolutePos(new BlockPos(2, 2, 1)).subtract(m.structure.world(BlockPos.ZERO, 0, 0, 0, 0));
+        for (BlockPos old : BUILT) if (h.getLevel().getBlockEntity(old) instanceof BigMachineBlockEntity) h.getLevel().setBlockAndUpdate(old, Blocks.AIR.defaultBlockState());
+        BUILT.clear();
+        BUILT.add(ctrl);
         for (MultiblockStructure.Cell c : m.structure.cells(ctrl, 0)) h.getLevel().setBlockAndUpdate(c.pos(), c.block().defaultBlockState());
         if (!(h.getLevel().getBlockEntity(ctrl) instanceof BigMachineBlockEntity be)) throw new GameTestAssertException("kein BlockEntity");
         var markers = com.sqc.nuclearsq.quarry.QuarryMarkers.get(h.getLevel());
@@ -55,7 +59,7 @@ public final class QuarryTests {
         var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var data = new net.minecraft.world.inventory.SimpleContainerData(com.sqc.nuclearsq.quarry.QuarryMenu.DATA);
         data.set(10, 8);
-        var menu = new com.sqc.nuclearsq.quarry.QuarryMenu(1, player.getInventory(), be.getBlockPos(), q.chips(), be.items(), data);
+        var menu = new com.sqc.nuclearsq.quarry.QuarryMenu(1, player.getInventory(), be.getBlockPos(), q.chips(), be.items(), q.stock(), data);
         int hotbar = com.sqc.nuclearsq.quarry.QuarryMenu.OWN + 27;
         player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(QuarryRegistry.MODULES.get(speed).get(), 16));
         menu.quickMoveStack(player, hotbar);
@@ -116,6 +120,80 @@ public final class QuarryTests {
             if (count(be, QuarryRegistry.MARKER_ITEM.get()) != 4) throw new GameTestAssertException(count(be, QuarryRegistry.MARKER_ITEM.get()) + " Marker im Ausgang statt 4");
             for (BlockPos p : stones) if (!h.getBlockState(p).isAir()) throw new GameTestAssertException("Stein bei " + p + " noch da");
             if (count(be, Items.COBBLESTONE) < stones.length) throw new GameTestAssertException("nur " + count(be, Items.COBBLESTONE) + " Bruchstein im Ausgang");
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "quarry_fill", timeoutTicks = 2400)
+    public static void quarryRefillsWithDeliveredMaterialAndKeepsCaves(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, true);
+        QuarryCore q0 = be.quarry();
+        q0.chips().setItem(com.sqc.nuclearsq.quarry.QuarryModule.SPEED.ordinal(), new net.minecraft.world.item.ItemStack(QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.SPEED).get(), 8));
+        markers(h);
+        h.setBlock(new BlockPos(3, 2, 7), Blocks.AIR);
+        h.setBlock(new BlockPos(2, 3, 6), Blocks.DIRT);
+        var port = be.itemsAt("item_in");
+        if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(be.itemsAt("item_out"), new net.minecraft.world.item.ItemStack(Items.COBBLESTONE, 4), false).is(Items.COBBLESTONE)) throw new GameTestAssertException("Ausgang nimmt Fuellmaterial an");
+        if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, new net.minecraft.world.item.ItemStack(Items.STONE, 4), false).is(Items.STONE)) throw new GameTestAssertException("Stein als Fuellmaterial angenommen");
+        net.minecraft.server.level.ServerPlayer sp = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("quarry_lock".getBytes()), "quarry_lock"));
+        be.setOwner(sp.getUUID());
+        boolean[] started = {false};
+        net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, new net.minecraft.world.item.ItemStack(Items.COBBLESTONE, 5), false);
+        boolean[] given = {false};
+        h.succeedWhen(() -> {
+            QuarryCore q = be.quarry();
+            if (!started[0] && q.phase() == QuarryCore.DONE) {
+                if (!q.canFill()) throw new GameTestAssertException("Auffuellen nach fertigem Lauf nicht waehlbar");
+                if (!h.getBlockState(new BlockPos(3, 1, 7)).isAir()) throw new GameTestAssertException("ohne Auswahl aufgefuellt");
+                var pl = new com.sqc.nuclearsq.kit.MachineKits.Placement(com.sqc.nuclearsq.kit.MachineKits.def("quarry"), be.getBlockPos(), 0);
+                if (!com.sqc.nuclearsq.kit.MachineKits.mayTake(h.getLevel(), pl, sp)) throw new GameTestAssertException("fertiger Steinbruch nicht abbaubar");
+                var menu = new com.sqc.nuclearsq.quarry.QuarryMenu(1, sp.getInventory(), be.getBlockPos(), q.chips(), be.items(), q.stock(), new net.minecraft.world.inventory.SimpleContainerData(com.sqc.nuclearsq.quarry.QuarryMenu.DATA));
+                if (!menu.clickMenuButton(sp, 0) || q.phase() != QuarryCore.FILL) throw new GameTestAssertException("Programm Auffuellen startet nicht");
+                started[0] = true;
+            }
+            if (q.phase() == QuarryCore.FILL) {
+                boolean top = false, bottomOpen = false;
+                for (int x = 2; x <= 4; x++) for (int z = 6; z <= 8; z++) {
+                    top |= !h.getBlockState(new BlockPos(x, 3, z)).isAir();
+                    bottomOpen |= h.getBlockState(new BlockPos(x, 1, z)).isAir();
+                }
+                if (top && bottomOpen) throw new GameTestAssertException("oben gefuellt bevor unten fertig");
+            }
+            if (!given[0] && q.phase() == QuarryCore.FILL && "no_material".equals(q.state())) {
+                net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, new net.minecraft.world.item.ItemStack(Items.COBBLESTONE, 64), false);
+                net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, new net.minecraft.world.item.ItemStack(Items.COBBLESTONE, 64), false);
+                net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, new net.minecraft.world.item.ItemStack(Items.DIRT, 64), false);
+                given[0] = true;
+            }
+            if (q.phase() != QuarryCore.DONE) throw new GameTestAssertException("noch nicht fertig (Phase " + q.phase() + ", " + q.state() + ")");
+            if (!given[0]) throw new GameTestAssertException("ohne genug Material aufgefuellt");
+            if (!started[0]) throw new GameTestAssertException("Auffuellen nie gestartet");
+            if (q.canFill()) throw new GameTestAssertException("nach dem Auffuellen erneut waehlbar");
+            if (!h.getBlockState(new BlockPos(2, 3, 6)).is(Blocks.DIRT)) throw new GameTestAssertException("Erde nicht wieder als Erde gesetzt");
+            if (!h.getBlockState(new BlockPos(3, 2, 7)).isAir()) throw new GameTestAssertException("Hoehle zugeschuettet");
+            for (int x = 2; x <= 4; x++) for (int z = 6; z <= 8; z++) {
+                if (!h.getBlockState(new BlockPos(x, 4, z)).isAir()) throw new GameTestAssertException("ueber der Oberflaeche aufgefuellt bei " + x + "/" + z);
+                for (int y = 1; y <= 3; y++) {
+                    if (x == 3 && y == 2 && z == 7 || x == 2 && y == 3 && z == 6) continue;
+                    if (!h.getBlockState(new BlockPos(x, y, z)).is(Blocks.COBBLESTONE)) throw new GameTestAssertException("kein Bruchstein bei " + x + "/" + y + "/" + z);
+                }
+            }
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "quarry_travel", timeoutTicks = 600)
+    public static void quarrySpeedChipsSpeedUpTravel(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, true);
+        be.quarry().chips().setItem(com.sqc.nuclearsq.quarry.QuarryModule.SPEED.ordinal(), new net.minecraft.world.item.ItemStack(QuarryRegistry.MODULES.get(com.sqc.nuclearsq.quarry.QuarryModule.SPEED).get(), 8));
+        for (BlockPos p : new BlockPos[] {new BlockPos(1, 2, 5), new BlockPos(9, 2, 5), new BlockPos(1, 2, 13), new BlockPos(9, 2, 13)}) h.setBlock(p, QuarryRegistry.MARKER.get());
+        for (int x = 2; x <= 8; x++) for (int z = 6; z <= 12; z++) for (int y = 2; y <= 3; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        h.setBlock(new BlockPos(2, 2, 6), Blocks.STONE);
+        h.setBlock(new BlockPos(8, 2, 12), Blocks.STONE);
+        BlockPos far = h.absolutePos(new BlockPos(2, 2, 6));
+        h.succeedWhen(() -> {
+            QuarryCore q = be.quarry();
+            net.minecraft.nbt.CompoundTag t = q == null ? new net.minecraft.nbt.CompoundTag() : q.syncTag();
+            if (q == null || q.mined() < 1 || !t.contains("work") || t.getLong("work") != far.asLong()) throw new GameTestAssertException("faehrt noch nicht zum zweiten Stein");
+            if (t.getInt("travel") > 15) throw new GameTestAssertException("Fahrt dauert " + t.getInt("travel") + " Ticks trotz 8 Tempo-Modulen");
         });
     }
 

@@ -36,6 +36,7 @@ public class ConduitBlockEntity extends BlockEntity {
     private final long[] recvAt = new long[6];
     private final long[] sentAt = new long[6];
     private int flow;
+    private int moved, movedLast;
     private int rot;
     private int dist = FAR;
     private int hops;
@@ -59,10 +60,14 @@ public class ConduitBlockEntity extends BlockEntity {
     private int hold;
     private boolean framed;
     @Nullable private BlockState camo;
+    private final ItemStack[] filters = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+    @SuppressWarnings("unchecked")
+    private final java.util.Set<net.minecraft.world.item.Item>[] allowed = new java.util.Set[6];
 
     public static final ModelProperty<Integer> CONN = new ModelProperty<>();
     public static final ModelProperty<Integer> POST = new ModelProperty<>();
     public static final ModelProperty<BlockState> CAMO = new ModelProperty<>();
+    public static final ModelProperty<Integer> FILTERS = new ModelProperty<>();
 
     private final IFluidHandler[] fluidSides = new IFluidHandler[7];
     private final IEnergyStorage[] energySides = new IEnergyStorage[7];
@@ -104,6 +109,13 @@ public class ConduitBlockEntity extends BlockEntity {
     public int dist() { return dist; }
 
     public int flow() { return flow; }
+
+    public int movedLast() { return movedLast; }
+
+    public int kind() {
+        ConduitBlock b = block();
+        return b.data() ? 3 : b.items() ? 1 : b.fluid ? 0 : 2;
+    }
 
     public ConduitSide side(Direction d) {
         return ConduitSide.of(conn, d);
@@ -161,6 +173,7 @@ public class ConduitBlockEntity extends BlockEntity {
         ModelData.Builder b = ModelData.builder().with(CONN, shownConn() | plainMask() << PLAIN_SHIFT | (hold & 63) << HOLD_SHIFT)
                 .with(POST, hold >>> 6);
         if (framed) b.with(CAMO, camo != null ? camo : TransportRegistry.CONDUIT_FRAME.get().defaultBlockState());
+        if (filterMask() != 0) b.with(FILTERS, filterMask());
         return b.build();
     }
 
@@ -168,7 +181,8 @@ public class ConduitBlockEntity extends BlockEntity {
         if (level == null || !(getBlockState().getBlock() instanceof CableBlock)) return conn;
         int c = conn;
         for (Direction d : Direction.values()) {
-            if (ConduitSide.of(c, d) == ConduitSide.ON && level.getBlockEntity(worldPosition.relative(d)) instanceof ConduitBlockEntity o && o.camo != null) {
+            if (ConduitSide.of(c, d) == ConduitSide.ON && level.getBlockEntity(worldPosition.relative(d)) instanceof ConduitBlockEntity o
+                    && (o.camo != null || d.getAxis().isHorizontal() && (hold >>> 6 & ConduitBlock.RAISED) == 0 && (o.hold >>> 6 & ConduitBlock.RAISED) != 0)) {
                 c = ConduitSide.with(c, d, ConduitSide.PORT);
             }
         }
@@ -231,6 +245,36 @@ public class ConduitBlockEntity extends BlockEntity {
 
     public ItemStack item() {
         return item;
+    }
+
+    public ItemStack filter(Direction d) {
+        return filters[d.ordinal()];
+    }
+
+    public ItemStack setFilter(Direction d, ItemStack stack) {
+        ItemStack old = filters[d.ordinal()];
+        filters[d.ordinal()] = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        allowed[d.ordinal()] = null;
+        setChanged();
+        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        return old;
+    }
+
+    public int filterMask() {
+        int mask = 0;
+        for (int i = 0; i < 6; i++) if (!filters[i].isEmpty()) mask |= 1 << i;
+        return mask;
+    }
+
+    public boolean passes(@Nullable Direction d, ItemStack stack) {
+        if (d == null || filters[d.ordinal()].isEmpty()) return true;
+        java.util.Set<net.minecraft.world.item.Item> a = allowed[d.ordinal()];
+        if (a == null) {
+            a = new java.util.HashSet<>();
+            for (ItemStack f : PipeFilterItem.list(filters[d.ordinal()])) if (!f.isEmpty()) a.add(f.getItem());
+            allowed[d.ordinal()] = a;
+        }
+        return a.contains(stack.getItem());
     }
 
     public void clearItem() {
@@ -317,7 +361,7 @@ public class ConduitBlockEntity extends BlockEntity {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty() || !isItemValid(slot, stack)) return stack;
+            if (stack.isEmpty() || !isItemValid(slot, stack) || !passes(side, stack)) return stack;
             int n = Math.min(stack.getCount(), Math.min(64, stack.getMaxStackSize()) - item.getCount());
             if (n <= 0) return stack;
             if (!simulate) {
@@ -341,6 +385,10 @@ public class ConduitBlockEntity extends BlockEntity {
         fillDist = (block(state).items() ? !item.isEmpty() : block(state).fluid ? !tank.isEmpty() : energy > 0) ? 0 : stauDist();
         showFill(fillDist < 256);
         if (Math.floorMod(level.getGameTime(), 10) == 0) updateFlow();
+        if (Math.floorMod(level.getGameTime(), 20) == 0) {
+            movedLast = moved;
+            moved = 0;
+        }
         if (block(state).items()) {
             if (Math.floorMod(level.getGameTime(), ITEM_INTERVAL) == 0) itemTick(state);
             return;
@@ -519,6 +567,7 @@ public class ConduitBlockEntity extends BlockEntity {
         int took = h.fill(out, IFluidHandler.FluidAction.EXECUTE);
         if (took > 0) {
             tank.drain(took, IFluidHandler.FluidAction.EXECUTE);
+            moved += took;
             sentAt[d.ordinal()] = level.getGameTime();
         }
         return took;
@@ -531,6 +580,7 @@ public class ConduitBlockEntity extends BlockEntity {
         int took = s.receiveEnergy(Math.min(budget, energy), false);
         if (took > 0) {
             energy -= took;
+            moved += took;
             sentAt[d.ordinal()] = level.getGameTime();
             setChanged();
         }
@@ -541,14 +591,15 @@ public class ConduitBlockEntity extends BlockEntity {
         pullItems(state);
         int budget = rate();
         int from = itemRecv | itemRecvPrev;
-        for (int pass = 0; pass < 2 && budget > 0 && !item.isEmpty(); pass++) {
+        for (int pass = 0; pass < 4 && budget > 0 && !item.isEmpty(); pass++) {
             for (int i = 0; i < 6 && budget > 0 && !item.isEmpty(); i++) {
                 Direction d = DIRS[(rot + i) % 6];
                 if (side(d) == ConduitSide.NONE || side(d) == ConduitSide.PULL || (from & (1 << d.ordinal())) != 0) continue;
+                if (filters[d.ordinal()].isEmpty() == pass < 2 || !passes(d, item)) continue;
                 BlockPos n = worldPosition.relative(d);
                 BlockEntity nb = level.getBlockEntity(n);
                 boolean conduit = nb instanceof ConduitBlockEntity;
-                if (conduit != (pass == 1)) continue;
+                if (conduit != (pass % 2 == 1)) continue;
                 IItemHandler h = nb instanceof ConduitBlockEntity c ? c.itemSide(d.getOpposite())
                         : level.getCapability(Capabilities.ItemHandler.BLOCK, n, d.getOpposite());
                 if (h == null) continue;
@@ -558,6 +609,7 @@ public class ConduitBlockEntity extends BlockEntity {
                     item.shrink(moved);
                     if (item.isEmpty()) item = ItemStack.EMPTY;
                     budget -= moved;
+                    this.moved += moved;
                     sentAt[d.ordinal()] = level.getGameTime();
                     setChanged();
                 }
@@ -629,10 +681,19 @@ public class ConduitBlockEntity extends BlockEntity {
                     if (nc.block().items()) todo.add(nc);
                 } else if (c.side(d) != ConduitSide.PULL) {
                     IItemHandler t = level.getCapability(Capabilities.ItemHandler.BLOCK, n, d.getOpposite());
-                    if (t != null) targets.add(t);
+                    if (t != null) targets.add(c.filter(d).isEmpty() ? t : new Filtered(t, c, d));
                 }
             }
         }
+    }
+
+    private record Filtered(IItemHandler h, ConduitBlockEntity c, Direction d) implements IItemHandler {
+        @Override public int getSlots() { return h.getSlots(); }
+        @Override public ItemStack getStackInSlot(int slot) { return h.getStackInSlot(slot); }
+        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return c.passes(d, stack) ? h.insertItem(slot, stack, simulate) : stack; }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        @Override public int getSlotLimit(int slot) { return h.getSlotLimit(slot); }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return c.passes(d, stack) && h.isItemValid(slot, stack); }
     }
 
     private static int room(ItemStack offer, java.util.List<ConduitBlockEntity> pipes, java.util.List<IItemHandler> targets) {
@@ -676,6 +737,11 @@ public class ConduitBlockEntity extends BlockEntity {
         if (!item.isEmpty()) tag.put("Item", item.save(reg));
         if (framed) tag.putBoolean("Framed", true);
         if (camo != null) tag.put("Camo", NbtUtils.writeBlockState(camo));
+        if (filterMask() != 0) {
+            CompoundTag f = new CompoundTag();
+            for (Direction d : DIRS) if (!filters[d.ordinal()].isEmpty()) f.put(d.getName(), filters[d.ordinal()].save(reg));
+            tag.put("Filters", f);
+        }
     }
 
     @Override
@@ -684,7 +750,12 @@ public class ConduitBlockEntity extends BlockEntity {
         if (tag.contains("Tank")) tank.readFromNBT(reg, tag.getCompound("Tank"));
         energy = Math.min(tag.getInt("Energy"), rate());
         modes = tag.getInt("Modes");
-        int old = conn, oldHold = hold;
+        int old = conn, oldHold = hold, oldFilters = filterMask();
+        CompoundTag f = tag.getCompound("Filters");
+        for (Direction d : DIRS) {
+            filters[d.ordinal()] = f.contains(d.getName()) ? ItemStack.parseOptional(reg, f.getCompound(d.getName())) : ItemStack.EMPTY;
+            allowed[d.ordinal()] = null;
+        }
         boolean wasFull = full, wasFramed = framed;
         BlockState oldCamo = camo;
         conn = tag.getInt("Conn");
@@ -694,12 +765,12 @@ public class ConduitBlockEntity extends BlockEntity {
         framed = tag.getBoolean("Framed");
         camo = framed && tag.contains("Camo") ? NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("Camo")) : null;
         if (camo != null && camo.isAir()) camo = null;
-        if ((conn != old || hold != oldHold || full != wasFull || framed != wasFramed || camo != oldCamo) && level != null && level.isClientSide) {
+        if ((conn != old || hold != oldHold || filterMask() != oldFilters || full != wasFull || framed != wasFramed || camo != oldCamo) && level != null && level.isClientSide) {
             requestModelDataUpdate();
             BlockState st = getBlockState();
             level.sendBlockUpdated(worldPosition, st, st, Block.UPDATE_IMMEDIATE);
         }
-        if (camo != oldCamo && level != null && level.isClientSide) {
+        if ((camo != oldCamo || ((hold ^ oldHold) >>> 6 & ConduitBlock.RAISED) != 0) && level != null && level.isClientSide) {
             for (Direction d : Direction.values()) {
                 if (level.getBlockEntity(worldPosition.relative(d)) instanceof ConduitBlockEntity o) {
                     o.requestModelDataUpdate();

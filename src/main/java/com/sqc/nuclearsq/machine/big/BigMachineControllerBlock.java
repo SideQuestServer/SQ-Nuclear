@@ -102,10 +102,7 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigMachineBlockEntity be) {
             if (machine == BigMachine.CONTAINMENT && player.isShiftKeyDown()) be.toggleDoor(player);
-            else if (!(player.isShiftKeyDown() && be.removePart(player))) {
-                if (machine == BigMachine.CONTROL_ROD_DRIVE) be.consoleOnly(player);
-                else be.use(player);
-            }
+            else if (!(player.isShiftKeyDown() && be.removePart(player))) be.use(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -128,15 +130,28 @@ public class PowerMastBlock extends Block implements EntityBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         int part = state.getValue(part());
-        if (!level.isClientSide && part > 0) {
+        if (!level.isClientSide && part > 0 && player.isCreative()) {
             BlockPos base = pos.below(part);
-            BlockState bs = level.getBlockState(base);
-            if (bs.is(this)) {
-                if (!player.isCreative()) Block.dropResources(bs, level, base, level.getBlockEntity(base), player, player.getMainHandItem());
-                level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-            }
+            if (level.getBlockState(base).is(this)) level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         }
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        BlockPos base = pos.below(state.getValue(part()));
+        BlockState bs = level.getBlockState(base);
+        if (!(level instanceof ServerLevel sl) || player.isCreative() || !bs.is(this)) {
+            return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        }
+        BlockEntity be = level.getBlockEntity(base);
+        List<ItemStack> loot = new ArrayList<>(willHarvest ? Block.getDrops(bs, sl, base, be, player, player.getMainHandItem()) : List.of());
+        if (be instanceof GridNodeBlockEntity n) {
+            for (int w = n.unlinkAll(); w > 0; w -= 64) loot.add(new ItemStack(GridRegistry.WIRE.get(), Math.min(64, w)));
+        }
+        level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        for (ItemStack st : loot) Block.popResource(level, base, st);
+        return false;
     }
 
     @Override

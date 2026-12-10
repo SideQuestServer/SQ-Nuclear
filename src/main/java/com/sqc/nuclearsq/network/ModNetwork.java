@@ -174,6 +174,12 @@ public final class ModNetwork {
                 }));
         registrar.playToClient(com.sqc.nuclearsq.storage.StoragePayloads.Craftables.TYPE, com.sqc.nuclearsq.storage.StoragePayloads.Craftables.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.storageCraftables(payload)));
+        registrar.playToServer(com.sqc.nuclearsq.transport.PipeProbePayloads.Ask.TYPE, com.sqc.nuclearsq.transport.PipeProbePayloads.Ask.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) com.sqc.nuclearsq.transport.PipeProbePayloads.answer(sp, payload.pos());
+                }));
+        registrar.playToClient(com.sqc.nuclearsq.transport.PipeProbePayloads.Info.TYPE, com.sqc.nuclearsq.transport.PipeProbePayloads.Info.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientPayloadHandler.pipeProbe(payload)));
         registrar.playToServer(VeinMinePayload.TYPE, VeinMinePayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) com.sqc.nuclearsq.VeinMiner.setHeld(sp, payload.held());

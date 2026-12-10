@@ -309,4 +309,25 @@ public final class GreenhouseTests {
             if (!h.getLevel().getBlockState(cell(be, 4, -1, 3)).is(Blocks.DIRT)) throw new GameTestAssertException("Schneeblock nicht zu Erde");
         });
     }
+
+    @GameTest(template = FLOOR, batch = "greenhouse_idle", timeoutTicks = 300)
+    public static void noPowerWithoutPlants(GameTestHelper h) {
+        h.getLevel().setDayTime(1000L);
+        BigMachineBlockEntity be = build(h);
+        GreenhouseCore g = be.greenhouse();
+        h.onEachTick(() -> be.tank("water_in").fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE));
+        int max = be.energy().getMaxEnergyStored();
+        be.energy().setStored(max);
+        BlockPos[] ground = new BlockPos[1];
+        h.runAfterDelay(100, () -> {
+            if (be.energy().getEnergyStored() != max || "no_power".equals(g.state())) throw new GameTestAssertException("ohne Pflanzen Strom verbraucht: " + be.energy().getEnergyStored() + "/" + max + " " + g.state());
+            ground[0] = cell(be, 3, -1, 3);
+            clear(h, ground[0], Blocks.FARMLAND, 3);
+            h.getLevel().setBlockAndUpdate(ground[0].above(), Blocks.WHEAT.defaultBlockState());
+        });
+        h.runAfterDelay(200, () -> {
+            if (be.energy().getEnergyStored() >= max) throw new GameTestAssertException("mit Pflanze kein Strom verbraucht");
+            h.succeed();
+        });
+    }
 }

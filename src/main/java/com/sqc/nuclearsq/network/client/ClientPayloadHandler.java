@@ -53,6 +53,10 @@ public final class ClientPayloadHandler {
         if (player != null && player.containerMenu instanceof com.sqc.nuclearsq.data.LogbookMenu m && m.containerId == p.containerId()) m.append(p.entries());
     }
 
+    public static void pipeProbe(com.sqc.nuclearsq.transport.PipeProbePayloads.Info p) {
+        com.sqc.nuclearsq.transport.client.PipeProbeClient.receive(p);
+    }
+
     public static void power(com.sqc.nuclearsq.data.PowerPayload p) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if (player != null && player.containerMenu instanceof com.sqc.nuclearsq.data.PowerMonitorMenu m && m.containerId == p.containerId()) m.receive(p);

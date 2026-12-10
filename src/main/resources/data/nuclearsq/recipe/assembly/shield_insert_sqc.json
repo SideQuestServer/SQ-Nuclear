@@ -3,19 +3,13 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:lead_shielding_sqc"
+        "tag": "c:ingots/lead"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "nuclearsq:obsidian_composite_plate_sqc"
-      },
-      "count": 2
-    },
-    {
-      "ingredient": {
-        "item": "nuclearsq:atomic_hull_plate_sqc"
+        "item": "nuclearsq:steel_sheet_sqc"
       },
       "count": 1
     }

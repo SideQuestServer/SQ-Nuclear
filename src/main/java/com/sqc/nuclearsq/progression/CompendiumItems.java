@@ -162,6 +162,7 @@ public final class CompendiumItems {
             Map.entry("weapons_tsar", List.of("nuclear_bomb_tsar_sqc", "nuclear_bomb_large_sqc", "weapons_plutonium_core_sqc", "atomic_hull_plate_sqc")),
             Map.entry("transport_pipes", List.of("pipe_basic_sqc", "pipe_reinforced_sqc", "pipe_hardened_sqc")),
             Map.entry("transport_item_pipes", List.of("item_pipe_basic_sqc", "item_pipe_reinforced_sqc", "item_pipe_hardened_sqc")),
+            Map.entry("transport_pipe_filter", List.of("pipe_filter_sqc")),
             Map.entry("transport_cables", List.of("cable_basic_sqc", "cable_reinforced_sqc", "cable_hardened_sqc", "cable_superconductor_sqc", "power_gate_sqc")),
             Map.entry("transport_frame", List.of("conduit_frame_sqc")),
             Map.entry("storage_racks", List.of("server_rack_small_kit_sqc", "server_rack_kit_sqc", "server_rack_large_kit_sqc")),

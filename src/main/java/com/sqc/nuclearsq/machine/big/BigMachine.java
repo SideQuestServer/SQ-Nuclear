@@ -379,6 +379,15 @@ public enum BigMachine {
         return this == MAIN_COOLANT_PUMP || this == HIGH_PRESSURE_PUMP;
     }
 
+    public boolean isReactorLoop() {
+        return isPump() || isEmergency() || this == CONTROL_ROD_DRIVE || this == STEAM_GENERATOR || this == PRESSURIZER
+                || this == RELIEF_TANK || this == CONTAINMENT;
+    }
+
+    public boolean showsFlow() {
+        return isReactorLoop() || this == INTAKE_PUMP || this == FEEDWATER_PUMP;
+    }
+
     @Nullable
     public com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind recipeKind() {
         return switch (this) {

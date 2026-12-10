@@ -5,7 +5,7 @@
       "ingredient": {
         "item": "minecraft:gray_concrete"
       },
-      "count": 8
+      "count": 1
     },
     {
       "ingredient": {
@@ -16,6 +16,10 @@
   ],
   "result": {
     "id": "nuclearsq:radiation_concrete_formed_sqc",
-    "count": 8
-  }
+    "count": 4
+  },
+  "hardcore_counts": [
+    4,
+    1
+  ]
 }

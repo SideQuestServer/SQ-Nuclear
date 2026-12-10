@@ -52,7 +52,7 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> 
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double dist = box.distanceToSqr(eye);
         int view = CameraConfig.viewDistance();
-        if (dist > 96 * 96 || MonitorOcclusion.hidden(be, box)) return;
+        if (dist > 128 * 128 || MonitorOcclusion.hidden(be, box)) return;
 
         float w = s.width(), h = s.height();
         pose.pushPose();
@@ -278,6 +278,6 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> 
 
     @Override
     public int getViewDistance() {
-        return 96;
+        return 128;
     }
 }

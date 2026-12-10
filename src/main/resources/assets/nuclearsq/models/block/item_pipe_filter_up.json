@@ -1,0 +1,77 @@
+{
+  "render_type": "minecraft:solid",
+  "textures": {
+    "filter": "nuclearsq:block/item_pipe_filter_sqc",
+    "particle": "nuclearsq:block/item_pipe_filter_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        13.25,
+        2.5
+      ],
+      "to": [
+        13.5,
+        14.75,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#filter"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#filter"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#filter"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#filter"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#filter"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#filter"
+        }
+      }
+    }
+  ]
+}
