@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:pelleting",
+  "ingredient": {
+    "item": "nuclearsq:reprocessed_uranium_oxide_sqc"
+  },
+  "count": 4,
+  "time": 160,
+  "energy_per_tick": 3600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:reprocessed_uranium_pellet_sqc",
+        "count": 6
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:enriched_uranium_sqc"
+  },
+  "aux_count": 1
+}

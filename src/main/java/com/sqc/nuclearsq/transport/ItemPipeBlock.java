@@ -35,7 +35,7 @@ public class ItemPipeBlock extends ConduitBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ConduitBlockEntity be) {
+        if (!moving && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ConduitBlockEntity be) {
             if (!be.item().isEmpty()) {
                 Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, be.item().copy());
                 be.clearItem();

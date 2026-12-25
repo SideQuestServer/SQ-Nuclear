@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/rbmk_monitor_1_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/rbmk_monitor_1_shell_sqc"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:ion_exchange",
+  "ingredient": {
+    "item": "nuclearsq:ion_resin_sqc"
+  },
+  "count": 1,
+  "time": 400,
+  "energy_per_tick": 1800,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:spent_resin_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:filter_residue_sqc",
+        "count": 1
+      },
+      "chance": 0.1
+    }
+  ],
+  "fluids": [
+    {
+      "port": "wastewater_in",
+      "amount": 1000
+    }
+  ],
+  "fluid_results": [
+    {
+      "port": "water_out",
+      "fluid": "minecraft:water",
+      "amount": 900
+    }
+  ]
+}

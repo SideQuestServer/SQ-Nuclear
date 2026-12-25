@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.turbine;
 
+import com.sqc.nuclearsq.machine.FlowUpgradeItem;
 import com.sqc.nuclearsq.multiblock.MultiblockStructure;
 import com.sqc.nuclearsq.reactor.PartStages;
 import com.sqc.nuclearsq.reactor.ReactorProps;
@@ -36,11 +37,11 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
 
-public class TurbineControllerBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity, com.sqc.nuclearsq.machine.MonitorTerminal {
-    public static final int TANK = 640000, MAX_MB = 1000, FE_PER_MB = 256, SUPER_FE_PER_MB = 384, CAP = 128000000, OUT = 400000;
-    public static final int MAX_RPM = 3000, DATA_COUNT = 18;
+public class TurbineControllerBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity, com.sqc.nuclearsq.machine.MonitorTerminal, FlowUpgradeItem.Target {
+    public static final int TANK = 640000, MAX_MB = 1000, FE_PER_MB = 730, SUPER_FE_PER_MB = 1095, CAP = 128000000, OUT = 1140000;
+    public static final int MAX_RPM = 3000, DATA_COUNT = 19;
     public static final int COUPLING_X = 9, COUPLING_Y = 4, COUPLING_Z = 42;
-    public static final int DATA_X = 7, DATA_Y = 1, DATA_Z = 0;
+    public static final int DATA_X = 7, DATA_Y = 0, DATA_Z = 41;
     public static final int WATER_TANK = 160000, WATER_PER_MB = 1, WATER_OUT = 1200;
     public static final double TURBINE_SV_H = com.sqc.nuclearsq.radiation.RadiationValues.TURBINE_SV_H;
     public static final int SPIN_STEPS = 10;
@@ -53,6 +54,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         Gen() { super(CAP, 0, OUT); }
         void add(int n) { energy = Math.min(capacity, energy + n); }
         void set(int n) { energy = Math.max(0, Math.min(capacity, n)); }
+        void out(int n) { maxExtract = n; }
     }
 
     public static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> TURBINE_STEAM =
@@ -76,7 +78,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         @Override public FluidStack drain(FluidStack resource, FluidAction action) { return water.drain(resource, action); }
         @Override public FluidStack drain(int maxDrain, FluidAction action) { return water.drain(maxDrain, action); }
     };
-    private boolean formed, running = true, legacy;
+    private boolean formed, running = true, legacy, ports1;
     private int formedRot = -1;
     private int throttle = 100;
     private int matched, total, ticks, lastFe, lastMb, outputNow;
@@ -109,6 +111,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
                 case 15 -> lastFe >>> 16;
                 case 16 -> outputNow >>> 16;
                 case 17 -> lastShaft >>> 16;
+                case 18 -> flow | translator << 4;
                 default -> 0;
             };
         }
@@ -138,11 +141,29 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         setChanged();
     }
 
-    public int maxMb() { return MAX_MB * PartStages.translatorFlowPct(translator) / 100; }
+    private int flow;
+
+    @Override
+    public int flow() { return flow; }
+
+    @Override
+    public void setFlow(int n) {
+        flow = Mth.clamp(n, 0, FlowUpgradeItem.MAX);
+        energy.out(maxOut());
+        setChanged();
+    }
+
+    public int maxOut() { return OUT << flow; }
+
+    public int maxWaterOut() { return WATER_OUT << flow; }
+
+    public int maxMb() { return maxMb(translator, flow); }
+
+    public static int maxMb(int translator, int flow) { return (MAX_MB << flow) * PartStages.translatorFlowPct(translator) / 100; }
 
     public int fePerMbPct() { return fePerMb() * PartStages.translatorFePct(translator); }
 
-    public int maxFe() { return maxMb() * fePerMbPct() / 100; }
+    public int maxFe() { return (int) ((long) maxMb() * fePerMbPct() / 100); }
 
     public boolean installPart(Player player, net.minecraft.world.InteractionHand hand) {
         net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
@@ -161,6 +182,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
     }
 
     public boolean removePart(Player player) {
+        if (flow > 0) return FlowUpgradeItem.remove(player, this);
         if (translator == 0) return false;
         net.minecraft.world.item.ItemStack back = PartStages.stack(PartStages.TRANSLATORS, translator);
         translator = 0;
@@ -171,6 +193,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
     }
 
     public void dropPart() {
+        if (level != null && !level.isClientSide) FlowUpgradeItem.drop(level, worldPosition, this);
         if (translator > 0 && level != null && !level.isClientSide) {
             net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     PartStages.stack(PartStages.TRANSLATORS, translator));
@@ -180,6 +203,22 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
 
     public IEnergyStorage energy() { return energy; }
     public IFluidHandler condensateOut() { return condensateOut; }
+    private static final java.util.Set<TurbineControllerBlockEntity> TURBINES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public static java.util.Collection<TurbineControllerBlockEntity> turbines() { return TURBINES; }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!level.isClientSide) TURBINES.add(this);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        TURBINES.remove(this);
+    }
+
     public boolean isFormed() { return formed; }
     public int matched() { return matched; }
     public int total() { return total; }
@@ -259,6 +298,10 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
             TurbineRefund.refund(sl, worldPosition, this, hiddenRot);
             return;
         }
+        if (ports1 && level instanceof net.minecraft.server.level.ServerLevel sl) {
+            ports1 = false;
+            if (com.sqc.nuclearsq.kit.LegacyAssembler.turbinePorts(sl, worldPosition, hiddenRot, this::dropPart)) return;
+        }
         boolean wasFormed = formed;
         int wasRot = formedRot, wasSpin = spin;
         if (ticks++ % 20 == 0) {
@@ -296,21 +339,21 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         BlockPos coupling = shaft == null ? null : shaftPos(coupled ? 0 : -1);
         float speed = rpm / MAX_RPM;
         int ratio = fePerMbPct();
-        int demand = shaft == null ? 0 : shaft.acceptShaft(coupling, maxMb() * ratio / 100, speed, true);
+        int demand = shaft == null ? 0 : shaft.acceptShaft(coupling, maxFe(), speed, true);
         int room = CAP - energy.getEnergyStored();
         if (formed && running && steam.getFluidAmount() > 0 && (room > 0 || demand > 0)) {
             int limit = maxMb() * throttle / 100;
             int mb = Math.min(Math.min(limit, steam.getFluidAmount()), (int) ((room + demand) * 100L / ratio));
             if (mb > 0) {
                 FluidStack drained = steam.drain(mb, IFluidHandler.FluidAction.EXECUTE);
-                int fe = mb * ratio / 100;
+                int fe = (int) ((long) mb * ratio / 100);
                 lastShaft = shaft == null ? 0 : shaft.acceptShaft(coupling, Math.min(fe, demand), speed, false);
                 int lost = Math.max(0, fe - lastShaft - room);
                 int back = Math.min(mb, (int) (lost * 100L / ratio));
                 if (back > 0) {
                     steam.fill(drained.copyWithAmount(back), IFluidHandler.FluidAction.EXECUTE);
                     mb -= back;
-                    fe = mb * ratio / 100;
+                    fe = (int) ((long) mb * ratio / 100);
                 }
                 energy.add(fe - lastShaft);
                 water.fill(new FluidStack(ModFluids.EXHAUST_STEAM.source.get(), mb * WATER_PER_MB), IFluidHandler.FluidAction.EXECUTE);
@@ -368,7 +411,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         for (Direction d : Direction.values()) {
             IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, from.relative(d), d.getOpposite());
             if (target == null || target == energy || !target.canReceive()) continue;
-            int offer = energy.extractEnergy(OUT, true);
+            int offer = energy.extractEnergy(maxOut(), true);
             if (offer <= 0) break;
             int taken = target.receiveEnergy(offer, false);
             if (taken > 0) {
@@ -385,7 +428,7 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         for (Direction d : Direction.values()) {
             IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, p.relative(d), d.getOpposite());
             if (h == null || h == condensateOut || h == steam) continue;
-            FluidStack out = water.drain(Math.min(water.getFluidAmount(), WATER_OUT), IFluidHandler.FluidAction.SIMULATE);
+            FluidStack out = water.drain(Math.min(water.getFluidAmount(), maxWaterOut()), IFluidHandler.FluidAction.SIMULATE);
             if (out.isEmpty()) break;
             int took = h.fill(out, IFluidHandler.FluidAction.EXECUTE);
             if (took > 0) water.drain(took, IFluidHandler.FluidAction.EXECUTE);
@@ -409,8 +452,9 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         tag.putBoolean("running", running);
         tag.putInt("throttle", throttle);
         tag.putInt("translator", translator);
+        if (flow > 0) tag.putInt("flow", flow);
         tag.putInt("hiddenRot", hiddenRot);
-        tag.putInt("model", 2);
+        tag.putInt("model", 3);
         steam.writeToNBT(registries, tag);
         tag.put("water", water.writeToNBT(registries, new CompoundTag()));
     }
@@ -427,10 +471,12 @@ public class TurbineControllerBlockEntity extends BlockEntity implements MenuPro
         }
         hiddenRot = tag.contains("hiddenRot") ? tag.getInt("hiddenRot") : -1;
         legacy = tag.getInt("model") < 2;
+        ports1 = tag.getInt("model") == 2;
         energy.set(tag.getInt("fe"));
         running = !tag.contains("running") || tag.getBoolean("running");
         throttle = tag.contains("throttle") ? tag.getInt("throttle") : 100;
         translator = Mth.clamp(tag.getInt("translator"), 0, PartStages.TRANSLATORS.size());
+        setFlow(tag.getInt("flow"));
         steam.readFromNBT(registries, tag);
         water.readFromNBT(registries, tag.getCompound("water"));
     }

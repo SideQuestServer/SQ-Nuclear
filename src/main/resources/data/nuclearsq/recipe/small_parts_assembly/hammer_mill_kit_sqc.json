@@ -3,15 +3,15 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:control_board_1_sqc"
+        "item": "nuclearsq:hammer_mill_controller_sqc"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "nuclearsq:reactor_casing_sqc"
       },
-      "count": 10
+      "count": 8
     },
     {
       "ingredient": {
@@ -35,13 +35,13 @@
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 8
+      "count": 4
     },
     {
       "ingredient": {
         "item": "nuclearsq:copper_coil_sqc"
       },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

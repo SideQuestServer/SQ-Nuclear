@@ -80,7 +80,6 @@ public final class ResourceCalc {
                          Set<Res> targets, Set<Item> timed) {
         public List<Res> rawItems() { return raw.stream().filter(r -> !r.isFluid()).sorted(byDemand()).toList(); }
         public List<Res> rawFluids() { return raw.stream().filter(Res::isFluid).sorted(byDemand()).toList(); }
-        public List<Res> intermediates() { return order.stream().filter(r -> chosen.containsKey(r) && !targets.contains(r)).toList(); }
         public Map<Res, Long> direct(Map<Item, Integer> picks) {
             Map<Res, Long> out = new LinkedHashMap<>();
             for (Res t : targets) {
@@ -138,6 +137,7 @@ public final class ResourceCalc {
             List<Need> in = new ArrayList<>();
             in.add(new Need(rr.ingredient(), rr.count()));
             if (rr.hasAux()) in.add(new Need(rr.aux(), rr.auxCount()));
+            if (rr.hasExtra()) in.add(new Need(rr.extra(), rr.extraCount()));
             List<FluidNeed> fl = new ArrayList<>();
             for (var f : rr.fluids()) {
                 Fluid fluid = fluid(f.port());
@@ -164,7 +164,7 @@ public final class ResourceCalc {
         int crude = col.extra("crude_mb_t");
         ItemStack colItem = controller(col);
         Fluid crudeOil = ModFluids.CRUDE_OIL.source.get();
-        for (var e : List.of(Map.entry(ModFluids.NAPHTHA, "naphtha_pm"), Map.entry(ModFluids.DIESEL, "diesel_pm"), Map.entry(ModFluids.TAR, "tar_pm"))) {
+        for (var e : List.of(Map.entry(ModFluids.NAPHTHA, "naphtha_pm"), Map.entry(ModFluids.DIESEL, "diesel_pm"), Map.entry(ModFluids.TAR, "tar_pm"), Map.entry(ModFluids.NATURAL_GAS, "gas_pm"))) {
             int per = crude * col.extra(e.getValue()) / 1000;
             if (crude > 0 && per > 0)
                 put(new Src(Res.of(e.getKey().source.get()), per, 1f, List.of(), List.of(new FluidNeed(crudeOil, crude)), null, type, colItem, null));
@@ -173,6 +173,14 @@ public final class ResourceCalc {
         int naphtha = cr.extra("naphtha_mb_t"), eth = naphtha * cr.extra("ethylene_pm") / 1000;
         if (naphtha > 0 && eth > 0)
             put(new Src(Res.of(ModFluids.ETHYLENE.source.get()), eth, 1f, List.of(), List.of(new FluidNeed(ModFluids.NAPHTHA.source.get(), naphtha)), null, type, controller(cr), null));
+        BigMachine ht = BigMachine.HYDROTREATER;
+        int htIn = ht.extra("diesel_mb_t"), htH2 = ht.extra("h2_mb_t"), htOut = ht.extra("refined_mb_t");
+        if (htIn > 0 && htOut > 0)
+            put(new Src(Res.of(ModFluids.REFINED_DIESEL.source.get()), htOut, 1f, List.of(), List.of(new FluidNeed(ModFluids.DIESEL.source.get(), htIn), new FluidNeed(ModFluids.HYDROGEN.source.get(), htH2)), null, type, controller(ht), null));
+        BigMachine sr = BigMachine.STEAM_REFORMER;
+        int srGas = sr.extra("gas_mb_t"), srSteam = sr.extra("steam_mb_t"), srH2 = sr.extra("h2_mb_t");
+        if (srGas > 0 && srH2 > 0)
+            put(new Src(Res.of(ModFluids.HYDROGEN.source.get()), srH2, 1f, List.of(), List.of(new FluidNeed(ModFluids.NATURAL_GAS.source.get(), srGas), new FluidNeed(ModFluids.STEAM.source.get(), srSteam)), null, type, controller(sr), null));
         BigMachine wt = BigMachine.WATER_TREATMENT;
         var win = wt.port("water_in");
         var pout = wt.port("primary_out");
@@ -190,9 +198,14 @@ public final class ResourceCalc {
         String p = port.replace("_in", "").replace("_out", "");
         if (p.contains("primary")) return ModFluids.PRIMARY_WATER.source.get();
         if (p.contains("heavy")) return ModFluids.HEAVY_WATER.source.get();
+        if (p.contains("chilled")) return ModFluids.CHILLED_WATER.source.get();
+        if (p.contains("wastewater")) return ModFluids.WASTEWATER.source.get();
+        if (p.contains("boric")) return ModFluids.BORIC_ACID.source.get();
+        if (p.contains("uf6")) return ModFluids.UF6.source.get();
         if (p.contains("water")) return Fluids.WATER;
         if (p.contains("crude")) return ModFluids.CRUDE_OIL.source.get();
         if (p.contains("naphtha")) return ModFluids.NAPHTHA.source.get();
+        if (p.contains("refined_diesel")) return ModFluids.REFINED_DIESEL.source.get();
         if (p.contains("diesel")) return ModFluids.DIESEL.source.get();
         if (p.startsWith("tar")) return ModFluids.TAR.source.get();
         if (p.contains("lye")) return ModFluids.LYE.source.get();
@@ -200,6 +213,7 @@ public final class ResourceCalc {
         if (p.contains("hlw")) return ModFluids.HLW.source.get();
         if (p.contains("hf")) return ModFluids.HYDROFLUORIC_ACID.source.get();
         if (p.contains("ethylene")) return ModFluids.ETHYLENE.source.get();
+        if (p.contains("hcl")) return ModFluids.HYDROCHLORIC_ACID.source.get();
         if (p.contains("acid")) return ModFluids.SULFURIC_ACID.source.get();
         return null;
     }
@@ -213,8 +227,8 @@ public final class ResourceCalc {
         for (Src s : all) {
             boolean mc = s.type().getNamespace().equals("minecraft"), vt = vanilla && mc;
             if (!vt && !s.type().getNamespace().equals(NuclearSQ.MODID) && !(mod && mc)) continue;
-            if (lowGrade(s) || mc && reverts(s, r.item())) continue;
-            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || !mod && s.where() == Where.ORE_MILLING)) {
+            if (lowGrade(s) || mc && reverts(s, r.item()) || s.where() == Where.ORE_SYNTHESIS) continue;
+            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || s.where() == Where.ORE_MILLING || !mod && s.where() == Where.DUST_MILLING)) {
                 if (s.where() == Where.FURNACE && !has(s, "_ore") && !has(s, "raw_")) oven.add(s);
                 continue;
             }

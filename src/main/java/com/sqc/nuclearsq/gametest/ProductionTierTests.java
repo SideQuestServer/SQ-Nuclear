@@ -85,7 +85,7 @@ public final class ProductionTierTests {
         StorageValues.Demand d = StorageValues.demand("quantum_computer_controller_sqc");
         check(d != null && d.cpu() == 320 && d.ram() == 5120 * 1024, "Bedarf ist " + d);
         long power = (long) q.extra("fe_per_tick") * q.extra("max_lanes");
-        check(power == 855000, "Strom " + power + " FE/t statt 855000");
+        check(power == 2565000, "Strom " + power + " FE/t statt 2565000");
         check(q.isAutocrafter() && !BigMachine.COMPONENT_ASSEMBLER.equals(q), "Quantencomputer ist eine eigene Autocrafting-Maschine");
         h.succeed();
     }

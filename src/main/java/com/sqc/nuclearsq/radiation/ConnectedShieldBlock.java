@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 public class ConnectedShieldBlock extends ShieldBlock {
     public ConnectedShieldBlock(BlockBehaviour.Properties props) {
-        super(1.0, props);
+        super(RadiationValues.SHIELD_BLOCK, props);
         BlockState st = defaultBlockState();
         for (Direction d : Direction.values()) st = st.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), false);
         registerDefaultState(st);

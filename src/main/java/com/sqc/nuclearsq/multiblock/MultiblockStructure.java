@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,9 +51,6 @@ public final class MultiblockStructure {
     public int width() { return layout.g()[0][0].length; }
     public int height() { return layout.g().length; }
     public int depth() { return layout.g()[0].length; }
-    public int anchorX() { return layout.ax(); }
-    public int anchorY() { return layout.ay(); }
-    public int anchorZ() { return layout.az(); }
 
     public static int rotFor(Direction look) {
         return switch (look) {
@@ -179,22 +175,36 @@ public final class MultiblockStructure {
     public static final MultiblockStructure TURBINE = build("turbine", 19, 9, 42, LEGEND_DATA,
             Map.of('E', 'B', 'V', 'P', 'W', 'C', 'T', 'B'),
             (g, w, h, d) -> {
-                for (int z = 0; z <= 27; z++)
-                    for (int x = 3; x <= 15; x++) g[0][z][x] = 'B';
-                for (int z = 28; z <= 41; z++)
-                    for (int x : new int[] {3, 4, 5, 13, 14, 15}) g[0][z][x] = 'C';
-                for (int z = 2; z <= 25; z++) g[4][z][9] = 'R';
-                for (int z : new int[] {2, 3, 6, 7, 10, 11, 14, 15, 18, 19, 22, 23})
-                    for (int y = 4; y <= 6; y++)
-                        for (int x = 8; x <= 10; x++) if (x != 9 || y != 4) g[y][z][x] = 'S';
-                for (int z : new int[] {5, 9, 13, 17, 21, 25})
-                    for (int y = 4; y <= 5; y++)
-                        for (int x = 8; x <= 10; x++) if (x != 9 || y != 4) g[y][z][x] = 'G';
-                g[1][0][9] = '@';
+                turbineBody(g);
                 g[com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity.DATA_Y][com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity.DATA_Z][com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity.DATA_X] = 'T';
                 for (com.sqc.nuclearsq.turbine.TurbinePortType t : com.sqc.nuclearsq.turbine.TurbinePortType.values())
                     g[t.y][t.z][t.x] = t.c;
             });
+
+    public static final MultiblockStructure TURBINE_PORTS1 = build("turbine_ports1", 19, 9, 42, LEGEND_DATA,
+            Map.of('E', 'B', 'V', 'P', 'W', 'C', 'T', 'B'),
+            (g, w, h, d) -> {
+                turbineBody(g);
+                g[1][0][7] = 'T';
+                g[1][0][11] = 'E';
+                g[8][16][9] = 'V';
+                g[0][41][9] = 'W';
+            });
+
+    private static void turbineBody(char[][][] g) {
+        for (int z = 0; z <= 27; z++)
+            for (int x = 3; x <= 15; x++) g[0][z][x] = 'B';
+        for (int z = 28; z <= 41; z++)
+            for (int x : new int[] {3, 4, 5, 13, 14, 15}) g[0][z][x] = 'C';
+        for (int z = 2; z <= 25; z++) g[4][z][9] = 'R';
+        for (int z : new int[] {2, 3, 6, 7, 10, 11, 14, 15, 18, 19, 22, 23})
+            for (int y = 4; y <= 6; y++)
+                for (int x = 8; x <= 10; x++) if (x != 9 || y != 4) g[y][z][x] = 'S';
+        for (int z : new int[] {5, 9, 13, 17, 21, 25})
+            for (int y = 4; y <= 5; y++)
+                for (int x = 8; x <= 10; x++) if (x != 9 || y != 4) g[y][z][x] = 'G';
+        g[1][0][9] = '@';
+    }
 
     public static final MultiblockStructure TURBINE_LEGACY = build("turbine_legacy", 7, 7, 16, LEGEND,
             Map.of('E', 'B', 'V', 'P', 'W', 'C'),
@@ -242,6 +252,15 @@ public final class MultiblockStructure {
         } catch (java.io.IOException | RuntimeException e) {
             throw new IllegalStateException("Blockmuster " + res + " fehlerhaft: " + e.getMessage(), e);
         }
+    }
+
+    public static MultiblockStructure fixed(String id, Data data) {
+        char[][][] g = new char[data.h()][data.d()][data.w()];
+        for (char[][] layer : g) for (char[] row : layer) java.util.Arrays.fill(row, ' ');
+        data.fill(g, data.w(), data.h(), data.d());
+        MultiblockStructure s = new MultiblockStructure(id, g, data.legendMap(), Map.of());
+        s.builtIn = s.layout;
+        return s;
     }
 
     public record Data(List<Integer> size, List<Integer> anchor, Map<String, String> legend, List<List<String>> layers) {

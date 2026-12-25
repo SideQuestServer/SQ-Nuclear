@@ -71,7 +71,8 @@ public final class RecipeTree {
             if (!s.type().getNamespace().equals(NuclearSQ.MODID) && !(own && mc)) continue;
             if (top && lowGrade(s) && !mc) low.add(s);
             if (lowGrade(s) || mc && calc.reverts(s.needs(), Math.max(1, s.result().getCount()), item)) continue;
-            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || !mod && s.where() == Where.ORE_MILLING)) {
+            if (!top && s.where() == Where.ORE_SYNTHESIS) continue;
+            if (!top && (s.where() == Where.FURNACE || s.where() == Where.BLAST_FURNACE || s.where() == Where.ORE_MILLING || !mod && s.where() == Where.DUST_MILLING)) {
                 if (s.where() == Where.FURNACE && !ore(s)) oven.add(s);
                 continue;
             }

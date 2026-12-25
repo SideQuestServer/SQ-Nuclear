@@ -22,8 +22,4 @@ public record ModuleBonus(int fans, int overclocks, int savers) {
     public int energy(int base) {
         return Math.max(1, (int) Math.ceil(base * energyPct() / 100.0));
     }
-
-    public boolean any() {
-        return fans + overclocks + savers > 0;
-    }
 }

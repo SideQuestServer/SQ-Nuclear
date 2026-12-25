@@ -88,7 +88,7 @@ public final class DataNetTests {
         Direction d = freeSide(h, ctrl);
         h.getLevel().setBlockAndUpdate(ctrl.relative(d), DataRegistry.CABLE.get().defaultBlockState());
         BlockPos gauge = ctrl.relative(d, 2);
-        h.getLevel().setBlockAndUpdate(gauge, DataRegistry.GAUGE.get().defaultBlockState().setValue(DataPanelBlock.FACING, d));
+        h.getLevel().setBlockAndUpdate(gauge, DataRegistry.VALUE_PANEL.get().defaultBlockState().setValue(DataPanelBlock.FACING, d));
         h.runAfterDelay(5, () -> {
             if (!(h.getLevel().getBlockEntity(gauge) instanceof DataInstrumentBlockEntity in)) throw new GameTestAssertException("Instrument ohne BlockEntity");
             in.refresh();
@@ -96,6 +96,34 @@ public final class DataNetTests {
             if (in.key().isEmpty() || in.text().isEmpty()) throw new GameTestAssertException("Instrument ohne Wert: '" + in.key() + "'");
             h.succeed();
         });
+    }
+
+    @GameTest(template = FLOOR, batch = "data_instrument", timeoutTicks = 60)
+    public static void legacyGaugeBecomesValueDisplay(GameTestHelper h) {
+        BlockPos p = h.absolutePos(new BlockPos(2, 2, 2));
+        h.getLevel().setBlockAndUpdate(p, DataRegistry.GAUGE.get().defaultBlockState().setValue(DataPanelBlock.FACING, Direction.EAST));
+        if (!com.sqc.nuclearsq.data.LegacyInstrument.convert(h.getLevel(), p)) throw new GameTestAssertException("Zeiger nicht umgebaut");
+        var st = h.getLevel().getBlockState(p);
+        if (!st.is(DataRegistry.VALUE_PANEL.get()) || st.getValue(DataPanelBlock.FACING) != Direction.EAST
+                || st.getValue(com.sqc.nuclearsq.data.DataInstrumentBlock.MODE) != com.sqc.nuclearsq.data.DataInstrumentBlock.GAUGE
+                || !st.getValue(com.sqc.nuclearsq.data.ScreenGrid.SINGLE)) throw new GameTestAssertException("Falsche Wertanzeige: " + st);
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "data_instrument", timeoutTicks = 60)
+    public static void valueDisplaysJoin(GameTestHelper h) {
+        BlockPos a = h.absolutePos(new BlockPos(2, 2, 2));
+        Direction right = Direction.NORTH.getCounterClockWise();
+        var st = DataRegistry.VALUE.get().defaultBlockState().setValue(DataPanelBlock.FACING, Direction.NORTH);
+        h.getLevel().setBlockAndUpdate(a, st);
+        h.getLevel().setBlockAndUpdate(a.relative(right), st);
+        h.getLevel().setBlockAndUpdate(a.above(), st);
+        h.getLevel().setBlockAndUpdate(a.relative(right).above(), st);
+        if (!(h.getLevel().getBlockEntity(a.relative(right).above()) instanceof DataInstrumentBlockEntity be)) throw new GameTestAssertException("Wertanzeige ohne BlockEntity");
+        var l = be.layout();
+        if (l.w() != 2 || l.h() != 2 || !l.origin().equals(a) || !be.master().getBlockPos().equals(a))
+            throw new GameTestAssertException("Kein 2x2-Bildschirm: " + l);
+        h.succeed();
     }
 
     @GameTest(template = FLOOR, batch = "data_instrument", timeoutTicks = 60)
@@ -107,13 +135,15 @@ public final class DataNetTests {
         BlockPos panel = ctrl.relative(d, 2);
         h.getLevel().setBlockAndUpdate(panel, DataRegistry.MULTI.get().defaultBlockState().setValue(DataPanelBlock.FACING, d));
         h.runAfterDelay(5, () -> {
-            if (!(h.getLevel().getBlockEntity(panel) instanceof com.sqc.nuclearsq.data.DataMultiBlockEntity in)) throw new GameTestAssertException("Mehrfachanzeige ohne BlockEntity");
+            if (!h.getLevel().getBlockState(panel).is(DataRegistry.WALL_PANEL.get())) throw new GameTestAssertException("Mehrfachanzeige nicht zum Leitstand umgebaut");
+            if (!(h.getLevel().getBlockEntity(panel) instanceof com.sqc.nuclearsq.data.ControlWallBlockEntity in)) throw new GameTestAssertException("Leitstand ohne BlockEntity");
             in.refresh();
-            var t = in.tile();
-            if (t == null || !ctrl.equals(in.source())) throw new GameTestAssertException("Mehrfachanzeige zeigt die Pumpe nicht");
-            if (t.lines().size() != com.sqc.nuclearsq.data.DataMultiBlockEntity.ROWS || t.lines().get(0).text().isEmpty()) throw new GameTestAssertException("Mehrfachanzeige ohne Zeilen");
+            if (in.view() != com.sqc.nuclearsq.data.ControlWallBlockEntity.ONE || in.tiles().size() != 1 || !ctrl.equals(in.source()))
+                throw new GameTestAssertException("Leitstand zeigt die Pumpe nicht als eine Anlage");
+            var t = in.tiles().get(0);
+            if (t.lines().size() != com.sqc.nuclearsq.data.ControlWallBlockEntity.ROWS || t.lines().get(0).text().isEmpty()) throw new GameTestAssertException("Leitstand ohne Zeilen");
             String before = in.key(0);
-            new com.sqc.nuclearsq.data.DataMultiMenu(0, panel).clickMenuButton(AuditFixTests.testPlayer(h), 3);
+            new com.sqc.nuclearsq.data.ControlWallMenu(0, panel).clickMenuButton(AuditFixTests.testPlayer(h), 5);
             if (before.isEmpty() || before.equals(in.key(0))) throw new GameTestAssertException("Pfeil wechselt den Wert nicht: " + before);
             h.succeed();
         });

@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +47,6 @@ public abstract class MultiPartBombBlock extends NuclearBombBlock {
 
     public abstract int[] modelParts();
 
-    public int partCount() { return partCount; }
     public int height() { return height; }
     public int dx(int part) { return part % width; }
     public int dz(int part) { return (part / width) % width; }

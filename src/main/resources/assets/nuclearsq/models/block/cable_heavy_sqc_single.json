@@ -1,0 +1,137 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_heavy_sqc",
+    "sleeve": "nuclearsq:block/cable_heavy_sleeve_sqc",
+    "particle": "nuclearsq:block/cable_heavy_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        1,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            7,
+            12,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            7,
+            12,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        0.75,
+        12.2
+      ],
+      "to": [
+        12.5,
+        9.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        0.75,
+        2.5
+      ],
+      "to": [
+        12.5,
+        9.5,
+        3.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

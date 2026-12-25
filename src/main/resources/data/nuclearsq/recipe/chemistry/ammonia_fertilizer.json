@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:chemistry",
+  "ingredient": {
+    "item": "nuclearsq:compost_sqc"
+  },
+  "count": 1,
+  "time": 160,
+  "energy_per_tick": 4800,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:ammonia_fertilizer_sqc",
+        "count": 4
+      }
+    }
+  ],
+  "fluids": [
+    {
+      "port": "hydrogen_in",
+      "amount": 200
+    },
+    {
+      "port": "water_in",
+      "amount": 100
+    }
+  ]
+}

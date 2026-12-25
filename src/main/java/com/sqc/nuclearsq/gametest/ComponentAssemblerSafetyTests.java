@@ -148,11 +148,11 @@ public final class ComponentAssemblerSafetyTests {
     public static void assemblerTempoModulesSpeedUpAndCostMore(GameTestHelper h) {
         BigMachineBlockEntity be = build(h, M, new BlockPos(5, 2, 5));
         ComponentAssembler a = be.assembler();
-        check(a.tempoLevel() == 0 && a.cycleTicks() == 40 && a.powerUse() == 1440, "ohne Modul: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
+        check(a.tempoLevel() == 0 && a.cycleTicks() == 40 && a.powerUse() == 2880, "ohne Modul: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
         a.upgrades().setStackInSlot(0, new ItemStack(StorageRegistry.ASSEMBLER_TEMPO.get(), 3));
-        check(a.tempoLevel() == 3 && a.cycleTicks() == 16 && a.powerUse() == 1440 * 625 / 100, "Stufe 3: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
+        check(a.tempoLevel() == 3 && a.cycleTicks() == 16 && a.powerUse() == 2880 * 625 / 100, "Stufe 3: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
         a.upgrades().setStackInSlot(0, new ItemStack(StorageRegistry.ASSEMBLER_TEMPO.get(), 8));
-        check(a.tempoLevel() == 8 && a.cycleTicks() == 8 && a.powerUse() == 36000, "Stufe 8: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
+        check(a.tempoLevel() == 8 && a.cycleTicks() == 8 && a.powerUse() == 72000, "Stufe 8: " + a.cycleTicks() + " Ticks, " + a.powerUse() + " FE/t");
         check(a.upgrades().getSlotLimit(0) == 8, "Schacht fasst nicht 8");
         check(!a.upgrades().isItemValid(0, new ItemStack(Items.REDSTONE)), "fremdes Item im Modulschacht");
         check(a.upgrades().insertItem(0, new ItemStack(StorageRegistry.ASSEMBLER_TEMPO.get(), 4), false).getCount() == 4, "9. Modul passt in den Schacht");
@@ -226,7 +226,7 @@ public final class ComponentAssemblerSafetyTests {
         ComponentAssembler a = r.a1.assembler();
         h.runAfterDelay(25, () -> {
             StorageAccess s = storage(h, r);
-            check(s.insert(LOG, 1, false) == 1 && s.insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 4095, false) == 4095, "Platte nicht gefuellt");
+            check(s.insert(LOG, 1, false) == 1 && s.insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 6911, false) == 6911, "Platte nicht gefuellt");
             check(terminal(h, r).order(new ItemStack(Items.OAK_PLANKS), 4), "Bestellung abgelehnt");
             h.runAfterDelay(a.cycleTicks() + 15, () -> {
                 long inRack = count(h, r, PLANKS), inBuffer = bufferCount(r.a1, Items.OAK_PLANKS);
@@ -249,7 +249,7 @@ public final class ComponentAssemblerSafetyTests {
         ComponentAssembler a = r.a1.assembler();
         h.runAfterDelay(25, () -> {
             StorageAccess s = storage(h, r);
-            check(s.insert(LOG, 1, false) == 1 && s.insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 4095, false) == 4095, "Platte nicht gefuellt");
+            check(s.insert(LOG, 1, false) == 1 && s.insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 6911, false) == 6911, "Platte nicht gefuellt");
             for (int i = 0; i < r.a1.items().getSlots(); i++) r.a1.items().setStackInSlot(i, new ItemStack(Items.DIRT, 64));
             check(terminal(h, r).order(new ItemStack(Items.OAK_PLANKS), 4), "Bestellung abgelehnt");
             h.runAfterDelay(a.cycleTicks() * 2 + 20, () -> {
@@ -288,7 +288,7 @@ public final class ComponentAssemblerSafetyTests {
     public static void assemblerBreakWithFullRackDropsRest(GameTestHelper h) {
         Rig r = rig(h, false, StorageRegistry.HARD_DRIVE_1.get());
         h.runAfterDelay(25, () -> {
-            check(storage(h, r).insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 4096, false) == 4096, "Platte nicht gefuellt");
+            check(storage(h, r).insert(ItemKey.of(new ItemStack(Items.COBBLESTONE)), 6912, false) == 6912, "Platte nicht gefuellt");
             for (int i = 0; i < r.a1.items().getSlots(); i++) r.a1.items().setStackInSlot(i, new ItemStack(Items.OAK_PLANKS, 10));
             long total = 10L * r.a1.items().getSlots();
             BlockPos ctrl = r.a1.getBlockPos();

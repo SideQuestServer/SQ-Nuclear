@@ -11,7 +11,7 @@ public final class PanelCull {
 
     public static boolean skip(Level level, BlockPos pos, AABB box) {
         if (level == null) return false;
-        if (com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos) > MAX_DIST * MAX_DIST) return true;
+        if (com.sqc.nuclearsq.NuclearClientConfig.cameraDistSq(pos) > com.sqc.nuclearsq.NuclearClientConfig.detailSq(MAX_DIST)) return true;
         return !OcclusionCull.visible(level, pos, box);
     }
 }

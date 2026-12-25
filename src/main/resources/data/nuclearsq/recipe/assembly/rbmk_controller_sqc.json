@@ -1,0 +1,33 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:radiation_concrete_sqc"
+      },
+      "count": 64
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:stainless_steel_sheet_sqc"
+      },
+      "count": 24
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:chip_2_sqc"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_controller_sqc",
+    "count": 1
+  }
+}

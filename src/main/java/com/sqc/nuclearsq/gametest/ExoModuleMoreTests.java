@@ -88,20 +88,62 @@ public final class ExoModuleMoreTests {
     @GameTest(template = FLOOR, batch = "exo_modules_more", timeoutTicks = 20)
     public static void jetpackMovement(GameTestHelper h) {
         ServerPlayer sp = AuditFixTests.testPlayer(h);
-        sp.setDeltaMovement(0, 0, 0);
-        for (int i = 0; i < 10; i++) ExoJetpack.apply(sp, 3, ExoJetpack.UP);
-        if (Math.abs(sp.getDeltaMovement().y - 0.55) > 1e-6) throw new GameTestAssertException("Steigtempo Stufe 3: 0,55 erwartet, ist " + sp.getDeltaMovement().y);
-        sp.setDeltaMovement(0, -0.3, 0);
-        ExoJetpack.apply(sp, 1, ExoJetpack.HOVER);
-        if (sp.getDeltaMovement().y != -0.1) throw new GameTestAssertException("Stufe 1 darf nicht schweben (gleitet mit -0,1)");
-        ExoJetpack.apply(sp, 2, ExoJetpack.HOVER);
-        if (sp.getDeltaMovement().y != 0) throw new GameTestAssertException("Stufe 2 schwebt nicht");
-        ExoJetpack.apply(sp, 2, ExoJetpack.DOWN);
-        if (sp.getDeltaMovement().y > -0.45) throw new GameTestAssertException("Strg sinkt nicht schnell");
-        sp.setDeltaMovement(0, -1.0, 0);
+        int[] ticks = new int[3];
+        for (int i = 0; i < 3; i++) {
+            double up = 0, turn = 0;
+            while (up != 0.8 && ticks[i] < 100) {
+                up = ExoJetpack.climb(up, 0.8, i * 50);
+                ticks[i]++;
+            }
+            for (int k = 0; k < 100; k++) turn = ExoJetpack.steer(turn, 0.6, i * 50);
+            if (up != 0.8 || Math.abs(turn - 0.6) > 0.01) throw new GameTestAssertException("Einstellung " + i * 50 + " erreicht das Tempo nicht: " + up + "/" + turn);
+        }
+        if (ticks[0] <= ticks[1] || ticks[1] <= ticks[2]) throw new GameTestAssertException("Weicher muss langsamer anfahren als direkter: " + ticks[0] + "/" + ticks[1] + "/" + ticks[2]);
+        double v = fly(sp, 3, ExoJetpack.UP, 0, 30, 0.2);
+        if (Math.abs(v - 0.8) > 1e-6) throw new GameTestAssertException("Steigtempo Stufe 3: 0,8 erwartet, ist " + v);
+        v = fly(sp, 2, ExoJetpack.HOVER, v, 30, 0.25);
+        if (Math.abs(v) > 1e-6) throw new GameTestAssertException("Stufe 2 schwebt nicht, ist " + v);
+        v = fly(sp, 2, ExoJetpack.DOWN, v, 8, 0.2);
+        if (v > -0.45) throw new GameTestAssertException("Schleichen sinkt nicht schnell, ist " + v);
+        v = fly(sp, 1, ExoJetpack.HOVER, v, 30, 0.2);
+        if (Math.abs(v + 0.1) > 1e-6) throw new GameTestAssertException("Stufe 1 darf nicht schweben (gleitet mit -0,1), ist " + v);
         sp.fallDistance = 10f;
-        ExoJetpack.apply(sp, 1, 0);
-        if (sp.getDeltaMovement().y != -0.1 || sp.fallDistance != 0f) throw new GameTestAssertException("Loslassen gleitet nicht oder Fallschaden bleibt");
+        v = fly(sp, 1, 0, -1.0, 30, 0.35);
+        if (Math.abs(v + 0.1) > 1e-6 || sp.fallDistance != 0f) throw new GameTestAssertException("Loslassen gleitet nicht oder Fallschaden bleibt, ist " + v);
+        sp.setOnGround(false);
+        sp.setYRot(0);
+        sp.zza = 1;
+        sp.setDeltaMovement(0, 0, 0);
+        double last = 0;
+        for (int level = 1; level <= 5; level++) {
+            double cruise = push(sp, level, ExoJetpack.CRUISE, 0, 100), boost = push(sp, level, ExoJetpack.CRUISE | ExoJetpack.BOOST, cruise, 100);
+            double[] want = {0.7, 0.9, 1.15, 1.4, 1.7};
+            if (cruise <= 0.3 || boost <= cruise || boost <= last || Math.abs(boost - want[level - 1]) > 1e-3) throw new GameTestAssertException("Tempo Stufe " + level + " falsch: " + cruise + "/" + boost);
+            last = boost;
+        }
+        sp.zza = 0;
+        v = push(sp, 5, ExoJetpack.CRUISE, last, 40);
+        if (Math.abs(v) > 0.01) throw new GameTestAssertException("Ohne Richtungstaste bremst das Jetpack nicht, ist " + v);
         h.succeed();
+    }
+
+    private static double push(ServerPlayer sp, int level, int bits, double v, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            sp.setDeltaMovement(0, 0, (v + 0.02 * sp.zza) * 0.91);
+            ExoJetpack.apply(sp, level, bits);
+            v = sp.getDeltaMovement().z;
+        }
+        return v;
+    }
+
+    private static double fly(ServerPlayer sp, int level, int bits, double v, int ticks, double maxStep) {
+        for (int i = 0; i < ticks; i++) {
+            sp.setDeltaMovement(0, (v - 0.08) * 0.98, 0);
+            ExoJetpack.apply(sp, level, bits);
+            double next = sp.getDeltaMovement().y;
+            if (Math.abs(next - v) > maxStep) throw new GameTestAssertException("Ruck von " + v + " auf " + next);
+            v = next;
+        }
+        return v;
     }
 }

@@ -1,41 +1,21 @@
 {
   "id": "boric_acid_plant",
   "size": [
-    3,
-    3,
+    5,
+    4,
     3
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
   "ports": [
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        1,
-        2,
-        1
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
-        0,
-        0,
-        1
-      ]
-    },
     {
       "name": "water_in",
       "type": "water",
@@ -47,9 +27,9 @@
       ]
     },
     {
-      "name": "acid_in",
-      "type": "acid",
-      "dir": "in",
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
       "cell": [
         2,
         0,
@@ -57,22 +37,42 @@
       ]
     },
     {
-      "name": "item_out",
-      "type": "item",
-      "dir": "out",
+      "name": "acid_in",
+      "type": "acid",
+      "dir": "in",
       "cell": [
-        2,
+        4,
         0,
-        1
+        2
       ]
     },
     {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
       "cell": [
-        1,
         0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "boric_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        4,
+        1,
         2
       ]
     }
@@ -80,27 +80,32 @@
   "legend": {
     "@": "nuclearsq:boric_acid_plant_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
-    "e": "nuclearsq:machine_port_energy_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
     "a": "nuclearsq:machine_port_acid_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "i": "nuclearsq:machine_port_item_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc"
   },
   "layers": [
     [
-      "R@R",
-      "eRi",
-      "wta"
+      "RR@RR",
+      "RRRRR",
+      "wRtRa"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      "RRRRR",
+      "RRRRR",
+      "iReRa"
     ],
     [
-      "   ",
-      " i ",
-      "   "
+      " RR  ",
+      " RRR ",
+      " RRR "
+    ],
+    [
+      " RR  ",
+      " RRR ",
+      " RRR "
     ]
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "type": "nuclearsq:reprocessing",
+  "ingredient": {
+    "item": "nuclearsq:spent_natural_fuel_sqc"
+  },
+  "count": 1,
+  "time": 400,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:reprocessed_uranium_oxide_sqc",
+        "count": 6
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:nuclear_ash_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:plutonium_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.6
+    }
+  ]
+}

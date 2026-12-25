@@ -67,10 +67,6 @@ public final class AshFall {
         }
     }
 
-    public static void start(ServerLevel level, Vec3 center, int craterRadius) {
-        start(level, center, craterRadius, false);
-    }
-
     public static void start(ServerLevel level, Vec3 center, int craterRadius, boolean steam) {
         if (!NuclearConfig.ASH_LAYER.get()) return;
         int inner = (int) Math.round(craterRadius * NuclearExplosion.RIM_WIDTH) + 2;

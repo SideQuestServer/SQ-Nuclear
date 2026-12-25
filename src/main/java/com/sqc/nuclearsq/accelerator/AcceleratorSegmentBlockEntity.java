@@ -32,18 +32,7 @@ public class AcceleratorSegmentBlockEntity extends BlockEntity implements GeoBlo
         super(AcceleratorRegistry.SEGMENT_BE.get(), pos, state);
     }
 
-    public void setup(BlockPos center, int diameter, int segment, boolean panel) {
-        this.center = center;
-        this.diameter = diameter;
-        this.segment = segment;
-        this.panel = panel;
-        setChanged();
-        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-    }
-
-    public BlockPos center() { return center; }
     public int diameter() { return diameter; }
-    public int segment() { return segment; }
     public boolean panel() { return panel; }
 
     private void noteClient() {

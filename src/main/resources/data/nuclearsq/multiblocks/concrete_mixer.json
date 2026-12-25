@@ -1,0 +1,104 @@
+{
+  "id": "concrete_mixer",
+  "size": [
+    5,
+    4,
+    4
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        3,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "water_in",
+      "type": "water",
+      "dir": "in",
+      "cell": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
+        1,
+        3
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:concrete_mixer_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "w": "nuclearsq:machine_port_water_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RieiR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RwRtR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ]
+  ]
+}

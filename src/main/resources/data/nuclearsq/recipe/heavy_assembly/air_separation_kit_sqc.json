@@ -1,0 +1,44 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "c&&&c",
+    "1K@K1",
+    "cACAc",
+    "c1e1m"
+  ],
+  "key": {
+    "&": {
+      "item": "nuclearsq:machine_port_gas_sqc"
+    },
+    "1": {
+      "item": "nuclearsq:stainless_steel_sheet_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:air_separation_controller_sqc"
+    },
+    "A": {
+      "item": "nuclearsq:brass_bearing_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "K": {
+      "item": "nuclearsq:copper_coil_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:air_separation_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

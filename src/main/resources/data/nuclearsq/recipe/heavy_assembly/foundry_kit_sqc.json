@@ -3,10 +3,13 @@
   "pattern": [
     "cIiIc",
     "iK@Kc",
-    "cIIIe",
+    "cI&Ie",
     "cIIIm"
   ],
   "key": {
+    "&": {
+      "item": "nuclearsq:machine_port_gas_sqc"
+    },
     "@": {
       "item": "nuclearsq:foundry_controller_sqc"
     },
@@ -34,5 +37,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

@@ -1,0 +1,253 @@
+# SQ-Nuclear: Änderungen seit 0.99.8
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+Changelog auf CurseForge: https://www.curseforge.com/minecraft/mc-mods/sq-nuclear/files
+Changelog auf Discord: https://discord.gg/9DUcANyAvV (Kanal #upcoming-changelog)
+
+## Wichtig für alte Welten
+- Viele Maschinen haben ein neues Modell und ihre Anschlüsse sitzen jetzt hinten. Aufgebaute alte Maschinen werden beim Laden abgebaut. Das Kit liegt in einer Kiste daneben, zusammen mit dem ganzen Inhalt der Maschine, bei Bedarf in mehreren Kisten. Flüssigkeiten in umgebauten Maschinen gehen verloren. Einfach neu setzen.
+- Ein altes Bank-Terminal liegt in der Kiste als App-Monitor-Block, ein Bank-Panel als Login-Monitor. Der Kontostand bleibt.
+- Stromverbrauch fast aller Maschinen verdoppelt, zehn große Anlagen verdreifacht. Die Strom-Anschlüsse nehmen genug auf, auch mit allen Modulen. Ein Kohlegenerator reicht am Anfang nicht mehr.
+- Alte Zeiger-, Balken-, Ziffern- und Mehrfachanzeigen bauen sich selbst zum neuen Wert-Monitor bzw. Leitstand-Monitor um.
+- Steckt noch ein alter Rohrfilter in einer Rohrseite, liegt er mit allen Einträgen in einer Kiste daneben.
+- Gasgeneratoren nehmen keinen Diesel mehr, nur Ethylen oder Erdgas. Diesel im Tank brennt noch ab.
+- Alte Windräder, die zu dicht beieinander stehen, kommen einmalig als Kit in eine Kiste am Platz des Controllers. Das größere bleibt stehen.
+
+## Neu
+
+### RBMK-Reaktor
+- Neuer Reaktortyp RBMK in drei Größen: klein (137 Kanäle), mittel (497) und groß (1.877).
+- Einsätze als echte Säulen: Graphit, Brennkanal, Regelstab, Notstab, Messkanal. Neues Material Borkarbid.
+- Eigene Simulation mit Neutronenfluss, Xenon, Dampfblasen und Stabspitzen-Effekt bei AZ-5. Bei Überhitzung reißen Kanäle, die Stäbe springen, dann folgt eine Dampfexplosion und der Deckel fliegt weg. Mit Wasser lässt er sich nach den ersten Rissen noch retten.
+- Leitstand aus 9 einzelnen Modulen plus 2 Monitoren (Kernkarte, Pulte, Instrumente, Schreiber, Alarmtafel, Pumpen). Fast alle Schalter, Hebel und Lampen am Pult sind echt bedienbar.
+- RBMK-Montage, RBMK-Zerlegung und Abklingbecken in drei Größen (25, 81 und 289 Plätze).
+- Der Kran setzt Einsätze in Reaktor und Becken. Mit der Auftragsliste arbeitet er markierte Kanäle allein ab. Die Kran-Karte zeigt Kanäle und Beckenplätze farbig, dazu den Füllstand der Brennstoffkanäle. Beschädigte Kanäle blinken.
+- Buch "RBMK-Betriebsprotokolle" mit Checkliste zum Abhaken.
+- Shift-Klick auf der Kernkarte markiert eine ganze Stabgruppe.
+- Kompendium: Reaktor ist jetzt geteilt in PWR, RBMK und Fusion, mit eigenen RBMK-Seiten.
+
+### Brennstoff
+- Neue Maschinen Brennstab-Fertigung und Brennstab-Zerlegung.
+- 7 Brennstoff-Sorten: Natururan, wiederaufbereitetes Uran, Uran, Uran mit Bor, Thorium, HALEU und MOX. Thoriumerz ist neu.
+- Abgebrannter Brennstoff merkt sich seine Sorte, die Wiederaufbereitung gibt wiederaufbereitetes Uranoxid.
+- Bombenkerne sind vom Reaktorbrennstoff getrennt.
+- Neue Isotopen-Zentrifuge für Lithium-6 und Bor-10, bis zu 4 hintereinander.
+- Neue Abkühlzeiten für Brennstäbe: an der Luft 24 h, im Wasser 10 h, im Abklinggestell 2 h, mit Kaltwasser 30 Minuten. 3 Blöcke Wasser schirmen ab.
+- Neue Kältemaschine liefert Kaltwasser für die Abklinggestelle.
+
+### Chemie und Flüssigkeiten
+- Neue Flüssigkeiten: Borsäure-Lösung, radioaktives Abwasser, UF6-Gas, Stickstoff, Argon, Ammoniak, Erdgas und Kaltwasser.
+- Großer Elektrolyseur (7x5x7).
+- Luftzerlegung, Ammoniak-Anlage, Dampfreformer, Chlor-Alkali-Elektrolyse und Chlorierungsanlage (Titan über Chlor, Salzsäure, PVC).
+- Hochofen mit Sauerstoff 50 % schneller, Titan mit Wasserstoff ergibt mehr Barren, Cracker mit Wasserstoff mehr Ethylen.
+- Hohe Kolonne gibt zusätzlich Erdgas.
+- Entschwefelungsanlage macht aus Rohdiesel und Wasserstoff Entschwefelten Diesel.
+- Notstrom-Diesel (16.000 FE/t) springt bei Bedarf von selbst an, Schwellen einstellbar.
+- Neue Grundwasserpumpe (3x3, 4 Blöcke hoch) fördert mit Strom 10.000 mB Wasser pro Sekunde auf 3 Anschlüsse.
+- Jede Flüssigkeit hat ihre eigene Port-Farbe.
+- Flüssigkeitsrohre zeigen die Farbe ihres Inhalts, leer sind sie grau.
+
+### Metalle und Erze
+- Neue Metalle: Bronze, Aluminium, Edelstahl, Titan, Nickel, Chrom, Inconel, Titanlegierung, Borstahl, Wolfram, Kobalt, Mangan und Silber, jeweils als Barren, die meisten auch als Blech.
+- Neue Erze: Bauxit, Chromit, Rutil, Nickel, Wolfram, Kobalt, Mangan, Silber, Thorium und Steinsalz. Sie spawnen nicht, wenn eine andere Mod das Erz schon liefert.
+- Die neuen Metalle stecken jetzt auch in bestehenden Rezepten, z. B. Leiterseil, verstärktes Rohr, Kondensator, Druckhalter, Kühlturm XL und Wandfliese.
+- Neuer Erzsynthesizer (3x3x3) macht Erz erneuerbar: aus 1 Staub und 1 Bruchstein wird mit Wasser, Säure und Strom 1 Rohmetall.
+- Neues Dichtes Glas.
+- Redstone herstellen im Kleinteil-Assembler: 1 Quarz + 1 Bruchstein.
+- Neue Waschanlage (5x3x3) wäscht Kies, Sand, roten Sand und Seelensand mit Wasser. Dabei fallen Abraum und Schwermineralsand an, mit etwas Eisen, Kupfer, Gold, Zinn, Quarz, Redstone, Ton, Rutil und Zirkon.
+- Die Auslaugung holt aus Abraum Blei, Lithium und Nickel. Granit mahlt die Hammermühle zu Granitmehl, daraus gewinnt die Auslaugung Uranoxid.
+- Neuer Betonmischer: 4 Sand, 4 Kies, 1 Zement und Wasser ergeben 8 Beton, mit Farbstoff in jeder Farbe.
+- Die Hammermühle mahlt Bruchstein zu Kies, Kies zu Sand und Zementklinker zu Zement. Den Zementklinker brennt der Brennofen aus Kalkstein und Ton.
+
+### Monitore
+- Alle Bildschirme heißen jetzt Monitor und lassen sich zu großen Bildschirmen verbinden. Wrench + Rechtsklick trennt oder verbindet, Strg + Rechtsklick stellt die Auflösung.
+- Jeden Monitor gibt es als ganzen Block und als Wand-Panel.
+- Netz-Monitor fasst Strom, Logbuch und Speicher zusammen, App-Monitor fasst Bank, Auktion und mehr zusammen.
+- Wert-Monitor ersetzt Zeiger-, Balken- und Ziffernanzeige.
+- Leitstand-Monitor kann "Alle Anlagen" oder "Eine Anlage" mit vier Werten zeigen.
+- Neue Monitore: Alarmtafel, Trendschreiber, Kernkarte, Strahlungskarte und Fließbild.
+
+### Bank und Auktion
+- Neue Bank-App im App-Monitor mit Konto, Überweisen, Anfordern, Krediten und Kontoauszug.
+- Der App-Monitor hat jetzt 8 Ansichten: Bank, Börse, Auktion, Post, Aufträge, Chat, Rangliste und Games.
+- Börse mit Kursverlauf, Orderbuch und eigenem Lager. Mit der Post schickst du Items an andere Spieler, bei den Aufträgen bezahlst du andere fürs Liefern.
+- Games: Sword PvP, Bogen-Duell und Spleef in einer eigenen Arena, mit Warteschlange. Dein Inventar bleibt sicher und kommt danach zurück.
+- Das Bank-Terminal gibt es nicht mehr, alles läuft über den App-Monitor. Der Bank-Server heißt jetzt Terminal-Server.
+- Geld gibt es nur noch als Kontostand. Abheben als Münzen geht nicht mehr, alte Münzen lassen sich noch einzahlen.
+- Bank-Ankauf: Die Bank kauft 32 Items an, höchstens für 1.000 Coins je Spieler und Spieltag. Bei großen Mengen sinkt der Preis und erholt sich wieder.
+- Neues Login mit Restversuchen, "Angemeldet bleiben" und Kennwort ändern.
+- Auktion mit Suche, Filtern und Item-Bildern. Ein Gebot in den letzten 2 Minuten verlängert um 2 Minuten.
+- Ersteigerte Ware lässt sich an jedem Auktions-Monitor abholen.
+- Festpreis-Angebote verfallen nach 7 Spieltagen, die Ware liegt dann zum Abholen bereit. Überfällige Kredite werden eingezogen.
+- Sperrliste für Items, die nicht gehandelt werden dürfen, und Befehl /nuclearsq bank für OPs.
+
+### Zombies und Waffen
+- 23 Arten von verstrahlten Zombies in verseuchten Gebieten, woanders selten nachts. Jede Art jagt anders, zum Beispiel Kriecher, Clicker, Werfer, Whistler, Springer und Koloss.
+- Arme, Beine und Kopf lassen sich abschießen und abschlagen. Ohne Bein kriecht ein Zombie weiter.
+- Nachts deutlich mehr Zombies, höchstens 12 gleichzeitig in der Nähe eines Spielers. Sie verdrängen keine normalen Monster. Häufigkeit, Leben und Schaden stehen in der Serverkonfiguration.
+- Schwierigkeitsgrad für Zombies in der Serverkonfiguration: EASY, NORMAL, HARD und NIGHTMARE, dazu eigene Faktoren für Leben, Tempo und Schaden.
+- Sieht ein Zombie einen Spieler, lockt er andere an. Zombies ziehen in Gruppen umher. In der Serverkonfiguration lassen sich die Horden abschalten oder abschwächen, Reichweite und Gruppengröße sind einstellbar.
+- Leichen in der Welt zum Durchsuchen: Zombies, Überlebende und Tote im Schutzanzug.
+- Selbstbau-Waffen an der Werkzeugbank aus Griff, Kopf, Bindung und Extra, ganz ohne Strom. 8 Köpfe von Holzkeule bis Kettenflegel.
+- Jeder Klick ist ein Schlag, danach folgt eine kurze Pause je nach Tempo der Waffe. Der Balken auf dem Symbol zeigt sie.
+- Jede Waffe hat eine eigene Wirkung beim Treffer, zum Beispiel Bluten, Verlangsamen, Betäuben oder Rüstung durchschlagen, dazu eine Rechtsklick-Fähigkeit wie Wuchtschlag, Speerwurf, Stoßwelle oder Parade.
+- Der Speer wird wirklich geworfen und jeder kann ihn aufheben. Der nächste rückt aus dem Inventar nach, eine Zahl am Symbol zeigt die übrigen. Gegner mit höchstens 40 % Leben nehmen doppelten Schaden, gegen Spieler höchstens 17,5.
+- Selbstbau-Waffen lassen sich im Craftingfeld mit dem Material ihrer Bindung reparieren.
+- Kein Waffentreffer besiegt einen Spieler mit vollem Leben auf einen Schlag.
+
+### Mobs
+- Neue Modelle und Bewegungen für alle Minecraft-Mobs: Monster, Tiere, Wassertiere, Nether und Ende, Dorfbewohner und Illager. Abschaltbar in den Einstellungen im Tab-Menü unter SQ Mob-Modelle.
+- Monster haben je 4 Aussehen, Kuh, Schwein, Schaf, Huhn und Wolf je 20. Jungtiere erben die Sorte ihrer Eltern.
+- Dorfbewohner und Dorfbewohner-Zombies zeigen ihren Beruf, tragen Kleidung passend zu ihrem Biom und ein Abzeichen für ihre Stufe.
+- Spinnen und Bienen sind halb so groß, Endermen und Ghasts größer.
+- Schleime und Magmawürfel bekommen je nach Biom eine eigene Sorte, zum Beispiel Moos im Dschungel oder Gold im Karmesinwald. Beim Zerteilen behalten die kleinen die Sorte des großen.
+- Creeper sind seltener. Ihre Explosion reißt einen Krater, aus dem danach Zombies klettern. Claims und mobGriefing werden beachtet.
+
+### Förderband und Sortieren
+- Förderband mit Kurven und Schrägen, ohne Strom, in drei Stufen: normal 2, schnell 4 und Express 8 Gegenstände pro Sekunde. Die Gegenstände liegen einzeln auf dem Band. Spieler und Mobs fahren mit.
+- Item-Aufzug in denselben drei Stufen trägt Gegenstände vom Förderband senkrecht nach oben oder unten. Der Schraubenschlüssel dreht ihn, Schleichen + Rechtsklick wechselt die Richtung.
+- Item Extractor holt Gegenstände aus Kisten oder nimmt sie auf, mit 8 Filterplätzen und bis zu 32 Gegenständen pro Sekunde. Vor einem Band legt er so schnell auf, wie das Band läuft.
+- Vacuum Hopper saugt Gegenstände über sich ein, mit 5 Filterplätzen.
+- Alt halten mit Förderband, Item-Aufzug oder Maschinen-Kit in der Hand öffnet ein Platzier-Rad für Richtung, Drehen und Anker.
+
+### Tore und Türen
+- Neues Code-Panel für Wand, Boden und Decke: PIN mit 4 bis 8 Ziffern, der richtige Code gibt 1 bis 120 Sekunden Redstone. Nach 3 falschen Codes ist es 30 Sekunden gesperrt. Eine Tür mit Code-Panel öffnet nur über ihre Code-Panels, den Code ändern kann nur, wer den jetzigen eingibt.
+- Torsteuerung mit neuem Knopf "Nur Redstone": Das Tor geht dann nicht mehr per Rechtsklick auf.
+- Tore in 11 Farben und Mustern, zum Beispiel rostig, Tarnmuster, signalrot oder Beton. Alt + Rechtsklick schaltet durch.
+
+### Bauen und Werkzeuge
+- Neues Building Tool: Bauen in vielen Formen (Fläche, Säule, Wand, Treppe, Raster, Kreis, Scheibe, Kugel und mehr), Kopieren und Einfügen bis 100 Blöcke je Seite, Drehen, Spiegeln, Anker und Rückgängig. Menü auf Taste V, Reichweite 64 Blöcke. Es hat einen eigenen Akku mit 1.000.000 FE, jeder Block kostet 100 FE. Mit FTB Chunks baut es im Überleben nur im eigenen Claim.
+- Building Tool: Löschen, Ersetzen und Füllen mit denselben Formen, dazu Würfel, Zylinder und Linie, hohl oder voll.
+- Building Tool: 5 Speicherplätze für Kopien, Wiederholen, Wasser und Lava setzen, Bauen mit Animation.
+- Maschinen-Kits zeigen beim Bauen die Maschine halb durchsichtig. Mit Alt bleibt die Vorschau stehen, Mausrad dreht, gebaut wird bis 32 Blöcke weit.
+- Aufzug an einer senkrechten Schiene wie beim Kran: Stromschiene, eine Portschiene je Etage, Kabinenboden und Terminal. Tempo 1 bis 20 Blöcke je Sekunde, Rufen per Rechtsklick, Redstone oder Daten-Knopf.
+- Drei neue Tresortüren: runde Tresortür, Hochsicherheits-Tresortür und Panzer-Schiebetür. Die alte Tresortür ist überarbeitet.
+- Rohrfilter ist jetzt ein eigener Block zwischen zwei Item-Rohren.
+- Zwei neue Stromkabel-Stufen: Starkstromkabel und Stromschiene.
+- Neuer Stromverteiler: jede Seite Eingang, Ausgang oder aus, mit einstellbarer Grenze.
+- Ladestation als Maschine (2x2x2), lädt Werkzeuge und Geräte mit Akku.
+- Rohrventil zwischen Flüssigkeitsrohren oder an einer Maschine: Durchfluss nur in Pfeilrichtung, 0 bis 16.000 mB/t, mit Redstone und Datenanschluss.
+- Durchfluss-Upgrade für Entnahmepumpe, große Wasseraufbereitung, Dampfabscheider und Turbine: bis zu 4 Stück, jedes verdoppelt Durchsatz, Tanks und Stromverbrauch.
+
+### Sonstiges
+- Gewächshaus: Blumen vermehren sich wie Melonen. Neues Wachstums-Upgrade bis 4 Stück.
+- Gewächshaus: Die Ernte-Automatik pflanzt und erntet jetzt auch Kaktus, Zuckerrohr und Pilze.
+- Neues Tiergehege (10x3x9) für Kühe, Schafe, Schweine oder Hühner: Mit Strom füttert es die Tiere und lässt sie Junge bekommen. Ab 10 erwachsenen Tieren wird jedes weitere geschlachtet, Tiere mit Namensschild oder Leine bleiben verschont. Eier landen in der Ausgabe.
+- Neue Holzmühle: 1 Stamm gibt 6 Bretter und 1 Sägemehl, 1 Bambusblock 3 Bretter, 1 Brett 3 Stöcke. Holz aus anderen Mods geht auch. Wer hinten hineinläuft, nimmt Schaden.
+- Aus 4 Sägemehl macht das Walzwerk 1 Papier und der Kleinteil-Assembler 1 Holzbrikett zum Heizen. Der Komposter nimmt Sägemehl auch.
+- Rechner zeigt alle Rohmaterialien gesamt und welche Maschinen du schon hast.
+- Suchleiste im Rezeptfenster der Maschinen.
+- Befehl /nuclearsq radiation clear <Radius> für OPs und Server-Option radiationEnabled.
+- Eigene Sounds für neue Maschinen, Sirenen und Alarme.
+- Riesiger Akku als vierte Akku-Stufe.
+- Neues Tab-Menü mit Tickets, Statistik, Ranglisten, Spielerzahl und einer 3D-Weltkarte, dazu die Seiten Info und Einstellungen. Info zeigt Changelog und Infos zur Mod, ein Punkt am Knopf zeigt neue Nachrichten. Der Changelog hat Knöpfe zur CurseForge-Seite und zum Discord. Das Tab-Menü ist in der Client-Einstellung tabMenu abschaltbar.
+- Größeres Inventar, abschaltbar in der Skin-Auswahl oder in den Einstellungen im Tab-Menü unter SQ Inventar.
+- Performance-Modus Low, Mid und High in den Einstellungen im Tab-Menü. Bei Mid und Low werden Leuchten, bewegte Teile, Bildschirme, Gewächshäuser und Mob-Modelle schon aus kürzerer Entfernung vereinfacht. Die Maschinen bleiben sichtbar.
+- Skins für die Fenster, zum Beispiel Rosa, Sci-Fi und Signal, in Maschinenfenstern und im App-Monitor. Abschaltbar in der Client-Einstellung skins.
+- Echter Sternenhimmel mit 8.404 Sternen, Milchstraße, Sternschnuppen und echtem Mond, abschaltbar über realStars. Mit Bliss wechseln die Nächte zwischen klar, leicht bewölkt und bewölkt.
+- Bilder und GIFs aus Links im Chat erscheinen beim Draufzeigen.
+- Ist der Chat gesperrt, gibt es einen Knopf zum Neuverbinden.
+- Eigene Schlagbewegungen für Spitzhacke, Axt und Schwert. Die Selbstbau-Waffen sind für PvP ausbalanciert.
+- Kreativ-Verbraucher für Strom und Flüssigkeit, als Gegenstück zu den Kreativ-Quellen.
+- Befehle für OPs: /nuclearsq zombies clear, horde und spawn sowie /nuclearsq radiation info.
+
+## Geändert
+
+### Neues Aussehen
+- Fast alle Maschinen haben neue Modelle im neuen Stil: Kohlegenerator, Barrenpresse, Hammermühle, Walzwerk, Öfen und Werkstatt, Chemie, Uran-Kette, Reaktorkreis, Reinraum, Quantencomputer, Brennstoffzelle, Gasgenerator, Turbine, Kühltürme, Umspannwerk, Windräder, Solarfeld, Komposter, Endlager, Akkus und alle Assembler.
+- Hohe Kolonne doppelt so groß, mit Stegen und Leiter.
+- Exo-Anzug 3.1 mit neuem Aussehen, leuchtendem Kern und neuen Inventarbildern, auch auf Rüstungsständern.
+- Zweites Aussehen für den Exo-Anzug: Schrott, mit Gasmaske, Reifen, Stoppschild und Sägeblatt. Umschalten mit dem Knopf Aussehen in der Exo-Station.
+- Der Exo-Anzug hat eigene Bewegungen beim Stehen, Laufen, Rennen, Schleichen und Springen. Beim Seitwärtslaufen bewegt er sich eigen, beim Fliegen legt sich der Körper nach vorn. Beide Hände greifen die Waffe.
+- 26 neue Item-Bilder: Festplatten, SSD, NVMe, Chips, Steuerplatinen, Schaltkreise, WLAN-Antennen und mehr.
+- Strahlenschutz-Blöcke mit neuen Texturen, jeweils mit und ohne Abschirm-Einlage.
+- Item-Port ist jetzt ein ganzer Block. Der Netz-Rohr-Adapter hat neue Texturen.
+- Gewächshaus-Glas sieht aus wie eine große Scheibe, ohne Raster.
+- Kühltürme haben echtes Wasser im Becken.
+- Dampfturbine mit neuem Bedienfeld vorne und farbigen Anschlüssen.
+- RTG und Netztrenner im neuen Stil, das RTG leuchtet pulsierend.
+- Taschen-Batterien sind jetzt 3D-Modelle, die Zellen leuchten im Dunkeln.
+- Bleiglas verbindet sich zu einer Scheibe und hat 6 Formen, der Schraubenschlüssel schaltet durch.
+- Brunnen mit neuem 2x2-Modell und echtem Wasser. Er füllt per Rechtsklick Eimer, Wasser für Rohre liefert die neue Grundwasserpumpe.
+- Bank-Modem mit neuem Modell.
+- Strahler leuchten mit Shader schwächer und ohne Rand.
+- Atombombe und Tsar: Der rote Himmel geht glatt in den Horizont über, der Rauch ist größer und feiner. Eine sichtbare Druckwelle rollt auf dich zu, der Knall kommt je nach Entfernung später an.
+- Inventarbilder von Monitoren, Castor und Großrohr passen ins Fach.
+
+### Bedienung
+- Lagerkiste und Quantenkiste: Knöpfe zum Sortieren nach Name oder Wert, alles einlagern und alles entnehmen.
+- Daten-Terminal: Maschinen direkt in jeder Zeile an- und ausschalten, Filter Produktion mit "Alle an" und "Alle aus".
+- Daten-Hebel und Daten-Knopf gehen auch an Boden und Decke. Hebel, Knopf und Schieberegler gibt es in 4 Formen, der Schraubenschlüssel schaltet durch.
+- Geführter Einstieg: oben umschaltbar zwischen PWR und RBMK, beide Wege laufen getrennt.
+- Kompendium: Startseite mit Kacheln für PWR, RBMK und Fusion, die Suche springt zum Treffer, Maschinenbilder sind anklickbar, der Steckbrief listet alle Anschlüsse, Reiter nur noch wenn der Text nicht passt.
+- Kreativ-Flüssigkeitsquelle: Rechtsklick öffnet eine Auswahl aller Flüssigkeiten mit Suche.
+- Jetpack fliegt weicher und treibt ohne Richtungstaste nicht mehr weiter.
+- Nanobots finden besser ihren Weg und klettern senkrecht. Rechtsklick öffnet ein einziges Fenster, das Schnellrad ist weg.
+- Robo-Hund und Robo-Katze legen und setzen sich natürlicher hin und gehen dir aus dem Blickfeld, wenn du baust.
+- Der Spielball ist ein echter Ball, er springt, prallt ab und rollt aus.
+- Mess-Drohne fliegt weich, neigt sich in Flugrichtung und hat einen eigenen Flugton.
+- Schwerter und Äxte, auch aus anderen Mods, laden nicht mehr auf. Jeder Treffer macht vollen Schaden, danach folgt eine kurze Pause.
+- Rückstoß richtet sich nach Waffe und Größe von Angreifer und Ziel.
+- Türen und Tore: Beim Öffnen und Schließen folgt die Kollision dem Türblatt. Beim Schließen hält das Tor an, solange jemand im Weg steht.
+- Die Löt-Animation dauert so lange wie die Herstellung.
+- Gewächshäuser lassen sich per Rechtsklick mit dem Wassereimer füllen, am Controller oder an einem Anschluss.
+
+### Werte und Rezepte
+- Stromverbrauch x2, zehn große Anlagen x3, Elektrolyse bleibt gleich.
+- Reaktoren liefern deutlich mehr Strom: 1 mB Dampf gibt in der Turbine 730 FE statt 256, überhitzt 1.095 FE statt 384. Neun Brennstäbe der Stufe 1 schaffen rund 210.000 FE/t.
+- Großer Akku schafft je Anschluss 393.216 FE/t statt 131.072.
+- Steinbruch braucht mehr Strom.
+- Kran braucht mehr Strom, die Last bleibt bei leerem Speicher hängen.
+- Günstiger: Bleiabschirmung, Osmium-Wärmeplatte, Obsidian-Verbundplatte, Steuerplatine II und III, Atom-Hüllenplatte. Hardcore behält die alten Werte.
+- Zirkoniumbarren aus 2 Staub statt 8. Glasdichtung aus 1 Dichtem Glas + 8 Ton statt 30 Glas + 8 Ton.
+- Auslaugungsanlage und Säurewerk: Der Controller braucht 3 statt 8 Zircaloy-Bleche. Hardcore behält die alten Werte.
+- Strahlenschutzbeton günstiger: 1 grauer Beton + 1 Calcit ergibt 4 Stück.
+- Lagerkiste günstiger: 2 Eisenbarren, 1 einfacher Schaltkreis und 2 Kisten.
+- Gehärtetes Stromkabel braucht PVC statt Gummi.
+- Barren aus Eisen, Kupfer und Gold lassen sich nicht mehr zu Staub mahlen.
+- Armerz gibt beim Schmelzen 1 Nugget statt 3.
+- Bei 18 Maschinen steckt der Controller jetzt als Zutat im Kit-Rezept.
+- Mess-Drohne fliegt bis 300 Blöcke weit statt 48.
+- Die Druckwelle von Bomben und Reaktorexplosionen läuft 100 statt 160 Blöcke pro Sekunde.
+- Tore und Luken am Boden öffnen in Blickrichtung. Liegende Tore haben einen Rahmen an allen vier Seiten, offen sind sie mit Leiter darunter kletterbar.
+- Tore lassen sich erst durchqueren, wenn sie ganz offen sind.
+- Leitfaden und Errungenschaften: Der Brennofen kommt jetzt früher, das große Server-Rack später.
+- Erzmühle heißt jetzt Barrenpresse: 1 Erz + 1 Koks = 2 Barren.
+- Hammermühle mahlt alles fest 1 zu 2 Staub. Takt-Module geben je 12,5 % Chance auf ein Stück extra.
+- Gießerei ist jetzt größer, 7x5x5 statt 5x3x4. Mit Argon gibt jeder Guss bei Titanlegierung und Inconel einen Barren mehr.
+- Crafting-Terminal baut nur noch mit passendem Muster (Musterkarte im Inventar oder im Netz).
+- Befehl /nuclearsq testbuild für OPs: jetzt 3 PWR und 3 RBMK, clustermachine entfällt.
+- Festplatten halten weniger: von 4 bis 64 vollen Kisten (6.912 bis 110.592 Items) und 16 bis 63 Sorten.
+- Quantenkiste hat 27 Plätze, mit Platz-Upgrades 41 und 54. Kisten aller Art passen nicht mehr hinein.
+- Großrohre schaffen 5.120 statt 640 mB/t je Anschluss.
+- Windräder brauchen Abstand zueinander.
+- /nuclearsq radiation clear entfernt auch die Strahlung von Corium, Reaktortrümmern und verseuchten Items am Boden.
+
+### Leistung
+- Gewächshäuser deutlich schneller beim Zeichnen.
+- Kamera-Monitore brauchen weniger Leistung, eine stehende Kamera merkt sich ihr Bild.
+- Türen, Abklinggestelle und stehende Maschinen werden aufgezeichnet statt jedes Bild neu gezeichnet.
+- Fledermäuse werden an aufgebauten Maschinen entfernt.
+- Leuchtbilder der Maschinen brauchen weniger Grafikspeicher.
+- Weit entfernte Monitore zeigen ab 32 Blöcken nur ein einfaches Bild.
+- Stehende Rüstungsständer mit Exo-Anzug werden nur einmal vorbereitet.
+
+## Behoben
+- Helle Schlitze an Maschinenkanten.
+- Fleckige Texturen aus der Ferne.
+- Kabel-Knick neben getarntem Conduit-Rahmen.
+- Gekoppelte Gewächshäuser zeigen auf beiden Seiten die richtigen Streben.
+- Im Errungenschaften-Baum stand die Hauptkühlmittelpumpe doppelt, die Hochdruckpumpe hat jetzt ihren eigenen Namen.
+- Nicht alle Tanks waren im Maschinenfenster und im Terminal sichtbar.
+- Rezeptliste im Assembler schloss alles, statt ins Maschinenfenster zurückzugehen.
+- Geräte-Befehle nur noch in Reichweite, Auktion mit höchstens 100 offenen Einträgen je Spieler.
+- Handbuch zu Dampftrockner und Dampfabscheider stimmt jetzt mit dem Spiel überein.
+- Kühlturm leuchtet nachts nicht mehr.
+- Am oberen Bogen von Großrohren lief Wasser zurück.
+- Absturz beim Zeichnen gekoppelter Gewächshäuser.
+- "Format error" in Item-Infos.
+- Nach dem Neuladen bekamen die letzten Akkus einer Kabelleitung manchmal keinen Strom.
+- Sable-Schiffe: kleine Blöcke fallen beim Zusammenbauen nicht mehr doppelt heraus, gespeicherte Positionen und Drehungen ziehen mit.
+- Die Reaktorhülle meldete manchmal "kein Strom", obwohl genug ankam.
+- Mehrere Wege, Gegenstände zu verdoppeln, sind geschlossen.

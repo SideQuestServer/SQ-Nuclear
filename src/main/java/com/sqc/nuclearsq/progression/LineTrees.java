@@ -16,25 +16,25 @@ public final class LineTrees {
     }
 
     private static final String[] TABLE = {
-            "assembly|assembly|1:4 kiln / +small_parts micro assembler *heavy / +blast_furnace steel_pickaxe toolbench composter / +greenhouse_mini greenhouse_small greenhouse_large / well;4:3 component particle equipment"
+            "assembly|assembly|1:4 kiln / +small_parts micro assembler *heavy / +blast_furnace steel_pickaxe toolbench building_tool composter / +greenhouse_mini greenhouse_small greenhouse_large animal_pen / well groundwater_pump;4:3 component particle equipment"
                     + "|steel_sheet_sqc andesite_housing_sqc brass_bearing_sqc basic_circuit_sqc chip_1_sqc cpu_module_1_sqc ram_module_256mb_sqc active_cooler_sqc anti_rad_medicine_sqc",
-            "power|renewable|1:4 coal / solar_panel solar_collector solar / wind_small wind_medium wind_large;3:1 gas_generator;^5:1 rtg;7:1 substation;7:3 mast_small mast mast_large / battery battery_medium battery_large|",
-            "storage|storage|2:5 rack_small rack_normal rack_large *storage_monitor / storage_terminal crafting_terminal wifi_adapter wifi_terminal / storage_crate pipe_adapter / bank_server bank_terminal bank_modem exchange;4:3 rack_pattern compute_cluster / quantum_chest|",
-            "metal|metal|1:5 plate_mill cnc_mill hammer_mill kiln blast_furnace quarry;4:1 foundry"
-                    + "|copper_plate_sqc gold_plate_sqc iron_plate_sqc steel_sheet_sqc zircaloy_sheet_sqc copper_dust_sqc iron_dust_sqc gold_dust_sqc zirconium_ingot_sqc glass_plate_sqc glass_seal_sqc steel_ingot_sqc atomic_hull_plate_sqc lead_block_sqc refined_glowstone_ingot_sqc silicon_raw_sqc silicon_wafer_sqc",
-            "oil|chem_oil|3:5 oil_derrick distillation_column cracker storage_tank_small storage_tank_large storage_tank_huge / polymer|hdpe_sheet_sqc ion_resin_sqc coke_sqc photoresist_sqc rubber_sqc rubber_seal_sqc",
+            "power|renewable|1:4 coal / solar_panel solar_collector solar / wind_small wind_medium wind_large;3:2 gas_generator emergency_diesel;^5:1 rtg;7:1 substation;7:3 mast_small mast mast_large power_splitter / battery battery_medium battery_large battery_huge / charging_station|",
+            "storage|storage|2:5 rack_small rack_normal *storage_monitor / storage_terminal crafting_terminal wifi_adapter wifi_terminal / storage_crate pipe_adapter item_extractor vacuum_hopper / conveyor_belt item_lift fast_conveyor_belt fast_item_lift / bank_server app_monitor bank_modem exchange;4:3 rack_large rack_pattern compute_cluster / quantum_chest / express_conveyor_belt express_item_lift|",
+            "metal|metal|1:5 kiln plate_mill cnc_mill hammer_mill blast_furnace quarry;4:1 foundry;5:1 ore_synthesizer concrete_mixer ore_washer sawmill"
+                    + "|copper_plate_sqc gold_plate_sqc iron_plate_sqc steel_sheet_sqc zircaloy_sheet_sqc copper_dust_sqc iron_dust_sqc gold_dust_sqc zirconium_ingot_sqc glass_plate_sqc dense_glass_sqc glass_seal_sqc steel_ingot_sqc atomic_hull_plate_sqc lead_block_sqc refined_glowstone_ingot_sqc silicon_raw_sqc silicon_wafer_sqc",
+            "oil|chem_oil|3:6 oil_derrick distillation_column cracker storage_tank_small storage_tank_large storage_tank_huge / polymer;4:1 flow_valve;5:1 hydrotreater|hdpe_sheet_sqc ion_resin_sqc coke_sqc photoresist_sqc rubber_sqc rubber_seal_sqc",
             "chips|chips|4:4 chemlab solder_machine clean_room compute_asm;10:1 quantum"
                     + "|lubricant_sqc silicon_pure_sqc chip_2_sqc chip_3_sqc cpu_module_32_sqc cpu_module_128_sqc ram_module_8gb_sqc ram_module_32gb_sqc",
-            "robots|robots|4:3 robot_arm arm_upgrade heavy_arm;6:3 rod_gripper crane portal;9:2 decon_dock decon_robot;10:5 robo_dog robo_ball / robo_cat feather_wand / survey_drone|",
+            "robots|robots|4:3 robot_arm arm_upgrade heavy_arm;6:4 rod_gripper crane lift portal;9:2 decon_dock decon_robot;10:5 robo_dog robo_ball / robo_cat feather_wand / survey_drone|",
             "exo|exoskeleton|10:6 exo_station exo exo_core exo_module nano nano_upgrade|",
-            "uranium|chem_uran|3:1 acid;5:6 ore leaching uf6 centrifuge / +pellets rod"
-                    + "|sulfur_dust_sqc borax_sqc uranium_oxide_sqc uranium_sludge_sqc uf6_cylinder_sqc depleted_uranium_sqc enriched_uranium_sqc uranium_pellet_sqc uranium_core_sqc lithium_pellet_sqc",
-            "reactor|reactor|6:4 containment drive / +pumps main_pump pressurizer *steam_generator / emergency relief_tank hp_injection / xenon_filter recombiner / door airlock shielding / desk image_monitor camera multi_display"
-                    + ";7:4 separator dryer purifier reheater / +*turbine shaft substation;8:4 condenser tower tower_xl / intake_pump treatment preheater fwpump|",
+            "uranium|chem_uran|3:1 acid;5:6 ore leaching uf6 centrifuge / +pellets rod rod_plant rod_strip / +isotope_centrifuge"
+                    + "|sulfur_dust_sqc borax_sqc uranium_oxide_sqc uranium_sludge_sqc uf6_cylinder_sqc depleted_uranium_sqc enriched_uranium_sqc uranium_pellet_sqc uranium_core_sqc lithium_pellet_sqc lithium_6_sqc boron_10_sqc thorium_oxide_sqc haleu_sqc",
+            "reactor|reactor|6:4 containment drive / +hp_pump main_pump pressurizer *steam_generator / emergency relief_tank hp_injection / xenon_filter recombiner / door airlock keypad shielding / desk image_monitor camera multi_display"
+                    + ";7:4 separator dryer purifier reheater / +*turbine shaft substation;8:4 condenser tower tower_xl vent_stack / intake_pump treatment preheater fwpump;10:4 rbmk rbmk_medium rbmk_large rbmk_assembly_plant / rbmk_disassembly_plant rbmk_pool rbmk_pool_medium rbmk_pool_large / rbmk_core_map_panel rbmk_rod_desk rbmk_main_desk rbmk_gauge_panel / rbmk_recorder_panel rbmk_alarm_panel rbmk_pump_desk rbmk_aux_desk / rbmk_screen_desk rbmk_monitor_1 rbmk_monitor_2|",
             "reactor_chem|chem_reactor|6:3 boric exchanger heavywater|boric_acid_sqc spent_resin_sqc heavy_water_cell_sqc",
-            "waste|chem_waste|9:4 rack rack_6x6 castor reprocessing / +breeder weapons / slag_crusher vitrification repository / shower"
+            "waste|chem_waste|9:4 rack rack_6x6 chiller castor reprocessing / +breeder weapons / slag_crusher vitrification repository / shower"
                     + "|lead_dust_sqc zirconium_dust_sqc nuclear_ash_sqc plutonium_oxide_sqc plutonium_238_oxide_sqc neptunium_oxide_sqc glass_canister_sqc strontium_cesium_sqc plutonium_metal_sqc",
-            "fusion|fusion_core|10:5 electrolyzer fuel_cell / deuterium_separator fusion superconductor|"};
+            "fusion|fusion_core|10:5 electrolyzer large_electrolyzer fuel_cell / deuterium_separator fusion superconductor heavy_cable busbar;10:5 air_separation ammonia_plant steam_reformer chlor_alkali chlorinator|"};
 
     public static final List<Line> LINES = parse();
 

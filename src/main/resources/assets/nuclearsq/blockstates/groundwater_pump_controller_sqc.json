@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/groundwater_pump_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/groundwater_pump_shell_sqc"
+    }
+  }
+}

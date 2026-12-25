@@ -1,5 +1,5 @@
 {
-  "parent": "nuclearsq:block/data_lever_sqc",
+  "parent": "nuclearsq:block/data_lever_sqc_1",
   "display": {
     "gui": {
       "rotation": [

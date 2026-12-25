@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:chlorination",
+  "ingredient": {
+    "item": "nuclearsq:rutile_sqc"
+  },
+  "count": 2,
+  "time": 200,
+  "energy_per_tick": 7200,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:titanium_sponge_sqc",
+        "count": 2
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:coke_sqc"
+  },
+  "aux_count": 1,
+  "fluids": [
+    {
+      "port": "chlorine_in",
+      "amount": 200
+    }
+  ]
+}

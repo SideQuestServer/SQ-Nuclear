@@ -80,6 +80,7 @@ public final class MachineRecipes {
         } else if (r instanceof ReprocessingRecipe rr) {
             put(out, 0, new RecipeSources.Need(rr.ingredient(), rr.count()));
             if (rr.hasAux()) put(out, ReprocessingRecipe.AUX_SLOT, new RecipeSources.Need(rr.aux(), rr.auxCount()));
+            if (rr.hasExtra()) put(out, ReprocessingRecipe.EXTRA_SLOT, new RecipeSources.Need(rr.extra(), rr.extraCount()));
         } else {
             ItemStack res = r.getResultItem(regs);
             RecipeSources.Source s = res.isEmpty() ? null : RecipeSources.of(r, regs, res.getItem());
@@ -196,6 +197,7 @@ public final class MachineRecipes {
             List<RecipeSources.Need> in = new ArrayList<>();
             in.add(new RecipeSources.Need(rr.ingredient(), rr.count()));
             if (rr.hasAux()) in.add(new RecipeSources.Need(rr.aux(), rr.auxCount()));
+            if (rr.hasExtra()) in.add(new RecipeSources.Need(rr.extra(), rr.extraCount()));
             List<Component> notes = new ArrayList<>();
             for (ReprocessingRecipe.FluidCost c : rr.fluids())
                 notes.add(Component.translatable("jei.nuclearsq.fluid_in", c.amount(), c.port()));

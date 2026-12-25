@@ -5,6 +5,19 @@
     "nuclearsq:tin_ingot_sqc",
     "nuclearsq:osmium_ingot_sqc",
     "nuclearsq:steel_ingot_sqc",
-    "nuclearsq:lithium_ingot_sqc"
+    "nuclearsq:lithium_ingot_sqc",
+    "nuclearsq:bronze_ingot_sqc",
+    "nuclearsq:stainless_steel_ingot_sqc",
+    "nuclearsq:aluminum_ingot_sqc",
+    "nuclearsq:titanium_ingot_sqc",
+    "nuclearsq:nickel_ingot_sqc",
+    "nuclearsq:chromium_ingot_sqc",
+    "nuclearsq:inconel_ingot_sqc",
+    "nuclearsq:titanium_alloy_ingot_sqc",
+    "nuclearsq:boron_steel_ingot_sqc",
+    "nuclearsq:tungsten_ingot_sqc",
+    "nuclearsq:cobalt_ingot_sqc",
+    "nuclearsq:manganese_ingot_sqc",
+    "nuclearsq:silver_ingot_sqc"
   ]
 }

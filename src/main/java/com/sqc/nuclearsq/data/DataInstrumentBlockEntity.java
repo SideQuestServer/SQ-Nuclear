@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,16 +52,35 @@ public class DataInstrumentBlockEntity extends BlockEntity {
 
     private static final int NET_PERIODS = 10;
     @Nullable private List<BlockPos> netPorts;
-    private int netAge;
+    private int netAge, netCells;
+
+    public ScreenGrid.Layout layout() {
+        return DataInstrumentBlock.layout(level, worldPosition);
+    }
+
+    public DataInstrumentBlockEntity master() {
+        if (level == null) return this;
+        BlockPos o = layout().origin();
+        return !o.equals(worldPosition) && level.getBlockEntity(o) instanceof DataInstrumentBlockEntity m ? m : this;
+    }
+
+    public int mode() {
+        return DataInstrumentBlock.mode(getBlockState());
+    }
 
     public void serverTick() {
         if (level == null || level.getGameTime() % PERIOD != Math.floorMod(worldPosition.asLong(), PERIOD)) return;
+        List<BlockPos> cells = layout().cells();
+        if (!cells.get(0).equals(worldPosition)) return;
+        if (cells.size() != netCells) netPorts = null;
         List<DataSource> net = netPorts == null || ++netAge >= NET_PERIODS ? null : DataNet.read(level, netPorts);
         update(net != null ? net : scanNet());
     }
 
     private List<DataSource> scanNet() {
-        netPorts = DataNet.scanPorts(level, worldPosition);
+        List<BlockPos> cells = layout().cells();
+        netPorts = DataNet.scanPorts(level, cells);
+        netCells = cells.size();
         netAge = 0;
         List<DataSource> net = DataNet.read(level, netPorts);
         return net != null ? net : List.of();
@@ -108,34 +126,30 @@ public class DataInstrumentBlockEntity extends BlockEntity {
         state = nowState;
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        if (oldCmp != comparator()) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        if (oldCmp != comparator()) for (BlockPos p : layout().cells()) level.updateNeighbourForOutputSignal(p, level.getBlockState(p).getBlock());
     }
 
-    public void cycle(Player player, boolean nextSource) {
+    public void cycleSource(int dir) {
         if (level == null) return;
-        List<DataSource> net = DataNet.scan(level, worldPosition);
-        if (net.isEmpty()) {
-            player.displayClientMessage(Component.translatable("data.nuclearsq.msg.none"), true);
-            return;
-        }
-        int si = 0;
+        List<DataSource> net = DataNet.scan(level, layout().cells());
+        if (net.isEmpty()) return;
+        int si = -1;
         for (int i = 0; i < net.size(); i++) if (net.get(i).pos().equals(source)) si = i;
-        if (nextSource) {
-            si = (si + 1) % net.size();
-            key = "";
-        }
-        DataSource s = net.get(si);
-        source = s.pos();
-        List<DataValue> values = DataDisplay.order(s);
-        if (!values.isEmpty()) {
-            int vi = -1;
-            for (int i = 0; i < values.size(); i++) if (values.get(i).key().equals(key)) vi = i;
-            key = values.get(nextSource ? 0 : (vi + 1) % values.size()).key();
-        }
+        source = net.get(Math.floorMod(si + dir, net.size())).pos();
+        key = "";
         refresh();
-        DataValue v = s.value(key);
-        player.displayClientMessage(Component.translatable("data.nuclearsq.msg.instrument", s.name(),
-                v == null ? Component.literal("-") : v.label()), true);
+    }
+
+    public void cycleKey(int dir) {
+        if (level == null) return;
+        DataSource s = source == null ? null : DataNet.find(level, layout().cells(), source);
+        if (s == null) return;
+        List<DataValue> values = DataDisplay.order(s);
+        if (values.isEmpty()) return;
+        int vi = 0;
+        for (int i = 0; i < values.size(); i++) if (values.get(i).key().equals(key)) vi = i;
+        key = values.get(Math.floorMod(vi + dir, values.size())).key();
+        refresh();
     }
 
     @Override

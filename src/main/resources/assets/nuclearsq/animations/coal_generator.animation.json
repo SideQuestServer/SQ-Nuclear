@@ -9,27 +9,7 @@
     "running": {
       "loop": true,
       "animation_length": 1.0,
-      "bones": {
-        "flywheel": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.5": [
-              -180,
-              0,
-              0
-            ],
-            "1.0": [
-              -360,
-              0,
-              0
-            ]
-          }
-        }
-      }
+      "bones": {}
     }
   },
   "geckolib_format_version": 2

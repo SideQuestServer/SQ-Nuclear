@@ -121,7 +121,18 @@ public final class DataSources {
         }
 
         private boolean switchable() {
-            return !rodDrive() && !be.machine().isCoolingTower();
+            return !rodDrive() && !be.machine().isTower();
+        }
+
+        @Override
+        public boolean production() {
+            return switch (be.machine()) {
+                case COMPONENT_ASSEMBLER, QUANTUM_COMPUTER, QUARRY, OIL_DERRICK, DISTILLATION_COLUMN, CRACKER, STEAM_REFORMER,
+                     HYDROTREATER, AIR_SEPARATION, DEUTERIUM_SEPARATOR, ELECTROLYZER, LARGE_ELECTROLYZER, GREENHOUSE_MINI,
+                     GREENHOUSE_SMALL, GREENHOUSE_LARGE, GROUNDWATER_PUMP, ANIMAL_PEN -> true;
+                case ION_EXCHANGER, SPENT_FUEL_RACK, SPENT_FUEL_RACK_LARGE -> false;
+                default -> be.machine().isRodPlant() || be.crafter() != null && !be.isGenerator();
+            };
         }
 
         @Nullable
@@ -157,7 +168,7 @@ public final class DataSources {
             return b.lastIn() > b.lastOut() ? "charging" : b.lastOut() > b.lastIn() ? "discharging" : "idle";
         }
 
-        private static final String[] CRAFTER_STATES = {"ok", "incomplete", "noinput", "needmore", "outfull", "nopower", "off", "nowater", "nofeed", "shallow", "noacid", "noaux", "noarm"};
+        private static final String[] CRAFTER_STATES = {"ok", "incomplete", "noinput", "needmore", "outfull", "nopower", "off", "nowater", "nofeed", "shallow", "noacid", "noaux", "noarm", "notsealed", "noairlock"};
 
         @Override
         public int state() {
@@ -199,6 +210,7 @@ public final class DataSources {
 
         @Override
         public PowerFlow power() {
+            if (be.rbmk() != null || be.machine().isRbmkModule()) return null;
             BigBattery b = be.battery();
             if (b != null) {
                 MachineEnergy st = b.store();
@@ -214,12 +226,89 @@ public final class DataSources {
 
         @Override
         public List<String> priority() {
+            if (be.rbmk() != null) return List.of("power", "rbmk_level", "rbmk_max_temp", "rbmk_rods", "rbmk_feedwater", "steam");
             return rodDrive() ? List.of("power", "heat", "fuel", "rod", "tank.primary_cold_in", "primary_flow") : List.of();
+        }
+
+        @Nullable
+        @Override
+        public CoreMap coreMap() {
+            com.sqc.nuclearsq.machine.big.RbmkCore rb = be.rbmk();
+            if (rb != null) {
+                int n = rb.N, half = rb.L.HALF;
+                int[] x = new int[n], z = new int[n];
+                byte[] type = new byte[n];
+                float[] heat = new float[n], rod = new float[n], fuel = new float[n];
+                for (int i = 0; i < n; i++) {
+                    x[i] = rb.DX[i] + half;
+                    z[i] = rb.DZ[i] + half;
+                    type[i] = (byte) rb.type(i);
+                    heat[i] = Mth.clamp((rb.temp(i) - com.sqc.nuclearsq.machine.big.RbmkCore.AMBIENT)
+                            / (com.sqc.nuclearsq.machine.big.RbmkCore.RUPTURE - com.sqc.nuclearsq.machine.big.RbmkCore.AMBIENT), 0f, 1f);
+                    rod[i] = rb.rod(i);
+                    fuel[i] = Mth.clamp(rb.fuel(i) / (float) com.sqc.nuclearsq.machine.big.RbmkCore.FUEL_UNIT, 0f, 1f);
+                }
+                return new CoreMap(rb.L.SIDE, x, z, type, heat, rod, fuel, false);
+            }
+            DriveCore core = be.core();
+            if (!rodDrive() || core == null || !be.isFormed()) return null;
+            com.sqc.nuclearsq.machine.big.RodShaft[] shafts = be.shafts();
+            if (shafts.length == 0) return null;
+            int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+            for (var s : shafts) {
+                minX = Math.min(minX, s.cellX);
+                minZ = Math.min(minZ, s.cellZ);
+                maxX = Math.max(maxX, s.cellX);
+                maxZ = Math.max(maxZ, s.cellZ);
+            }
+            int n = shafts.length;
+            int[] x = new int[n], z = new int[n];
+            byte[] type = new byte[n];
+            float[] heat = new float[n], rod = new float[n], fuel = new float[n];
+            float h = Mth.clamp(core.heatPercent() / 100f, 0f, 1f), f = Mth.clamp(be.fuelPercent() / 100f, 0f, 1f);
+            for (int i = 0; i < n; i++) {
+                var s = shafts[i];
+                int travel = s.headY() - com.sqc.nuclearsq.machine.big.RodShaft.FULL_HEAD_Y;
+                boolean rodIn = s.headY() >= 0;
+                x[i] = s.cellX - minX;
+                z[i] = s.cellZ - minZ;
+                type[i] = (byte) (rodIn ? CoreMap.FUEL : CoreMap.EMPTY);
+                heat[i] = rodIn ? h : 0f;
+                rod[i] = rodIn && travel > 0 ? Mth.clamp(s.shown() / travel, 0f, 1f) : 0f;
+                fuel[i] = rodIn ? f : 0f;
+            }
+            return new CoreMap(Math.max(maxX - minX, maxZ - minZ) + 1, x, z, type, heat, rod, fuel, true);
         }
 
         @Override
         public List<DataValue> values() {
             List<DataValue> out = new ArrayList<>();
+            com.sqc.nuclearsq.machine.big.RbmkCore rb = be.rbmk();
+            if (rb != null) {
+                int fe = Math.max(1, be.machine().extra("fe_per_channel"));
+                out.add(new DataValue("power", label("power"), rb.feTick(), (double) fe * Math.max(1, rb.count(com.sqc.nuclearsq.machine.big.RbmkCore.FUEL)), "FE/t"));
+                out.add(new DataValue("rbmk_level", label("rbmk_level"), Math.round(rb.power() * 100), 100, "%"));
+                out.add(new DataValue("rbmk_reactivity", label("rbmk_reactivity"), Math.round(rb.reactivity() * 10000), 0, "pcm"));
+                out.add(new DataValue("rbmk_max_temp", label("rbmk_max_temp"), Math.round(rb.maxTemp()), com.sqc.nuclearsq.machine.big.RbmkCore.RUPTURE, "°C"));
+                out.add(new DataValue("rbmk_avg_temp", label("rbmk_avg_temp"), Math.round(rb.avgTemp()), com.sqc.nuclearsq.machine.big.RbmkCore.LID, "°C"));
+                out.add(new DataValue("steam", label("steam"), rb.steamRate(), 0, "mB/t"));
+                out.add(new DataValue("rbmk_feedwater", label("rbmk_feedwater"), Math.round(rb.waterRatio() * 100), 100, "%"));
+                out.add(new DataValue("xenon", label("xenon"), Math.round(rb.xenon() * 100), 100, "%"));
+                out.add(new DataValue("rbmk_void", label("rbmk_void"), Math.round(rb.voidFrac() * 100), 100, "%"));
+                out.add(new DataValue("rbmk_rods", label("rbmk_rods"), Math.round(rb.rodAverage(com.sqc.nuclearsq.machine.big.RbmkCore.CONTROL) * 100), 100, "%"));
+                out.add(new DataValue("rod_target", label("rod_target"), rb.rodTarget(), 100, "%"));
+                out.add(new DataValue("rbmk_scram_rods", label("rbmk_scram_rods"), Math.round(rb.rodAverage(com.sqc.nuclearsq.machine.big.RbmkCore.SCRAM) * 100), 100, "%"));
+                out.add(new DataValue("rbmk_auto", label("rbmk_auto"), rb.auto() ? 1 : 0, 1, ""));
+                out.add(new DataValue("rbmk_power_target", label("rbmk_power_target"), rb.powerTarget(), 120, "%"));
+                out.add(new DataValue("rbmk_start", label("rbmk_start"), rb.started() ? 1 : 0, 1, ""));
+                out.add(new DataValue("rbmk_shafts", label("rbmk_shafts"), rb.filled(), rb.N, ""));
+                out.add(new DataValue("rbmk_broken", label("rbmk_broken"), rb.count(com.sqc.nuclearsq.machine.big.RbmkCore.BROKEN), 0, ""));
+                for (BigMachine.Port p : be.machine().ports) {
+                    FluidTank t = be.tank(p.name());
+                    if (t != null) out.add(new DataValue("tank." + p.name(), Component.translatable("port.nuclearsq." + be.machine().id + "." + p.name()), t.getFluidAmount(), t.getCapacity(), "mB"));
+                }
+                return out;
+            }
             MachineEnergy e = be.energy();
             if (e != null && be.isGenerator()) out.add(new DataValue("out_rate", label("out_rate"), be.lastOut(), be.generatorPeak(), "FE/t"));
             else if (e != null) out.add(new DataValue("energy", label("energy"), e.getEnergyStored(), e.getMaxEnergyStored(), "FE"));
@@ -284,6 +373,8 @@ public final class DataSources {
                 out.add(new DataValue("pressure", label("pressure"), Math.round(be.pressure() * 10) / 10.0, 100, "%"));
                 out.add(new DataValue("pressure_bar", label("pressure_bar"), Math.round(be.pressure() * BigMachineBlockEntity.BAR_PER_PERCENT), 0, "bar"));
                 out.add(new DataValue("venting", label("venting"), be.venting() ? 1 : 0, 1, ""));
+                out.add(new DataValue("boron_target", label("boron_target"), be.boronTarget(), com.sqc.nuclearsq.machine.big.CoreChemistry.BORON_MAX, "ppm"));
+                if (be.coreBoron() >= 0) out.add(new DataValue("boron", label("boron"), be.coreBoron(), com.sqc.nuclearsq.machine.big.CoreChemistry.BORON_MAX, "ppm"));
             }
             com.sqc.nuclearsq.machine.big.FusionCore fu = be.fusion();
             if (fu != null) {
@@ -302,6 +393,11 @@ public final class DataSources {
         }
 
         private void extras(List<DataValue> out) {
+            com.sqc.nuclearsq.charging.ChargingBays bays = be.bays();
+            if (bays != null) {
+                out.add(new DataValue("charge_rate", label("charge_rate"), bays.rate(), 0, "FE/t"));
+                out.add(new DataValue("bays", label("bays"), bays.used(), com.sqc.nuclearsq.charging.ChargingBays.BAYS, ""));
+            }
             BigBattery b = be.battery();
             if (b != null) {
                 out.add(new DataValue("in_rate", label("in_rate"), b.lastIn(), b.rate(), "FE/t"));
@@ -367,6 +463,8 @@ public final class DataSources {
 
         @Override
         public List<String> settable() {
+            if (be.rbmk() != null) return List.of("rbmk_start", "scram", "rod_target", "rbmk_auto", "rbmk_power_target");
+            if (be.machine().isRbmkModule()) return List.of();
             List<String> out = new ArrayList<>();
             if (rodDrive()) {
                 out.add("rod");
@@ -380,6 +478,7 @@ public final class DataSources {
             if (be.rack() != null && !be.rack().isPatternRack()) out.add("priority");
             if (be.hasWear()) out.add("repair");
             if (be.fusion() != null) out.add("burn");
+            if (be.machine() == BigMachine.PRESSURIZER) out.add("boron_target");
             for (BigMachine.Port p : be.machine().ports) if (be.tank(p.name()) != null) out.add("dump." + p.name());
             return out;
         }
@@ -387,6 +486,38 @@ public final class DataSources {
         @Override
         @Nullable
         public Component set(String key, double value) {
+            com.sqc.nuclearsq.machine.big.RbmkCore rb = be.rbmk();
+            if (rb != null) {
+                int v = (int) Math.round(value);
+                switch (key) {
+                    case "rbmk_start" -> {
+                        if (v != 0) return rb.start();
+                        rb.stop();
+                        return null;
+                    }
+                    case "scram" -> {
+                        rb.scram();
+                        return null;
+                    }
+                    case "rod_target" -> {
+                        if (v < 0 || v > 100) return outOfRange(key, 0, 100);
+                        rb.setRodTarget(v);
+                        return null;
+                    }
+                    case "rbmk_auto" -> {
+                        rb.setAuto(v != 0);
+                        return null;
+                    }
+                    case "rbmk_power_target" -> {
+                        if (v < 0 || v > 120) return outOfRange(key, 0, 120);
+                        rb.setPowerTarget(v);
+                        return null;
+                    }
+                    default -> {
+                        return Component.translatable("data.nuclearsq.err.readonly", key);
+                    }
+                }
+            }
             if (key.equals("enable") && switchable()) {
                 be.setEnabled(value != 0);
                 return null;
@@ -433,6 +564,12 @@ public final class DataSources {
                 int v = (int) Math.round(value);
                 if (v < 0 || v > 100) return outOfRange(key, 0, 100);
                 be.setBurn(v);
+                return null;
+            }
+            if (key.equals("boron_target") && be.machine() == BigMachine.PRESSURIZER) {
+                int v = (int) Math.round(value);
+                if (v < 0 || v > com.sqc.nuclearsq.machine.big.CoreChemistry.BORON_MAX) return outOfRange(key, 0, com.sqc.nuclearsq.machine.big.CoreChemistry.BORON_MAX);
+                be.setBoronTarget(v);
                 return null;
             }
             if (key.equals("repair") && be.hasWear()) {
@@ -494,6 +631,7 @@ public final class DataSources {
             out.add(new DataValue("fe_rate", label("fe_rate"), be.lastFe(),
                     be.maxFe(), "FE/t"));
             if (be.translator() > 0) out.add(new DataValue("translator", label("translator"), be.translator(), PartStages.TRANSLATORS.size(), ""));
+            if (be.flow() > 0) out.add(new DataValue("flow_upgrade", label("flow_upgrade"), be.flow(), com.sqc.nuclearsq.machine.FlowUpgradeItem.MAX, ""));
             out.add(new DataValue("steam", label("steam"), be.steam().getFluidAmount(), TurbineControllerBlockEntity.TANK, "mB"));
             out.add(new DataValue("energy", label("energy"), be.energyStored(), TurbineControllerBlockEntity.CAP, "FE"));
             out.add(new DataValue("throttle", label("throttle"), be.throttle(), 100, "%"));

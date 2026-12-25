@@ -54,14 +54,14 @@ public final class SubstationTests {
     @GameTest(template = FLOOR, batch = "substation_out", timeoutTicks = 200)
     public static void substationFeedsCablesDirectly(GameTestHelper h) {
         BigMachineBlockEntity sub = substation(h, new BlockPos(1, 2, 3));
-        h.getLevel().setBlockAndUpdate(port(sub, "energy_in_0").north(), TestSourceRegistry.ENERGY_SOURCE.get().defaultBlockState());
-        BigMachineBlockEntity sink = sinkAt(h, sub, "energy_out_1", Direction.EAST);
+        h.getLevel().setBlockAndUpdate(port(sub, "energy_in_0").south(), TestSourceRegistry.ENERGY_SOURCE.get().defaultBlockState());
+        BigMachineBlockEntity sink = sinkAt(h, sub, "energy_out_1", Direction.SOUTH);
         h.runAfterDelay(80, () -> {
             formed(sub);
             if (sub.substation().targets().size() != 1) throw new GameTestAssertException("Umspannwerk findet " + sub.substation().targets().size() + " Ziele statt 1 (sich selbst)");
             if (sink.energy().getEnergyStored() <= 0) throw new GameTestAssertException("FE kommt nicht am Akku an");
             if (sub.substation().supply() > sub.substation().lineRate()) throw new GameTestAssertException("Abgabe-Puffer ueber line_rate");
-            var out = h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, port(sub, "energy_out_1"), Direction.EAST);
+            var out = h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, port(sub, "energy_out_1"), Direction.SOUTH);
             if (out == null || out.receiveEnergy(1000, true) != 0) throw new GameTestAssertException("Strom-Ausgang fehlt oder nimmt Strom an");
             h.succeed();
         });
@@ -70,7 +70,7 @@ public final class SubstationTests {
     @GameTest(template = FLOOR, batch = "substation_line", timeoutTicks = 240)
     public static void overheadLineBetweenSubstations(GameTestHelper h) {
         BigMachineBlockEntity a = substation(h, new BlockPos(0, 2, 2)), b = substation(h, new BlockPos(10, 2, 2));
-        h.getLevel().setBlockAndUpdate(port(a, "energy_in_0").north(), TestSourceRegistry.ENERGY_SOURCE.get().defaultBlockState());
+        h.getLevel().setBlockAndUpdate(port(a, "energy_in_0").south(), TestSourceRegistry.ENERGY_SOURCE.get().defaultBlockState());
         Block mast = GridRegistry.MAST.get();
         BlockPos base = new BlockPos(7, 2, 4);
         BlockState ms = mast.defaultBlockState();
@@ -79,7 +79,7 @@ public final class SubstationTests {
         GridNodeBlockEntity m = h.getBlockEntity(base);
         GridNode.link(a.substation(), m);
         GridNode.link(m, b.substation());
-        BigMachineBlockEntity sink = sinkAt(h, b, "energy_out_2", Direction.SOUTH);
+        BigMachineBlockEntity sink = sinkAt(h, b, "energy_out_0", Direction.SOUTH);
         if (!h.getBlockState(base.above(PowerMastBlock.HEIGHT - 1)).is(mast)) throw new GameTestAssertException("Mast steht nicht in voller Hoehe");
         h.runAfterDelay(80, () -> {
             formed(a);
@@ -89,7 +89,7 @@ public final class SubstationTests {
             if (b.substation().lineInRate() <= 0) throw new GameTestAssertException("Umspannwerk B zeigt keinen Strom von der Leitung");
             if (a.substation().lineInRate() != 0) throw new GameTestAssertException("Umspannwerk A zaehlt den eigenen Anteil als Leitungsstrom");
             if (a.substation().feedPermille() <= 0 && b.substation().supplyPermille() <= 0) throw new GameTestAssertException("Puffer-Anzeige bleibt leer");
-            if (GridNode.at(h.getLevel(), port(b, "energy_out_3")) != b.substation()) throw new GameTestAssertException("GridNode.at findet das Umspannwerk nicht ueber einen Port");
+            if (GridNode.at(h.getLevel(), port(b, "energy_out_1")) != b.substation()) throw new GameTestAssertException("GridNode.at findet das Umspannwerk nicht ueber einen Port");
             h.destroyBlock(base.above(5));
             h.runAfterDelay(2, () -> {
                 if (h.getBlockState(base).is(mast)) throw new GameTestAssertException("Mast faellt nicht ganz");

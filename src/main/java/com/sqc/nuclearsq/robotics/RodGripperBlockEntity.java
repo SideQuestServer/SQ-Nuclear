@@ -36,7 +36,7 @@ public class RodGripperBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    public static final int MAX_DEPTH = 24, STEP_TICKS = 5, COST = 300, BUFFER = 30000;
+    public static final int MAX_DEPTH = 24, STEP_TICKS = 5, COST = 600, BUFFER = 30000;
     public static final String[] PROBLEMS = {"", "paused", "power", "no_rod", "blocked", "idle", "clamped"};
     public static final int DATA_SIZE = 7;
 
@@ -124,16 +124,8 @@ public class RodGripperBlockEntity extends BlockEntity implements MenuProvider {
         return hook.holding;
     }
 
-    public int inputs() {
-        return inputs;
-    }
-
     public String problem() {
         return hook.problem;
-    }
-
-    public BlockPos hook() {
-        return hook.at(worldPosition);
     }
 
     public static boolean rodAt(Level level, BlockPos head) {

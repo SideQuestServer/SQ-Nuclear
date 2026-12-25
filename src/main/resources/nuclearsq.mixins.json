@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.sqc.nuclearsq.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["SpreadingSnowyDirtBlockMixin"],
-  "client": ["NeoForgeLoadingOverlayMixin", "PanoramaRendererMixin", "TitleScreenMixin", "MinecraftFitScaleMixin", "ClientLevelCameraMixin", "IrisShadowHullMixin", "IrisMeteorDimensionMixin"],
+  "mixins": ["SpreadingSnowyDirtBlockMixin", "ServerGamePacketListenerAccessor", "StoredUserEntryAccessor", "PlayerAttackMixin"],
+  "client": ["NeoForgeLoadingOverlayMixin", "PanoramaRendererMixin", "TitleScreenMixin", "MinecraftFitScaleMixin", "ClientLevelCameraMixin", "IrisShadowHullMixin", "IrisMeteorDimensionMixin", "FrustumCubeAccessor", "PlayerModelMixin", "ItemInHandLayerMixin", "SlotAccessor", "IllagerSpellAccessor", "LevelRendererStarsMixin", "IrisBlissStarsMixin"],
   "injectors": {"defaultRequire": 1}
 }

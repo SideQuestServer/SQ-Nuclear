@@ -1,21 +1,22 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "nuclearsq:block/data_device_side",
-    "side": "nuclearsq:block/data_device_side",
-    "front": "nuclearsq:block/item_port_sqc_front"
+    "particle": "nuclearsq:block/item_port_sqc_socket",
+    "front": "nuclearsq:block/item_port_sqc_front",
+    "socket": "nuclearsq:block/item_port_sqc_socket",
+    "hatch": "nuclearsq:block/item_port_sqc_hatch"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        0
+        1
       ],
       "to": [
         16,
         16,
-        3
+        16
       ],
       "faces": {
         "north": {
@@ -25,7 +26,7 @@
             16,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "south": {
           "uv": [
@@ -40,105 +41,105 @@
           "uv": [
             0,
             0,
-            3,
+            16,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "west": {
           "uv": [
             0,
             0,
-            3,
+            16,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "up": {
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "down": {
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         }
       }
     },
     {
       "from": [
-        5,
-        5,
-        3
+        2,
+        2,
+        0
       ],
       "to": [
-        11,
-        11,
-        4.5
+        14,
+        14,
+        1
       ],
       "faces": {
         "north": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         },
         "south": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         },
         "east": {
           "uv": [
-            3,
-            5,
-            4.5,
-            11
+            0,
+            2,
+            1,
+            14
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         },
         "west": {
           "uv": [
-            3,
-            5,
-            4.5,
-            11
+            0,
+            2,
+            1,
+            14
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         },
         "up": {
           "uv": [
-            5,
-            3,
-            11,
-            4.5
+            2,
+            0,
+            14,
+            1
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         },
         "down": {
           "uv": [
-            5,
-            3,
-            11,
-            4.5
+            2,
+            0,
+            14,
+            1
           ],
-          "texture": "#side"
+          "texture": "#hatch"
         }
       }
     }

@@ -14,6 +14,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
@@ -57,6 +59,9 @@ public class ConduitBlockEntity extends BlockEntity {
     private ItemStack skip = ItemStack.EMPTY;
     private long fluidAt = -100;
     private boolean full;
+    private Fluid shown = Fluids.EMPTY;
+    private Fluid next = Fluids.EMPTY;
+    private long nextAt;
     private int hold;
     private boolean framed;
     @Nullable private BlockState camo;
@@ -158,19 +163,32 @@ public class ConduitBlockEntity extends BlockEntity {
 
     public static final int PLAIN_SHIFT = 16;
 
+    public static final int SLEEVE_BIT = 1 << 15;
+
     private int plainMask() {
-        int mask = 0;
+        boolean bus = block().tier == TransportTier.BUSBAR;
+        int mask = 0, step = bus ? 4 : 3, on = 0;
+        for (Direction d : Direction.values()) if (ConduitSide.of(conn, d) == ConduitSide.ON) on |= 1 << d.ordinal();
+        boolean straight = on == 3 || on == 12 || on == 48;
         for (Direction d : Direction.values()) {
             if (ConduitSide.of(conn, d) != ConduitSide.ON) continue;
             int boundary = worldPosition.get(d.getAxis()) + (d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0);
-            if (Math.floorMod(boundary, 3) != 0) mask |= 1 << d.ordinal();
+            if (Math.floorMod(boundary, step) != 0 || bus && !straight) mask |= 1 << d.ordinal();
         }
         return mask;
     }
 
+    private int sleeveBit() {
+        if (block().tier != TransportTier.BUSBAR) return 0;
+        for (Direction d : Direction.values()) {
+            if (ConduitSide.of(conn, d) == ConduitSide.ON) return Math.floorMod(worldPosition.get(d.getAxis()), 2) == 0 ? SLEEVE_BIT : 0;
+        }
+        return 0;
+    }
+
     @Override
     public ModelData getModelData() {
-        ModelData.Builder b = ModelData.builder().with(CONN, shownConn() | plainMask() << PLAIN_SHIFT | (hold & 63) << HOLD_SHIFT)
+        ModelData.Builder b = ModelData.builder().with(CONN, shownConn() | sleeveBit() | plainMask() << PLAIN_SHIFT | (hold & 63) << HOLD_SHIFT)
                 .with(POST, hold >>> 6);
         if (framed) b.with(CAMO, camo != null ? camo : TransportRegistry.CONDUIT_FRAME.get().defaultBlockState());
         if (filterMask() != 0) b.with(FILTERS, filterMask());
@@ -179,6 +197,8 @@ public class ConduitBlockEntity extends BlockEntity {
 
     private int shownConn() {
         if (level == null || !(getBlockState().getBlock() instanceof CableBlock)) return conn;
+        Direction m = getBlockState().getValue(CableBlock.MOUNT);
+        if (CableBlock.edgeSide(m, conn) != null || CableBlock.edgeSide(m.getOpposite(), conn) != null) return conn;
         int c = conn;
         for (Direction d : Direction.values()) {
             if (ConduitSide.of(c, d) == ConduitSide.ON && level.getBlockEntity(worldPosition.relative(d)) instanceof ConduitBlockEntity o
@@ -213,11 +233,16 @@ public class ConduitBlockEntity extends BlockEntity {
         CompoundTag tag = saveCustomOnly(reg);
         tag.putBoolean("Full", full);
         tag.putInt("Flow", flow);
+        if (shown != Fluids.EMPTY) tag.putString("Fluid", BuiltInRegistries.FLUID.getKey(shown).toString());
         return tag;
     }
 
     public boolean full() {
         return full;
+    }
+
+    public Fluid shownFluid() {
+        return shown;
     }
 
     @Override
@@ -258,6 +283,19 @@ public class ConduitBlockEntity extends BlockEntity {
         setChanged();
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         return old;
+    }
+
+    private void boxFilters() {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (Direction d : DIRS) if (!filters[d.ordinal()].isEmpty()) out.add(setFilter(d, ItemStack.EMPTY));
+        BlockPos at = level instanceof net.minecraft.server.level.ServerLevel sl ? com.sqc.nuclearsq.kit.KitRefund.spot(sl, worldPosition) : null;
+        if (at != null && level.setBlock(at, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL)
+                && level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box) {
+            for (int i = 0; i < out.size(); i++) box.setItem(i, out.get(i));
+            box.setChanged();
+            return;
+        }
+        for (ItemStack f : out) Block.popResource(level, worldPosition, f);
     }
 
     public int filterMask() {
@@ -375,15 +413,19 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
+    private static final int RESERVE = 20;
+
     void serverTick() {
         if (!sidesChecked) {
             sidesChecked = true;
             block(getBlockState()).refresh(level, worldPosition);
         }
+        if (filterMask() != 0) boxFilters();
         BlockState state = level.getBlockState(worldPosition);
         if (!(state.getBlock() instanceof ConduitBlock) || block(state).data()) return;
         fillDist = (block(state).items() ? !item.isEmpty() : block(state).fluid ? !tank.isEmpty() : energy > 0) ? 0 : stauDist();
         showFill(fillDist < 256);
+        if (block(state).fluid) showFluid(nearFluid());
         if (Math.floorMod(level.getGameTime(), 10) == 0) updateFlow();
         if (Math.floorMod(level.getGameTime(), 20) == 0) {
             movedLast = moved;
@@ -399,7 +441,7 @@ public class ConduitBlockEntity extends BlockEntity {
         if (fluid) radiateHotPrimary();
         if (fluid) reachScan();
         if (fluid ? !tank.isEmpty() : energy > 0) {
-            int budget = rate();
+            int budget = rate(), local = 0;
             for (int pass = 0; pass < (fluid ? 2 : 3) && budget > 0; pass++) {
                 if (pass == 2 && energy * 2 < rate()) break;
                 for (int i = 0; i < 6 && budget > 0; i++) {
@@ -415,7 +457,10 @@ public class ConduitBlockEntity extends BlockEntity {
                         ConduitBlockEntity c = (ConduitBlockEntity) nb;
                         if (pass == 1 ? c.dist >= dist : (c.dist < dist || c.dist >= FAR || c.energy >= energy)) continue;
                     }
-                    budget -= fluid ? pushFluid(n, d, nb, budget) : pushEnergy(n, d, nb, budget);
+                    int max = !fluid && pass == 2 ? Math.min(budget, energy - (int) Math.min(rate() / 2, (long) local * RESERVE)) : budget;
+                    int sent = fluid ? pushFluid(n, d, nb, max) : pushEnergy(n, d, nb, max);
+                    if (!conduit) local += sent;
+                    budget -= sent;
                     if (fluid ? tank.isEmpty() : energy <= 0) break;
                 }
             }
@@ -530,6 +575,37 @@ public class ConduitBlockEntity extends BlockEntity {
         boolean now = level.getGameTime() - fluidAt < 40;
         if (now == full) return;
         full = now;
+        if (!full) shown = Fluids.EMPTY;
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    private Fluid nearFluid() {
+        if (!tank.isEmpty()) return tank.getFluid().getFluid();
+        int best = FAR;
+        Fluid f = Fluids.EMPTY;
+        for (Direction d : DIRS) {
+            if (side(d) != ConduitSide.NONE && level.getBlockEntity(worldPosition.relative(d)) instanceof ConduitBlockEntity c
+                    && c.shown != Fluids.EMPTY && c.fillDist < best) {
+                best = c.fillDist;
+                f = c.shown;
+            }
+        }
+        return f;
+    }
+
+    private void showFluid(Fluid now) {
+        if (!full || now == Fluids.EMPTY || now == shown) {
+            next = Fluids.EMPTY;
+            return;
+        }
+        long t = level.getGameTime();
+        if (now != next) {
+            next = now;
+            nextAt = t;
+        }
+        if (shown != Fluids.EMPTY && t - nextAt < 40) return;
+        shown = now;
+        next = Fluids.EMPTY;
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
@@ -595,9 +671,9 @@ public class ConduitBlockEntity extends BlockEntity {
             for (int i = 0; i < 6 && budget > 0 && !item.isEmpty(); i++) {
                 Direction d = DIRS[(rot + i) % 6];
                 if (side(d) == ConduitSide.NONE || side(d) == ConduitSide.PULL || (from & (1 << d.ordinal())) != 0) continue;
-                if (filters[d.ordinal()].isEmpty() == pass < 2 || !passes(d, item)) continue;
                 BlockPos n = worldPosition.relative(d);
                 BlockEntity nb = level.getBlockEntity(n);
+                if ((filters[d.ordinal()].isEmpty() && !(nb instanceof PipeFilterBlockEntity)) == pass < 2 || !passes(d, item)) continue;
                 boolean conduit = nb instanceof ConduitBlockEntity;
                 if (conduit != (pass % 2 == 1)) continue;
                 IItemHandler h = nb instanceof ConduitBlockEntity c ? c.itemSide(d.getOpposite())
@@ -757,15 +833,17 @@ public class ConduitBlockEntity extends BlockEntity {
             allowed[d.ordinal()] = null;
         }
         boolean wasFull = full, wasFramed = framed;
+        Fluid wasShown = shown;
         BlockState oldCamo = camo;
         conn = tag.getInt("Conn");
         hold = tag.getInt("Hold");
         full = tag.getBoolean("Full");
+        shown = tag.contains("Fluid") ? BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(tag.getString("Fluid"))) : Fluids.EMPTY;
         flow = tag.getInt("Flow");
         framed = tag.getBoolean("Framed");
         camo = framed && tag.contains("Camo") ? NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("Camo")) : null;
         if (camo != null && camo.isAir()) camo = null;
-        if ((conn != old || hold != oldHold || filterMask() != oldFilters || full != wasFull || framed != wasFramed || camo != oldCamo) && level != null && level.isClientSide) {
+        if ((conn != old || hold != oldHold || filterMask() != oldFilters || full != wasFull || shown != wasShown || framed != wasFramed || camo != oldCamo) && level != null && level.isClientSide) {
             requestModelDataUpdate();
             BlockState st = getBlockState();
             level.sendBlockUpdated(worldPosition, st, st, Block.UPDATE_IMMEDIATE);

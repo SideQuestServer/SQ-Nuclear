@@ -1,0 +1,50 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "c&&&c",
+    "i2@2i",
+    "c$C1c",
+    "c3e3m"
+  ],
+  "key": {
+    "$": {
+      "item": "nuclearsq:machine_port_acid_sqc"
+    },
+    "&": {
+      "item": "nuclearsq:machine_port_gas_sqc"
+    },
+    "1": {
+      "item": "nuclearsq:stainless_steel_sheet_sqc"
+    },
+    "2": {
+      "item": "nuclearsq:titanium_sheet_sqc"
+    },
+    "3": {
+      "item": "nuclearsq:nickel_ingot_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:chlorinator_controller_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "i": {
+      "item": "nuclearsq:machine_port_item_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:chlorinator_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

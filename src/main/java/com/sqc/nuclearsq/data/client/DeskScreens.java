@@ -11,6 +11,7 @@ import com.sqc.nuclearsq.data.ControlWallBlockEntity;
 import com.sqc.nuclearsq.data.DataEntry;
 import com.sqc.nuclearsq.data.DataSource;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
+import com.sqc.nuclearsq.machine.big.client.FarPanels;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -37,6 +38,42 @@ public final class DeskScreens {
         List<ControlWallBlockEntity.Tile> tiles = desk.tiles();
         ControlWallBlockEntity.Tile sel = desk.selectedTile();
 
+        if (FarPanels.far(be.getBlockPos())) {
+            for (double[] m : new double[][] {ControlDesk.SCREEN_MAIN, ControlDesk.SCREEN_LEFT, ControlDesk.SCREEN_RIGHT})
+                FarPanels.screen(pose, m[3], m[4], m[2] - 0.004, (float) (m[3] - m[0]), (float) (m[4] - m[1]));
+        } else {
+            screens(be, desk, tiles, sel, time, pose, buffers);
+        }
+
+        List<ControlWallBlockEntity.Line> scaled = sel == null ? List.of()
+                : sel.lines().stream().filter(ControlWallBlockEntity.Line::scaled).toList();
+        float[] shown = SHOWN.computeIfAbsent(be.getBlockPos().asLong(), k -> new float[ControlDesk.GAUGES.length]);
+        for (int i = 0; i < ControlDesk.GAUGES.length; i++) {
+            ControlWallBlockEntity.Line ln = i < scaled.size() ? scaled.get(i) : null;
+            float target = ln == null ? 0 : ln.frac();
+            shown[i] += (target - shown[i]) * Mth.clamp(0.08f * (1 + partialTick), 0, 1);
+            PanelDraw d = open(pose, buffers, ControlDesk.GAUGES[i]);
+            gauge(d, w(ControlDesk.GAUGES[i]), h(ControlDesk.GAUGES[i]), ln, shown[i]);
+            d.end();
+        }
+        PanelDraw d = open(pose, buffers, ControlDesk.SEGMENT);
+        segment(d, w(ControlDesk.SEGMENT), h(ControlDesk.SEGMENT), sel);
+        d.end();
+        boolean blink = (time / 10) % 2 == 0;
+        boolean ok = tiles.stream().anyMatch(t -> t.state() == DataSource.OK);
+        boolean warn = tiles.stream().anyMatch(t -> t.state() == DataSource.WARN);
+        boolean alarm = tiles.stream().anyMatch(t -> t.state() == DataSource.ALARM);
+        int[] lamp = {GREEN, ok ? GREEN : OFF, warn ? AMBER : OFF, alarm && blink ? RED : OFF};
+        for (int i = 0; i < ControlDesk.LAMPS.length; i++) {
+            d = open(pose, buffers, ControlDesk.LAMPS[i]);
+            d.fill(0, 0, w(ControlDesk.LAMPS[i]), h(ControlDesk.LAMPS[i]), lamp[i]);
+            d.end();
+        }
+        pose.popPose();
+    }
+
+    private static void screens(BigMachineBlockEntity be, ControlDesk desk, List<ControlWallBlockEntity.Tile> tiles, ControlWallBlockEntity.Tile sel,
+                                long time, PoseStack pose, MultiBufferSource buffers) {
         PanelDraw d = open(pose, buffers, ControlDesk.SCREEN_MAIN);
         if (!d.cached(new Key(be, 0), w(ControlDesk.SCREEN_MAIN), h(ControlDesk.SCREEN_MAIN))) {
             main(d, w(ControlDesk.SCREEN_MAIN), h(ControlDesk.SCREEN_MAIN), sel, tiles.size(), time);
@@ -52,32 +89,6 @@ public final class DeskScreens {
             alarms(d, w(ControlDesk.SCREEN_RIGHT), h(ControlDesk.SCREEN_RIGHT), desk.alarms(), tiles.size(), desk.rows(), time);
             d.end();
         }
-
-        List<ControlWallBlockEntity.Line> scaled = sel == null ? List.of()
-                : sel.lines().stream().filter(ControlWallBlockEntity.Line::scaled).toList();
-        float[] shown = SHOWN.computeIfAbsent(be.getBlockPos().asLong(), k -> new float[ControlDesk.GAUGES.length]);
-        for (int i = 0; i < ControlDesk.GAUGES.length; i++) {
-            ControlWallBlockEntity.Line ln = i < scaled.size() ? scaled.get(i) : null;
-            float target = ln == null ? 0 : ln.frac();
-            shown[i] += (target - shown[i]) * Mth.clamp(0.08f * (1 + partialTick), 0, 1);
-            d = open(pose, buffers, ControlDesk.GAUGES[i]);
-            gauge(d, w(ControlDesk.GAUGES[i]), h(ControlDesk.GAUGES[i]), ln, shown[i]);
-            d.end();
-        }
-        d = open(pose, buffers, ControlDesk.SEGMENT);
-        segment(d, w(ControlDesk.SEGMENT), h(ControlDesk.SEGMENT), sel);
-        d.end();
-        boolean blink = (time / 10) % 2 == 0;
-        boolean ok = tiles.stream().anyMatch(t -> t.state() == DataSource.OK);
-        boolean warn = tiles.stream().anyMatch(t -> t.state() == DataSource.WARN);
-        boolean alarm = tiles.stream().anyMatch(t -> t.state() == DataSource.ALARM);
-        int[] lamp = {GREEN, ok ? GREEN : OFF, warn ? AMBER : OFF, alarm && blink ? RED : OFF};
-        for (int i = 0; i < ControlDesk.LAMPS.length; i++) {
-            d = open(pose, buffers, ControlDesk.LAMPS[i]);
-            d.fill(0, 0, w(ControlDesk.LAMPS[i]), h(ControlDesk.LAMPS[i]), lamp[i]);
-            d.end();
-        }
-        pose.popPose();
     }
 
     private static PanelDraw open(PoseStack pose, MultiBufferSource buffers, double[] m) {

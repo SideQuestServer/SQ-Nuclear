@@ -1,39 +1,39 @@
 {
   "id": "steam_purifier",
   "size": [
-    3,
     5,
-    3
+    7,
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
   "ports": [
-    {
-      "name": "steam_out",
-      "type": "steam",
-      "dir": "out",
-      "cell": [
-        1,
-        4,
-        1
-      ]
-    },
     {
       "name": "steam_in",
       "type": "steam",
       "dir": "in",
       "cell": [
         0,
-        2,
-        1
+        1,
+        4
+      ]
+    },
+    {
+      "name": "steam_out",
+      "type": "steam",
+      "dir": "out",
+      "cell": [
+        4,
+        1,
+        4
       ]
     },
     {
@@ -41,9 +41,9 @@
       "type": "item",
       "dir": "out",
       "cell": [
-        2,
         0,
-        1
+        0,
+        4
       ]
     },
     {
@@ -51,9 +51,9 @@
       "type": "energy",
       "dir": "in",
       "cell": [
-        2,
-        1,
-        2
+        4,
+        0,
+        4
       ]
     },
     {
@@ -63,44 +63,78 @@
       "cell": [
         2,
         0,
-        2
+        4
+      ]
+    },
+    {
+      "name": "wastewater_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        1,
+        0,
+        4
       ]
     }
   ],
   "legend": {
     "@": "nuclearsq:steam_purifier_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
-    "C": "nuclearsq:pressure_chamber_reinforced_sqc",
     "d": "nuclearsq:machine_port_steam_sqc",
     "i": "nuclearsq:machine_port_item_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc"
   },
   "layers": [
     [
-      "R@R",
-      "RRi",
-      "RRt"
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "iatRe"
     ],
     [
-      "   ",
-      " C ",
-      "  e"
+      " RRRR",
+      "RRRR ",
+      "RRRR ",
+      "RRRR ",
+      "dRRRd"
     ],
     [
-      "   ",
-      "dC ",
-      "   "
+      "     ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "  R  "
     ],
     [
-      "   ",
-      " C ",
-      "   "
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "  R  "
     ],
     [
-      "   ",
-      " d ",
-      "   "
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "  R  "
+    ],
+    [
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "  R  "
+    ],
+    [
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "     "
     ]
   ]
 }

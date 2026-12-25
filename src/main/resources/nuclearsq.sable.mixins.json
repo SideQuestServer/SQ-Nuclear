@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.sqc.nuclearsq.compat.sable.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["SableMoveMixin"],
+  "injectors": {"defaultRequire": 0}
+}

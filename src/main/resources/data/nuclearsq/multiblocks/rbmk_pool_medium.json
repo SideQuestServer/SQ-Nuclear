@@ -1,0 +1,178 @@
+{
+  "id": "rbmk_pool_medium",
+  "size": [
+    11,
+    10,
+    11
+  ],
+  "controller": [
+    5,
+    0,
+    0
+  ],
+  "anchor": [
+    5,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "water_in",
+      "type": "water",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        10,
+        0,
+        10
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_pool_medium_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "w": "nuclearsq:machine_port_water_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RRRRR@RRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "wRRRRRRRRRt"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ]
+  ]
+}

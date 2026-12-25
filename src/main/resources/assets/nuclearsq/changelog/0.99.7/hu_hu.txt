@@ -1,0 +1,99 @@
+# SQ-Nuclear 0.99.7
+
+Változások a 0.99.6.2 óta
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Új
+- Futódaru darusínnel, futómacskával, horoggal, kábelfüzérrel, dokkoló megfogófejjel, vezérlőpulttal, távirányítóval és darumonitorral (CRT stílus, kattintható térkép és mezők, nagy betűk, mutatja a pihentető állványokat).
+- Daruautomatika: megfogáskor felveszi a fűtőelemrudat, elengedéskor helyesen leteszi.
+- Biztonsági kamera és kameramonitor (legfeljebb 12x8 blokk, valódi modellek a képen, vezérlőmezők, kameralista Shift+jobb kattintással).
+- Portál tárcsázó eszközzel, 5 szimbólumos címekkel és címjegyzékkel, fix címek az Alagút világba és a Meteor világba (ott shaderek kikapcsolva, fekete égbolt).
+- Csákányok három szinten modulokkal (Érclánc, Hozam, Alagútfúrás, Gyűjtő, 3x3 területi bányászat, amíg a ^ le van nyomva), szerszámpad a modulok be- és kiszereléséhez.
+- Kőfejtő (Zakharfsk) portállal, kocsival és fúrófejjel.
+- Kis, nagy és óriás tárolótartályok (legfeljebb 6 144 000 mB) kerek hitboxszal és szintjelzővel, a folyadékpuffer helyett.
+- Üvegház három méretben: be lehet járni, növekedés x4 és x8, automatikus aratás, fákat ültet és kivág, naponta egyszer eső, eltávolítja a havat.
+- Üvegház Venlo fűrészfogas tetővel, lámpákkal az oromzatban, kültéri lámpával az ajtó felett, kapcsolószekrénnyel, vízvezetékkel a gerinc alatt és két sorban elhelyezett portokkal.
+- Üvegházak összekapcsolása: legfeljebb 5 egyforma ház egymás mellett, a belső falak eltűnnek.
+- Komposztáló keverővel és kémlelőüveggel: a növényi hulladékból komposztot készít az üvegháznak.
+- Kút (2 blokk magas, portok a talpban): áram nélkül ad vizet csöveknek, tartályoknak és gépeknek, üres vödörrel jobb kattintás megtölti.
+- Nagyfeszültségű oszlopok 10, 25 és 100 blokk magasan, vastag vezetékekkel, széles keresztkarral és figyelmeztető táblával a nagy oszlopon.
+- Nagy pihentető állvány 6x6, 36 hellyel.
+- Vezérlőtermi képernyő falipanelként, falak már 1x1-től.
+- Árnyékoló betét sugárzásállóvá teszi a blokkokat, plusz 7 sugárvédelmi dekorblokk.
+- Lábak csövekhez, tárgycsövekhez és nagy csőhöz, nagy cső könyökökkel, csövek és kábelek közös tartóra rakhatók.
+- ComputerCraft perifériák gépekhez, reaktorhoz, adathálózathoz, kijelzőkhöz és műszerekhez, vezérlőtermi képernyőhöz, naplóhoz, energiamonitorhoz, tárolóhoz, kezelőelemekhez, képmonitorhoz, bankhoz, Power Gridhez és Create-hez (teljes lista lent).
+
+## Konfiguráció
+- Szerver konfiguráció [compendium] noBookOnJoin: false (alapértelmezett) első belépéskor odaadja az SQ-Nuclear könyvet, mint eddig, true esetén nincs könyv, és az üdvözlő üzenet megnevezi a receptet.
+- Kliens konfiguráció [menu] loadingPictures: false kikapcsolja az SQ-Nuclear betöltőképeket és menühátteret, és a vanilla panorámát mutatja, a logó marad.
+
+## Változott
+- Fűtőelemrúd-meghajtó: mostantól zárt nyomástartó edény nyitott aknákkal, dugattyús szorítópofákkal és a konténmentig érő kerek tetővel, primer csonkok az 5. szinten, terminál a konzolon keresztül. Régi világokban kösd újra a primer csöveket; a régi meghajtók fűtőelemrudai egy mellettük lévő ládába kerülnek.
+- Reaktorrobbanás átdolgozva: bukdácsoló törmelék, a fűtőelemrúd-meghajtó darabjai, nagy törmelékhalom „elefántlábbal” a kráter alján, erősebb gőzrobbanás megmaradó gőzzel, a kihullás és a hamu már nem megy át a falakon.
+- Reaktorgőz: lágy gőzcsóvák a felhőpontok és a füstoszlop helyett.
+- Fő hűtőszivattyú új 3x5x3 formában. A régi szivattyúk betöltéskor eltűnnek, a készletük egy mellettük lévő ládába kerül.
+- Fűtőelemrúd-dokkoló: minden szint az edzett dokkoló formáját kapja, fogantyúval a darunak.
+- A légzőszűrő mostantól a védősisakba kerül, a szűrőmaszk megszűnt.
+- Nanobot menü egyszerűsítve: gyorskerék középen indítással, ablak lépésekben, rendezettebb fülek.
+- Kompendium átrendezve: szakaszok, fejezetek, címek és bevezető szövegek. Új gépoldal összefoglaló dobozzal és 3D nézettel, rövid szövegek 6 nyelven, tárgykeresés az Összes tárgyban, új logó, állítható méret. A könyvről és az anyagokról szóló oldalak átláthatóbbak, az Irányított kezdés lépései összecsukhatók.
+- Kompendium: az 1. és 2. szintű ipari üzem egy oldalon, a vezérlők a receptekben valódi tárgyként látszanak, mint a JEI-ben.
+- Kompendium energiafa: RTG a gázgenerátor alatt, alállomás az oszlopok előtt, képek a napelemhez, kollektorhoz és RTG-hez.
+- Receptrács a gép tooltipjében, a fordított receptek az „Itt készül” alatt elrejtve.
+- Erőforrás-kalkulátor a kompendiumban: rácskártyák, erőforrás-ellenőrzőlista, összecsukható receptek, csak saját anyagok, fordított receptek nélkül. A kalkulátor tárgy ismét megszűnt.
+- Egységes tárgyikonok, új ikonok a modulházhoz és a megerősített reaktorházhoz, új textúrák a CPU és RAM modulokhoz, rögök vanilla formában a rudak színeivel.
+- Cső és tárgycső ipari kinézettel, kerek elosztók, kábelelosztó hüvelyként, adatkábel kötődobozzal.
+- Vezérlőtermi kinézet az adat-, tároló-, barkács- és bankterminálokhoz, a barkácspanelhez és falipanelekhez, a vezérlők monitorai könnyebben olvashatók.
+- Tárolótartály: a szint helyes marad kívülről való töltés után, az óriás tartály kijelzője világít, a kijelző 224 blokkig látszik.
+- Figyelmeztető csíkos beton: a csíkok folytatódnak az illeszkedő szomszédos blokkokon.
+- Géptextúrák a lemezek alján lévő koszos szegély nélkül.
+- Nagyolvasztó: az olvadék az üstben sík felület, a láva a másik irányba folyik.
+- Hangok: új géphangok (üvegház, kőfejtő, eső mennydörgés nélkül is), a Geiger-számláló véletlenszerűen kattog, a reaktormag csak hasadás közben szól, a szélturbina csak forgó rotorral, távolsággal és falak mögött halkabb.
+- Turbinaegyensúly: a legnagyobb reaktor 3 turbinát lát el.
+- Költségek: réz, vas és acél csökkentve, ajtók, kapuk és szerszámpad acél nélkül, adatkábel bármilyen gyapjúból, Conduit Frame 1 vas és 4 bot, a mini üvegház olcsó, a nagyobbak drágábbak, az üvegház árában vödrök szivattyúk helyett.
+- A Heavy Assembler egyenletesen osztja el az összetevőket, Component Assembler 5x5 sablonnal, JEI-ben Tisztaszoba kategória és plusz gomb a mintához és a kitöltéshez.
+- Az építési előnézet kevésbé akad, a lépéssáv tördel.
+- Nincs sugárzás kreatív és néző módban.
+
+## Javítások és teljesítmény
+- A konténment és a rúdmeghajtó árnyékot vet shaderekkel, a látómezőn kívül is, nincs több égbolt vagy napfény a tetőn át, nincsenek rések a ferde falpaneleknél.
+- Több FPS: a konténment és a meghajtó egyszer rögzítve, hűtőtorony-gőz fele annyi felülettel, a shaderes gépek egy blokkként mennek az Irisnek.
+- Üvegházüveg: látható shaderekkel és villogás nélkül, nincs z-fighting az üvegnél és az oromzat sarkánál, az ajtószárny már nem lóg át, culling közben a falak már nem takarnak el dolgokat.
+- Nincs több z-fighting a daru korlátjánál és a turbinaház gyűrűinél.
+- A daruk újratöltés után már nem tűnnek el (a távirányítókat egyszer újra kell párosítani).
+- A kamerakép shaderekkel teljes.
+- Tárolótartály burkolata foltok nélkül, a nagy tárolótartály hiba nélkül töltődik be.
+- Üvegház: üveg vanilla üvegtextúrával, portok távolabb az üvegtől, tök és dinnye csak bent nő.
+- Oszlopok: vanilla textúrasűrűség a nagy oszlopokon is, a szigetelők Sodiummal már nem ugrálnak.
+- Nincs több z-fighting a konténmentnél, a szorítópofáknál, a dokkolónál és a pihentető állványnál, nincs árnyék a fűtőelemrúd-meghajtó alatt.
+- Napkollektor: a forgó lap mostantól olyan messziről látszik, mint a nagy gépek (korábban 64 blokk után eltűnt).
+
+## ComputerCraft perifériák
+- `sqc_machine`: minden nagy gép (vezérlő és portok), turbina és turbinaportok, napelem, napkollektor, radioizotóp-generátor, nagy Castor konténer, dekontamináló zuhany, pontszerű és területi sugárzásérzékelő, szennyezettség-monitor, robotkar, Wi-Fi adapter, tárgyport, hálózati csőadapter és tárolóláda. Állapot, értékek, tartályok, feladatok és barkácsolás olvasása, beállítások módosítása, be- és kikapcsolás, tartályok ürítése (getInfo, getMachineType, getName, getStatus, getValues, getValue, getTanks, getJobs, getCraft, getSettable, set, setEnabled, isEnabled, dumpTank). Esemény `sqc_state` állapotváltozáskor.
+- `sqc_reactor`: fűtőelemrúd-meghajtó vezérlő és a jel- és terminálportjai. Összeállt-e, állapot, rúdmélység, teljesítmény, üzemanyag, hő, hűtés és primer áramlás, mélység beállítása és SCRAM (isFormed, getStatus, getDepth, setDepth, scram, getPower, getMaxPower, hasRod, getFuel, getHeat, isOverheated, getCooling, getPrimaryFlow, getHotPrimaryStored). Esemény `sqc_overheat`.
+- `sqc_network`: adatterminál, parancskonzol, vezérlőpult (vezérlő és terminálport), többértékes kijelző, mutatós műszer, oszlopkijelző, digitális kijelző, vezérlőtermi képernyő és tárolómonitor, falipanelként is. Az adathálózat minden gépét olvassa és vezérli (list, count, getInfo, getStatus, getTanks, getValue, set, setEnabled, setThrottle, setDepth, scram, setRodTarget, setRodMode, setChannel, lockRod, setManual, dumpTank). Esemény `sqc_state` a hálózat minden gépére.
+- `sqc_logbook`: naplómonitor, bejegyzések olvasása (count, get, getLast). Esemény `sqc_log` új bejegyzéseknél.
+- `sqc_power`: energiamonitor, összesítések, előzmények, termelők, fogyasztók és tárolók (status, history, producers, consumers, storages).
+- `sqc_storage`: tárolóterminál és barkácsterminál, falipanelként is. Rackek, tárgyak, keresés, barkácsolható tárgyak és barkácsrendelések (getInfo, getRacks, getItemCount, list, find, getItem, getCraftables, order).
+- `sqc_control`: adatgomb, adatkar és adatcsúszka (getKind, getValue, isBound). Esemény `sqc_control` használatkor.
+- `sqc_image_monitor`: képmonitor, pixelgrafika, képek és szöveg több méretben (getSize, getResolution, setResolution, clear, setPixel, getPixel, fill, drawPixels, drawImage, drawText, measureText, batch). Események `sqc_touch`, `sqc_resize`, valamint billentyűzet- és egérbevitel a képernyőablakból.
+- `sqc_bank`: bankterminál és banki modem. Számla és egyenleg, chat, befizetés és kivétel, utalások, pénzkérések, hitelek, piaci ajánlatok és a tőzsde (status, balance, transfer, requestMoney, offerLoan, listItem, search, buy, claim, exchangePlace és további).
+- `sqc_grid_terminal` (Power Griddel): hálózati terminál, energia és kapacitás (getEnergy, getCapacity, getInfo).
+- `sqc_shaft` (Create-tel): Create tengelykimenet, fordulatszám és terhelés (getRpm, getStress, getInfo).
+
+## Parancsok
+Mindenkinek:
+- `/nsqtitle` kilistázza a címeidet és az aktuális sorozatodat, `/nsqtitle <id>` kiválaszt egy címet, `/nsqtitle none` eltávolítja.
+- `/nsqaccess list` megmutatja annak a gépnek a tulajdonosát és jogosultságait, amelyre nézel.
+- `/nsqaccess add player|team <name> use|admin` és `/nsqaccess remove player|team <name>` jogot ad vagy elvesz azon a gépen, amelyre nézel (ehhez jogosultság-kiosztási jog kell).
+- `/nsqteam create <team>`, `/nsqteam delete <team>`, `/nsqteam add <team> <player>`, `/nsqteam remove <team> <player>`, `/nsqteam list` a gépjogosultságokhoz tartozó csoportokat kezeli.
+- `/nsqteam achievements [shared|individual]` (vagy `/nsqteam erfolge [geteilt|einzeln]`) megmutatja vagy beállítja, hogy az FTB csapatodban közösek-e az előrelépések, csak a csapat tulajdonosa módosíthatja.
+
+Csak kliens (nem kell OP, csak a saját játékodra hat):
+- `/nsqperf chunk` a játék újraindításáig átkapcsolja a chunk-sütést (segít sötét, villogó vagy átfedő textúráknál).
+- `/nsqperf baked` átkapcsolja a nagy gépek sütését.
+
+Operátorok (2-es jogosultsági szint):
+- `/nuclearsq debug radiation [on|off]` körberajzolja a sugárzó blokkokat 32 blokkos körzetben.
+- `/nuclearsq account reset <player>` törli egy játékos fiókját az app monitorokhoz.
+- `/nuclearsq testbuild primary|extended|full|clustermachine` példa üzemet épít eléd.

@@ -1,0 +1,25 @@
+{
+  "type": "nuclearsq:isotope_separation",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "nuclearsq:boron_10_sqc",
+    "components": {
+      "nuclearsq:isotope_purity": 1
+    },
+    "strict": false
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 36000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:boron_10_sqc",
+        "count": 1,
+        "components": {
+          "nuclearsq:isotope_purity": 2
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "terminal": "nuclearsq:block/cable_terminal_sqc",
+    "box": "nuclearsq:block/cable_box_sqc",
+    "gland": "nuclearsq:block/cable_gland_sqc",
+    "particle": "nuclearsq:block/cable_heavy_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box"
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "south": {
+          "texture": "#box"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#terminal"
+        },
+        "down": {
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gland"
+        },
+        "east": {
+          "texture": "#gland"
+        },
+        "south": {
+          "texture": "#gland"
+        },
+        "west": {
+          "texture": "#gland"
+        },
+        "up": {
+          "texture": "#gland"
+        },
+        "down": {
+          "texture": "#gland"
+        }
+      }
+    }
+  ]
+}

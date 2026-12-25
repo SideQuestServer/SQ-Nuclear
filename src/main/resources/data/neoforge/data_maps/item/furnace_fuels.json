@@ -2,6 +2,12 @@
   "values": {
     "nuclearsq:coke_sqc": {
       "burn_time": 3200
+    },
+    "nuclearsq:sawdust_sqc": {
+      "burn_time": 100
+    },
+    "nuclearsq:wood_briquette_sqc": {
+      "burn_time": 800
     }
   }
 }

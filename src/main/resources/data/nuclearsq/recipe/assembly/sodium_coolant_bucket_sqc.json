@@ -9,11 +9,7 @@
     },
     {
       "ingredient": {
-        "type": "nuclearsq:optional",
-        "items": [
-          "mekanism:salt",
-          "minecraft:glowstone_dust"
-        ]
+        "tag": "c:dusts/salt"
       },
       "count": 15
     },

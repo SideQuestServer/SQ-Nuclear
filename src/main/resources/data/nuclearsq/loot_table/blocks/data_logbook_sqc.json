@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nuclearsq:data_logbook_sqc"
+          "name": "nuclearsq:data_power_sqc"
         }
       ],
       "conditions": [

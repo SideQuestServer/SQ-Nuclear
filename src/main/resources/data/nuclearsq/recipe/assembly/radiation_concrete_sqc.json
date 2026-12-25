@@ -5,23 +5,21 @@
       "ingredient": {
         "item": "minecraft:gray_concrete"
       },
-      "count": 30
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:iron_ingot"
-      },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:calcite"
       },
-      "count": 4
+      "count": 1
     }
   ],
   "result": {
     "id": "nuclearsq:radiation_concrete_sqc",
-    "count": 8
-  }
+    "count": 4
+  },
+  "hardcore_counts": [
+    15,
+    2
+  ]
 }

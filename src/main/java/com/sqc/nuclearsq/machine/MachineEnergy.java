@@ -51,6 +51,12 @@ public class MachineEnergy extends EnergyStorage {
         return drained;
     }
 
+    public void resize(int capacity, int maxReceive) {
+        this.capacity = capacity;
+        this.maxReceive = maxReceive;
+        setStored(energy);
+    }
+
     public void setStored(int value) {
         energy = Math.max(0, Math.min(capacity, value));
     }

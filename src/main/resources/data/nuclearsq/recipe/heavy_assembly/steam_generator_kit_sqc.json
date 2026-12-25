@@ -4,12 +4,15 @@
     "ccccc",
     " L@L ",
     "%fCu%",
-    "cZhZc",
+    "c1h1c",
     "ch hm"
   ],
   "key": {
     "%": {
       "item": "nuclearsq:machine_port_primary_sqc"
+    },
+    "1": {
+      "item": "nuclearsq:stainless_steel_sheet_sqc"
     },
     "@": {
       "item": "nuclearsq:steam_generator_controller_sqc"
@@ -19,9 +22,6 @@
     },
     "L": {
       "item": "nuclearsq:lead_shielding_sqc"
-    },
-    "Z": {
-      "item": "nuclearsq:zircaloy_sheet_sqc"
     },
     "c": {
       "item": "nuclearsq:reactor_casing_sqc"
@@ -44,12 +44,12 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 9600,
+  "energy_per_tick": 28800,
   "hardcore_pattern": [
     "ccccc",
     "hL@Lh",
     "%fCu%",
-    "cZhZc",
+    "c1h1c",
     "chhhm"
   ]
 }

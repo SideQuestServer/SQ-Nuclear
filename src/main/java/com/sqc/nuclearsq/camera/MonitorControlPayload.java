@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.camera;
 
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,7 @@ public record MonitorControlPayload(BlockPos pos, int action, int value) impleme
     public static void handle(MonitorControlPayload msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player p = ctx.player();
-            if (p.blockPosition().distSqr(msg.pos()) > 16 * 16 || !p.level().isLoaded(msg.pos())) return;
+            if (SableCompat.distSqr(p.level(), p.blockPosition(), msg.pos()) > 16 * 16 || !p.level().isLoaded(msg.pos())) return;
             if (!(p.level().getBlockEntity(msg.pos()) instanceof MonitorBlockEntity be)) return;
             MonitorBlockEntity o = be.origin();
             if (o == null || !o.powered()) return;

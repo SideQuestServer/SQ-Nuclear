@@ -10,12 +10,12 @@
   ],
   "count": 8,
   "time": 200,
-  "energy_per_tick": 3600,
+  "energy_per_tick": 10800,
   "results": [
     {
       "item": {
         "id": "minecraft:iron_nugget",
-        "count": 24
+        "count": 8
       }
     }
   ]

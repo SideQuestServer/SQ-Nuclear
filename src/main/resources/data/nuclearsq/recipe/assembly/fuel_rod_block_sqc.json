@@ -9,12 +9,6 @@
     },
     {
       "ingredient": {
-        "item": "nuclearsq:uranium_core_sqc"
-      },
-      "count": 15
-    },
-    {
-      "ingredient": {
         "item": "nuclearsq:zircaloy_sheet_sqc"
       },
       "count": 8
@@ -22,6 +16,10 @@
   ],
   "result": {
     "id": "nuclearsq:fuel_rod_block_sqc",
-    "count": 1
+    "count": 1,
+    "components": {
+      "nuclearsq:fuel_charge": 0,
+      "nuclearsq:fuel_unloaded": {}
+    }
   }
 }

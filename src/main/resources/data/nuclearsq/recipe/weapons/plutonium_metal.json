@@ -1,11 +1,11 @@
 {
   "type": "nuclearsq:weapons_processing",
   "ingredient": {
-    "item": "nuclearsq:plutonium_oxide_sqc"
+    "item": "nuclearsq:weapons_plutonium_oxide_sqc"
   },
   "count": 4,
   "time": 800,
-  "energy_per_tick": 4800,
+  "energy_per_tick": 9600,
   "results": [
     {
       "item": {

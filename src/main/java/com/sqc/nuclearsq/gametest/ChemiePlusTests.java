@@ -132,14 +132,16 @@ public final class ChemiePlusTests {
     }
 
     @GameTest(template = FLOOR, batch = "chemie_plus_gas", timeoutTicks = 100)
-    public static void gasGeneratorBurnsDiesel(GameTestHelper h) {
+    public static void gasGeneratorBurnsNaturalGas(GameTestHelper h) {
         BigMachineBlockEntity be = build(h, BigMachine.GAS_GENERATOR, new BlockPos(2, 4, 2));
-        fill(be, "ethylene_in", ModFluids.DIESEL.source.get(), 300);
+        if (be.tank("ethylene_in").fill(new net.neoforged.neoforge.fluids.FluidStack(ModFluids.DIESEL.source.get(), 10), IFluidHandler.FluidAction.SIMULATE) != 0)
+            throw new GameTestAssertException("Gasgenerator nimmt noch Diesel");
+        fill(be, "ethylene_in", ModFluids.NATURAL_GAS.source.get(), 300);
         h.runAfterDelay(20, () -> {
             int used = 300 - be.tank("ethylene_in").getFluidAmount();
-            if (used == 0 || used % 6 != 0) throw new GameTestAssertException("Diesel-Verbrauch " + used + " mB");
+            if (used == 0 || used % 6 != 0) throw new GameTestAssertException("Erdgas-Verbrauch " + used + " mB");
             if (be.tank("ethylene_in").fill(new net.neoforged.neoforge.fluids.FluidStack(ModFluids.ETHYLENE.source.get(), 10), IFluidHandler.FluidAction.SIMULATE) != 0)
-                throw new GameTestAssertException("Tank mischt Diesel und Ethylen");
+                throw new GameTestAssertException("Tank mischt Erdgas und Ethylen");
             h.succeed();
         });
     }

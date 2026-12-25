@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "nuclearsq:block/conveyor_sqc",
+    "particle": "nuclearsq:block/conveyor_sqc_particle_sqc"
+  },
+  "elements": [
+    {
+      "name": "shelf",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        0.7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            3.5,
+            14.0,
+            4.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

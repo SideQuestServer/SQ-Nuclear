@@ -66,7 +66,7 @@ public class XenonFilterBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof XenonFilterBlockEntity be && be.filters() > 1) {
+        if (!moved && !state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof XenonFilterBlockEntity be && be.filters() > 1) {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     new ItemStack(CatalogRegistry.ITEM_MAP.get("carbon_filter_sqc").get(), be.filters() - 1));
         }

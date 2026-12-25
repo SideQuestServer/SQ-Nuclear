@@ -1,0 +1,138 @@
+{
+  "id": "rbmk_pool",
+  "size": [
+    7,
+    10,
+    7
+  ],
+  "controller": [
+    3,
+    0,
+    0
+  ],
+  "anchor": [
+    3,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "water_in",
+      "type": "water",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        6,
+        0,
+        6
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_pool_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "w": "nuclearsq:machine_port_water_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RRR@RRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "wRRRRRt"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ],
+    [
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR"
+    ]
+  ]
+}

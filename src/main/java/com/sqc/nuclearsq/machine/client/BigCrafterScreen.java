@@ -6,17 +6,16 @@ import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.network.DeviceControlPayload;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
+public class BigCrafterScreen extends TermScreen<BigCrafterMenu> {
     private static final int W = BigCrafterMenu.W;
     private static final int GREEN = TermKit.GREEN, MID = TermKit.MID, DIM = TermKit.DIM, AMBER = TermKit.AMBER, RED = TermKit.RED;
-    private static final String[] STATES = {"ok", "incomplete", "noinput", "needmore", "outfull", "nopower", "off", "nowater", "nofeed", "shallow", "noacid", "noaux", "noarm"};
+    private static final String[] STATES = {"ok", "incomplete", "noinput", "needmore", "outfull", "nopower", "off", "nowater", "nofeed", "shallow", "noacid", "noaux", "noarm", "notsealed", "noairlock"};
     private static final int SEG_H = 14;
 
     private int segW() { return asm() ? 62 : 100; }
@@ -247,9 +246,10 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
             py = y + 57;
             pw = W - 8 - BigCrafterMenu.rackBarX(menu.machine) - 24;
         } else {
-            px = x + BigCrafterMenu.IN_X + 22;
+            int from = menu.machine.hasExtraSlot() ? BigCrafterMenu.EXTRA_X : BigCrafterMenu.IN_X;
+            px = x + from + 22;
             py = y + BigCrafterMenu.IN_Y + 5;
-            pw = BigCrafterMenu.OUT_X - BigCrafterMenu.IN_X - 30;
+            pw = BigCrafterMenu.OUT_X - from - 30;
         }
         TermKit.bar(g, px, py, pw, 7, menu.progress(), GREEN);
         int pct = Math.round(menu.progress() * 100);
@@ -312,11 +312,15 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
             TermKit.text(g, font, Component.literal("+"), x + BigCrafterMenu.AUX_X + 22, y + BigCrafterMenu.AUX_Y + 5, MID);
             tip(BigCrafterMenu.AUX_X - 1, BigCrafterMenu.AUX_Y - 1, 18, 18, t("aux"), t("tip.aux"));
         }
+        if (menu.machine.hasExtraSlot()) {
+            TermKit.text(g, font, Component.literal("+"), x + BigCrafterMenu.IN_X + 22, y + BigCrafterMenu.AUX_Y + 5, MID);
+            tip(BigCrafterMenu.EXTRA_X - 1, BigCrafterMenu.AUX_Y - 1, 18, 18, t("extra"), t("tip.extra"));
+        }
         var ports = menu.fluidPorts();
-        int n = Math.max(1, Math.min(ports.size(), 3));
+        int n = Math.max(1, Math.min(ports.size(), BigCrafterMenu.FLUID_COLS));
         int fw = (W - 16 - (n - 1) * 8) / n;
         for (int i = 0; i < ports.size(); i++) {
-            int fx = 8 + i * (fw + 8), fy = BigCrafterMenu.FLUID_Y;
+            int fx = 8 + i % n * (fw + 8), fy = BigCrafterMenu.FLUID_Y + i / n * BigCrafterMenu.FLUID_ROW_H;
             int have = menu.fluid(i), cap = Math.max(1, menu.fluidCapacity(i));
             int st = menu.status();
             boolean low = ports.get(i).in() && (ports.get(i).name().contains("water") ? st == BigCrafter.NO_WATER : st == BigCrafter.NO_ACID);
@@ -387,15 +391,5 @@ public class BigCrafterScreen extends AbstractContainerScreen<BigCrafterMenu> {
         }
         Component action = state == BigCrafter.RackView.EMPTY ? t("tip.place.empty") : t(released || !locked ? "tip.place.lower" : "tip.place.raise");
         tip(fx, fy, w, h, t("place", i + 1), label, t("tip.place." + key, pct, Math.round(25 + 2.75f * (100 - pct))), action);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

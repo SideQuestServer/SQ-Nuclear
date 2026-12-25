@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/chlorinator_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/chlorinator_shell_sqc"
+    }
+  }
+}

@@ -7,13 +7,12 @@ import com.sqc.nuclearsq.machine.big.DriveCore;
 import com.sqc.nuclearsq.network.DeviceControlPayload;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class RodDriveScreen extends AbstractContainerScreen<DeviceMenu> {
+public class RodDriveScreen extends TermScreen<DeviceMenu> {
     private static final int W = 320, H = 368;
     private static final int ROD_MAX = BigMachineBlockEntity.ROD_MAX, CHANNELS = BigMachineBlockEntity.CHANNELS;
 
@@ -333,15 +332,5 @@ public class RodDriveScreen extends AbstractContainerScreen<DeviceMenu> {
 
         TermKit.prompt(g, font, x + 8, y + H - 12, t("hint2"), DIM);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if (!TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

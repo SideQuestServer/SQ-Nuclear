@@ -3,6 +3,7 @@ package com.sqc.nuclearsq.monitor.client;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 import com.sqc.nuclearsq.monitor.ImageMonitorConfig;
 
 import net.minecraft.client.Minecraft;
@@ -30,7 +31,7 @@ public final class MonitorOcclusion {
     public static boolean hidden(BlockEntity be, AABB box) {
         if (!ImageMonitorConfig.occlusionCulling()) return false;
         Level level = be.getLevel();
-        if (level == null) return false;
+        if (level == null || SableCompat.isOnSubLevel(level, be.getBlockPos())) return false;
         long now = level.getGameTime();
         Entry entry = CACHE.computeIfAbsent(be, key -> new Entry());
         boolean due = entry.hidden || now - entry.checkedAt >= VISIBLE_TICKS || now < entry.checkedAt;

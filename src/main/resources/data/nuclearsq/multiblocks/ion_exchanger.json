@@ -1,41 +1,21 @@
 {
   "id": "ion_exchanger",
   "size": [
-    3,
-    3,
+    5,
+    4,
     3
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
   "ports": [
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        1,
-        2,
-        1
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
-        0,
-        0,
-        1
-      ]
-    },
     {
       "name": "primary_in",
       "type": "primary",
@@ -47,12 +27,42 @@
       ]
     },
     {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
       "name": "primary_out",
       "type": "primary",
       "dir": "out",
       "cell": [
-        2,
+        4,
         0,
+        2
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        1,
         2
       ]
     },
@@ -61,18 +71,28 @@
       "type": "item",
       "dir": "out",
       "cell": [
-        2,
-        0,
-        1
+        4,
+        1,
+        2
       ]
     },
     {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
+      "name": "wastewater_in",
+      "type": "acid",
+      "dir": "in",
       "cell": [
-        1,
         0,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "water_out",
+      "type": "water",
+      "dir": "out",
+      "cell": [
+        4,
+        2,
         2
       ]
     }
@@ -80,26 +100,33 @@
   "legend": {
     "@": "nuclearsq:ion_exchanger_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
+    "p": "nuclearsq:machine_port_primary_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
     "i": "nuclearsq:machine_port_item_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "p": "nuclearsq:machine_port_primary_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "a": "nuclearsq:machine_port_acid_sqc",
+    "w": "nuclearsq:machine_port_water_sqc"
   },
   "layers": [
     [
-      "R@R",
-      "eRi",
-      "ptp"
+      "RR@RR",
+      "RRRRR",
+      "pRtRp"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      "RRRRR",
+      "RRRRR",
+      "iReRi"
     ],
     [
-      "   ",
-      " i ",
-      "   "
+      "RRRR ",
+      "RRRR ",
+      "a   w"
+    ],
+    [
+      "RRRR ",
+      "RRRR ",
+      "     "
     ]
   ]
 }

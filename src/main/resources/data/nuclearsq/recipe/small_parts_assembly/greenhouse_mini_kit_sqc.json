@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "nuclearsq:greenhouse_mini_controller_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:glass"
       },
       "count": 8
@@ -10,18 +16,6 @@
     {
       "ingredient": {
         "item": "minecraft:iron_ingot"
-      },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:copper_ingot"
-      },
-      "count": 2
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:bone_meal"
       },
       "count": 2
     }

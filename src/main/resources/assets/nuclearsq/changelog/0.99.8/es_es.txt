@@ -1,0 +1,64 @@
+# SQ-Nuclear 0.99.8
+
+Cambios desde 0.99.7.1
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Importante para mundos existentes
+- Las bombas, los generadores de vapor y las demás máquinas del circuito se conectan ahora al reactor mediante tuberías en lugar de por alcance. Comprueba en tus instalaciones que cada máquina esté conectada al reactor con tuberías, de lo contrario no le llega agua.
+- Si una pieza se elimina o recibe una receta nueva, se coloca un cofre con la pieza nueva o sus ingredientes en el lugar donde estaba.
+- La batería pequeña ahora solo almacena 500.000 FE. Las baterías con más carga se limitan a 500.000 FE.
+
+## Reactor y tuberías
+- Las bombas, presionadores, refrigeración de emergencia, inyección de alimentación, intercambiadores iónicos y generadores de vapor solo encuentran el reactor a través de tuberías conectadas, el alcance ha desaparecido. Motivo: todos los reactores funcionaban igual y no había variedad.
+- Las barras y moderadores más potentes necesitan más bombas, generadores de vapor, agua de alimentación y bombas de captación.
+- El límite del puerto del accionamiento ha desaparecido, solo el nivel de la tubería limita el caudal.
+- Cada conexión muestra "no conectado" o el caudal en mB/t.
+- Fuga en el generador de vapor con chorro de vapor y silbido.
+- Nuevo filtro de tubería para tuberías de objetos.
+- Clic derecho en el accionamiento de barras de combustible o en su puerto de terminal vuelve a abrir su ventana.
+- Las barras de los puertos muestran ahora el caudal, también en las bombas de captación y de agua de alimentación.
+- Mirar una tubería con la llave inglesa muestra su contenido, dirección y cantidad. La dirección aparece como una flecha de brújula amarilla, hacia arriba o hacia abajo en el flujo vertical.
+- Los cables y las tuberías solo se centran cuando van en la misma línea, ya no al cruzarse.
+- El contorno de la línea solo aparece con Ctrl + llave inglesa.
+- El contorno de la línea ya no congela el juego en líneas muy largas.
+
+## Cantera
+- Puertos a izquierda y derecha.
+- Al rellenar, la cantera reconstruye el terreno capa a capa desde abajo, igual que antes: tierra como tierra, el resto como roca, las cuevas quedan abiertas. El material lo entregas tú mismo por su propia entrada de relleno.
+- Los módulos de velocidad también funcionan mientras se desplaza el cabezal de perforación.
+- Rellenar es un botón opcional tras terminar una pasada y es el doble de rápido que excavar.
+- Nuevas imágenes en el compendio.
+
+## Monitores y FPS
+- Monitores más rápidos y nítidos, visibles con Bliss, el texto también funciona con ImmediatelyFast.
+- Alcance de la cámara de hasta 128 bloques.
+- Las imágenes de cámara se reparten entre todas las cámaras y solo muestran máquinas dentro de la zona de la cámara, lo que da más FPS.
+- Cuadrícula de FPS y horneado de chunks también con shaders, sin parpadeos ni huecos.
+- Las máquinas pequeñas se hornean igual que las grandes.
+- Las máquinas fuera de tu campo de visión ya no cuestan tiempo de renderizado.
+- Corregidas las máquinas negras sin shaders.
+- La contención y el accionamiento de barras de combustible proyectan sombras con Sodium y shaders, el sol ya no atraviesa la pared.
+- Las torres de refrigeración ya no se hornean con shaders, así que ya no hay agujero en la pared.
+- El cristal de las máquinas y de los invernaderos se graba una vez en lugar de recalcularse cada fotograma, lo que da más FPS.
+- Las contenciones y las abrazaderas de las ranuras de barras también se graban, lo que da más FPS.
+- Corregido el parpadeo en baterías, bombas y generadores de vapor.
+
+## Compendio
+- Textos actualizados para el acoplamiento por tuberías: las máquinas del circuito se conectan al reactor mediante tuberías, ya no al accionamiento de barras más cercano.
+- Corregidos tamaños erróneos, entre ellos torre de perforación, columna alta, alto horno y tratamiento de agua.
+- Las páginas de la cantera coinciden con los puertos del juego.
+- Añadidos mástiles y conexiones, descritos la indicación de la llave inglesa, el contorno con Ctrl y el cruce de cables.
+
+## Mástiles eléctricos
+- El mástil grande es más delgado, la barra vertical del brazo ha desaparecido.
+- Al romper un mástil en supervivencia queda un cofre con el mástil y sus cables en su base.
+
+## Invernadero
+- Ventana sin textos superpuestos, botón de cosecha con el texto completo.
+- Sin consumo eléctrico si no hay plantas.
+
+## Recetas
+- La batería pequeña se puede fabricar en el ensamblador de piezas pequeñas: 2 bobinas de cobre, 2 chapas de acero, 1 cable de datos, 2 bloques de redstone.
+- La batería pequeña ahora solo almacena 500.000 FE, la velocidad de carga y descarga no cambia.
+- Blindaje: el inserto de blindaje con 1 lingote de plomo + 1 chapa de acero da 8, los bloques de blindaje decorativos con 1 bloque base dan 4.

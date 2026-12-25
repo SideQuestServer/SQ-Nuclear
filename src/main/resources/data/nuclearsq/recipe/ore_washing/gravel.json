@@ -1,0 +1,44 @@
+{
+  "type": "nuclearsq:ore_washing",
+  "ingredient": {
+    "item": "minecraft:gravel"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:tailings_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 1
+      },
+      "chance": 0.2
+    },
+    {
+      "item": {
+        "id": "nuclearsq:copper_nugget_sqc",
+        "count": 1
+      },
+      "chance": 0.05
+    },
+    {
+      "item": {
+        "id": "minecraft:redstone",
+        "count": 1
+      },
+      "chance": 0.03
+    }
+  ],
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 125
+    }
+  ]
+}

@@ -46,11 +46,14 @@ public final class StorageRegistry {
     public static final DeferredBlock<StorageMonitorBlock> MONITOR = BLOCKS.register("storage_monitor_sqc",
             () -> new StorageMonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6.0f)
                     .sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredBlock<StorageMonitorBlock> MONITOR_BLOCK = BLOCKS.register("storage_monitor_block_sqc",
+            () -> new StorageMonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5), false));
     static {
         ITEMS.registerSimpleBlockItem("storage_monitor_sqc", MONITOR);
     }
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageMonitorBlockEntity>> MONITOR_BE =
-            BLOCK_ENTITIES.register("storage_monitor", () -> BlockEntityType.Builder.of(StorageMonitorBlockEntity::new, MONITOR.get()).build(null));
+            BLOCK_ENTITIES.register("storage_monitor", () -> BlockEntityType.Builder.of(StorageMonitorBlockEntity::new, MONITOR.get(), MONITOR_BLOCK.get()).build(null));
 
     public static final DeferredBlock<CraftingTerminalBlock> CRAFTING_TERMINAL = BLOCKS.register("crafting_terminal_sqc",
             () -> new CraftingTerminalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6.0f)

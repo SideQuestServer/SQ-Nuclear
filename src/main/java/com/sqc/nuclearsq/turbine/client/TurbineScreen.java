@@ -1,19 +1,20 @@
 package com.sqc.nuclearsq.turbine.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.EnergyUnits;
+import com.sqc.nuclearsq.machine.FlowUpgradeItem;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.network.TurbineControlPayload;
 import com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity;
 import com.sqc.nuclearsq.turbine.TurbineMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class TurbineScreen extends AbstractContainerScreen<TurbineMenu> {
+public class TurbineScreen extends TermScreen<TurbineMenu> {
     private static final int W = 300, H = 236;
     private static final int GREEN = TermKit.GREEN, MID = TermKit.MID, DIM = TermKit.DIM, FAINT = TermKit.FAINT;
     private static final int AMBER = TermKit.AMBER, RED = TermKit.RED, CYAN = TermKit.CYAN;
@@ -107,7 +108,7 @@ public class TurbineScreen extends AbstractContainerScreen<TurbineMenu> {
         int x = leftPos, y = topPos;
         TurbineMenu m = menu;
         boolean live = m.formed() && m.running() && m.mbNow() > 0;
-        float maxFe = TurbineControllerBlockEntity.MAX_MB * TurbineControllerBlockEntity.SUPER_FE_PER_MB;
+        float maxFe = (float) TurbineControllerBlockEntity.maxMb(m.translator(), m.flow()) * TurbineControllerBlockEntity.SUPER_FE_PER_MB;
 
         TermKit.monitor(g, x - 4, y - 4, W + 8, H + 8);
         String state = !m.formed() ? "head.incomplete" : !m.running() ? "head.stopped" : live ? "head.running" : "head.idle";
@@ -147,6 +148,10 @@ public class TurbineScreen extends AbstractContainerScreen<TurbineMenu> {
 
         TermKit.rule(g, x + 8, y + 163, W - 16, DIM);
         TermKit.text(g, font, t("controls"), x + 8, y + 167, MID);
+        Component up = Component.translatable("gui.nuclearsq.flow_upgrade", m.flow(), FlowUpgradeItem.MAX);
+        int uw = TermKit.width(font, up);
+        TermKit.right(g, font, up, x + W - 8, y + 167, m.flow() > 0 ? GREEN : DIM);
+        tip(W - 8 - uw, 166, uw, 11, up, Component.translatable("gui.nuclearsq.flow_upgrade.tip"));
         int hr = in(mx, my, RUN_X, RUN_Y, RUN_W, RUN_H) ? Mth.clamp((int) (mx - leftPos - RUN_X) * 2 / RUN_W, 0, 1) : -1;
         TermKit.segments(g, font, x + RUN_X, y + RUN_Y, RUN_W, RUN_H,
                 new Component[] {Component.translatable("gui.nuclearsq.device.off"), Component.translatable("gui.nuclearsq.device.on")},
@@ -161,15 +166,5 @@ public class TurbineScreen extends AbstractContainerScreen<TurbineMenu> {
 
         TermKit.prompt(g, font, x + 8, y + H - 12, t(m.formed() ? "ok" : "build"), m.formed() ? DIM : RED);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if (!TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

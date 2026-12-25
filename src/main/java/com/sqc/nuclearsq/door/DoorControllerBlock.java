@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,6 +42,11 @@ public class DoorControllerBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -57,7 +63,7 @@ public class DoorControllerBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof DoorBlockEntity be && be.mayUse(sp)) {
             if (player.isShiftKeyDown()) {
-                Component err = be.toggle();
+                Component err = be.toggleByHand();
                 if (err != null) player.displayClientMessage(err, true);
             } else {
                 be.openTerminal(sp);
@@ -80,7 +86,7 @@ public class DoorControllerBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DoorBlockEntity be) be.release();
+        if (!moved && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DoorBlockEntity be) be.release();
         super.onRemove(state, level, pos, newState, moved);
     }
 }

@@ -1,0 +1,22 @@
+{
+  "type": "nuclearsq:pelleting",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "nuclearsq:lithium_6_sqc",
+    "components": {
+      "nuclearsq:isotope_purity": 4
+    },
+    "strict": false
+  },
+  "count": 1,
+  "time": 160,
+  "energy_per_tick": 3600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:lithium_pellet_sqc",
+        "count": 16
+      }
+    }
+  ]
+}

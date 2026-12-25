@@ -53,7 +53,7 @@ public final class DataPackTests {
     private DataPackTests() {}
 
     private static final String FLOOR = "floor";
-    public static final int ASSEMBLY_RECIPES = 236, MEKANISM_ONLY = 1, NO_MEKANISM = 0, POWERGRID_ONLY = 1;
+    public static final int ASSEMBLY_RECIPES = 288, MEKANISM_ONLY = 1, NO_MEKANISM = 0, POWERGRID_ONLY = 1;
 
     private static boolean onlyAbsentMods(AssemblyRecipe.Need n) {
         if (!(n.ingredient().getCustomIngredient() instanceof com.sqc.nuclearsq.assembler.OptionalIngredient o) || !o.fallback().isEmpty()) return false;
@@ -164,7 +164,7 @@ public final class DataPackTests {
 
     @GameTest(template = FLOOR, batch = "s6_recipes", timeoutTicks = 20)
     public static void workbenchOnlyForTheStart(GameTestHelper h) {
-        java.util.Set<String> allowed = java.util.Set.of("small_parts_assembler_kit_sqc", "coal_generator_kit_sqc", "kiln_kit_sqc", "cable_basic_sqc", "progression_book_sqc");
+        java.util.Set<String> allowed = java.util.Set.of("small_parts_assembler_kit_sqc", "coal_generator_kit_sqc", "kiln_kit_sqc", "cable_basic_sqc", "progression_book_sqc", "weapon_repair");
         java.util.Set<String> found = new java.util.TreeSet<>();
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
             if (holder.id().getNamespace().equals(NuclearSQ.MODID)) found.add(holder.id().getPath());
@@ -208,7 +208,7 @@ public final class DataPackTests {
     @GameTest(template = FLOOR, batch = "s6_recipes", timeoutTicks = 20)
     public static void spentFuelGivesPlutoniumOxide(GameTestHelper h) {
         var oxide = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "plutonium_oxide_sqc"));
-        var dust = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "uranium_oxide_dust_sqc"));
+        var dust = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "reprocessed_uranium_oxide_sqc"));
         var spent = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "spent_fuel_sqc")));
         var recipe = h.getLevel().getRecipeManager().getAllRecipesFor(ReprocessingRecipe.Kind.REPROCESSING.type()).stream()
                 .map(holder -> holder.value()).filter(r -> r.accepts(spent)).findFirst()
@@ -222,7 +222,7 @@ public final class DataPackTests {
             if (res.stack().is(dust)) hasDust = true;
         }
         if (!hasOxide) throw new GameTestAssertException("abgeklungener Brennstoff gibt kein Plutoniumoxid");
-        if (!hasDust) throw new GameTestAssertException("abgeklungener Brennstoff gibt kein Uran-Oxid-Staub mehr");
+        if (!hasDust) throw new GameTestAssertException("abgeklungener Brennstoff gibt kein wiederaufbereitetes Uranoxid");
         h.succeed();
     }
 
@@ -232,8 +232,8 @@ public final class DataPackTests {
         for (ModFluids.Entry e : ModFluids.ALL) {
             boolean bucketItem = BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, e.id + "_bucket_sqc"));
             boolean block = BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, e.id + "_block_sqc"));
-            boolean gas = e.id.contains("steam") || e.id.equals("deuterium") || e.id.equals("tritium") || e.id.equals("helium") || e.id.equals("hydrogen") || e.id.equals("oxygen") || e.id.equals("ethylene");
-            boolean sealed = e.id.contains("primary_water") || e.id.equals("hydrofluoric_acid") || e.id.equals("heavy_water") || e.id.equals("hlw") || e.id.equals("lye") || e.id.equals("nitric_acid") || e.id.equals("crude_oil") || e.id.equals("naphtha") || e.id.equals("diesel") || e.id.equals("tar");
+            boolean gas = e.id.contains("steam") || e.id.equals("deuterium") || e.id.equals("tritium") || e.id.equals("helium") || e.id.equals("hydrogen") || e.id.equals("oxygen") || e.id.equals("ethylene") || e.id.equals("uf6") || e.id.equals("nitrogen") || e.id.equals("natural_gas") || e.id.equals("argon") || e.id.equals("ammonia") || e.id.equals("chlorine");
+            boolean sealed = e.id.contains("primary_water") || e.id.equals("hydrofluoric_acid") || e.id.equals("heavy_water") || e.id.equals("chilled_water") || e.id.equals("hlw") || e.id.equals("lye") || e.id.equals("nitric_acid") || e.id.equals("crude_oil") || e.id.equals("naphtha") || e.id.equals("diesel") || e.id.equals("tar") || e.id.equals("boric_acid") || e.id.equals("wastewater") || e.id.equals("hydrochloric_acid") || e.id.equals("refined_diesel");
             if (gas != e.gas()) throw new GameTestAssertException(e.id + ": gas() = " + e.gas());
             if (sealed != e.sealed()) throw new GameTestAssertException(e.id + ": sealed() = " + e.sealed());
             if (gas || sealed) {
@@ -247,8 +247,8 @@ public final class DataPackTests {
                 throw new GameTestAssertException(e.id + " ohne Eimer oder Block");
             }
         }
-        if (gases != 11) throw new GameTestAssertException(gases + " Gase, erwartet 11");
-        if (sealedCount != 11) throw new GameTestAssertException(sealedCount + " Fluessigkeiten ohne Eimer, erwartet 11 (Primaerwasser kalt und heiss, Flusssaeure, Schweres Wasser, HLW, Natronlauge, Salpetersaeure, Rohoel, Leichtbenzin, Diesel, Teer)");
+        if (gases != 17) throw new GameTestAssertException(gases + " Gase, erwartet 17");
+        if (sealedCount != 16) throw new GameTestAssertException(sealedCount + " Fluessigkeiten ohne Eimer, erwartet 16 (Primaerwasser kalt und heiss, Flusssaeure, Schweres Wasser, Kaltwasser, HLW, Natronlauge, Salpetersaeure, Rohoel, Leichtbenzin, Rohdiesel, Entschwefelter Diesel, Teer, Borsaeure, Abwasser, Salzsaeure)");
         if (Fluids.WATER.getBucket() != Items.WATER_BUCKET) throw new GameTestAssertException("Vanilla kaputt");
         h.succeed();
     }

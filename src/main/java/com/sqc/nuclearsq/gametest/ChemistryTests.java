@@ -118,9 +118,9 @@ public final class ChemistryTests {
                 BlockPos p = head.below(i);
                 h.getLevel().setBlockAndUpdate(p, ReactorRegistry.FUEL_ROD_BLOCK.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));
                 if (!(h.getLevel().getBlockEntity(p) instanceof FuelRodBlockEntity f)) throw new GameTestAssertException("Stab ohne BlockEntity");
-                f.setMox(true);
-                if (f.collectComponents().get(com.sqc.nuclearsq.registry.ModDataComponents.FUEL_MOX.get()) == null) {
-                    throw new GameTestAssertException("MOX-Komponente fehlt beim Abbau");
+                f.load(com.sqc.nuclearsq.reactor.FuelSort.MOX, false);
+                if (!"mox".equals(f.collectComponents().get(com.sqc.nuclearsq.registry.ModDataComponents.FUEL_SORT.get()))) {
+                    throw new GameTestAssertException("Sorten-Komponente fehlt beim Abbau");
                 }
             }
             h.getLevel().setBlockAndUpdate(head, ReactorRegistry.FUEL_ROD_HEAD.get().defaultBlockState().setValue(ReactorProps.ROD_FORMED, true));
@@ -142,7 +142,7 @@ public final class ChemistryTests {
             drive.setRodTarget(15);
         });
         h.runAfterDelay(160, () -> {
-            if (drive.moxShare() < 0.99f) throw new GameTestAssertException("MOX-Anteil " + drive.moxShare());
+            if (drive.fuelHeat() < 1.14f) throw new GameTestAssertException("MOX-Hitze " + drive.fuelHeat());
             drive.scram();
             h.succeed();
         });
@@ -151,16 +151,16 @@ public final class ChemistryTests {
     @GameTest(template = FLOOR, batch = "chemistry_recipes", timeoutTicks = 20)
     public static void moxRecipesExist(GameTestHelper h) {
         boolean core = false, recombiner = false, filter = false;
-        int mox = 0;
+        int loaded = 0;
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(com.sqc.nuclearsq.registry.AssemblyRegistry.TYPE.get())) {
             ItemStack out = holder.value().getResultItem(h.getLevel().registryAccess());
             if (out.is(CatalogRegistry.ITEM_MAP.get("mox_core_sqc").get())) core = true;
             if (out.is(ReactorRegistry.RECOMBINER_ITEM.get())) recombiner = true;
             if (out.is(CatalogRegistry.ITEM_MAP.get("carbon_filter_sqc").get())) filter = true;
-            if (out.has(com.sqc.nuclearsq.registry.ModDataComponents.FUEL_MOX.get())) mox++;
+            if (out.has(com.sqc.nuclearsq.registry.ModDataComponents.FUEL_SORT.get()) || out.has(com.sqc.nuclearsq.registry.ModDataComponents.FUEL_MOX.get())) loaded++;
         }
-        if (!core || !recombiner || !filter || mox != 4) {
-            throw new GameTestAssertException("Rezepte: MOX-Kern " + core + ", Rekombinator " + recombiner + ", Filter " + filter + ", MOX-Huellen " + mox + "/4");
+        if (core || !recombiner || !filter || loaded != 0) {
+            throw new GameTestAssertException("Rezepte: MOX-Kern im Assembler " + core + ", Rekombinator " + recombiner + ", Filter " + filter + ", beladene Huellen " + loaded);
         }
         h.succeed();
     }

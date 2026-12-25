@@ -29,14 +29,14 @@ public final class AppPayloads {
     }
 
     public record State(BlockPos pos, String name, boolean account, boolean loggedIn, int link, String message, boolean ok,
-                        int lockSeconds, int minutesLeft) implements CustomPacketPayload {
+                        int lockSeconds, int minutesLeft, int failsLeft, boolean stay) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "app_login_state"));
         public static final StreamCodec<ByteBuf, State> STREAM_CODEC = new StreamCodec<>() {
             @Override
             public State decode(ByteBuf buf) {
                 return new State(BlockPos.STREAM_CODEC.decode(buf), ByteBufCodecs.stringUtf8(32).decode(buf), buf.readBoolean(), buf.readBoolean(),
                         ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.stringUtf8(64).decode(buf), buf.readBoolean(),
-                        ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf));
+                        ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), buf.readBoolean());
             }
 
             @Override
@@ -50,6 +50,8 @@ public final class AppPayloads {
                 buf.writeBoolean(s.ok());
                 ByteBufCodecs.VAR_INT.encode(buf, s.lockSeconds());
                 ByteBufCodecs.VAR_INT.encode(buf, s.minutesLeft());
+                ByteBufCodecs.VAR_INT.encode(buf, s.failsLeft());
+                buf.writeBoolean(s.stay());
             }
         };
 

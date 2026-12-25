@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.sqc.nuclearsq.registry.ModSounds;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -44,7 +46,7 @@ public class ContaminationMonitorBlockEntity extends BlockEntity {
     public void serverTick() {
         if (level == null) return;
         if (beepsLeft > 0 && --beepWait <= 0) {
-            level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 0.8f, 2.0f);
+            level.playSound(null, worldPosition, ModSounds.get("contamination_alarm"), SoundSource.BLOCKS, 0.8f, 1f);
             beepsLeft--;
             beepWait = BEEP_GAP;
         }

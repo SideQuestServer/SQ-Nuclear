@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -50,7 +51,7 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (energy || stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (energy || stack.isEmpty() || !player.isCreative()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         FluidStack fs = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
         if (fs.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CreativeSourceBlockEntity be) {
@@ -63,7 +64,8 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CreativeSourceBlockEntity be) {
-            player.sendSystemMessage(energy
+            if (!energy && player.isCreative() && player instanceof ServerPlayer sp) CreativeSourceMenu.open(sp, be);
+            else player.sendSystemMessage(energy
                     ? Component.translatable("message.nuclearsq.creative_source.energy")
                     : Component.translatable("message.nuclearsq.creative_source.fluid", new FluidStack(be.fluid(), 1).getHoverName()));
         }

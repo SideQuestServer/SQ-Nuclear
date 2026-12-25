@@ -1,0 +1,99 @@
+# SQ-Nuclear 0.99.7
+
+Changements depuis la 0.99.6.2
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Ajouté
+- Pont roulant avec rail, chariot, crochet, guirlande de câbles, tête de préhension pour le docker, pupitre de commande, télécommande et moniteur de pont roulant (style CRT, carte et boutons cliquables, gros texte, affiche les râteliers de combustible usé).
+- Automatisation du pont roulant : la saisie prend la barre de combustible, le relâchement la dépose correctement.
+- Caméra de surveillance et moniteur de caméra (jusqu'à 12x8 blocs, vrais modèles dans l'image, boutons de commande, liste des caméras avec Maj+clic droit).
+- Portail avec composeur, adresses à 5 symboles et carnet d'adresses, adresses fixes vers le Monde Tunnel et le Monde Météore (shaders désactivés là-bas, ciel noir).
+- Pioches en trois niveaux avec modules (Chaîne de minerai, Rendement, Tunnelier, Collecteur, minage 3x3 tant que ^ est maintenu), établi à outils pour installer et retirer les modules.
+- Carrière (Zakharfsk) avec portique, chariot et tête de forage.
+- Réservoirs petit, grand et énorme (jusqu'à 6 144 000 mB) avec hitbox ronde et indicateur de niveau, remplacent le tampon de fluide.
+- Serre en trois tailles : on peut y marcher, croissance x4 et x8, récolte automatique, plante et abat les arbres, pluie une fois par jour, enlève la neige.
+- Serre avec toit Venlo en dents de scie, lampes dans les pignons, lampe extérieure au-dessus de la porte, boîtier électrique, conduite d'eau sous le faîtage et ports sur deux rangées.
+- Couplage des serres : jusqu'à 5 serres identiques côte à côte, les murs intérieurs disparaissent.
+- Composteur avec agitateur et hublot : transforme les déchets végétaux en compost pour la serre.
+- Puits (2 blocs de haut, ports dans le socle) : fournit de l'eau aux tuyaux, réservoirs et machines sans énergie, un clic droit avec un seau vide le remplit.
+- Pylônes haute tension de 10, 25 et 100 blocs de haut, avec câbles conducteurs épais, large traverse et panneau d'avertissement sur le grand pylône.
+- Grand râtelier de combustible usé 6x6 avec 36 emplacements.
+- Écran de salle de contrôle en panneau mural, murs dès 1x1.
+- Insert de blindage qui rend les blocs étanches aux radiations, plus 7 blocs décoratifs de blindage.
+- Pieds pour tuyaux, tuyaux d'objets et gros tuyau, gros tuyau avec coudes, tuyaux et câbles empilables sur un support commun.
+- Périphériques ComputerCraft pour machines, réacteur, réseau de données, afficheurs et instruments, écran de salle de contrôle, journal, moniteur d'énergie, stockage, commandes, moniteur d'image, banque, Power Grid et Create (liste complète ci-dessous).
+
+## Configuration
+- Configuration serveur [compendium] noBookOnJoin : false (par défaut) donne le livre SQ-Nuclear à la première connexion comme avant, true ne donne pas de livre et le message de bienvenue indique la recette.
+- Configuration client [menu] loadingPictures : false désactive les images de chargement et le fond de menu SQ-Nuclear et affiche le panorama vanilla, le logo reste.
+
+## Modifié
+- Entraînement des barres de combustible : désormais une cuve sous pression fermée avec puits ouverts, mâchoires à piston et un dôme rond jusqu'à l'enceinte de confinement, piquages primaires au niveau 5, terminal via la console. Dans les anciens mondes, rebranchez les tuyaux primaires ; les barres des anciens entraînements sont placées dans un coffre à côté.
+- Explosion du réacteur retravaillée : débris qui culbutent, pièces de l'entraînement, gros tas de débris avec un « pied d'éléphant » au fond du cratère, explosion de vapeur plus forte avec vapeur persistante, les retombées et les cendres ne traversent plus les murs.
+- Vapeur du réacteur : panaches doux au lieu de points de nuage et d'une colonne de fumée.
+- Pompe primaire de refroidissement avec une nouvelle forme 3x5x3. Les anciennes pompes sont retirées au chargement, leur kit est placé dans un coffre à côté.
+- Docker de barres de combustible : tous les niveaux prennent la forme du docker renforcé avec une anse pour le pont roulant.
+- Le filtre respiratoire se place désormais dans le casque de protection, le masque filtrant est supprimé.
+- Menu des nanobots simplifié : roue rapide avec démarrage au centre, fenêtre par étapes, onglets plus clairs.
+- Compendium réorganisé : sections, chapitres, titres et textes d'introduction. Nouvelle page machine avec encadré de résumé et vue 3D, textes courts en 6 langues, recherche d'objets dans Tous les objets, nouveau logo, taille réglable. Les pages sur le livre et les matériaux sont plus claires, le Démarrage guidé a des étapes repliables.
+- Compendium : installation industrielle de niveau 1 et 2 sur une seule page, les contrôleurs apparaissent comme de vrais objets dans les recettes, comme dans JEI.
+- Arbre énergétique du compendium : RTG sous le générateur à gaz, sous-station avant les pylônes, images pour le panneau solaire, le collecteur et le RTG.
+- Grille de recette dans l'infobulle de la machine, recettes inverses masquées sous « Fabriqué dans ».
+- Calculateur de ressources dans le compendium : cartes en grille, liste de ressources, recettes repliables, uniquement nos matériaux, sans recettes inverses. L'objet calculateur a de nouveau été retiré.
+- Icônes d'objets unifiées, nouvelles icônes pour le boîtier de module et le boîtier de réacteur renforcé, nouvelles textures pour les modules CPU et RAM, pépites en forme vanilla aux couleurs des lingots.
+- Tuyau et tuyau d'objets au look industriel, répartiteurs ronds, répartiteur de câbles en manchon, câble de données avec boîte de jonction.
+- Look salle de contrôle pour les terminaux de données, de stockage, de fabrication et de banque, le panneau de fabrication et les panneaux muraux, moniteurs des contrôleurs plus lisibles.
+- Réservoir : le niveau reste correct après un remplissage de l'extérieur, le réservoir énorme a un affichage lumineux, l'affichage est visible jusqu'à 224 blocs.
+- Béton à bandes d'avertissement : les bandes continuent sur les blocs voisins correspondants.
+- Textures des machines sans la bordure sale en bas des plaques.
+- Haut fourneau : la fonte dans la poche est une surface plane, la lave coule dans l'autre sens.
+- Sons : nouveaux sons de machines (aussi serre, carrière, pluie sans tonnerre), le compteur Geiger clique au hasard, le cœur du réacteur seulement pendant la fission, l'éolienne seulement quand le rotor tourne, plus faibles avec la distance et derrière les murs.
+- Équilibrage des turbines : le plus grand réacteur alimente 3 turbines.
+- Coûts : cuivre, fer et acier réduits, portes, portails et établi à outils sans acier, câble de données avec n'importe quelle laine, Conduit Frame avec 1 fer et 4 bâtons, mini serre bon marché, les plus grandes plus chères, seaux au lieu de pompes dans le prix de la serre.
+- Le Heavy Assembler répartit les ingrédients équitablement, Component Assembler avec modèle 5x5, JEI avec catégorie Salle blanche et bouton plus pour le motif et le remplissage.
+- L'aperçu de construction saccade moins, la barre d'étapes passe à la ligne.
+- Pas de radiation en mode créatif et spectateur.
+
+## Corrections et performances
+- L'enceinte de confinement et l'entraînement des barres projettent des ombres avec les shaders, aussi hors du champ de vision, plus de ciel ni de soleil à travers le toit, plus d'interstices aux plaques murales inclinées.
+- Plus de FPS : enceinte et entraînement enregistrés une seule fois, vapeur de la tour de refroidissement avec moitié moins de faces, machines à shaders envoyées à Iris comme un seul bloc.
+- Verre de la serre : visible avec les shaders et sans scintillement, plus de z-fighting au verre et au coin du pignon, le battant de porte ne traverse plus, les murs ne masquent plus rien lors du culling.
+- Plus de z-fighting à la rambarde du pont roulant ni aux anneaux du carter de turbine.
+- Les ponts roulants ne disparaissent plus après un rechargement (réassocier les télécommandes une fois).
+- Image de la caméra complète avec les shaders.
+- Coque du réservoir sans taches, le grand réservoir se charge sans erreur.
+- Serre : verre avec la texture de verre vanilla, ports plus éloignés du verre, citrouilles et pastèques ne poussent qu'à l'intérieur.
+- Pylônes : densité de texture vanilla aussi sur les grands pylônes, les isolateurs ne sautent plus avec Sodium.
+- Plus de z-fighting à l'enceinte, aux mâchoires, au docker et au râtelier de combustible usé, plus d'ombre sous l'entraînement des barres.
+- Collecteur solaire : le panneau rotatif est désormais visible d'aussi loin que les grandes installations (avant, il disparaissait à partir de 64 blocs).
+
+## Périphériques ComputerCraft
+- `sqc_machine` : toutes les grandes machines (contrôleur et ports), turbine et ports de turbine, panneau solaire, collecteur solaire, générateur à radio-isotopes, grand conteneur Castor, douche de décontamination, capteurs de radiation ponctuel et de zone, moniteur de contamination, bras robotisé, adaptateur Wi-Fi, port d'objets, adaptateur de tuyau réseau et caisse de stockage. Lire l'état, les valeurs, les réservoirs, les tâches et la fabrication, modifier les réglages, allumer et éteindre, vider les réservoirs (getInfo, getMachineType, getName, getStatus, getValues, getValue, getTanks, getJobs, getCraft, getSettable, set, setEnabled, isEnabled, dumpTank). Événement `sqc_state` quand l'état change.
+- `sqc_reactor` : contrôleur de l'entraînement des barres et ses ports de signal et de terminal. Formé, état, profondeur de barre, puissance, combustible, chaleur, refroidissement et débit primaire, réglage de la profondeur et SCRAM (isFormed, getStatus, getDepth, setDepth, scram, getPower, getMaxPower, hasRod, getFuel, getHeat, isOverheated, getCooling, getPrimaryFlow, getHotPrimaryStored). Événement `sqc_overheat`.
+- `sqc_network` : terminal de données, console de commande, pupitre de commande (contrôleur et port de terminal), afficheur multiple, instrument à aiguille, afficheur à barre, afficheur numérique, écran de salle de contrôle et moniteur de stockage, aussi en panneaux muraux. Lit et pilote toutes les machines du réseau de données (list, count, getInfo, getStatus, getTanks, getValue, set, setEnabled, setThrottle, setDepth, scram, setRodTarget, setRodMode, setChannel, lockRod, setManual, dumpTank). Événement `sqc_state` pour chaque machine du réseau.
+- `sqc_logbook` : moniteur de journal, lecture des entrées (count, get, getLast). Événement `sqc_log` pour les nouvelles entrées.
+- `sqc_power` : moniteur d'énergie, totaux, historique, producteurs, consommateurs et stockages (status, history, producers, consumers, storages).
+- `sqc_storage` : terminal de stockage et terminal de fabrication, aussi en panneaux muraux. Racks, objets, recherche, objets fabricables et commandes de fabrication (getInfo, getRacks, getItemCount, list, find, getItem, getCraftables, order).
+- `sqc_control` : bouton de données, levier de données et curseur de données (getKind, getValue, isBound). Événement `sqc_control` à l'utilisation.
+- `sqc_image_monitor` : moniteur d'image, graphismes en pixels, images et texte en plusieurs tailles (getSize, getResolution, setResolution, clear, setPixel, getPixel, fill, drawPixels, drawImage, drawText, measureText, batch). Événements `sqc_touch`, `sqc_resize` ainsi que saisie clavier et souris depuis la fenêtre de l'écran.
+- `sqc_bank` : terminal bancaire et modem bancaire. Compte et solde, chat, dépôts et retraits, virements, demandes d'argent, prêts, offres du marché et la bourse (status, balance, transfer, requestMoney, offerLoan, listItem, search, buy, claim, exchangePlace et plus).
+- `sqc_grid_terminal` (avec Power Grid) : terminal de réseau, énergie et capacité (getEnergy, getCapacity, getInfo).
+- `sqc_shaft` (avec Create) : sortie d'arbre Create, vitesse et contrainte (getRpm, getStress, getInfo).
+
+## Commandes
+Pour tous :
+- `/nsqtitle` affiche vos titres et votre série actuelle, `/nsqtitle <id>` choisit un titre, `/nsqtitle none` le retire.
+- `/nsqaccess list` affiche le propriétaire et les droits de la machine que vous regardez.
+- `/nsqaccess add player|team <name> use|admin` et `/nsqaccess remove player|team <name>` donnent ou retirent des droits sur la machine que vous regardez (nécessite le droit d'attribuer des droits).
+- `/nsqteam create <team>`, `/nsqteam delete <team>`, `/nsqteam add <team> <player>`, `/nsqteam remove <team> <player>`, `/nsqteam list` gèrent les groupes pour les droits des machines.
+- `/nsqteam achievements [shared|individual]` (aussi `/nsqteam erfolge [geteilt|einzeln]`) affiche ou définit si les succès sont partagés dans votre équipe FTB, seul le propriétaire de l'équipe peut le changer.
+
+Client uniquement (pas besoin d'OP, n'affecte que votre propre jeu) :
+- `/nsqperf chunk` active ou désactive la cuisson des chunks jusqu'au redémarrage du jeu (aide en cas de textures sombres, scintillantes ou superposées).
+- `/nsqperf baked` active ou désactive la cuisson des grandes machines.
+
+Opérateurs (niveau de permission 2) :
+- `/nuclearsq debug radiation [on|off]` entoure les blocs radioactifs dans un rayon de 32 blocs.
+- `/nuclearsq account reset <player>` supprime le compte d'un joueur pour les moniteurs d'applications.
+- `/nuclearsq testbuild primary|extended|full|clustermachine` construit une installation d'exemple devant vous.

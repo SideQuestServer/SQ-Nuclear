@@ -22,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlockEntity> {
     private static final int SCREEN_CHECK_TICKS = 10;
     private static final float PX = 1 / 16f;
-    private static final float Z = 14 / 16f - 0.003f;
+    private static float Z = 14 / 16f - 0.003f;
 
     private static final java.util.Set<ScreenTexture> LIVE = new java.util.HashSet<>();
 
@@ -68,6 +68,7 @@ public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlo
         Level level = be.getLevel();
         byte[] pixels = be.pixels();
         if (level == null || pixels == null) return;
+        Z = (be.getBlockState().getBlock() instanceof ImageMonitorBlock m && !m.panel ? 0f : 14 / 16f) - 0.003f;
         ImageMonitorBlock.Screen screen = screen(be, level);
         if (screen == null || !screen.origin().equals(be.getBlockPos())) return;
         if (MonitorOcclusion.hidden(be, screenBox(be.getBlockPos(), screen))) return;

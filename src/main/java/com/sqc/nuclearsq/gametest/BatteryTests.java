@@ -169,7 +169,7 @@ public final class BatteryTests {
         BigMachineBlockEntity medium = build(h, BigMachine.BATTERY_MEDIUM, new BlockPos(5, 2, 1));
         BigMachineBlockEntity large = build(h, BigMachine.BATTERY_LARGE, new BlockPos(1, 2, 5));
         h.runAfterDelay(25, () -> {
-            int[][] want = {{500_000, 4000}, {16_000_000, 16000}, {64_000_000, 131072}};
+            int[][] want = {{500_000, 4000}, {16_000_000, 16000}, {64_000_000, 393216}};
             List<BigMachineBlockEntity> all = List.of(small, medium, large);
             for (int i = 0; i < 3; i++) {
                 BigMachineBlockEntity be = all.get(i);
@@ -188,6 +188,26 @@ public final class BatteryTests {
             if (battery(large).ports().size() != 4 || port(large, "energy_in_2") == null || port(large, "energy_out_2") == null) {
                 throw new GameTestAssertException("Grosser Akku: zweite Anschluesse fehlen");
             }
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "battery_capacity", timeoutTicks = 60)
+    public static void hugeBatteryStoresFourTimesTheLargeOne(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.BATTERY_HUGE, new BlockPos(1, 2, 1));
+        h.runAfterDelay(25, () -> {
+            formed(be);
+            int cap = 256_000_000, rate = 12_582_912;
+            if (be.energy().getMaxEnergyStored() != cap) throw new GameTestAssertException("Riesiger Akku: Speicher " + be.energy().getMaxEnergyStored());
+            if (battery(be).ports().size() != 2) throw new GameTestAssertException("Riesiger Akku: " + battery(be).ports().size() + " Strom-Anschluesse");
+            for (BigMachine.Port p : battery(be).ports()) {
+                if (p.rate() != rate) throw new GameTestAssertException("Riesiger Akku." + p.name() + ": Rate " + p.rate());
+            }
+            if (be.chargeLevel() != 0) throw new GameTestAssertException("Riesiger Akku: Ladestand leer = " + be.chargeLevel());
+            be.energy().setStored(cap - 100);
+            int got = port(be, "energy_in").receiveEnergy(rate, false);
+            if (got != 100 || be.energy().getEnergyStored() != cap) throw new GameTestAssertException("Riesiger Akku: voll nimmt " + got);
+            if (be.chargeLevel() != 8) throw new GameTestAssertException("Riesiger Akku: Ladestand voll = " + be.chargeLevel());
             h.succeed();
         });
     }

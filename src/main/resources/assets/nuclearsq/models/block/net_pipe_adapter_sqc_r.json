@@ -27,7 +27,7 @@
             16,
             16
           ],
-          "texture": "#side"
+          "texture": "#flange"
         },
         "south": {
           "uv": [
@@ -36,13 +36,13 @@
             16,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "east": {
           "uv": [
-            1,
             0,
-            15,
+            0,
+            16,
             16
           ],
           "texture": "#panel"
@@ -78,137 +78,137 @@
     },
     {
       "from": [
-        3,
-        3,
+        4,
+        4,
         0
       ],
       "to": [
-        13,
-        13,
+        12,
+        12,
         1
       ],
       "faces": {
         "north": {
           "uv": [
-            3,
-            3,
-            13,
-            13
+            4,
+            4,
+            12,
+            12
           ],
           "texture": "#flange"
         },
         "south": {
           "uv": [
-            3,
-            3,
-            13,
-            13
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#side"
+          "texture": "#flange"
         },
         "east": {
           "uv": [
             0,
-            3,
+            4,
             1,
-            13
+            12
           ],
-          "texture": "#side"
+          "texture": "#flange"
         },
         "west": {
           "uv": [
             0,
-            3,
+            4,
             1,
-            13
+            12
           ],
-          "texture": "#side"
+          "texture": "#flange"
         },
         "up": {
           "uv": [
-            3,
+            4,
             0,
-            13,
+            12,
             1
           ],
-          "texture": "#side"
+          "texture": "#flange"
         },
         "down": {
           "uv": [
-            3,
+            4,
             0,
-            13,
+            12,
             1
           ],
-          "texture": "#side"
+          "texture": "#flange"
         }
       }
     },
     {
       "from": [
-        4,
-        4,
+        5,
+        5,
         15
       ],
       "to": [
-        12,
-        12,
+        11,
+        11,
         16
       ],
       "faces": {
         "north": {
           "uv": [
-            4,
-            4,
-            12,
-            12
+            5,
+            5,
+            11,
+            11
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "south": {
           "uv": [
-            4,
-            4,
-            12,
-            12
+            5,
+            5,
+            11,
+            11
           ],
           "texture": "#socket"
         },
         "east": {
           "uv": [
             15,
-            4,
+            5,
             16,
-            12
+            11
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "west": {
           "uv": [
             15,
-            4,
+            5,
             16,
-            12
+            11
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "up": {
           "uv": [
-            4,
+            5,
             15,
-            12,
+            11,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         },
         "down": {
           "uv": [
-            4,
+            5,
             15,
-            12,
+            11,
             16
           ],
-          "texture": "#side"
+          "texture": "#socket"
         }
       }
     }

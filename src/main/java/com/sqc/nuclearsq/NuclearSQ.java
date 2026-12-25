@@ -23,6 +23,7 @@ public class NuclearSQ {
     public NuclearSQ(IEventBus modEventBus, ModContainer modContainer) {
         ModRegistries.register(modEventBus);
         com.sqc.nuclearsq.radiation.RadiationAttachments.register(modEventBus);
+        com.sqc.nuclearsq.fauna.FaunaLooks.register(modEventBus);
         com.sqc.nuclearsq.progression.Discovered.register(modEventBus);
         com.sqc.nuclearsq.progression.GuideProgress.register(modEventBus);
         com.sqc.nuclearsq.progression.Titles.register(modEventBus);
@@ -57,6 +58,7 @@ public class NuclearSQ {
 
         modContainer.registerConfig(ModConfig.Type.SERVER, NuclearConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, NuclearClientConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, com.sqc.nuclearsq.hub.HubConfig.SPEC, "nuclearsq-hub.toml");
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

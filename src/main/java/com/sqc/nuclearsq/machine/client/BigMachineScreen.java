@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.machine.client;
 
+import com.sqc.nuclearsq.machine.FlowUpgradeItem;
 import com.sqc.nuclearsq.machine.DeviceMenu;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
@@ -44,6 +45,7 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
     }
 
     private static final int[] FUSION_PORTS = BigMachineBlockEntity.FUSION_PORTS;
+    private static final int BORON_STEP = 250;
 
     private boolean fusion() {
         return machine() == BigMachine.FUSION_REACTOR;
@@ -79,6 +81,33 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
 
     private boolean steamGenerator() {
         return machine() == BigMachine.STEAM_GENERATOR;
+    }
+
+    private boolean pressurizer() {
+        return machine() == BigMachine.PRESSURIZER;
+    }
+
+    private boolean diesel() {
+        return machine() == BigMachine.EMERGENCY_DIESEL;
+    }
+
+    private static final int DS_X = 8 + SEG_W + 8, DS_W = 34;
+
+    private int dieselSpin(double mx, double my) {
+        int cy = controlsY() + 12;
+        if (!diesel()) return -1;
+        if (in(mx, my, DS_X, cy, DS_W, SEG_H)) return 1;
+        if (in(mx, my, DS_X + DS_W + 4, cy, DS_W, SEG_H)) return 2;
+        return -1;
+    }
+
+    private void dieselStep(int which, int delta) {
+        int v = which == 1 ? menu.u(14) / 128 : menu.u(14) % 128;
+        send(DeviceControlPayload.DIESEL_SET, which * 128 + Mth.clamp(v + delta, 0, 100));
+    }
+
+    private boolean rodStrip() {
+        return machine() == BigMachine.FUEL_DISASSEMBLY_PLANT;
     }
 
     private int base(int port) { return BigMachineBlockEntity.TERM_PORTS + BigMachineBlockEntity.PORT_VALUES * port; }
@@ -241,6 +270,10 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (dieselSpin(mx, my) > 0 && (button == 0 || button == 1)) {
+            dieselStep(dieselSpin(mx, my), button == 0 ? 5 : -5);
+            return true;
+        }
         if (button != 0) return super.mouseClicked(mx, my, button);
         if (TermKit.styleClick(mx, my)) return true;
         for (int r = 0; r < rows(); r++) {
@@ -267,8 +300,20 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             send(DeviceControlPayload.BIG_BURN, 25 * (seg(mx, W - 8 - SEG_W, SEG_W, 4) + 1));
             return true;
         }
+        if (pressurizer() && in(mx, my, W - 8 - SEG_W, cy, SEG_W, SEG_H)) {
+            send(DeviceControlPayload.BIG_BORON, BORON_STEP * seg(mx, W - 8 - SEG_W, SEG_W, 5));
+            return true;
+        }
         if (steamGenerator() && in(mx, my, W - 8 - SEG_W, cy, SEG_W, SEG_H)) {
             send(DeviceControlPayload.BIG_REPAIR, 1);
+            return true;
+        }
+        if (rodStrip() && in(mx, my, W - 8 - SEG_W, cy, SEG_W, SEG_H)) {
+            send(DeviceControlPayload.BIG_PULL, 1);
+            return true;
+        }
+        if (diesel() && in(mx, my, W - 8 - SEG_W, cy, SEG_W, SEG_H)) {
+            send(DeviceControlPayload.DIESEL_SET, seg(mx, W - 8 - SEG_W, SEG_W, 3));
             return true;
         }
         return super.mouseClicked(mx, my, button);
@@ -276,6 +321,10 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (dieselSpin(mx, my) > 0 && dy != 0) {
+            dieselStep(dieselSpin(mx, my), dy > 0 ? 5 : -5);
+            return true;
+        }
         scroll = Mth.clamp(scroll - (int) Math.signum(dy), 0, ports() - rows());
         return true;
     }
@@ -292,11 +341,13 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
         return switch (key) {
             case "running" -> GREEN;
             case "plasma" -> GREEN;
-            case "idle", "standby", "venting", "heating" -> AMBER;
+            case "idle", "standby", "venting", "heating", "starting" -> AMBER;
             case "off" -> DIM;
             default -> RED;
         };
     }
+
+    private int flowUp() { return machine().takesFlow() ? menu.u(BigMachineBlockEntity.FUSION_DATA + 2) : 0; }
 
     private static String num(int v) {
         return v >= 10000 ? String.format("%.1fk", v / 1000f) : String.valueOf(v);
@@ -310,10 +361,10 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
         Component name = Component.translatable("port.nuclearsq." + m.id + "." + p.name());
         boolean in = p.in() && !p.out(), out = p.out() && !p.in(), modern = TermKit.modern();
         txt(g, Component.literal(in ? "<<" : out ? ">>" : "<>"), x, y + 3, !modern ? MID : in ? CYAN : out ? AMBER : MID);
-        int cap = capacity(i);
+        int cap = capacity(i), rate = p.rate() << flowUp();
         Component dir = k(in ? "dir.in" : out ? "dir.out" : "dir.both");
         Component kind = k("kind." + p.kind().id());
-        Component info = p.kind().isFluid() ? k("port.fluid", dir, kind, p.rate(), cap) : k("port.other", dir, kind);
+        Component info = p.kind().isFluid() ? k("port.fluid", dir, kind, rate, cap) : k("port.other", dir, kind);
         Component fill = cap > 0 ? k("port.content", amount(i), cap,
                 amount(i) <= 0 ? t("empty") : new FluidStack(BuiltInRegistries.FLUID.byId(menu.u(base(i) + 4)), 1).getHoverName())
                 : Component.empty();
@@ -327,7 +378,7 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             TermKit.right(g, font, amount, right, y + 3, frac > 0.95f ? AMBER : GREEN);
             TermKit.fit(g, font, name, x + 16, y + 3, right - TermKit.width(font, amount) - 8 - x - 16, modern ? GREEN : MID);
             boolean flowBar = link(i) == BigMachineBlockEntity.LINK_OK;
-            float barFrac = flowBar ? Math.min(1f, flow(i) / (float) Math.max(1, p.rate())) : frac;
+            float barFrac = flowBar ? Math.min(1f, flow(i) / (float) Math.max(1, rate)) : frac;
             TermKit.bar(g, x, y + 14, w - DUMP_W - 116, 7, barFrac, !flowBar && frac > 0.95f ? AMBER : modern ? CYAN : GREEN);
             int fw = Math.min(104, TermKit.width(font, fluid));
             TermKit.fit(g, font, fluid, right - fw, y + 14, fw, amt <= 0 ? DIM : CYAN);
@@ -336,7 +387,7 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             tip(w + 8 - DUMP_W, ry + 1, DUMP_W, DUMP_H, t("dump"), t("tip.dump"));
             if (link(i) == BigMachineBlockEntity.LINK_MISSING) txt(g, t("unlinked"), x + w - DUMP_W, y + 14, RED);
             else if (link(i) == BigMachineBlockEntity.LINK_OK) txt(g, t("flow", flow(i)), x + w - DUMP_W, y + 14, flow(i) > 0 ? GREEN : DIM);
-            else txt(g, t("rate", p.rate()), x + w - DUMP_W, y + 14, DIM);
+            else txt(g, t("rate", rate), x + w - DUMP_W, y + 14, DIM);
             TermKit.rule(g, x, y + PORT_H - 2, w, TermKit.FAINT);
             return;
         }
@@ -386,7 +437,7 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             tip(8, ty, fw, th, t("pressure"), t("tip.pressure", bar, pct));
         } else {
             int in = sub ? menu.i32(BigMachineBlockEntity.FUSION_DATA) : 0, line = sub ? menu.i32(BigMachineBlockEntity.FUSION_DATA + 4) : 0;
-            int v = sub ? in + line : menu.u(4), buf = menu.u(BigMachineBlockEntity.FUSION_DATA + 6);
+            int v = sub ? in + line : machine().takesFlow() ? menu.i32(BigMachineBlockEntity.FUSION_DATA) : menu.u(4), buf = menu.u(BigMachineBlockEntity.FUSION_DATA + 6);
             TermKit.tile(g, font, x + 8, y + ty, fw, th, t(tp), Component.literal(v + unit), GREEN, sub ? buf / 1000f : -1);
             if (sub) tip(8, ty, fw, th, t(tp), t("tip.sub_feed", in, line), t("tip.sub_buffer", buf / 10));
             else tip(8, ty, fw, th, t(tp), t("tip." + tp, v));
@@ -408,7 +459,7 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             int e = menu.u(5);
             TermKit.tile(g, font, x + 14 + fw, y + ty, fw, th, t("power"), Component.literal(e + "%"),
                     menu.u(6) == 1 ? AMBER : RED, e / 100f);
-            tip(14 + fw, ty, fw, th, t("power"), t("tip.power", e, m.energy.use()), t("tip.power2"));
+            tip(14 + fw, ty, fw, th, t("power"), t("tip.power", e, m.energy.use() << flowUp()), t("tip.power2"));
         } else {
             TermKit.tile(g, font, x + 14 + fw, y + ty, fw, th, t("power"), t("passive"), DIM, -1);
             tip(14 + fw, ty, fw, th, t("power"), t("tip.passive"));
@@ -421,6 +472,12 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
 
         if (fusion()) fusionPanel(g);
         TermKit.caption(g, font, t("ports"), x + 8, y + portY() - 12);
+        if (m.takesFlow()) {
+            Component up = Component.translatable("gui.nuclearsq.flow_upgrade", flowUp(), FlowUpgradeItem.MAX);
+            int uw = TermKit.width(font, up);
+            TermKit.right(g, font, up, x + W - 8, y + portY() - 12, flowUp() > 0 ? GREEN : DIM);
+            tip(W - 8 - uw, portY() - 13, uw, 11, up, Component.translatable("gui.nuclearsq.flow_upgrade.tip"));
+        }
         scroll = Mth.clamp(scroll, 0, ports() - rows());
         for (int r = 0; r < rows(); r++) port(g, r, mx, my);
         if (bar() > 0) {
@@ -454,6 +511,14 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
                     Component.literal("75"), Component.literal("100")}, set <= 0 ? -1 : Math.min(3, (set - 1) / 25), AMBER, hm);
             tip(sx, controlsY() + 12, SEG_W, SEG_H, t("burn"), t("tip.burn", set));
         }
+        if (pressurizer()) {
+            int sx = W - 8 - SEG_W, set = menu.u(9), now = menu.u(14) - 1;
+            TermKit.right(g, font, now < 0 ? t("boron_none", set) : t("boron_info", set, now), x + W - 8, cy + 1, now >= 0 && now < set ? AMBER : MID);
+            int hm = in(mx, my, sx, controlsY() + 12, SEG_W, SEG_H) ? seg(mx, sx, SEG_W, 5) : -1;
+            TermKit.segments(g, font, x + sx, cy + 12, SEG_W, SEG_H, new Component[] {Component.literal("0"), Component.literal("250"),
+                    Component.literal("500"), Component.literal("750"), Component.literal("1000")}, Math.min(4, set / BORON_STEP), AMBER, hm);
+            tip(sx, controlsY() + 12, SEG_W, SEG_H, t("boron"), t("tip.boron", set));
+        }
         if (steamGenerator()) {
             int sx = W - 8 - SEG_W;
             boolean leak = menu.u(9) == 1;
@@ -462,6 +527,32 @@ public class BigMachineScreen extends AbstractContainerScreen<DeviceMenu> {
             TermKit.segments(g, font, x + sx, cy + 12, SEG_W, SEG_H, new Component[] {t("repair")}, enabled ? -1 : 0,
                     enabled ? DIM : leak ? RED : GREEN, hm);
             tip(sx, controlsY() + 12, SEG_W, SEG_H, t("repair"), t(enabled ? "tip.repair_off" : "tip.repair"));
+        }
+        if (machine().isRodPlant()) TermKit.right(g, font, t("rod_progress", menu.u(14)), x + W - 8, cy + 1, MID);
+        if (machine() == BigMachine.RBMK_ASSEMBLY_PLANT || machine() == BigMachine.RBMK_DISASSEMBLY_PLANT)
+            TermKit.right(g, font, t("rod_progress", menu.u(14)), x + W - 8, cy + 1, MID);
+        if (machine().isRbmkPool() && menu.u(14) > 0) TermKit.right(g, font, t("rbmk_pool_cool", menu.u(14)), x + W - 8, cy + 1, AMBER);
+        if (rodStrip()) {
+            int sx = W - 8 - SEG_W;
+            boolean ready = menu.u(9) == com.sqc.nuclearsq.machine.big.RodPlant.READY;
+            int hm = in(mx, my, sx, controlsY() + 12, SEG_W, SEG_H) ? 0 : -1;
+            TermKit.segments(g, font, x + sx, cy + 12, SEG_W, SEG_H, new Component[] {t("pull")}, ready ? 0 : -1, ready ? GREEN : DIM, hm);
+            tip(sx, controlsY() + 12, SEG_W, SEG_H, t("pull"), t("tip.pull"));
+        }
+        if (diesel()) {
+            int sx = W - 8 - SEG_W, mode = Mth.clamp(menu.u(9), 0, 2), on = menu.u(14) / 128, off = menu.u(14) % 128;
+            int bat = menu.u(BigMachineBlockEntity.FUSION_DATA) - 1, ramp = menu.u(BigMachineBlockEntity.FUSION_DATA + 1);
+            Component info = bat < 0 ? t("diesel_nobat") : ramp > 0 && ramp < 100 ? t("diesel_ramp", bat, ramp) : t("diesel_bat", bat);
+            TermKit.right(g, font, info, x + W - 8, cy + 1, bat < 0 && mode == 1 ? RED : MID);
+            int hm = in(mx, my, sx, controlsY() + 12, SEG_W, SEG_H) ? seg(mx, sx, SEG_W, 3) : -1;
+            TermKit.segments(g, font, x + sx, cy + 12, SEG_W, SEG_H, new Component[] {t("diesel_mode.0"), t("diesel_mode.1"), t("diesel_mode.2")},
+                    mode, mode == 0 ? DIM : mode == 1 ? GREEN : AMBER, hm);
+            for (int k = 0; k < 3; k++) tip(sx + SEG_W * k / 3, controlsY() + 12, SEG_W / 3, SEG_H, t("diesel_mode." + k), t("tip.diesel_mode." + k, on, off));
+            int spin = dieselSpin(mx, my);
+            TermKit.button(g, font, x + DS_X, cy + 12, DS_W, SEG_H, Component.literal("< " + on + "%"), CYAN, mode == 1, spin == 1, false);
+            TermKit.button(g, font, x + DS_X + DS_W + 4, cy + 12, DS_W, SEG_H, Component.literal("> " + off + "%"), CYAN, mode == 1, spin == 2, false);
+            tip(DS_X, controlsY() + 12, DS_W, SEG_H, t("diesel_on"), t("tip.diesel_on", on), t("tip.diesel_step"));
+            tip(DS_X + DS_W + 4, controlsY() + 12, DS_W, SEG_H, t("diesel_off"), t("tip.diesel_off", off), t("tip.diesel_step"));
         }
         TermKit.button(g, font, x + W - 52, y + h - 14, 44, 11, Component.translatable("gui.nuclearsq.access.button"), CYAN, true,
                 in(mx, my, W - 52, h - 14, 44, 11), false);

@@ -3,6 +3,9 @@ package com.sqc.nuclearsq.transport;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -15,21 +18,37 @@ import net.minecraft.world.item.ItemStack;
 
 public class PipeFilterMenu extends AbstractContainerMenu {
     public static final int WIDTH = 176, FILTER_Y = 30, INV_Y = 72;
+    @Nullable
     private final InteractionHand hand;
+    @Nullable
+    private final BlockPos pos;
     private final Player player;
     private final SimpleContainer filters = new SimpleContainer(PipeFilterItem.SLOTS);
     private final int locked;
 
     public PipeFilterMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
-        this(id, inv, buf.readBoolean() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        this(id, inv, buf.readByte(), buf);
+    }
+
+    private PipeFilterMenu(int id, Inventory inv, int mode, RegistryFriendlyByteBuf buf) {
+        this(id, inv, mode == 2 ? null : mode == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, mode == 2 ? buf.readBlockPos() : null);
     }
 
     public PipeFilterMenu(int id, Inventory inv, InteractionHand hand) {
+        this(id, inv, hand, null);
+    }
+
+    public PipeFilterMenu(int id, Inventory inv, BlockPos pos) {
+        this(id, inv, null, pos);
+    }
+
+    private PipeFilterMenu(int id, Inventory inv, @Nullable InteractionHand hand, @Nullable BlockPos pos) {
         super(TransportRegistry.PIPE_FILTER_MENU.get(), id);
         this.hand = hand;
+        this.pos = pos;
         this.player = inv.player;
         this.locked = hand == InteractionHand.MAIN_HAND ? inv.selected : -1;
-        List<ItemStack> now = PipeFilterItem.list(player.getItemInHand(hand));
+        List<ItemStack> now = PipeFilterItem.list(source());
         for (int i = 0; i < PipeFilterItem.SLOTS; i++) filters.setItem(i, now.get(i));
         int x0 = (WIDTH - PipeFilterItem.SLOTS * 18) / 2 + 1;
         for (int i = 0; i < PipeFilterItem.SLOTS; i++) {
@@ -75,12 +94,28 @@ public class PipeFilterMenu extends AbstractContainerMenu {
         save();
     }
 
+    @Nullable
+    private PipeFilterBlockEntity block() {
+        return pos != null && player.level().getBlockEntity(pos) instanceof PipeFilterBlockEntity be ? be : null;
+    }
+
+    private ItemStack source() {
+        if (pos == null) return player.getItemInHand(hand);
+        PipeFilterBlockEntity be = block();
+        return be == null ? ItemStack.EMPTY : be.filter();
+    }
+
     private void save() {
-        ItemStack held = player.getItemInHand(hand);
-        if (player.level().isClientSide || !(held.getItem() instanceof PipeFilterItem)) return;
+        if (player.level().isClientSide) return;
         List<ItemStack> items = new ArrayList<>();
         for (int i = 0; i < PipeFilterItem.SLOTS; i++) items.add(filters.getItem(i));
-        PipeFilterItem.store(held, items);
+        if (pos != null) {
+            PipeFilterBlockEntity be = block();
+            if (be != null) be.store(items);
+            return;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof PipeFilterItem) PipeFilterItem.store(held, items);
     }
 
     @Override
@@ -115,6 +150,7 @@ public class PipeFilterMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player p) {
+        if (pos != null) return block() != null && p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
         return p.getItemInHand(hand).getItem() instanceof PipeFilterItem;
     }
 }

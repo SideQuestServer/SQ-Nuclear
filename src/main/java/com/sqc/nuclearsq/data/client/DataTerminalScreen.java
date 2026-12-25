@@ -9,8 +9,10 @@ import java.util.Set;
 
 import org.lwjgl.glfw.GLFW;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.client.ScrollbarDrag;
 import com.sqc.nuclearsq.data.DataEntry;
+import com.sqc.nuclearsq.data.DataGroups;
 import com.sqc.nuclearsq.data.DataPayloads;
 import com.sqc.nuclearsq.data.DataSearch;
 import com.sqc.nuclearsq.data.DataSource;
@@ -21,7 +23,6 @@ import com.sqc.nuclearsq.storage.StorageFormat;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -29,15 +30,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu> {
+public class DataTerminalScreen extends TermScreen<DataTerminalMenu> {
     private static final int LONG_LIST = 8;
     private static final int ROWS = 14, ROW_H = 12, TOP = 38, INDENT = 10;
-    private static final int ALL = 0, ALARMS = 1, STORAGE = 2, OPEN_W = 110, LOCATE_W = 60;
+    private static final int ALL = 0, PRODUCTION = 1, ALARMS = 2, STORAGE = 3, OPEN_W = 110, LOCATE_W = 60, SEG = 252, KNOB = 30, ALL_W = 62;
 
     private static final Map<BlockPos, Set<String>> OPEN = new HashMap<>();
     private static final Map<BlockPos, Integer> FILTER = new HashMap<>();
 
-    private enum Kind { MACHINE, GROUP, ACTIONS, VALUE, SWITCH, STEP, SLOT, ITEM, MORE, NONE }
+    private enum Kind { MACHINE, ALL, TEAM, GROUP, ACTIONS, VALUE, SWITCH, STEP, SLOT, ITEM, MORE, NONE }
 
     private record Row(Kind kind, int depth, String id, DataEntry e, Component label, DataEntry.Line line, DataEntry.Slot slot,
                        DataEntry.Stock stock, int count) {}
@@ -47,10 +48,14 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     private final ScrollbarDrag bar = new ScrollbarDrag();
     private EditBox search;
     private List<Row> rows = List.of();
+    private long armed;
+    private String armedFor = "", edit;
+    private final Set<BlockPos> picked = new HashSet<>();
+    private EditBox name;
 
     public DataTerminalScreen(DataTerminalMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        this.imageWidth = 300;
+        this.imageWidth = 396;
         this.imageHeight = TOP + ROWS * ROW_H + 28;
         boolean first = !OPEN.containsKey(menu.pos);
         this.open = OPEN.computeIfAbsent(menu.pos.immutable(), p -> new HashSet<>());
@@ -61,14 +66,23 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     @Override
     protected void init() {
         super.init();
-        search = new EditBox(font, leftPos + 206, topPos + 23, imageWidth - 216, 9, Component.empty());
+        search = new EditBox(font, leftPos + SEG + 56, topPos + 23, imageWidth - SEG - 66, 9, Component.empty());
         search.setBordered(false);
         search.setMaxLength(40);
         search.setTextColor(TermKit.tcol(TermKit.GREEN));
         search.setFormatter((s, pos) -> FormattedCharSequence.forward(s, TermKit.mono(s).getStyle()));
         search.setResponder(s -> scroll = 0);
         addRenderableWidget(search);
-        if (menu.entries.size() > LONG_LIST) {
+        String old = name == null ? "" : name.getValue();
+        name = new EditBox(font, leftPos + 12, topPos + 23, SEG + 32, 9, Component.empty());
+        name.setBordered(false);
+        name.setMaxLength(DataGroups.MAX_NAME);
+        name.setTextColor(TermKit.tcol(TermKit.GREEN));
+        name.setFormatter((s, pos) -> FormattedCharSequence.forward(s, TermKit.mono(s).getStyle()));
+        name.setValue(old);
+        name.setVisible(edit != null);
+        addRenderableWidget(name);
+        if (menu.entries.size() > LONG_LIST && edit == null) {
             search.setFocused(true);
             setFocused(search);
         }
@@ -83,7 +97,7 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     }
 
     private static boolean nameMatch(DataEntry e, List<String> terms) {
-        return DataSearch.hasAll(e.name().getString() + " " + e.type(), terms);
+        return DataSearch.hasAll(e.name().getString() + " " + e.type() + " " + e.group(), terms);
     }
 
     private static boolean itemMatch(DataEntry.Stock s, List<String> terms) {
@@ -92,6 +106,7 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
 
     private boolean shown(DataEntry e) {
         return switch (filter) {
+            case PRODUCTION -> e.production();
             case ALARMS -> e.state() == DataSource.WARN || e.state() == DataSource.ALARM;
             case STORAGE -> e.rack();
             default -> true;
@@ -101,63 +116,134 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     private List<Row> build() {
         List<Row> out = new ArrayList<>();
         List<String> q = DataSearch.terms(query());
-        for (DataEntry e : menu.entries) {
-            if (!shown(e)) continue;
-            boolean nameHit = q.isEmpty() || nameMatch(e, q);
-            boolean itemHit = false;
-            if (!q.isEmpty() && !nameHit) {
-                for (DataEntry.Slot s : e.slots()) for (DataEntry.Stock st : s.items()) itemHit |= itemMatch(st, q);
-                if (!itemHit) continue;
-            }
-            String id = machineId(e);
-            out.add(new Row(Kind.MACHINE, 0, id, e, e.name(), null, null, null, 0));
-            if (!itemHit && !open.contains(id)) continue;
-            if (itemHit) {
-                for (int i = 0; i < e.slots().size(); i++) {
-                    DataEntry.Slot s = e.slots().get(i);
-                    List<DataEntry.Stock> hits = s.items().stream().filter(st -> itemMatch(st, q)).toList();
-                    if (hits.isEmpty()) continue;
-                    out.add(new Row(Kind.SLOT, 1, id + "/slot/" + i, e, slotLabel(i, s), null, s, null, i));
-                    for (DataEntry.Stock st : hits) out.add(new Row(Kind.ITEM, 2, "", e, st.item().getHoverName(), null, s, st, 0));
-                }
-                continue;
-            }
-            group(out, e, id + "/values", Component.translatable("gui.nuclearsq.data.terminal.group.values"), e.values().size());
-            if (open.contains(id + "/values")) {
-                if (e.values().isEmpty()) out.add(new Row(Kind.NONE, 2, "", e, Component.translatable("gui.nuclearsq.data.terminal.none"), null, null, null, 0));
-                for (DataEntry.Line l : e.values()) out.add(new Row(Kind.VALUE, 2, "", e, l.label(), l, null, null, 0));
-            }
-            if (!e.controls().isEmpty()) {
-                group(out, e, id + "/controls", Component.translatable("gui.nuclearsq.data.terminal.group.controls"), e.controls().size());
-                if (open.contains(id + "/controls")) for (DataEntry.Line l : e.controls()) {
-                    out.add(new Row(l.kind() == DataEntry.SWITCH ? Kind.SWITCH : Kind.STEP, 2, "", e, l.label(), l, null, null, 0));
-                }
-            }
-            if (e.rack()) {
-                int used = 0;
-                for (DataEntry.Slot s : e.slots()) if (s.kind() != DataEntry.EMPTY) used++;
-                group(out, e, id + "/slots", Component.translatable("gui.nuclearsq.data.terminal.group.slots"), used, e.slots().size());
-                if (open.contains(id + "/slots")) for (int i = 0; i < e.slots().size(); i++) {
-                    DataEntry.Slot s = e.slots().get(i);
-                    String sid = id + "/slot/" + i;
-                    out.add(new Row(Kind.SLOT, 2, sid, e, slotLabel(i, s), null, s, null, i));
-                    if (!open.contains(sid) || s.kind() != DataEntry.DRIVE) continue;
-                    if (s.items().isEmpty()) out.add(new Row(Kind.NONE, 3, "", e, Component.translatable("gui.nuclearsq.data.terminal.drive_empty"), null, s, null, 0));
-                    for (DataEntry.Stock st : s.items()) out.add(new Row(Kind.ITEM, 3, "", e, st.item().getHoverName(), null, s, st, 0));
-                    if (s.more() > 0) out.add(new Row(Kind.MORE, 3, "", e, Component.translatable("gui.nuclearsq.data.terminal.more", s.more()), null, s, null, 0));
-                }
-            }
-            out.add(new Row(Kind.ACTIONS, 1, "", e, Component.empty(), null, null, null, 0));
+        List<DataEntry> hits = menu.entries.stream().filter(e -> shown(e) && (q.isEmpty() || nameMatch(e, q) || hasItem(e, q))).toList();
+        if (hits.isEmpty() && edit == null) return out;
+        out.add(new Row(Kind.ALL, 0, "", null, Component.empty(), null, null, null, 0));
+        if (edit != null) {
+            for (DataEntry e : hits) out.add(new Row(Kind.MACHINE, 0, machineId(e), e, e.name(), null, null, null, 0));
+            return out;
         }
+        java.util.TreeSet<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER.thenComparing(java.util.Comparator.naturalOrder()));
+        for (DataEntry e : hits) if (!e.group().isEmpty()) names.add(e.group());
+        for (String n : names) {
+            out.add(new Row(Kind.TEAM, 0, "team/" + n, null, Component.literal(n), null, null, null, 0));
+            if (!q.isEmpty() || open.contains("team/" + n)) for (DataEntry e : hits) if (e.group().equals(n)) machine(out, e, q, 1);
+        }
+        for (DataEntry e : hits) if (e.group().isEmpty()) machine(out, e, q, 0);
         return out;
     }
 
-    private void group(List<Row> out, DataEntry e, String id, Component label, int count) {
-        out.add(new Row(Kind.GROUP, 1, id, e, label.copy().append(" (" + count + ")"), null, null, null, count));
+    private static boolean hasItem(DataEntry e, List<String> q) {
+        for (DataEntry.Slot s : e.slots()) for (DataEntry.Stock st : s.items()) if (itemMatch(st, q)) return true;
+        return false;
     }
 
-    private void group(List<Row> out, DataEntry e, String id, Component label, int used, int total) {
-        out.add(new Row(Kind.GROUP, 1, id, e, label.copy().append(" (" + used + "/" + total + ")"), null, null, null, used));
+    private void machine(List<Row> out, DataEntry e, List<String> q, int d) {
+        boolean itemHit = !q.isEmpty() && !nameMatch(e, q);
+        String id = machineId(e);
+        out.add(new Row(Kind.MACHINE, d, id, e, e.name(), null, null, null, 0));
+        if (!itemHit && !open.contains(id)) return;
+        if (itemHit) {
+            for (int i = 0; i < e.slots().size(); i++) {
+                DataEntry.Slot s = e.slots().get(i);
+                List<DataEntry.Stock> hits = s.items().stream().filter(st -> itemMatch(st, q)).toList();
+                if (hits.isEmpty()) continue;
+                out.add(new Row(Kind.SLOT, d + 1, "", e, slotLabel(i, s), null, s, null, i));
+                for (DataEntry.Stock st : hits) out.add(new Row(Kind.ITEM, d + 2, "", e, st.item().getHoverName(), null, s, st, 0));
+            }
+            return;
+        }
+        group(out, e, d, id + "/values", Component.translatable("gui.nuclearsq.data.terminal.group.values"), e.values().size());
+        if (open.contains(id + "/values")) {
+            if (e.values().isEmpty()) out.add(new Row(Kind.NONE, d + 2, "", e, Component.translatable("gui.nuclearsq.data.terminal.none"), null, null, null, 0));
+            for (DataEntry.Line l : e.values()) out.add(new Row(Kind.VALUE, d + 2, "", e, l.label(), l, null, null, 0));
+        }
+        if (!e.controls().isEmpty()) {
+            group(out, e, d, id + "/controls", Component.translatable("gui.nuclearsq.data.terminal.group.controls"), e.controls().size());
+            if (open.contains(id + "/controls")) for (DataEntry.Line l : e.controls()) {
+                out.add(new Row(l.kind() == DataEntry.SWITCH ? Kind.SWITCH : Kind.STEP, d + 2, "", e, l.label(), l, null, null, 0));
+            }
+        }
+        if (e.rack()) {
+            int used = 0;
+            for (DataEntry.Slot s : e.slots()) if (s.kind() != DataEntry.EMPTY) used++;
+            group(out, e, d, id + "/slots", Component.translatable("gui.nuclearsq.data.terminal.group.slots"), used, e.slots().size());
+            if (open.contains(id + "/slots")) for (int i = 0; i < e.slots().size(); i++) {
+                DataEntry.Slot s = e.slots().get(i);
+                String sid = id + "/slot/" + i;
+                out.add(new Row(Kind.SLOT, d + 2, sid, e, slotLabel(i, s), null, s, null, i));
+                if (!open.contains(sid) || s.kind() != DataEntry.DRIVE) continue;
+                if (s.items().isEmpty()) out.add(new Row(Kind.NONE, d + 3, "", e, Component.translatable("gui.nuclearsq.data.terminal.drive_empty"), null, s, null, 0));
+                for (DataEntry.Stock st : s.items()) out.add(new Row(Kind.ITEM, d + 3, "", e, st.item().getHoverName(), null, s, st, 0));
+                if (s.more() > 0) out.add(new Row(Kind.MORE, d + 3, "", e, Component.translatable("gui.nuclearsq.data.terminal.more", s.more()), null, s, null, 0));
+            }
+        }
+        out.add(new Row(Kind.ACTIONS, d + 1, "", e, Component.empty(), null, null, null, 0));
+    }
+
+    private List<DataEntry> switches() {
+        List<DataEntry> out = new ArrayList<>();
+        List<String> q = DataSearch.terms(query());
+        for (DataEntry e : menu.entries) if (e.power() != null && shown(e) && (q.isEmpty() || nameMatch(e, q) || hasItem(e, q))) out.add(e);
+        return out;
+    }
+
+    private List<DataEntry> team(String name) {
+        return menu.entries.stream().filter(e -> e.group().equals(name)).toList();
+    }
+
+    private static int worst(List<DataEntry> of) {
+        for (int s : new int[] {DataSource.ALARM, DataSource.WARN, DataSource.OK}) for (DataEntry e : of) if (e.state() == s) return s;
+        return DataSource.OFF;
+    }
+
+    private void switchAll(List<DataEntry> of, boolean on) {
+        List<BlockPos> at = of.stream().filter(e -> e.power() != null && e.power().value() != 0 != on).map(DataEntry::pos).limit(1024).toList();
+        if (!at.isEmpty()) send(new DataPayloads.ControlAll(at, on));
+    }
+
+    private boolean sure(String what) {
+        return armed > net.minecraft.Util.getMillis() && what.equals(armedFor);
+    }
+
+    private void switchOff(String what, List<DataEntry> of, boolean ask) {
+        if (ask && !sure(what)) {
+            armedFor = what;
+            armed = net.minecraft.Util.getMillis() + 3000;
+            return;
+        }
+        armed = 0;
+        switchAll(of, false);
+    }
+
+    private void edit(String group) {
+        edit = group;
+        picked.clear();
+        if (group != null && !group.isEmpty()) for (DataEntry e : team(group)) picked.add(e.pos());
+        scroll = 0;
+        search.setFocused(false);
+        name.setVisible(group != null);
+        name.setValue(group == null ? "" : group);
+        name.setFocused(group != null);
+        setFocused(group != null ? name : null);
+    }
+
+    private boolean canSave() {
+        return !picked.isEmpty() && !DataGroups.clean(name.getValue()).isEmpty();
+    }
+
+    private void save() {
+        if (!canSave()) return;
+        send(new DataPayloads.Group(edit, DataGroups.clean(name.getValue()), picked.stream().limit(1024).toList()));
+        edit(null);
+    }
+
+    private void group(List<Row> out, DataEntry e, int d, String id, Component label, int count) {
+        out.add(new Row(Kind.GROUP, d + 1, id, e, label.copy().append(" (" + count + ")"), null, null, null, count));
+    }
+
+    private void group(List<Row> out, DataEntry e, int d, String id, Component label, int used, int total) {
+        out.add(new Row(Kind.GROUP, d + 1, id, e, label.copy().append(" (" + used + "/" + total + ")"), null, null, null, used));
     }
 
     private static Component slotLabel(int i, DataEntry.Slot s) {
@@ -165,8 +251,8 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     }
 
     private static boolean folder(Row r) {
-        return r.kind == Kind.MACHINE || r.kind == Kind.GROUP
-                || (r.kind == Kind.SLOT && r.depth == 2 && r.slot.kind() == DataEntry.DRIVE);
+        return r.kind == Kind.MACHINE || r.kind == Kind.GROUP || r.kind == Kind.TEAM
+                || (r.kind == Kind.SLOT && !r.id.isEmpty() && r.slot.kind() == DataEntry.DRIVE);
     }
 
     private int maxScroll() {
@@ -182,14 +268,15 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
         Component count = Component.translatable("gui.nuclearsq.data.terminal.count", menu.entries.size());
         if (!query().isEmpty()) {
             int hits = 0;
-            for (Row r : rows) if (r.kind == Kind.MACHINE) hits++;
+            List<String> q = DataSearch.terms(query());
+            for (DataEntry e : menu.entries) if (shown(e) && (nameMatch(e, q) || hasItem(e, q))) hits++;
             count = Component.translatable("gui.nuclearsq.data.terminal.count_hits", hits, menu.entries.size());
         }
         TermKit.header(g, font, title, count, x + 8, y + 7, w - 16, TermKit.MID);
         TermKit.rule(g, x + 8, y + 18, w - 16, TermKit.DIM);
         toolbar(g, x, y, mx, my);
         for (int r = 0; r < ROWS; r++) {
-            int i = r + scroll;
+            int i = r == 0 ? 0 : r + scroll;
             if (i >= rows.size()) break;
             row(g, rows.get(i), x, y + TOP + r * ROW_H, w, mx, my);
         }
@@ -213,23 +300,38 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
 
     private static final Component[] FILTERS = {
             Component.translatable("gui.nuclearsq.data.terminal.filter.all"),
+            Component.translatable("gui.nuclearsq.data.terminal.filter.production"),
             Component.translatable("gui.nuclearsq.data.terminal.filter.alarms"),
             Component.translatable("gui.nuclearsq.data.terminal.filter.storage")};
 
     private void toolbar(GuiGraphics g, int x, int y, int mx, int my) {
-        int sy = y + 21, segW = 150;
-        int hover = mx >= x + 8 && mx < x + 8 + segW && my >= sy && my < sy + 12 ? (int) ((mx - x - 8) * 3 / segW) : -1;
-        TermKit.segments(g, font, x + 8, sy, segW, 12, FILTERS, filter, TermKit.GREEN, hover);
-        boolean hOpen = in(mx, my, x + 162, sy, 16, 12), hClose = in(mx, my, x + 180, sy, 16, 12);
-        TermKit.button(g, font, x + 162, sy, 16, 12, Component.literal("+"), TermKit.GREEN, true, hOpen, false);
-        TermKit.button(g, font, x + 180, sy, 16, 12, Component.literal("-"), TermKit.GREEN, true, hClose, false);
-        TermKit.tip(x + 162, sy, 16, 12, Component.translatable("gui.nuclearsq.data.terminal.expand_all"));
-        TermKit.tip(x + 180, sy, 16, 12, Component.translatable("gui.nuclearsq.data.terminal.collapse_all"));
-        TermKit.frame(g, font, x + 202, sy, imageWidth - 210, 12, null, search.isFocused() ? TermKit.MID : TermKit.DIM);
-        if (search.getValue().isEmpty() && !search.isFocused()) {
-            TermKit.text(g, font, Component.translatable("gui.nuclearsq.data.terminal.search"), x + 206, sy + 2, TermKit.DIM);
+        int sy = y + 21, segW = SEG;
+        if (edit != null) {
+            TermKit.frame(g, font, x + 8, sy, SEG + 38, 12, null, name.isFocused() ? TermKit.MID : TermKit.DIM);
+            if (name.getValue().isEmpty()) TermKit.text(g, font, t("group.name"), x + 14, sy + 2, TermKit.DIM);
+            searchField(g, x, sy);
+            return;
         }
-        TermKit.tip(x + 202, sy, imageWidth - 210, 12, Component.translatable("gui.nuclearsq.data.terminal.search"),
+        int hover = mx >= x + 8 && mx < x + 8 + segW && my >= sy && my < sy + 12 ? (int) ((mx - x - 8) * FILTERS.length / segW) : -1;
+        TermKit.segments(g, font, x + 8, sy, segW, 12, FILTERS, filter, TermKit.GREEN, hover);
+        boolean hOpen = in(mx, my, x + SEG + 12, sy, 16, 12), hClose = in(mx, my, x + SEG + 30, sy, 16, 12);
+        TermKit.button(g, font, x + SEG + 12, sy, 16, 12, Component.literal("+"), TermKit.GREEN, true, hOpen, false);
+        TermKit.button(g, font, x + SEG + 30, sy, 16, 12, Component.literal("-"), TermKit.GREEN, true, hClose, false);
+        TermKit.tip(x + SEG + 12, sy, 16, 12, Component.translatable("gui.nuclearsq.data.terminal.expand_all"));
+        TermKit.tip(x + SEG + 30, sy, 16, 12, Component.translatable("gui.nuclearsq.data.terminal.collapse_all"));
+        searchField(g, x, sy);
+    }
+
+    private static Component t(String key, Object... args) {
+        return Component.translatable("gui.nuclearsq.data.terminal." + key, args);
+    }
+
+    private void searchField(GuiGraphics g, int x, int sy) {
+        TermKit.frame(g, font, x + SEG + 52, sy, imageWidth - SEG - 60, 12, null, search.isFocused() ? TermKit.MID : TermKit.DIM);
+        if (search.getValue().isEmpty() && !search.isFocused()) {
+            TermKit.text(g, font, Component.translatable("gui.nuclearsq.data.terminal.search"), x + SEG + 56, sy + 2, TermKit.DIM);
+        }
+        TermKit.tip(x + SEG + 52, sy, imageWidth - SEG - 60, 12, Component.translatable("gui.nuclearsq.data.terminal.search"),
                 Component.translatable("gui.nuclearsq.data.terminal.search.tip"));
     }
 
@@ -260,21 +362,70 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
         }
         if (folder(r)) {
             if (hover) TermKit.fill(g, x + 6, ry - 2, x + w - 6, ry + ROW_H - 2, TermKit.FAINT);
-            arrow(g, x0 + r.depth * INDENT, ry + 1, open.contains(r.id), r.kind == Kind.MACHINE ? TermKit.GREEN : TermKit.MID);
+            if (edit == null) arrow(g, x0 + r.depth * INDENT, ry + 1, open.contains(r.id), r.kind == Kind.MACHINE ? TermKit.GREEN : r.kind == Kind.TEAM ? TermKit.CYAN : TermKit.MID);
+            else {
+                TermKit.fill(g, x0 - 1, ry, x0 + 7, ry + 8, TermKit.MID);
+                TermKit.fill(g, x0, ry + 1, x0 + 6, ry + 7, TermKit.FAINT);
+                if (picked.contains(r.e.pos())) TermKit.fill(g, x0 + 1, ry + 2, x0 + 5, ry + 6, TermKit.GREEN);
+            }
         }
         switch (r.kind) {
             case MACHINE -> {
                 DataEntry e = r.e;
                 g.fill(cx, ry + 1, cx + 6, ry + 7, TermKit.col(DataEntry.color(e.state())));
+                DataEntry.Line power = e.power();
+                if (power != null && edit == null) {
+                    boolean on = power.value() != 0;
+                    TermKit.button(g, font, xr - KNOB, ry - 2, KNOB, 11, Component.translatable("gui.nuclearsq.data.terminal.knob." + (on ? "on" : "off")),
+                            on ? TermKit.GREEN : TermKit.AMBER, true, in(mx, my, xr - KNOB, ry - 2, KNOB, 11), on);
+                    TermKit.tip(xr - KNOB, ry - 2, KNOB, 11, e.name(), Component.translatable("gui.nuclearsq.data.terminal.tip.switch"));
+                }
                 Component dist = Component.literal(e.dist() + " m");
-                TermKit.right(g, font, dist, xr, ry, TermKit.DIM);
-                int stateRight = xr - TermKit.width(font, dist) - 8;
+                int distRight = xr - KNOB - 6;
+                TermKit.right(g, font, dist, distRight, ry, TermKit.DIM);
+                int stateRight = distRight - TermKit.width(font, dist) - 8;
                 Component state = fit(e.stateText(), 110);
                 TermKit.right(g, font, state, stateRight, ry, e.state() == DataSource.OK ? TermKit.MID : DataEntry.color(e.state()));
-                TermKit.text(g, font, fit(e.name(), stateRight - TermKit.width(font, state) - 8 - (cx + 9)), cx + 9, ry, TermKit.GREEN);
-                TermKit.tip(x + 10, ry - 2, w - 20, ROW_H, e.name(), e.stateText(),
+                TermKit.text(g, font, fit(edit == null || e.group().isEmpty() ? e.name() : e.name().copy().append(" (" + e.group() + ")"), stateRight - TermKit.width(font, state) - 8 - (cx + 9)), cx + 9, ry, TermKit.GREEN);
+                TermKit.tip(x + 10, ry - 2, distRight - x - 10, ROW_H, e.name(), e.stateText(),
                         Component.translatable("gui.nuclearsq.data.terminal.tip", e.type(), e.pos().getX(), e.pos().getY(), e.pos().getZ()),
-                        Component.translatable(open.contains(r.id) ? "gui.nuclearsq.data.terminal.tip.collapse" : "gui.nuclearsq.data.terminal.tip.expand"));
+                        edit != null ? t("group.picked", picked.size()) : Component.translatable(open.contains(r.id) ? "gui.nuclearsq.data.terminal.tip.collapse" : "gui.nuclearsq.data.terminal.tip.expand"));
+            }
+            case ALL -> {
+                int b2 = xr - ALL_W, b1 = b2 - ALL_W - 4, b0 = b1 - ALL_W - 4;
+                if (edit != null) {
+                    TermKit.text(g, font, t("group.picked", picked.size()), x0, ry, TermKit.CYAN);
+                    if (!edit.isEmpty()) button(g, b0, ry, ALL_W, "group.drop", TermKit.AMBER, true, false, mx, my);
+                    button(g, b1, ry, ALL_W, "group.save", TermKit.GREEN, canSave(), false, mx, my);
+                    button(g, b2, ry, ALL_W, "group.cancel", TermKit.AMBER, true, false, mx, my);
+                    if (!edit.isEmpty()) TermKit.tip(b0, ry - 2, ALL_W, 11, t("group.drop"), t("group.drop.tip"));
+                    return;
+                }
+                List<DataEntry> of = switches();
+                TermKit.text(g, font, t("running", of.stream().filter(e -> e.power().value() != 0).count(), of.size()), x0, ry, TermKit.CYAN);
+                int nb = filter == PRODUCTION ? b0 : b2;
+                button(g, nb, ry, ALL_W, "group.new", TermKit.CYAN, true, false, mx, my);
+                TermKit.tip(nb, ry - 2, ALL_W, 11, t("group.new"), t("group.new.tip"));
+                if (filter != PRODUCTION) return;
+                button(g, b1, ry, ALL_W, "all_on", TermKit.GREEN, true, false, mx, my);
+                button(g, b2, ry, ALL_W, sure("") ? "sure" : "all_off", sure("") ? TermKit.RED : TermKit.AMBER, true, sure(""), mx, my);
+                TermKit.tip(b1, ry - 2, xr - b1, 11, t("all.tip"));
+            }
+            case TEAM -> {
+                List<DataEntry> of = team(r.label.getString());
+                long can = of.stream().filter(e -> e.power() != null).count(), on = of.stream().filter(e -> e.power() != null && e.power().value() != 0).count();
+                boolean sure = sure(r.id);
+                int off = xr - KNOB, onX = off - KNOB - 4, ed = onX - ALL_W - 4;
+                button(g, ed, ry, ALL_W, "group.edit", TermKit.CYAN, true, false, mx, my);
+                if (can > 0) {
+                    button(g, onX, ry, KNOB, "knob.on", TermKit.GREEN, true, on == can, mx, my);
+                    button(g, off, ry, KNOB, sure ? "group.sure" : "knob.off", sure ? TermKit.RED : TermKit.AMBER, true, sure || on == 0, mx, my);
+                    TermKit.tip(onX, ry - 2, xr - onX, 11, r.label, t(sure ? "sure" : "group.switch.tip"));
+                }
+                Component n = t("group.count", of.size(), on, can);
+                TermKit.right(g, font, n, ed - 6, ry, TermKit.MID);
+                TermKit.text(g, font, fit(r.label, ed - 21 - TermKit.width(font, n) - cx), cx + 9, ry, TermKit.CYAN);
+                g.fill(cx, ry + 1, cx + 6, ry + 7, TermKit.col(DataEntry.color(worst(of))));
             }
             case GROUP -> TermKit.text(g, font, r.label, cx, ry, TermKit.MID);
             case VALUE -> {
@@ -343,6 +494,10 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
         }
     }
 
+    private void button(GuiGraphics g, int x, int ry, int w, String key, int color, boolean enabled, boolean active, int mx, int my) {
+        TermKit.button(g, font, x, ry - 2, w, 11, t(key), color, enabled, in(mx, my, x, ry - 2, w, 11), active);
+    }
+
     private static int barColor(DataEntry.Line l) {
         boolean fill = l.key().equals("storage_used") || l.key().equals("types") || l.key().equals("drives") || l.key().equals("heat")
                 || l.key().equals("pressure") || l.key().equals("wear");
@@ -387,22 +542,30 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
             return true;
         }
         int x = leftPos, y = topPos, w = imageWidth, sy = y + 21;
-        if (button == 0 && in(mx, my, x + 8, sy, 150, 12)) {
-            filter = Mth.clamp((int) ((mx - x - 8) * 3 / 150), 0, 2);
+        name.setFocused(false);
+        if (edit != null && in(mx, my, x + 8, sy, SEG + 38, 12)) {
+            search.setFocused(false);
+            name.setFocused(true);
+            setFocused(name);
+            name.mouseClicked(mx, my, 0);
+            return true;
+        }
+        if (button == 0 && in(mx, my, x + 8, sy, SEG, 12)) {
+            filter = Mth.clamp((int) ((mx - x - 8) * FILTERS.length / SEG), 0, FILTERS.length - 1);
             FILTER.put(menu.pos.immutable(), filter);
             scroll = 0;
             return true;
         }
-        if (button == 0 && in(mx, my, x + 162, sy, 16, 12)) {
+        if (button == 0 && in(mx, my, x + SEG + 12, sy, 16, 12)) {
             expandAll();
             return true;
         }
-        if (button == 0 && in(mx, my, x + 180, sy, 16, 12)) {
+        if (button == 0 && in(mx, my, x + SEG + 30, sy, 16, 12)) {
             open.clear();
             scroll = 0;
             return true;
         }
-        if (in(mx, my, x + 202, sy, w - 210, 12)) {
+        if (in(mx, my, x + SEG + 52, sy, w - SEG - 60, 12)) {
             search.setFocused(true);
             setFocused(search);
             if (button == 1) search.setValue("");
@@ -412,7 +575,7 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
         search.setFocused(false);
         if (button == 0) {
             for (int r = 0; r < ROWS; r++) {
-                int i = r + scroll, ry = y + TOP + r * ROW_H;
+                int i = r == 0 ? 0 : r + scroll, ry = y + TOP + r * ROW_H;
                 if (i < rows.size() && in(mx, my, x + 6, ry - 2, w - 12, ROW_H)) {
                     click(rows.get(i), mx, my, ry);
                     return true;
@@ -424,7 +587,39 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
 
     private void click(Row r, double mx, double my, int ry) {
         int xr = leftPos + imageWidth - 10, cx = leftPos + 8 + r.depth * INDENT + 8;
+        if (r.kind == Kind.ALL) {
+            int b2 = xr - ALL_W, b1 = b2 - ALL_W - 4, b0 = b1 - ALL_W - 4;
+            boolean h0 = in(mx, my, b0, ry - 2, ALL_W, 11), h1 = in(mx, my, b1, ry - 2, ALL_W, 11), h2 = in(mx, my, b2, ry - 2, ALL_W, 11);
+            if (edit != null) {
+                if (h1) save();
+                else if (h2) edit(null);
+                else if (h0 && !edit.isEmpty()) {
+                    send(new DataPayloads.Group(edit, "", List.of()));
+                    edit(null);
+                }
+            } else if (filter == PRODUCTION ? h0 : h2) edit("");
+            else if (filter == PRODUCTION && h1) switchAll(switches(), true);
+            else if (filter == PRODUCTION && h2) switchOff("", switches(), true);
+            return;
+        }
+        if (edit != null) {
+            if (!picked.remove(r.e.pos())) picked.add(r.e.pos());
+            return;
+        }
+        if (r.kind == Kind.TEAM) {
+            int off = xr - KNOB, on = off - KNOB - 4;
+            List<DataEntry> of = team(r.label.getString());
+            if (in(mx, my, off, ry - 2, KNOB, 11)) switchOff(r.id, of, of.stream().anyMatch(e -> e.power() != null && !e.production()));
+            else if (in(mx, my, on, ry - 2, KNOB, 11)) switchAll(of, true);
+            else if (in(mx, my, on - ALL_W - 4, ry - 2, ALL_W, 11)) edit(r.label.getString());
+            else if (!open.remove(r.id)) open.add(r.id);
+            return;
+        }
         BlockPos src = r.e.pos();
+        if (r.kind == Kind.MACHINE && r.e.power() != null && in(mx, my, xr - KNOB, ry - 2, KNOB, 11)) {
+            send(new DataPayloads.Control(src, r.e.power().key(), r.e.power().value() != 0 ? 0 : 1));
+            return;
+        }
         switch (r.kind) {
             case SWITCH -> {
                 if (in(mx, my, xr - 40, ry - 2, 40, 11)) send(new DataPayloads.Control(src, r.line.key(), r.line.value() != 0 ? 0 : 1));
@@ -454,7 +649,10 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     }
 
     private void expandAll() {
-        for (DataEntry e : menu.entries) if (shown(e)) openAll(open, e);
+        for (DataEntry e : menu.entries) if (shown(e)) {
+            openAll(open, e);
+            if (!e.group().isEmpty()) open.add("team/" + e.group());
+        }
     }
 
     private static void openAll(Set<String> open, DataEntry e) {
@@ -470,11 +668,20 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE) {
+            if (edit != null) {
+                edit(null);
+                return true;
+            }
             if (search.isFocused()) {
                 search.setFocused(false);
                 return true;
             }
             return super.keyPressed(key, scan, mods);
+        }
+        if (edit != null && name.isFocused()) {
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) save();
+            else name.keyPressed(key, scan, mods);
+            return true;
         }
         if (search.isFocused()) return search.keyPressed(key, scan, mods) || search.canConsumeInput();
         if (key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
@@ -505,15 +712,5 @@ public class DataTerminalScreen extends AbstractContainerScreen<DataTerminalMenu
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         scroll = Mth.clamp(scroll - (int) Math.signum(sy) * 2, 0, maxScroll());
         return true;
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        TermKit.renderTip(g, font, mx, my);
     }
 }

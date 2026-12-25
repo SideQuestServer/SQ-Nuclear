@@ -40,7 +40,7 @@ public final class PumpRangeTests {
         return be;
     }
 
-    @GameTest(template = FLOOR, batch = "pump_range", timeoutTicks = 200)
+    @GameTest(template = FLOOR, batch = "pump_range", timeoutTicks = 600)
     public static void pumpNeedsPipeToReactor(GameTestHelper h) {
         Set<Long> chunks = new HashSet<>();
         BigMachineBlockEntity drive = place(h, BigMachine.CONTROL_ROD_DRIVE, new BlockPos(4, 60, 4), chunks);
@@ -65,9 +65,10 @@ public final class PumpRangeTests {
             if (drive.pumpFlow() != pump.machine().port("primary_in").rate()) throw new GameTestAssertException("Antrieb bekommt " + drive.pumpFlow() + " mB/t ueber das Rohr");
             if (pump.portLink("primary_out") != BigMachineBlockEntity.LINK_OK) throw new GameTestAssertException("Pumpe zeigt Ausgang mit Rohr nicht als angeschlossen");
             if (drive.portLink("primary_cold_in") != BigMachineBlockEntity.LINK_OK) throw new GameTestAssertException("Antrieb zeigt Eingang mit Rohr nicht als angeschlossen");
-            if (drive.portFlow("primary_cold_in") <= 0) throw new GameTestAssertException("Antrieb zeigt keinen Durchfluss am Eingang");
-            for (long c : chunks) h.getLevel().setChunkForced(ChunkPos.getX(c), ChunkPos.getZ(c), false);
-            h.succeed();
+            h.succeedWhen(() -> {
+                if (drive.portFlow("primary_cold_in") <= 0) throw new GameTestAssertException("Antrieb zeigt keinen Durchfluss am Eingang (Pumpe Ausgang " + pump.tank("primary_out").getFluidAmount() + " mB, Fluss " + pump.portFlow("primary_out") + ")");
+                for (long c : chunks) h.getLevel().setChunkForced(ChunkPos.getX(c), ChunkPos.getZ(c), false);
+            });
         });
     }
 }

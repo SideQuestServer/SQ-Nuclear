@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_busbar_sqc",
+    "particle": "nuclearsq:block/cable_busbar_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        15,
+        1,
+        1
+      ],
+      "to": [
+        16,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

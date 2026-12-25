@@ -1,39 +1,39 @@
 {
   "id": "steam_separator",
   "size": [
-    3,
-    6,
-    3
+    5,
+    7,
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
   "ports": [
     {
-      "name": "wet_steam_in",
-      "type": "wet_steam",
-      "dir": "in",
-      "cell": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
       "name": "steam_out",
       "type": "steam",
       "dir": "out",
       "cell": [
+        2,
+        6,
+        4
+      ]
+    },
+    {
+      "name": "wet_steam_in",
+      "type": "wet_steam",
+      "dir": "in",
+      "cell": [
         1,
-        5,
-        1
+        0,
+        4
       ]
     },
     {
@@ -41,9 +41,9 @@
       "type": "water",
       "dir": "out",
       "cell": [
-        2,
+        3,
         1,
-        1
+        4
       ]
     },
     {
@@ -51,50 +51,69 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
-        0,
-        0,
-        2
+        2,
+        2,
+        4
       ]
     }
   ],
   "legend": {
     "@": "nuclearsq:steam_separator_controller_sqc",
     "C": "nuclearsq:pressure_chamber_reinforced_sqc",
-    "n": "nuclearsq:machine_port_wet_steam_sqc",
     "d": "nuclearsq:machine_port_steam_sqc",
+    "n": "nuclearsq:machine_port_wet_steam_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
     "t": "nuclearsq:machine_port_terminal_sqc"
   },
   "layers": [
     [
-      "n@C",
-      "CCC",
-      "tCC"
+      "CC@CC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CnCCC"
     ],
     [
-      " C ",
-      "CCw",
-      " C "
+      " CCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCwC"
     ],
     [
-      " C ",
-      "CCC",
-      " C "
+      " CCC ",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCtCC"
     ],
     [
-      " C ",
-      "CCC",
-      " C "
+      " CCC ",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
     ],
     [
-      " C ",
-      "CCC",
-      " C "
+      " CCC ",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
     ],
     [
-      " C ",
-      "CdC",
-      " C "
+      " CCC ",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      " CCC ",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCdCC"
     ]
   ]
 }

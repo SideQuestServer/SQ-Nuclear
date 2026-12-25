@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:weapons_processing",
+  "ingredient": {
+    "item": "nuclearsq:enriched_uranium_sqc"
+  },
+  "count": 8,
+  "time": 600,
+  "energy_per_tick": 9600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:weapons_uranium_core_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

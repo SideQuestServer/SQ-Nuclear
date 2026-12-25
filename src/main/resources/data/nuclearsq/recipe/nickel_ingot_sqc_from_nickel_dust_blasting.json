@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "nuclearsq:nickel_dust_sqc"
+  },
+  "result": {
+    "id": "nuclearsq:nickel_ingot_sqc"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

@@ -33,8 +33,15 @@ public final class ImageMonitorRegistry {
         ITEMS.registerSimpleBlockItem("image_monitor_sqc", MONITOR);
     }
 
+    public static final DeferredBlock<ImageMonitorBlock> MONITOR_BLOCK = BLOCKS.register("image_monitor_block_sqc",
+            () -> new ImageMonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f, 6.0f)
+                    .sound(SoundType.METAL).noOcclusion(), false));
+    static {
+        ITEMS.registerSimpleBlockItem("image_monitor_block_sqc", MONITOR_BLOCK);
+    }
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ImageMonitorBlockEntity>> MONITOR_BE =
-            BLOCK_ENTITIES.register("image_monitor", () -> BlockEntityType.Builder.of(ImageMonitorBlockEntity::new, MONITOR.get()).build(null));
+            BLOCK_ENTITIES.register("image_monitor", () -> BlockEntityType.Builder.of(ImageMonitorBlockEntity::new, MONITOR.get(), MONITOR_BLOCK.get()).build(null));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MONITOR_TOUCH = sound("monitor_touch");
     public static final DeferredHolder<SoundEvent, SoundEvent> MONITOR_ON = sound("monitor_on");

@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "nuclearsq:micro_assembler_controller_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:iron_ingot"
       },
       "count": 4
@@ -12,29 +18,11 @@
         "item": "minecraft:copper_ingot"
       },
       "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:comparator"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:gold_ingot"
-      },
-      "count": 2
     }
   ],
   "result": {
     "id": "nuclearsq:micro_assembler_kit_sqc",
     "count": 1
   },
-  "energy_per_tick": 480
+  "energy_per_tick": 960
 }

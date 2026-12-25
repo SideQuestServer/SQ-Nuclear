@@ -54,10 +54,6 @@ public abstract class CastorCaskBlockEntity extends BlockEntity {
         };
     }
 
-    public int slots() {
-        return slots;
-    }
-
     public int capacity() {
         return slots * STACK;
     }

@@ -2,8 +2,8 @@
  "nodes": [
   {
    "key": "mill",
-   "machine": "ore_mill",
-   "page": "rod_ore_mill",
+   "machine": "hammer_mill",
+   "page": "hammer_mill",
    "col": 0,
    "row": 0
   },
@@ -73,11 +73,11 @@
    "item": "nuclearsq:uranium_oxide_sqc"
   },
   {
-   "from": "uf6.item_out",
-   "to": "cent.item_in",
-   "color": "E0C060",
-   "kind": "item",
-   "item": "nuclearsq:uf6_cylinder_sqc"
+   "from": "uf6.uf6_out",
+   "to": "cent.uf6_in",
+   "color": "C8288C",
+   "kind": "pipe",
+   "fluid": "nuclearsq:uf6"
   },
   {
    "from": "cent.item_out",

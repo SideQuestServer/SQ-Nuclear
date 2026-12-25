@@ -29,6 +29,9 @@ Nuclear reactors, turbines, radiation and a droppable nuclear bomb (works withou
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+[[mixins]]
+config="${mod_id}.sable.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

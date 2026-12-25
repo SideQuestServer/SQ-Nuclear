@@ -1,0 +1,15 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:moderator_carbon_sqc"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_graphite_sqc",
+    "count": 1
+  }
+}

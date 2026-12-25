@@ -7,6 +7,22 @@
       }
     ]
   },
+  "nuke_blast_near": {
+    "sounds": [
+      {
+        "name": "nuclearsq:nuke_blast_near",
+        "stream": true
+      }
+    ]
+  },
+  "nuke_blast_far": {
+    "sounds": [
+      {
+        "name": "nuclearsq:nuke_blast_far",
+        "stream": true
+      }
+    ]
+  },
   "turbine": {
     "subtitle": "subtitles.nuclearsq.turbine",
     "sounds": [
@@ -22,6 +38,14 @@
       {
         "name": "nuclearsq:pump_loop",
         "attenuation_distance": 48
+      }
+    ]
+  },
+  "survey_drone": {
+    "sounds": [
+      {
+        "name": "nuclearsq:survey_drone_loop",
+        "attenuation_distance": 32
       }
     ]
   },
@@ -841,6 +865,986 @@
       {
         "name": "nuclearsq:quarry_loop",
         "attenuation_distance": 48
+      }
+    ]
+  },
+  "isotope_centrifuge": {
+    "sounds": [
+      {
+        "name": "nuclearsq:isotope_centrifuge_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "large_electrolyzer": {
+    "sounds": [
+      {
+        "name": "nuclearsq:large_electrolyzer_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiller": {
+    "sounds": [
+      {
+        "name": "nuclearsq:chiller_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fuel_assembly": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fuel_assembly_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fuel_disassembly": {
+    "sounds": [
+      {
+        "name": "nuclearsq:fuel_disassembly_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "rbmk_assembly": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_assembly_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "rbmk_disassembly": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_disassembly_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "rbmk": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "rbmk_console": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_console_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rbmk_pool": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_pool_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "battery_huge": {
+    "sounds": [
+      {
+        "name": "nuclearsq:battery_huge_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "decay_rack_large": {
+    "sounds": [
+      {
+        "name": "nuclearsq:decay_rack_large_loop",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rbmk_siren": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_siren",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rbmk_bell": {
+    "sounds": [
+      {
+        "name": "nuclearsq:rbmk_bell",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "contamination_alarm": {
+    "sounds": [
+      {
+        "name": "nuclearsq:contamination_alarm",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dosimeter_alarm": {
+    "sounds": [
+      {
+        "name": "nuclearsq:dosimeter_alarm",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "meltdown_alarm": {
+    "sounds": [
+      {
+        "name": "nuclearsq:meltdown_alarm",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "undead_click_01": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_01",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_whimper_02": {
+    "subtitle": "subtitles.nuclearsq.undead_whimper",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whimper_02",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_03": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_03",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_04a": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_04a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_04b": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_04b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_05": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_05",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_06a": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_06a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_06b": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_06b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_06c": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_06c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_07a": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_07a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_07b": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_07b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_07c": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_07c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_07d": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_07d",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_07e": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_07e",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_08a": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_08a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_08b": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_08b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_09": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_09",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_whimper_10": {
+    "subtitle": "subtitles.nuclearsq.undead_whimper",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whimper_10",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_whimper_11": {
+    "subtitle": "subtitles.nuclearsq.undead_whimper",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whimper_11",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_12": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_12",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_tear_13": {
+    "subtitle": "subtitles.nuclearsq.undead_tear",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/tear_13",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_tear_14": {
+    "subtitle": "subtitles.nuclearsq.undead_tear",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/tear_14",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_15": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_15",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_16": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_16",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_17": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_17",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_18": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_18",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_19": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_19",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_20": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_20",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_21": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_21",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_tear_22": {
+    "subtitle": "subtitles.nuclearsq.undead_tear",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/tear_22",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_27": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_27",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_28": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_28",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_29": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_29",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_30": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_30",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_groan_31": {
+    "subtitle": "subtitles.nuclearsq.undead_groan",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/groan_31",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_32": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_32",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_34": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_34",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_35a": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_35a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_35b": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_35b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_35c": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_35c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_35d": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_35d",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_36a": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_36a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_36b": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_36b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_scuttle_36c": {
+    "subtitle": "subtitles.nuclearsq.undead_scuttle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/scuttle_36c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_crawl_37": {
+    "subtitle": "subtitles.nuclearsq.undead_crawl",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/crawl_37",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_38": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_38",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_39": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_39",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_40": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_40",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41a": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41b": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41c": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41d": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41d",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41e": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41e",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41f": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41f",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41g": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41g",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41h": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41h",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41i": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41i",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_41j": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_41j",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_42": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_42",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_43a": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_43a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_click_43b": {
+    "subtitle": "subtitles.nuclearsq.undead_click",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/click_43b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_44a": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_44a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_44b": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_44b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_44c": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_44c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_45a": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_45a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_45b": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_45b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_45c": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_45c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_45d": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_45d",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_45e": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_45e",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46a": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46a",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46b": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46b",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46c": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46c",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46d": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46d",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46e": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46e",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46f": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46f",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46g": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46g",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_attack_46h": {
+    "subtitle": "subtitles.nuclearsq.undead_attack",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/attack_46h",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_whistle_51": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_51",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_52": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_52",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_53": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_53",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_54": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_54",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_55": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_55",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_56": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_56",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_57": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_57",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_whistle_58": {
+    "subtitle": "subtitles.nuclearsq.undead_whistle",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/whistle_58",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "undead_laugh_59": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_59",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_60": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_60",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_61": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_61",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_62": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_62",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_63": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_63",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_64": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_64",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "undead_laugh_65": {
+    "subtitle": "subtitles.nuclearsq.undead_laugh",
+    "sounds": [
+      {
+        "name": "nuclearsq:undead/laugh_65",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ball_squeak": {
+    "subtitle": "subtitles.nuclearsq.ball_squeak",
+    "sounds": [
+      {
+        "name": "nuclearsq:ball_squeak"
+      }
+    ]
+  },
+  "ball_bounce": {
+    "subtitle": "subtitles.nuclearsq.ball_bounce",
+    "sounds": [
+      {
+        "name": "nuclearsq:ball_bounce"
       }
     ]
   }

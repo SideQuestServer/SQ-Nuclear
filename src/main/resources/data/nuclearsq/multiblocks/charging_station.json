@@ -1,0 +1,77 @@
+{
+  "id": "charging_station",
+  "size": [
+    2,
+    2,
+    2
+  ],
+  "controller": [
+    0,
+    0,
+    0
+  ],
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:charging_station_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
+  },
+  "layers": [
+    [
+      "@ ",
+      "et"
+    ],
+    [
+      "  ",
+      "ii"
+    ]
+  ]
+}

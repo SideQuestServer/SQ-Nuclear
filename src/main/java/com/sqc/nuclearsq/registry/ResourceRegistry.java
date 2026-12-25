@@ -42,28 +42,58 @@ public final class ResourceRegistry {
             new Ore("osmium", "raw_osmium_sqc", false),
             new Ore("fluorite", "fluorite_gem_sqc", true),
             new Ore("zircon", "zircon_sqc", true),
-            new Ore("borax", "borax_sqc", true));
+            new Ore("borax", "borax_sqc", true),
+            new Ore("chromite", "raw_chromite_sqc", false),
+            new Ore("bauxite", "raw_bauxite_sqc", false),
+            new Ore("rutile", "rutile_sqc", true),
+            new Ore("nickel", "raw_nickel_sqc", false),
+            new Ore("thorium", "raw_thorium_sqc", false),
+            new Ore("salt", "salt_sqc", true),
+            new Ore("tungsten", "raw_tungsten_sqc", false),
+            new Ore("cobalt", "raw_cobalt_sqc", false),
+            new Ore("manganese", "raw_manganese_sqc", false),
+            new Ore("silver", "raw_silver_sqc", false));
 
-    public static final Map<String, List<String>> ORE_PROVIDERS = Map.of(
-            "uranium", List.of("mekanism", "immersiveengineering", "createnuclear"),
-            "lead", List.of("mekanism", "thermal", "thermal_foundation", "immersiveengineering"),
-            "tin", List.of("mekanism", "thermal", "thermal_foundation"),
-            "osmium", List.of("mekanism"),
-            "fluorite", List.of("mekanism"),
-            "zircon", List.of(),
-            "borax", List.of(),
-            "sulfur", List.of());
+    public static final Map<String, List<String>> ORE_PROVIDERS = Map.ofEntries(
+            Map.entry("uranium", List.of("mekanism", "immersiveengineering", "createnuclear")),
+            Map.entry("lead", List.of("mekanism", "thermal", "thermal_foundation", "immersiveengineering")),
+            Map.entry("tin", List.of("mekanism", "thermal", "thermal_foundation")),
+            Map.entry("osmium", List.of("mekanism")),
+            Map.entry("fluorite", List.of("mekanism")),
+            Map.entry("zircon", List.of()),
+            Map.entry("borax", List.of()),
+            Map.entry("chromite", List.of()),
+            Map.entry("bauxite", List.of("immersiveengineering")),
+            Map.entry("sulfur", List.of()),
+            Map.entry("rutile", List.of()),
+            Map.entry("nickel", List.of("thermal", "thermal_foundation", "immersiveengineering")),
+            Map.entry("thorium", List.of()),
+            Map.entry("salt", List.of()),
+            Map.entry("tungsten", List.of("modern_industrialization")),
+            Map.entry("cobalt", List.of()),
+            Map.entry("manganese", List.of()),
+            Map.entry("silver", List.of("immersiveengineering", "occultism", "oreganized", "thermal", "thermal_foundation")));
 
-    private static final List<String> POOR = List.of("uranium", "lead", "tin", "osmium", "fluorite", "zircon", "borax", "lithium", "iron", "copper", "gold");
+    private static final List<String> POOR = List.of("uranium", "lead", "tin", "osmium", "fluorite", "zircon", "borax", "lithium", "chromite", "bauxite", "rutile", "nickel", "thorium", "iron", "copper", "gold", "salt", "tungsten", "cobalt", "manganese", "silver");
     private static final List<String> NUGGETS = List.of("lead", "tin", "osmium", "lithium", "copper");
 
     private static final String NETHER_SULFUR = "nether_sulfur_ore_sqc";
 
     private static final List<String> ITEM_IDS = List.of(
-            "lead_ingot_sqc", "tin_ingot_sqc", "osmium_ingot_sqc", "steel_ingot_sqc",
+            "lead_ingot_sqc", "tin_ingot_sqc", "osmium_ingot_sqc", "steel_ingot_sqc", "bronze_ingot_sqc",
+            "chromite_dust_sqc", "ferrochrome_sqc", "stainless_steel_ingot_sqc", "stainless_steel_sheet_sqc",
+            "bauxite_dust_sqc", "alumina_sqc", "aluminum_ingot_sqc", "aluminum_sheet_sqc",
+            "rutile_dust_sqc", "fluorotitanate_sqc", "titanium_sponge_sqc", "titanium_ingot_sqc", "titanium_sheet_sqc",
+            "nickel_dust_sqc", "nickel_ingot_sqc", "chromium_ingot_sqc",
+            "inconel_ingot_sqc", "inconel_sheet_sqc", "titanium_alloy_ingot_sqc", "titanium_alloy_sheet_sqc", "boron_steel_ingot_sqc", "boron_steel_sheet_sqc",
+            "tungsten_dust_sqc", "tungsten_ingot_sqc", "tungsten_sheet_sqc",
+            "cobalt_dust_sqc", "cobalt_ingot_sqc", "cobalt_sheet_sqc",
+            "manganese_dust_sqc", "manganese_ingot_sqc", "manganese_sheet_sqc",
+            "silver_dust_sqc", "silver_ingot_sqc", "silver_sheet_sqc",
             "lead_dust_sqc", "tin_dust_sqc", "osmium_dust_sqc", "sulfur_dust_sqc",
             "basic_circuit_sqc", "elite_circuit_sqc", "ultimate_circuit_sqc",
-            "hdpe_sheet_sqc", "enriched_carbon_sqc", "refined_obsidian_ingot_sqc", "refined_glowstone_ingot_sqc", "etched_obsidian_sqc");
+            "hdpe_sheet_sqc", "pvc_sqc", "enriched_carbon_sqc", "refined_obsidian_ingot_sqc", "refined_glowstone_ingot_sqc", "etched_obsidian_sqc",
+            "cement_clinker_sqc", "cement_sqc", "tailings_sqc", "heavy_mineral_sand_sqc", "granite_dust_sqc", "sawdust_sqc", "wood_briquette_sqc");
 
     public static final Map<String, DeferredBlock<Block>> ORE_BLOCKS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<BlockItem>> ORE_ITEMS = new LinkedHashMap<>();
@@ -114,10 +144,6 @@ public final class ResourceRegistry {
 
     private static final java.util.Set<String> MEKANISM_REPLACED = java.util.Set.of(
             "lead_dust_sqc", "tin_dust_sqc", "osmium_dust_sqc", "sulfur_dust_sqc");
-
-    public static Item item(String id) {
-        return ITEM_MAP.get(id).get();
-    }
 
     public static List<ItemLike> tabItems() {
         List<ItemLike> out = new ArrayList<>();

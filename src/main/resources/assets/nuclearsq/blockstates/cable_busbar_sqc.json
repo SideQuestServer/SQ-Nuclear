@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/cable_busbar_sqc"
+    }
+  }
+}

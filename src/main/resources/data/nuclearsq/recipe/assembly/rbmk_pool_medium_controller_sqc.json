@@ -1,0 +1,39 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:radiation_concrete_sqc"
+      },
+      "count": 64
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:stainless_steel_sheet_sqc"
+      },
+      "count": 24
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:boron_steel_sheet_sqc"
+      },
+      "count": 12
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:control_board_2_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:glass_seal_sqc"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_pool_medium_controller_sqc",
+    "count": 1
+  }
+}

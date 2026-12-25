@@ -46,6 +46,8 @@ public final class CraneRegistry {
     public static final DeferredItem<BlockItem> PANEL_ITEM = ITEMS.registerSimpleBlockItem("crane_panel_sqc", PANEL);
     public static final DeferredBlock<CraneMonitorBlock> MONITOR = BLOCKS.register("crane_monitor_sqc", () -> new CraneMonitorBlock(props().noOcclusion()));
     public static final DeferredItem<BlockItem> MONITOR_ITEM = ITEMS.registerSimpleBlockItem("crane_monitor_sqc", MONITOR);
+    public static final DeferredBlock<CraneMonitorBlock> MONITOR_BLOCK = BLOCKS.register("crane_monitor_block_sqc", () -> new CraneMonitorBlock(props().noOcclusion(), false));
+    public static final DeferredItem<BlockItem> MONITOR_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("crane_monitor_block_sqc", MONITOR_BLOCK);
     public static final DeferredBlock<CraneBridgeBlock> BRIDGE = BLOCKS.register("crane_bridge_sqc", () -> new CraneBridgeBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().pushReaction(PushReaction.BLOCK).isValidSpawn((s, l, p, e) -> false)));
 
@@ -54,7 +56,7 @@ public final class CraneRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CraneDataPortBlockEntity>> DATA_PORT_BE = BLOCK_ENTITIES.register("crane_data_port",
             () -> BlockEntityType.Builder.of(CraneDataPortBlockEntity::new, DATA_PORT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CraneMonitorBlockEntity>> MONITOR_BE = BLOCK_ENTITIES.register("crane_monitor",
-            () -> BlockEntityType.Builder.of(CraneMonitorBlockEntity::new, MONITOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(CraneMonitorBlockEntity::new, MONITOR.get(), MONITOR_BLOCK.get()).build(null));
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);

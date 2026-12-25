@@ -51,10 +51,6 @@ public final class DriveCore {
         coolingAcc += amount;
     }
 
-    boolean tick(ServerLevel sl, Vec3 core, int tick, float insertion, int flowMb, int missingMb) {
-        return tick(sl, core, tick, insertion, flowMb, missingMb, 1f, 0f);
-    }
-
     boolean tick(ServerLevel sl, Vec3 core, int tick, float insertion, int flowMb, int missingMb, float heatFactor, float coolerAdd) {
         this.insertion = Mth.clamp(insertion, 0f, 1f);
         float gen = this.insertion * HEAT_FULL * heatFactor + missingMb * DRY_HEAT_PER_MB;
@@ -102,8 +98,8 @@ public final class DriveCore {
 
     private void countdown(ServerLevel sl, Vec3 c) {
         int sec = (meltdownTicks - meltdown + 19) / 20;
-        sl.playSound(null, BlockPos.containing(c), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, HEAR_VOLUME,
-                0.5f + 0.5f * meltdown / (float) meltdownTicks);
+        sl.playSound(null, BlockPos.containing(c), ModSounds.get("meltdown_alarm"), SoundSource.BLOCKS, HEAR_VOLUME,
+                0.75f + 0.5f * meltdown / (float) meltdownTicks);
         for (ServerPlayer p : sl.players()) {
             if (p.distanceToSqr(c) < 48 * 48) {
                 p.displayClientMessage(Component.translatable("message.nuclearsq.reactor_meltdown", sec)
@@ -149,8 +145,6 @@ public final class DriveCore {
     }
 
     public float heat() { return heat; }
-
-    public double radiationSvH() { return radiation; }
 
     public int heatPercent() { return Math.round(heat * 100f / MAX_HEAT); }
 

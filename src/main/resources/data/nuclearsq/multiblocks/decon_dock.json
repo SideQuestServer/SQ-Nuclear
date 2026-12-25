@@ -75,6 +75,16 @@
         0,
         0
       ]
+    },
+    {
+      "name": "wastewater_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        2,
+        0,
+        1
+      ]
     }
   ],
   "legend": {
@@ -88,7 +98,7 @@
   "layers": [
     [
       "@  t",
-      "e  a"
+      "e aa"
     ],
     [
       "   i",

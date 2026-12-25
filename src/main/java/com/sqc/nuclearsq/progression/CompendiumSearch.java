@@ -30,8 +30,6 @@ public final class CompendiumSearch {
             index.add(new Folded(e, fold(e.title()).strip(), fold(e.keywords()), fold(e.title() + "\n" + e.keywords() + "\n" + e.text() + "\n" + e.extra())));
     }
 
-    public int size() { return index.size(); }
-
     public List<Found> find(String query, Filter filter) {
         List<String> terms = terms(query);
         List<Found> out = new ArrayList<>();
@@ -53,13 +51,6 @@ public final class CompendiumSearch {
             case MACHINES -> k == Kind.MACHINE;
             case ITEMS -> k == Kind.ITEM;
         };
-    }
-
-    public static int rank(Entry e, String query) {
-        List<String> terms = terms(query);
-        if (terms.isEmpty()) return NONE;
-        Folded f = new Folded(e, fold(e.title()).strip(), fold(e.keywords()), fold(e.title() + "\n" + e.keywords() + "\n" + e.text() + "\n" + e.extra()));
-        return rank(f, terms, String.join(" ", terms));
     }
 
     private static int rank(Folded f, List<String> terms, String whole) {

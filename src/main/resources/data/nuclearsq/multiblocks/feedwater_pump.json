@@ -1,17 +1,17 @@
 {
   "id": "feedwater_pump",
   "size": [
+    5,
     3,
-    2,
-    4
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -21,9 +21,9 @@
       "type": "energy",
       "dir": "in",
       "cell": [
-        2,
+        4,
         0,
-        3
+        4
       ]
     },
     {
@@ -32,8 +32,8 @@
       "dir": "in",
       "cell": [
         0,
-        0,
-        1
+        1,
+        4
       ]
     },
     {
@@ -41,9 +41,9 @@
       "type": "feedwater",
       "dir": "out",
       "cell": [
-        2,
+        4,
         1,
-        1
+        4
       ]
     },
     {
@@ -51,9 +51,9 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
-        1,
-        1,
-        1
+        2,
+        2,
+        4
       ]
     }
   ],
@@ -66,16 +66,25 @@
   },
   "layers": [
     [
-      "R@R",
-      "fRR",
-      "RRR",
-      "RRe"
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRe"
     ],
     [
-      "   ",
-      " tf",
-      " R ",
-      " R "
+      " RRR ",
+      "RRRR ",
+      "RRRRR",
+      "RRRRR",
+      "fRRRf"
+    ],
+    [
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "RRtRR"
     ]
   ]
 }

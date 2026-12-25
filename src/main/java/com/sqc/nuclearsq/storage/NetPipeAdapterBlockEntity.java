@@ -105,10 +105,6 @@ public class NetPipeAdapterBlockEntity extends BlockEntity {
         return lastMoved;
     }
 
-    public int targets() {
-        return targets;
-    }
-
     public String problem() {
         return lastProblem;
     }
@@ -390,7 +386,7 @@ public class NetPipeAdapterBlockEntity extends BlockEntity {
             ItemStack real = net.extractStack(k, fits, false);
             if (real.isEmpty()) continue;
             ItemStack left = ItemHandlerHelper.insertItem(dest, real, false);
-            if (!left.isEmpty()) net.insert(left, false);
+            if (!left.isEmpty()) net.giveBack(left);
             sent += real.getCount() - left.getCount();
         }
         rot++;

@@ -139,7 +139,7 @@ public class StorageTerminalMenu extends AbstractContainerMenu {
                 ItemStack got = a.extractStack(key, key.maxStack(), false);
                 if (got.isEmpty()) return;
                 moveItemStackTo(got, 0, INVENTORY_SLOTS, true);
-                if (!got.isEmpty()) a.insert(key, got.getCount(), false);
+                if (!got.isEmpty()) a.giveBack(got);
             }
             default -> { return; }
         }

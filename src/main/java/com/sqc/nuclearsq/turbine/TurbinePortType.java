@@ -1,7 +1,7 @@
 package com.sqc.nuclearsq.turbine;
 
 public enum TurbinePortType {
-    ENERGY("energy", 'E', 11, 1, 0, false),
+    ENERGY("energy", 'E', 11, 0, 41, false),
     STEAM("steam", 'V', 9, 8, 16, true),
     WATER("water", 'W', 9, 0, 41, false);
 

@@ -127,7 +127,7 @@ public class AirlockBlockEntity extends BlockEntity {
                 sl.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.01);
             }
         } else {
-            mine.setOpen(true);
+            mine.setOpenFromOutside(true);
             want = -1;
             setChanged();
         }

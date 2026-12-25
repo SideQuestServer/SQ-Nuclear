@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.sqc.nuclearsq.data.ScreenGrid;
 import com.sqc.nuclearsq.crane.CraneEndBlockEntity;
 import com.sqc.nuclearsq.crane.CraneMonitorBlock;
 import com.sqc.nuclearsq.crane.CraneMonitorBlockEntity;
@@ -20,7 +21,12 @@ import com.sqc.nuclearsq.data.DataPanelBlock;
 import com.sqc.nuclearsq.data.client.PanelDraw;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
+import com.sqc.nuclearsq.machine.big.RbmkCore;
+import com.sqc.nuclearsq.machine.big.RbmkInsert;
+import com.sqc.nuclearsq.machine.big.RbmkPlant;
+import com.sqc.nuclearsq.machine.big.RbmkSites;
 import com.sqc.nuclearsq.machine.big.RodShaft;
+import com.sqc.nuclearsq.machine.client.RbmkScreen;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
 import net.minecraft.client.Minecraft;
@@ -57,9 +63,9 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
 
     private static final Map<UUID, int[]> RAILS = new HashMap<>();
     private static final Map<BlockPos, Geo> GEO = new HashMap<>();
-    private static final float CTL_W = 46, DEPTH = 3 / 16f;
+    private static final float CTL_W = 46;
     private static final float[][] BTN = {{16, 6, 30, 20}, {1, 21, 15, 35}, {16, 21, 30, 35}, {31, 21, 45, 35},
-            {16, 36, 30, 50}, {0, 58, 22, 71}, {24, 58, 46, 71}, {0, 73, 46, 86}, {0, 88, 22, 101}, {24, 88, 46, 101}};
+            {16, 36, 30, 50}, {0, 58, 22, 71}, {24, 58, 46, 71}, {0, 73, 46, 86}, {0, 88, 22, 101}, {24, 88, 46, 101}, {31, 6, 45, 20}};
 
     private record Geo(float mx0, float my0, float mx1, float my1, float scale, float ox, float oy, double cx, double cz, Direction right,
                        Direction fwd, int[] area, float bx, float by, boolean ctl, float u) {
@@ -109,13 +115,13 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         Level level = be.getLevel();
         if (level == null) return;
         if (com.sqc.nuclearsq.client.PanelCull.skip(level, be.getBlockPos(), getRenderBoundingBox(be))) return;
-        CraneMonitorBlock.Layout l = CraneMonitorBlock.layout(level, be.getBlockPos());
+        ScreenGrid.Layout l = CraneMonitorBlock.layout(level, be.getBlockPos());
         if (!l.origin().equals(be.getBlockPos())) return;
         Direction facing = be.getBlockState().getValue(DataPanelBlock.FACING);
         fwd = facing.getOpposite();
         right = fwd.getClockWise();
         MultiBufferSource src = buffers;
-        PanelDraw d = PanelDraw.begin(pose, t -> src.getBuffer(t == RenderType.textBackground() ? FILL : t), facing, DEPTH);
+        PanelDraw d = PanelDraw.begin(pose, t -> src.getBuffer(t == RenderType.textBackground() ? FILL : t), facing, depth(be.getBlockState()));
         double dist = Math.sqrt(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(Vec3.atCenterOf(be.getBlockPos())));
         float u = Math.max(1, Math.min(l.w(), l.h()) / 2f);
         stroke = (float) (dist * 0.07);
@@ -143,16 +149,18 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         if (drive != null) sites.add(drive);
         int[] area = crane == null ? null : craneBox(level, crane);
         if (crane != null) sites.addAll(BigMachineBlockEntity.racksIn(level, area[0], area[1], area[2], area[3]));
+        java.util.List<BigMachineBlockEntity> rbmk = crane == null ? java.util.List.of() : RbmkSites.in(level, area[0], area[1], area[2], area[3]);
+        boolean none = sites.isEmpty() && rbmk.isEmpty();
         Component title = TermKit.mono(Component.literal("> ").append(Component.translatable("gui.nuclearsq.crane.monitor.title")));
         float titleMax = cw - 14;
-        if (crane != null && !sites.isEmpty() && crane.holding()) {
+        if (crane != null && !none && crane.holding()) {
             Component load = TermKit.mono(Component.literal("[ ").append(Component.translatable("gui.nuclearsq.crane.monitor.load")).append(" ]"));
             float lw = d.width(load) * ts * 0.8f;
             d.right(load, cw - 7, ty + 0.7f * ts, ts * 0.8f, AMBER);
             titleMax -= lw + 4;
         }
         line(d, title, 7, ty, ts, titleMax, GREEN);
-        if (crane == null || sites.isEmpty()) {
+        if (crane == null || none) {
             GEO.remove(l.origin());
             String key = crane == null ? "no_crane" : "no_drive";
             d.center(TermKit.mono(Component.translatable("gui.nuclearsq.crane.monitor." + key)), cw / 2, ch / 2 - 2, fs, cw - 12, TermKit.MID);
@@ -190,7 +198,7 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
             rect(d, h[0], h[1], h[2] + 1, h[3] + 1, HULL, HULL_EDGE, 0.6f);
         }
         d.layer();
-        for (BigMachineBlockEntity site : sites) {
+        for (BigMachineBlockEntity site : java.util.stream.Stream.concat(sites.stream(), rbmk.stream()).toList()) {
             int[] sb = box(site);
             rect(d, sb[0], sb[1], sb[2] + 1, sb[3] + 1, DRIVE, DIM, 0.6f);
         }
@@ -204,7 +212,7 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         hz += sd.getStepZ() * offT + rd.getStepZ() * offB;
         float hookY = crane.hookPos().getY() - CraneMotion.offset(crane, CraneEndBlockEntity.HOOK, partialTick);
 
-        BigMachineBlockEntity at = sites.get(0);
+        BigMachineBlockEntity at = sites.isEmpty() ? null : sites.get(0);
         int under = -1;
         for (BigMachineBlockEntity site : sites) {
             RodShaft[] shafts = site.shafts();
@@ -232,8 +240,38 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
                 }
             }
         }
-        RodShaft[] shafts = at.shafts();
-        int[] dBox = box(at);
+        BigMachineBlockEntity dock = null;
+        int slot = -1;
+        boolean docked = false;
+        for (BigMachineBlockEntity m : rbmk) {
+            boolean plant = RbmkPlant.handles(m.machine()) && !m.machine().isRbmkPool();
+            for (int i = 0, n = RbmkSites.count(m); i < n; i++) {
+                BlockPos b = RbmkSites.cell(m, i);
+                boolean full = RbmkSites.full(level, m, i), here = under < 0 && Math.floor(hx) == b.getX() && Math.floor(hz) == b.getZ();
+                if (here) {
+                    dock = m;
+                    slot = i;
+                    docked = full;
+                }
+                int fill = full ? channel(m, i, level.getGameTime()) : EMPTY;
+                int edge = here ? CYAN : full ? fill : EDGE;
+                byte[] fv = m.rbmkFuel();
+                if (full && m.machine().isRbmk() && i < fv.length && fv[i] > 0 && fv[i] < 100) {
+                    rect(d, b.getX() + 0.1, b.getZ() + 0.1, b.getX() + 0.9, b.getZ() + 0.9, 0xFF9AA2A6, edge, here ? 1f : 0.6f);
+                    float[] s = screen(b.getX() + 0.1, b.getZ() + 0.1, b.getX() + 0.9, b.getZ() + 0.9);
+                    float ew = Math.min(w(here ? 1f : 0.6f), Math.min(s[2] - s[0], s[3] - s[1]) / 2);
+                    clip(d, s[0] + ew, s[3] - ew - (s[3] - s[1] - 2 * ew) * fv[i] / 100f, s[2] - ew, s[3] - ew, fill);
+                } else rect(d, b.getX() + 0.1, b.getZ() + 0.1, b.getX() + 0.9, b.getZ() + 0.9, fill, edge, here ? 1f : 0.6f);
+                float[] c = map(b.getX() + 0.5, b.getZ() + 0.5);
+                if (!plant && scale >= 9 && c[0] > mx0 && c[0] < mx1 && c[1] > my0 && c[1] < my1) {
+                    d.layer();
+                    float ns = scale * 0.05f;
+                    d.center(Component.literal(String.valueOf(i + 1)), c[0], c[1] - 3.5f * ns, ns, scale * 0.8f, !full ? DIM : (fill >> 16 & 0xFF) + (fill >> 8 & 0xFF) + (fill & 0xFF) > 300 ? GLASS : GREEN);
+                }
+            }
+        }
+        RodShaft[] shafts = at == null ? new RodShaft[0] : at.shafts();
+        int[] dBox = box(dock != null ? dock : at != null ? at : rbmk.get(0));
         d.layer();
 
         double bx0 = crane.column(0).getX() + 0.5 + rd.getStepX() * offB, bz0 = crane.column(0).getZ() + 0.5 + rd.getStepZ() * offB;
@@ -274,6 +312,11 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         } else if (under >= 0) {
             where = Component.translatable("gui.nuclearsq.crane.monitor.shaft", under + 1);
             col = GREEN;
+        } else if (dock != null) {
+            BigMachine m = dock.machine();
+            where = Component.translatable("gui.nuclearsq.crane.monitor." + (m.isRbmk() ? "channel" : m.isRbmkPool() ? "pool_slot"
+                    : m == BigMachine.RBMK_ASSEMBLY_PLANT ? "assembly" : "disassembly"), slot + 1);
+            col = GREEN;
         } else {
             where = Component.translatable("gui.nuclearsq.crane.monitor.off");
             col = TermKit.MID;
@@ -282,6 +325,11 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         if (under >= 0 && shafts[under].headY() >= 0) {
             float gap = hookY - (at.rodBase(shafts[under]).getY() + shafts[under].headY()) - 1;
             height = Component.translatable("gui.nuclearsq.crane.monitor.to_head", fmt(gap));
+        } else if (dock != null) {
+            int y = RbmkSites.cell(dock, slot).getY();
+            boolean plant = RbmkPlant.handles(dock.machine()) && !dock.machine().isRbmkPool();
+            height = plant && docked ? Component.translatable("gui.nuclearsq.crane.monitor.to_head", fmt(hookY - (y + RbmkInsert.CELLS - 1) - 1))
+                    : Component.translatable("gui.nuclearsq.crane.monitor.height", fmt(hookY - y - (plant ? 0 : 1)));
         } else {
             height = Component.translatable("gui.nuclearsq.crane.monitor.height", fmt(hookY - dBox[4] - 1));
         }
@@ -306,17 +354,18 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         Component[] label = {Component.literal("\u25B2"), Component.literal("\u25C0"), Component.literal("\u25A0"), Component.literal("\u25B6"),
                 Component.literal("\u25BC"), Component.literal("\u25B2"), Component.literal("\u25BC"),
                 Component.translatable(k + (c.auto() != 0 ? "auto" : c.holding() ? "release" : "grab")),
-                Component.translatable(k + "free"), Component.translatable(k + "grid")};
+                Component.translatable(k + "free"), Component.translatable(k + "grid"), Component.literal("\u2261")};
         for (int i = 0; i < BTN.length; i++) {
             float x0 = bx + BTN[i][0], y0 = by + BTN[i][1], x1 = bx + BTN[i][2], y1 = by + BTN[i][3];
-            int col = i == 2 ? DIM : i == 7 && c.holding() ? AMBER : i >= 8 ? CYAN : GREEN;
-            boolean active = i == 8 && !c.grid() || i == 9 && c.grid() || i == 7 && c.auto() != 0;
+            boolean opt = i == 8 || i == 9;
+            int col = i == 2 ? DIM : i == 7 && c.holding() || i == 10 && c.listing() ? AMBER : opt ? CYAN : GREEN;
+            boolean active = i == 8 && !c.grid() || i == 9 && c.grid() || i == 7 && c.auto() != 0 || i == 10 && c.listing();
             boolean inv = i == hover || active;
             if (inv) d.fill(x0, y0, x1, y1, i == hover ? col : (col & 0x00FFFFFF) | 0xB0000000);
-            else frame(d, x0, y0, x1, y1, i >= 8 ? TermKit.MID : col, 1f);
+            else frame(d, x0, y0, x1, y1, opt ? TermKit.MID : col, 1f);
             Component t = TermKit.mono(label[i]);
-            float ls = fit(d, t, i < 7 ? 1f : i == 7 ? 0.8f : 0.7f, x1 - x0 - 3);
-            d.center(t, (x0 + x1) / 2, (y0 + y1) / 2 - 3.5f * ls, ls, x1 - x0 - 3, inv ? GLASS : i >= 8 ? TermKit.MID : col);
+            float ls = fit(d, t, i < 7 || i == 10 ? 1f : i == 7 ? 0.8f : 0.7f, x1 - x0 - 3);
+            d.center(t, (x0 + x1) / 2, (y0 + y1) / 2 - 3.5f * ls, ls, x1 - x0 - 3, inv ? GLASS : opt ? TermKit.MID : col);
         }
     }
 
@@ -335,10 +384,14 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         d.center(c, cx, y + 3.5f * (s - ls), ls, max, argb);
     }
 
-    private static float[] screen(BlockState st, CraneMonitorBlock.Layout l, Vec3 hit) {
+    private static float depth(BlockState st) {
+        return st.getBlock() instanceof CraneMonitorBlock b && !b.panel ? 1f : 3 / 16f;
+    }
+
+    private static float[] screen(BlockState st, ScreenGrid.Layout l, Vec3 hit) {
         Direction facing = st.getValue(DataPanelBlock.FACING);
         Matrix4f m = new Matrix4f().translate(0.5f, 0.5f, 0.5f).rotateY((float) Math.toRadians(-facing.toYRot()))
-                .translate(-0.5f, 0.5f, -0.5f + DEPTH + 0.002f).scale(1 / 64f, -1 / 64f, 1 / 64f).translate(0, -(l.h() - 1) * 64, 0);
+                .translate(-0.5f, 0.5f, -0.5f + depth(st) + 0.002f).scale(1 / 64f, -1 / 64f, 1 / 64f).translate(0, -(l.h() - 1) * 64, 0);
         Vector3f v = m.invert().transformPosition(new Vector3f((float) (hit.x - l.origin().getX()), (float) (hit.y - l.origin().getY()),
                 (float) (hit.z - l.origin().getZ())));
         return new float[] {v.x, v.y};
@@ -347,7 +400,7 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
     public static boolean click(BlockPos pos, Vec3 hit) {
         Level level = Minecraft.getInstance().level;
         if (level == null) return false;
-        CraneMonitorBlock.Layout l = CraneMonitorBlock.layout(level, pos);
+        ScreenGrid.Layout l = CraneMonitorBlock.layout(level, pos);
         Geo g = GEO.get(l.origin());
         if (g == null || !(level.getBlockState(l.origin()).getBlock() instanceof CraneMonitorBlock)) return false;
         float[] p = screen(level.getBlockState(l.origin()), l, hit);
@@ -364,6 +417,7 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
             case 7 -> new CraneMonitorPayload(o, CraneMonitorPayload.GRAB, 0, 0);
             case 8 -> new CraneMonitorPayload(o, CraneMonitorPayload.MODE, 0, 0);
             case 9 -> new CraneMonitorPayload(o, CraneMonitorPayload.MODE, 1, 0);
+            case 10 -> new CraneMonitorPayload(o, CraneMonitorPayload.LIST, 0, 0);
             default -> {
                 BlockPos c = g.cell(p[0], p[1]);
                 yield c == null ? null : new CraneMonitorPayload(o, CraneMonitorPayload.MAP, c.getX(), c.getZ());
@@ -372,6 +426,23 @@ public class CraneMonitorRenderer implements BlockEntityRenderer<CraneMonitorBlo
         if (msg == null) return false;
         PacketDistributor.sendToServer(msg);
         return true;
+    }
+
+    private static int channel(BigMachineBlockEntity m, int i, long time) {
+        boolean core = m.machine().isRbmk();
+        byte[] v = core ? m.rbmkView() : m.machine().isRbmkPool() ? m.poolView() : new byte[0];
+        int at = core ? i * 3 : i;
+        if (v.length <= at + (core ? 1 : 0)) return ROD;
+        int b = v[at] & 0xFF, type = !core && (b & 16) != 0 ? RbmkCore.BROKEN : b & 7;
+        return switch (type) {
+            case RbmkCore.GRAPHITE -> 0xFF2E3236;
+            case RbmkCore.FUEL -> core && (b & 8) != 0 ? RbmkScreen.heatColor((v[at + 1] & 0xFF) * 8f) : 0xFF9AA2A6;
+            case RbmkCore.CONTROL -> 0xFFF2D23C;
+            case RbmkCore.SCRAM -> 0xFFE0443A;
+            case RbmkCore.SENSOR -> 0xFF4A8CE8;
+            case RbmkCore.BROKEN -> (time / 10) % 2 == 0 ? 0xFFFF40FF : 0xFF300030;
+            default -> ROD;
+        };
     }
 
     private static String fmt(float v) {

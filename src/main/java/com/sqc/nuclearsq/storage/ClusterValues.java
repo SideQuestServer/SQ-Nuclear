@@ -30,34 +30,9 @@ public final class ClusterValues {
     private static Ram[] ram;
     private static Heat heat;
 
-    public static int maxSize() {
-        ensure();
-        return maxSize;
-    }
-
     public static Machine machine() {
         ensure();
         return machine;
-    }
-
-    public static Core core() {
-        ensure();
-        return core;
-    }
-
-    public static Coprocessor coprocessor() {
-        ensure();
-        return coprocessor;
-    }
-
-    public static Ram ram(int tier) {
-        ensure();
-        return ram[Math.max(0, Math.min(tier, ram.length - 1))];
-    }
-
-    public static int ramTiers() {
-        ensure();
-        return ram.length;
     }
 
     public static Heat heat() {

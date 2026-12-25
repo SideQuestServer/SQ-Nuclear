@@ -103,6 +103,78 @@ public final class DataTerminalTests {
     }
 
     @GameTest(template = FLOOR, batch = "data_terminal")
+    public static void terminalSwitchesProductionTogether(GameTestHelper h) {
+        BlockPos terminal = h.absolutePos(new BlockPos(1, 1, 1)), arm = terminal.east(), filter = terminal.north();
+        h.getLevel().setBlockAndUpdate(terminal, DataRegistry.TERMINAL.get().defaultBlockState());
+        h.getLevel().setBlockAndUpdate(arm, com.sqc.nuclearsq.robotics.RoboticsRegistry.ARM.get().defaultBlockState());
+        h.getLevel().setBlockAndUpdate(filter, com.sqc.nuclearsq.registry.ReactorRegistry.XENON_FILTER.get().defaultBlockState());
+        List<DataEntry> tree = DataTree.scan(h.getLevel(), terminal);
+        DataEntry a = tree.stream().filter(e -> e.pos().equals(arm)).findFirst().orElseThrow(() -> new GameTestAssertException("Greifarm fehlt"));
+        DataEntry f = tree.stream().filter(e -> e.pos().equals(filter)).findFirst().orElseThrow(() -> new GameTestAssertException("Filter fehlt"));
+        if (!a.production() || a.power() == null || f.production() || f.power() == null) {
+            throw new GameTestAssertException("Produktion: Greifarm " + a.production() + ", Filter " + f.production() + ", Schalter " + a.power() + "/" + f.power());
+        }
+        int n = DataTree.switchAll(h.getLevel(), terminal, java.util.Set.of(arm, filter), false, null);
+        var ab = (com.sqc.nuclearsq.robotics.RobotArmBlockEntity) h.getLevel().getBlockEntity(arm);
+        var fb = (com.sqc.nuclearsq.reactor.XenonFilterBlockEntity) h.getLevel().getBlockEntity(filter);
+        if (n != 1 || ab.enabled() || !fb.enabled()) throw new GameTestAssertException("Alle aus darf nur die Produktion schalten: " + n);
+        if (DataTree.control(h.getLevel(), terminal, filter, "enable", 0) != null || fb.enabled()) throw new GameTestAssertException("Xenon-Filter laesst sich nicht ausschalten");
+        var tag = ab.saveWithoutMetadata(h.getLevel().registryAccess());
+        ab.setEnabled(true);
+        ab.loadWithComponents(tag, h.getLevel().registryAccess());
+        if (ab.enabled()) throw new GameTestAssertException("Aus wird nicht gespeichert");
+        if (DataTree.switchAll(h.getLevel(), terminal, java.util.Set.of(arm), true, null) != 1 || !ab.enabled()) throw new GameTestAssertException("Greifarm geht nicht wieder an");
+        h.succeed();
+    }
+
+    private static String group(GameTestHelper h, BlockPos terminal, BlockPos at) {
+        return DataTree.scan(h.getLevel(), terminal).stream().filter(e -> e.pos().equals(at)).findFirst().orElseThrow().group();
+    }
+
+    @GameTest(template = FLOOR, batch = "data_terminal")
+    public static void terminalGroupsSwitchTogether(GameTestHelper h) {
+        BlockPos terminal = h.absolutePos(new BlockPos(1, 1, 1)), arm = terminal.east(), filter = terminal.north();
+        var level = h.getLevel();
+        level.setBlockAndUpdate(terminal, DataRegistry.TERMINAL.get().defaultBlockState());
+        level.setBlockAndUpdate(arm, com.sqc.nuclearsq.robotics.RoboticsRegistry.ARM.get().defaultBlockState());
+        level.setBlockAndUpdate(filter, com.sqc.nuclearsq.registry.ReactorRegistry.XENON_FILTER.get().defaultBlockState());
+        var fb = (com.sqc.nuclearsq.reactor.XenonFilterBlockEntity) level.getBlockEntity(filter);
+        var both = java.util.Set.of(arm, filter);
+        if (DataTree.switchAll(level, terminal, java.util.Set.of(filter), false, null) != 0) throw new GameTestAssertException("Filter ohne Gruppe mitgeschaltet");
+        com.sqc.nuclearsq.data.DataGroups.set(level, terminal, "", "  Halle 1 ", both, null);
+        if (!group(h, terminal, arm).equals("Halle 1") || !group(h, terminal, filter).equals("Halle 1")) throw new GameTestAssertException("Gruppe nicht angelegt");
+        if (DataTree.switchAll(level, terminal, both, false, null) != 2 || fb.enabled()) throw new GameTestAssertException("Gruppe schaltet nicht zusammen ab");
+        com.sqc.nuclearsq.data.DataGroups.set(level, terminal, "Halle 1", "Wasser", java.util.Set.of(arm), null);
+        if (!group(h, terminal, arm).equals("Wasser") || !group(h, terminal, filter).isEmpty()) throw new GameTestAssertException("Umbenennen und Herausnehmen geht nicht");
+        var reg = level.registryAccess();
+        var saved = com.sqc.nuclearsq.data.DataGroups.get(level).save(new net.minecraft.nbt.CompoundTag(), reg);
+        var again = com.sqc.nuclearsq.data.DataGroups.load(saved, reg).save(new net.minecraft.nbt.CompoundTag(), reg);
+        if (!saved.contains("Wasser") || !java.util.Arrays.equals(saved.getLongArray("Wasser"), again.getLongArray("Wasser"))) throw new GameTestAssertException("Gruppen werden nicht gespeichert");
+        com.sqc.nuclearsq.data.DataGroups.set(level, terminal, "Wasser", "", java.util.Set.of(), null);
+        if (!group(h, terminal, arm).isEmpty()) throw new GameTestAssertException("Aufloesen geht nicht");
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "data_terminal")
+    public static void everyFactoryCanBeSwitched(GameTestHelper h) {
+        BlockPos ctrl = h.absolutePos(new BlockPos(2, 2, 2));
+        StringBuilder bad = new StringBuilder();
+        int factories = 0;
+        for (BigMachine m : BigMachine.values()) {
+            h.getLevel().setBlockAndUpdate(ctrl, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, m.id + "_controller_sqc")).defaultBlockState());
+            var s = com.sqc.nuclearsq.data.DataSources.at(h.getLevel(), ctrl);
+            if (s == null || !s.production()) continue;
+            factories++;
+            var be = (BigMachineBlockEntity) h.getLevel().getBlockEntity(ctrl);
+            if (s.set("enable", 0) != null || be.enabled() || s.set("enable", 1) != null || !be.enabled()) bad.append(m.id).append(' ');
+        }
+        h.getLevel().removeBlock(ctrl, false);
+        if (factories < 40 || !bad.isEmpty()) throw new GameTestAssertException(factories + " Fabriken, nicht schaltbar: " + bad);
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "data_terminal")
     public static void dataSearchFindsByNameIdAndUmlaut(GameTestHelper h) {
         String name = "Speisewasservorwärmer";
         String id = "feed_water_preheater";

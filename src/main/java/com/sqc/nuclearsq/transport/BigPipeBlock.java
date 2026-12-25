@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -77,6 +78,27 @@ public class BigPipeBlock extends Block implements EntityBlock, SimpleWaterlogge
         int k = 0;
         for (int q = 0; q < 4; q++) if (q != quad) out[k++] = cell(o, axis, q);
         return out;
+    }
+
+    private static Direction toward(Direction.Axis axis, boolean positive) {
+        return Direction.fromAxisAndDirection(axis, positive ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        int quad = state.getValue(QUAD), q = 0;
+        Direction up = rot.rotate(toward(state.getValue(AXIS), true));
+        Direction.Axis[] from = plane(state.getValue(AXIS)), to = plane(up.getAxis());
+        for (int i = 0; i < 2; i++) {
+            Direction d = rot.rotate(toward(from[i], (quad >> i & 1) == 1));
+            if (d.getAxisDirection() == Direction.AxisDirection.POSITIVE) q |= d.getAxis() == to[0] ? 1 : 2;
+        }
+        int bend = state.getValue(BEND);
+        if (bend != 0) {
+            int t = (bend - 1) % 2;
+            bend = rot.rotate(bendDir(state)).get3DDataValue() * 2 + (up.getAxisDirection() == Direction.AxisDirection.POSITIVE ? t : 1 - t) + 1;
+        }
+        return state.setValue(AXIS, up.getAxis()).setValue(QUAD, q).setValue(BEND, bend);
     }
 
     @Override
@@ -242,7 +264,7 @@ public class BigPipeBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && !cascading) {
+        if (!moved && !state.is(newState.getBlock()) && !level.isClientSide && !cascading) {
             boolean drop = !noDrop;
             noDrop = false;
             cascading = true;

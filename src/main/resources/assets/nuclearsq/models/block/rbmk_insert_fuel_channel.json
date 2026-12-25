@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "side": "nuclearsq:block/rbmk_insert_fuel_channel_side",
+    "end": "nuclearsq:block/rbmk_insert_plate",
+    "particle": "nuclearsq:block/rbmk_insert_fuel_channel_side"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        0,
+        4.5
+      ],
+      "to": [
+        11.5,
+        16,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        },
+        "down": {
+          "texture": "#end",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        }
+      }
+    }
+  ]
+}

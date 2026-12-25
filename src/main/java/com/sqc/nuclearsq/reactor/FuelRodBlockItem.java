@@ -20,8 +20,12 @@ public class FuelRodBlockItem extends BlockItem {
         return stack.getOrDefault(ModDataComponents.FUEL_CHARGE.get(), FuelRodBlockEntity.UNIT);
     }
 
-    public static boolean mox(ItemStack stack) {
-        return stack.has(ModDataComponents.FUEL_MOX.get());
+    public static FuelSort sort(ItemStack stack) {
+        return sort(stack.get(ModDataComponents.FUEL_SORT.get()), stack.has(ModDataComponents.FUEL_MOX.get()));
+    }
+
+    static FuelSort sort(String id, boolean legacyMox) {
+        return id != null ? FuelSort.byId(id) : legacyMox ? FuelSort.MOX : FuelSort.URANIUM;
     }
 
     public static boolean unloaded(ItemStack stack) {
@@ -35,7 +39,7 @@ public class FuelRodBlockItem extends BlockItem {
             tooltip.add(Component.translatable("item.nuclearsq.fuel_rod_block_sqc.unloaded").withStyle(net.minecraft.ChatFormatting.AQUA));
             return;
         }
-        if (mox(stack)) tooltip.add(Component.translatable("item.nuclearsq.fuel_rod_block_sqc.mox").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(Component.translatable("item.nuclearsq.fuel_rod_block_sqc.sort", Component.translatable(sort(stack).key())).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
         int remaining = charge(stack);
         tooltip.add(Component.translatable("item.nuclearsq.fuel_rod_block_sqc.charge",
                 Math.round(remaining * 100f / FuelRodBlockEntity.UNIT)));

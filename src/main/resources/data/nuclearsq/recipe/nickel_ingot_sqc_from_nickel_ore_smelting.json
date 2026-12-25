@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "nuclearsq:nickel_ore_sqc"
+    },
+    {
+      "item": "nuclearsq:deepslate_nickel_ore_sqc"
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:nickel_ingot_sqc"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

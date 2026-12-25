@@ -12,10 +12,6 @@ public final class SpiderModel {
         return NuclearConfig.value(NuclearConfig.NANOBOT_BOT_SCALE).floatValue();
     }
 
-    public static float workReach() {
-        return 0.22f * scale();
-    }
-
     public static final float STRIDE = 0.06f;
     public static final float DUTY_SLOW = 0.8f, DUTY_FAST = 0.48f;
 

@@ -2,10 +2,14 @@ package com.sqc.nuclearsq.door;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
@@ -32,16 +36,23 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder {
     public static final int MAX_SIDE = 15, MIN_TRAVEL = 50;
-    public static final int DATA = 6, FLAG_OPEN = 1, FLAG_MOVING = 2, FLAG_RAGGED = 4, FLAG_FOUND = 8, FLAG_LOCKED = 16;
+    public static final int DATA = 6, FLAG_OPEN = 1, FLAG_MOVING = 2, FLAG_RAGGED = 4, FLAG_FOUND = 8, FLAG_LOCKED = 16, FLAG_REDSTONE = 32;
+
+    private static final Set<DoorBlockEntity> DRIVEN = Collections.newSetFromMap(new WeakHashMap<>());
 
     private final List<BlockPos> panels = new ArrayList<>();
+    private final Map<BlockPos, VoxelShape> shapes = new HashMap<>();
+    @Nullable
+    private DoorLeaf leaf;
     private Direction.Axis axis = Direction.Axis.Z;
+    private Direction turn = Direction.SOUTH;
     private DoorPanelBlock.Kind kind = DoorPanelBlock.Kind.HANGAR;
-    private boolean open, powered, ragged, flip, flat = true;
-    private int progress, travel = 1, clientPrev;
+    private boolean open, powered, ragged, flip, flat = true, redstoneOnly;
+    private int progress, travel = 1, clientPrev, paint;
     private BlockPos min = BlockPos.ZERO, max = BlockPos.ZERO;
     @Nullable
     private BlockPos airlock;
@@ -56,9 +67,12 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
     public List<BlockPos> panels() { return panels; }
     public Direction.Axis axis() { return axis; }
     public boolean flip() { return flip; }
+    public Direction turn() { return turn; }
     public boolean flat() { return flat; }
     public DoorPanelBlock.Kind kind() { return kind; }
+    public int paint() { return paint; }
     public boolean open() { return open; }
+    public boolean redstoneOnly() { return redstoneOnly; }
     public boolean moving() { return open ? progress < travel : progress > 0; }
     public boolean closed() { return !open && progress == 0; }
     public BlockPos min() { return min; }
@@ -93,8 +107,10 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
         return airlock != null && level != null && level.getBlockEntity(airlock) instanceof AirlockBlockEntity a && !a.mayOpen(this);
     }
 
-    public Direction.Axis wide() { return axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X; }
-    public Direction.Axis tall() { return axis == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y; }
+    public Direction.Axis wide() { return DoorPanelBlock.wide(axis, turn); }
+    public Direction.Axis tall() { return DoorPanelBlock.tall(axis, turn); }
+    public int uSign() { return DoorPanelBlock.uSign(axis, turn); }
+    public int vSign() { return DoorPanelBlock.vSign(axis, turn); }
     public int width() { return max.get(wide()) - min.get(wide()) + 1; }
     public int height() { return max.get(tall()) - min.get(tall()) + 1; }
     public int way() { return kind.up() ? height() : width(); }
@@ -120,7 +136,7 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
                 BlockPos n = p.relative(d);
                 if (d.getAxis() == normal || seen.contains(n)) continue;
                 BlockState s = level.getBlockState(n);
-                if (!s.is(first.getBlock()) || s.getValue(DoorPanelBlock.AXIS) != normal) continue;
+                if (!s.is(first.getBlock()) || s.getValue(DoorPanelBlock.AXIS) != normal || s.getValue(DoorPanelBlock.TURN) != first.getValue(DoorPanelBlock.TURN)) continue;
                 int[] c = {n.getX(), n.getY(), n.getZ()};
                 boolean fits = true;
                 for (int i = 0; i < 3; i++) fits &= Math.max(hi[i], c[i]) - Math.min(lo[i], c[i]) < MAX_SIDE;
@@ -169,6 +185,7 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
                 panels.addAll(connected(level, n));
                 axis = s.getValue(DoorPanelBlock.AXIS);
                 flip = s.getValue(DoorPanelBlock.FLIP);
+                turn = s.getValue(DoorPanelBlock.TURN);
                 kind = b.kind;
                 bounds();
                 travel = Math.max(MIN_TRAVEL, b.ticksPerBlock * way());
@@ -224,6 +241,7 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
             phase(Phase.MOVING);
         }
         open = want;
+        moved();
         level.playSound(null, worldPosition, kind.up() ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.0f, 0.8f);
         sync();
         return null;
@@ -236,13 +254,99 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
         return Component.translatable(flat ? "message.nuclearsq.door.flat_on" : "message.nuclearsq.door.flat_off");
     }
 
+    public Component cyclePaint() {
+        paint = (paint + 1) % DoorPaint.COUNT;
+        sync();
+        return Component.translatable("message.nuclearsq.door.paint", Component.translatable("gui.nuclearsq.door.paint." + paint));
+    }
+
     @Nullable
     public Component toggle() {
         return setOpen(!open);
     }
 
+    @Nullable
+    public Component toggleByHand() {
+        if (keypadOnly()) return Component.translatable("message.nuclearsq.door.keypad_only");
+        return redstoneOnly ? Component.translatable("message.nuclearsq.door.redstone_only") : toggle();
+    }
+
+    @Nullable
+    public Component setOpenFromOutside(boolean want) {
+        return keypadOnly() ? Component.translatable("message.nuclearsq.door.keypad_only") : setOpen(want);
+    }
+
+    public List<BlockPos> keypads() {
+        List<BlockPos> out = new ArrayList<>();
+        if (level == null) return out;
+        Set<BlockPos> parts = new HashSet<>(panels);
+        parts.add(worldPosition);
+        Set<BlockPos> holders = new HashSet<>(parts);
+        for (BlockPos p : parts) for (Direction d : Direction.values()) holders.add(p.relative(d));
+        for (BlockPos h : holders) {
+            for (Direction d : Direction.values()) {
+                BlockPos k = h.relative(d);
+                if (!level.isLoaded(k)) continue;
+                BlockState s = level.getBlockState(k);
+                if (s.getBlock() instanceof KeypadBlock && KeypadBlock.attachedTo(s) == d && !out.contains(k)) out.add(k);
+            }
+        }
+        return out;
+    }
+
+    public boolean keypadOnly() {
+        return !keypads().isEmpty();
+    }
+
+    public Component toggleRedstoneOnly() {
+        redstoneOnly = !redstoneOnly;
+        sync();
+        return Component.translatable(redstoneOnly ? "message.nuclearsq.door.redstone_on" : "message.nuclearsq.door.redstone_off");
+    }
+
     private boolean occupied() {
         return !level.getEntitiesOfClass(LivingEntity.class, AABB.encapsulatingFullBlocks(min, max)).isEmpty();
+    }
+
+    @Nullable
+    static VoxelShape leaf(Level level, BlockPos pos) {
+        DoorBlockEntity door = null;
+        synchronized (DRIVEN) {
+            for (DoorBlockEntity be : DRIVEN) if (be.level == level && !be.isRemoved() && be.panels.contains(pos)) door = be;
+        }
+        if (door == null) return null;
+        if (door.leaf == null) door.leaf = new DoorLeaf(door, (double) door.progress / door.travel);
+        VoxelShape shape = door.shapes.get(pos);
+        if (shape == null) door.shapes.put(pos.immutable(), shape = door.cell(door.leaf, pos));
+        return shape;
+    }
+
+    private VoxelShape cell(DoorLeaf l, BlockPos p) {
+        int u = p.get(wide()) - min.get(wide()), v = p.get(tall()) - min.get(tall());
+        return l.cell(uSign() < 0 ? width() - 1 - u : u, vSign() < 0 ? height() - 1 - v : v);
+    }
+
+    private void moved() {
+        leaf = null;
+        shapes.clear();
+        synchronized (DRIVEN) {
+            if (moving()) DRIVEN.add(this);
+            else DRIVEN.remove(this);
+        }
+    }
+
+    private boolean blocked() {
+        if (!occupied()) return false;
+        if (progress == 1) return true;
+        DoorLeaf next = new DoorLeaf(this, (progress - 1.0) / travel);
+        List<LivingEntity> in = level.getEntitiesOfClass(LivingEntity.class, AABB.encapsulatingFullBlocks(min, max));
+        for (BlockPos p : panels) {
+            for (AABB box : cell(next, p).toAabbs()) {
+                AABB at = box.move(p);
+                if (in.stream().anyMatch(e -> e.getBoundingBox().intersects(at))) return true;
+            }
+        }
+        return false;
     }
 
     private int half() {
@@ -250,7 +354,9 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
     }
 
     public void redstone() {
-        boolean signal = level.hasNeighborSignal(worldPosition) || panels.stream().anyMatch(level::hasNeighborSignal);
+        List<BlockPos> pads = keypads();
+        boolean signal = pads.isEmpty() ? level.hasNeighborSignal(worldPosition) || panels.stream().anyMatch(level::hasNeighborSignal)
+                : pads.stream().anyMatch(k -> level.getBlockState(k).getValue(KeypadBlock.POWERED));
         if (signal == powered) return;
         powered = signal;
         setOpen(signal);
@@ -269,9 +375,12 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
             adopt();
         }
         if (open ? progress >= travel : progress <= 0) return;
-        if (!open && progress == 1 && occupied()) return;
+        if (!open && blocked()) {
+            if (!level.isClientSide && level.getGameTime() % 10 == 0) sync();
+            return;
+        }
         progress += open ? 1 : -1;
-        if (!level.isClientSide && open && progress == half() && moving()) phase(Phase.OPEN);
+        moved();
         if (level.isClientSide || moving()) return;
         phase(open ? Phase.OPEN : Phase.CLOSED);
         level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.4f, 0.6f);
@@ -314,7 +423,7 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
             @Override
             public int get(int i) {
                 return switch (i) {
-                    case 0 -> (open ? FLAG_OPEN : 0) | (moving() ? FLAG_MOVING : 0) | (ragged ? FLAG_RAGGED : 0) | (panels.isEmpty() ? 0 : FLAG_FOUND) | (locked() ? FLAG_LOCKED : 0);
+                    case 0 -> (open ? FLAG_OPEN : 0) | (moving() ? FLAG_MOVING : 0) | (ragged ? FLAG_RAGGED : 0) | (panels.isEmpty() ? 0 : FLAG_FOUND) | (locked() ? FLAG_LOCKED : 0) | (redstoneOnly ? FLAG_REDSTONE : 0);
                     case 1 -> panels.isEmpty() ? 0 : width();
                     case 2 -> panels.isEmpty() ? 0 : height();
                     case 3 -> panels.size();
@@ -339,9 +448,12 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
         tag.putLongArray("Panels", panels.stream().mapToLong(BlockPos::asLong).toArray());
         tag.putInt("Axis", axis.ordinal());
         tag.putBoolean("Flip", flip);
+        tag.putInt("Turn", turn.get2DDataValue());
         tag.putBoolean("Flat", flat);
+        tag.putBoolean("RedstoneOnly", redstoneOnly);
         tag.putBoolean("Open", open);
         tag.putInt("Kind", kind.ordinal());
+        tag.putInt("Paint", paint);
         tag.putBoolean("Powered", powered);
         tag.putInt("Progress", progress);
         tag.putInt("Travel", travel);
@@ -357,9 +469,12 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
         for (long l : tag.getLongArray("Panels")) panels.add(BlockPos.of(l));
         axis = Direction.Axis.values()[Math.floorMod(tag.getInt("Axis"), 3)];
         flip = tag.getBoolean("Flip");
+        turn = tag.contains("Turn") ? Direction.from2DDataValue(tag.getInt("Turn")) : Direction.SOUTH;
         flat = !tag.contains("Flat") || tag.getBoolean("Flat");
+        redstoneOnly = tag.getBoolean("RedstoneOnly");
         open = tag.getBoolean("Open");
         kind = DoorPanelBlock.Kind.values()[Math.floorMod(tag.getInt("Kind"), DoorPanelBlock.Kind.values().length)];
+        paint = Math.floorMod(tag.getInt("Paint"), DoorPaint.COUNT);
         powered = tag.getBoolean("Powered");
         travel = Math.max(1, tag.getInt("Travel"));
         progress = Math.max(0, Math.min(travel, tag.getInt("Progress")));
@@ -368,6 +483,7 @@ public class DoorBlockEntity extends BlockEntity implements MachineAccess.Holder
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         access.load(tag.getCompound("access"));
         bounds();
+        moved();
     }
 
     @Override

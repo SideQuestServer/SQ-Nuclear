@@ -115,4 +115,21 @@ public final class ClaimTests {
             if (!h.getBlockState(probe).is(Blocks.STONE)) throw new GameTestAssertException("Krater im geschuetzten Chunk: " + h.getBlockState(probe));
         });
     }
+
+    @GameTest(template = FLOOR, batch = "claim_crater", timeoutTicks = 20)
+    public static void craterRimKeepsOutOfClaims(GameTestHelper h) {
+        BlockPos locked = h.absolutePos(new BlockPos(3, 2, 3)), open = h.absolutePos(new BlockPos(6, 2, 6));
+        Consumer<BlockEvent.BreakEvent> claim = e -> {
+            if (e.getLevel() == h.getLevel() && e.getPos().equals(locked)) e.setCanceled(true);
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BlockEvent.BreakEvent.class, claim);
+        try {
+            var nobody = FakePlayerFactory.getMinecraft(h.getLevel());
+            if (com.sqc.nuclearsq.fauna.CreeperCraters.mayChange(h.getLevel(), locked, nobody)) throw new GameTestAssertException("Kraterrand aendert Block im Claim");
+            if (!com.sqc.nuclearsq.fauna.CreeperCraters.mayChange(h.getLevel(), open, nobody)) throw new GameTestAssertException("Kraterrand ausserhalb des Claims gesperrt");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        h.succeed();
+    }
 }

@@ -5,11 +5,11 @@
   },
   "count": 1,
   "time": 600,
-  "energy_per_tick": 480,
+  "energy_per_tick": 960,
   "results": [
     {
       "item": {
-        "id": "nuclearsq:plutonium_oxide_sqc",
+        "id": "nuclearsq:weapons_plutonium_oxide_sqc",
         "count": 1
       }
     },

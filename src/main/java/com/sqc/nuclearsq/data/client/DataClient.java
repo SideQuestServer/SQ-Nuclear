@@ -19,6 +19,12 @@ public final class DataClient {
         event.registerBlockEntityRenderer(DataRegistry.LOGBOOK_BE.get(), LogbookRenderer::new);
         event.registerBlockEntityRenderer(DataRegistry.POWER_BE.get(), PowerMonitorRenderer::new);
         event.registerBlockEntityRenderer(DataRegistry.WALL_BE.get(), ControlWallRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.ALARM_BE.get(), AlarmBoardRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.TREND_BE.get(), TrendRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.CORE_MAP_BE.get(), CoreMapRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.RADIATION_MAP_BE.get(), RadiationMapRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.FLOW_DIAGRAM_BE.get(), FlowDiagramRenderer::new);
+        event.registerBlockEntityRenderer(DataRegistry.TEXT_DISPLAY_BE.get(), TextDisplayRenderer::new);
         event.registerBlockEntityRenderer(com.sqc.nuclearsq.storage.StorageRegistry.MONITOR_BE.get(), com.sqc.nuclearsq.storage.client.StorageMonitorRenderer::new);
     }
 }

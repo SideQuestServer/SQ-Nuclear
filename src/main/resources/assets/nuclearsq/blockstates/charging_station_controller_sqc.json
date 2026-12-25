@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/charging_station_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/charging_station_shell_sqc"
+    }
+  }
+}

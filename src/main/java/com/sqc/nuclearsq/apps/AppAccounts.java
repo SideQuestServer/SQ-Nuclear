@@ -57,13 +57,14 @@ public final class AppAccounts extends SavedData {
         return accounts.containsKey(id);
     }
 
-    public int size() {
-        return accounts.size();
-    }
-
     public long lockedFor(UUID id, long now) {
         Account a = accounts.get(id);
         return a == null ? 0 : Math.max(0, a.lockedUntil - now);
+    }
+
+    public int failsLeft(UUID id) {
+        Account a = accounts.get(id);
+        return a == null ? MAX_FAILS : MAX_FAILS - a.fails;
     }
 
     @Nullable

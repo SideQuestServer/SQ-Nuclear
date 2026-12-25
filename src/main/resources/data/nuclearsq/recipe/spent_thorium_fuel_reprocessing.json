@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:reprocessing",
+  "ingredient": {
+    "item": "nuclearsq:spent_thorium_fuel_sqc"
+  },
+  "count": 1,
+  "time": 400,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:thorium_oxide_sqc",
+        "count": 4
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:nuclear_ash_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:uranium_233_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.6
+    },
+    {
+      "item": {
+        "id": "nuclearsq:plutonium_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.05
+    }
+  ]
+}

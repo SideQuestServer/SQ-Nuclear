@@ -30,6 +30,9 @@ public class ToolbenchScreen extends AbstractContainerScreen<ToolbenchMenu> {
         addRenderableWidget(Button.builder(Component.translatable("gui.nuclearsq.toolbench.craft"),
                 b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ToolbenchBlock.SWITCH))
                 .bounds(leftPos + 7, topPos + 78, 50, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.nuclearsq.toolbench.weapons"),
+                b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ToolbenchBlock.TO_WEAPONS))
+                .bounds(leftPos + 7, topPos + 96, 50, 16).build());
     }
 
     @Override

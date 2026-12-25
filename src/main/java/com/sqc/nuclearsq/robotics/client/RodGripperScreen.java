@@ -1,15 +1,15 @@
 package com.sqc.nuclearsq.robotics.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.robotics.RodGripperBlockEntity;
 import com.sqc.nuclearsq.robotics.RodGripperMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class RodGripperScreen extends AbstractContainerScreen<RodGripperMenu> {
+public class RodGripperScreen extends TermScreen<RodGripperMenu> {
     private static final int W = RodGripperMenu.WIDTH, H = RodGripperMenu.HEIGHT, TOGGLE_Y = 168;
 
     public RodGripperScreen(RodGripperMenu menu, Inventory inv, Component title) {
@@ -76,15 +76,5 @@ public class RodGripperScreen extends AbstractContainerScreen<RodGripperMenu> {
         TermKit.button(g, font, x + 8, y + TOGGLE_Y, inner, 14, t(on ? "turn_off" : "turn_on"), on ? TermKit.AMBER : TermKit.GREEN, true, overToggle(mx, my), false);
         TermKit.tip(x + 8, y + TOGGLE_Y, inner, 14, t("toggle"), t("toggle.tip"));
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if (!TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

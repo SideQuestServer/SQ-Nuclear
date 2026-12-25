@@ -1,0 +1,28 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "cSc",
+    "S@S",
+    "cmc"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:rbmk_screen_desk_controller_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:rbmk_screen_desk_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

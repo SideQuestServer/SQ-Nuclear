@@ -34,8 +34,6 @@ public class PowerGateBlockEntity extends BlockEntity {
     public int ratePct() { return ratePct; }
     public int rate() { return Math.max(1, (int) ((long) MAX_RATE * ratePct / 100)); }
     public int threshold(int i) { return thresh[Math.floorMod(i, 4)]; }
-    public boolean charging() { return charging; }
-    public boolean releasing() { return releasing; }
     public int lastMoved() { return lastMoved; }
 
     public void setRatePct(int pct) {

@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:pelleting",
+  "ingredient": {
+    "item": "nuclearsq:depleted_uranium_sqc"
+  },
+  "count": 9,
+  "time": 160,
+  "energy_per_tick": 3600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:mox_pellet_sqc",
+        "count": 10
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:plutonium_oxide_sqc"
+  },
+  "aux_count": 1
+}

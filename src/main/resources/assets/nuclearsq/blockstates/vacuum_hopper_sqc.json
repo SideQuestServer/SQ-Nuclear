@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "nuclearsq:block/vacuum_hopper_sqc"
+    },
+    "facing=north": {
+      "model": "nuclearsq:block/vacuum_hopper_sqc_side"
+    },
+    "facing=east": {
+      "model": "nuclearsq:block/vacuum_hopper_sqc_side",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nuclearsq:block/vacuum_hopper_sqc_side",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nuclearsq:block/vacuum_hopper_sqc_side",
+      "y": 270
+    }
+  }
+}

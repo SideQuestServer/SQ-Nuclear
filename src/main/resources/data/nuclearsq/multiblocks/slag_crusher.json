@@ -21,19 +21,9 @@
       "type": "item",
       "dir": "in",
       "cell": [
-        1,
-        2,
-        1
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
         0,
         0,
-        1
+        2
       ]
     },
     {
@@ -41,9 +31,19 @@
       "type": "item",
       "dir": "out",
       "cell": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
         2,
         0,
-        1
+        2
       ]
     },
     {
@@ -67,18 +67,18 @@
   "layers": [
     [
       "R@R",
-      "eRi",
-      "RtR"
+      "RRR",
+      "ite"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      "RRR",
+      "RRR",
+      "RiR"
     ],
     [
-      "   ",
-      " i ",
-      "   "
+      "RRR",
+      "RRR",
+      "RRR"
     ]
   ]
 }

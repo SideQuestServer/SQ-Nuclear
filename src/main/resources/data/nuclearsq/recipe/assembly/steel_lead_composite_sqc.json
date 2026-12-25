@@ -12,12 +12,6 @@
         "item": "nuclearsq:steel_sheet_sqc"
       },
       "count": 1
-    },
-    {
-      "ingredient": {
-        "tag": "c:ingots/lead"
-      },
-      "count": 1
     }
   ],
   "result": {
@@ -26,7 +20,6 @@
   },
   "hardcore_counts": [
     4,
-    1,
     1
   ]
 }

@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
+public class ControlWallBlock extends DataPanelBlock implements EntityBlock, ScreenBlock {
     public static final int MIN_W = 1, MIN_H = 1, MAX_W = 5, MAX_H = 3;
     public static final float[] TILE = {2f, 1.5f, 1f, 0.75f, 0.5f};
     public static final int PAGE_TICKS = 100;
@@ -36,6 +36,7 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
     public ControlWallBlock(Properties props, boolean panel) {
         super(props, panel, 0, 0, 0, 16, 16, panel ? 3 : 16);
         this.panel = panel;
+        registerDefaultState(ScreenGrid.defaults(defaultBlockState()));
     }
 
     public record Layout(BlockPos origin, int w, int h, Direction right, int col, int row) {
@@ -79,51 +80,53 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
         return i < count ? i : -1;
     }
 
-    private static boolean same(BlockGetter level, BlockPos p, Block block, Direction facing) {
-        BlockState s = level.getBlockState(p);
-        return s.is(block) && s.getValue(FACING) == facing;
-    }
-
     public static boolean originCandidate(BlockGetter level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
         if (!(st.getBlock() instanceof ControlWallBlock)) return false;
+        if (st.getValue(ScreenGrid.SINGLE)) return true;
         Direction facing = st.getValue(FACING);
         Direction left = facing.getClockWise();
         Block b = st.getBlock();
-        return !same(level, pos.relative(left), b, facing) && !same(level, pos.below(), b, facing);
+        return !ScreenGrid.same(level, pos.relative(left), b, facing) && !ScreenGrid.same(level, pos.below(), b, facing);
     }
 
     @Nullable
     public static Layout layout(BlockGetter level, BlockPos pos) {
-        BlockState st = level.getBlockState(pos);
-        if (!(st.getBlock() instanceof ControlWallBlock)) return null;
-        Direction facing = st.getValue(FACING);
-        Direction right = facing.getCounterClockWise(), left = right.getOpposite();
-        Block b = st.getBlock();
-        BlockPos o = pos;
-        for (int i = 0; i < MAX_W && same(level, o.relative(left), b, facing); i++) o = o.relative(left);
-        for (int i = 0; i < MAX_H && same(level, o.below(), b, facing); i++) o = o.below();
-        if (same(level, o.relative(left), b, facing) || same(level, o.below(), b, facing)) return null;
-        int w = 1, h = 1;
-        while (w <= MAX_W && same(level, o.relative(right, w), b, facing)) w++;
-        while (h <= MAX_H && same(level, o.above(h), b, facing)) h++;
-        if (w > MAX_W || h > MAX_H || w < MIN_W || h < MIN_H) return null;
-        for (int y = -1; y <= h; y++) {
-            for (int x = -1; x <= w; x++) {
-                boolean inside = x >= 0 && y >= 0 && x < w && y < h;
-                if (same(level, o.relative(right, x).above(y), b, facing) != inside) return null;
-            }
-        }
+        if (!(level.getBlockState(pos).getBlock() instanceof ControlWallBlock)) return null;
+        ScreenGrid.Layout g = ScreenGrid.rect(level, pos);
+        if (g == null) return null;
         int col = -1, row = -1;
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                if (o.relative(right, x).above(y).equals(pos)) {
+        for (int y = 0; y < g.h(); y++) {
+            for (int x = 0; x < g.w(); x++) {
+                if (g.origin().relative(g.right(), x).above(y).equals(pos)) {
                     col = x;
-                    row = h - 1 - y;
+                    row = g.h() - 1 - y;
                 }
             }
         }
-        return col < 0 ? null : new Layout(o, w, h, right, col, row);
+        return col < 0 ? null : new Layout(g.origin(), g.w(), g.h(), g.right(), col, row);
+    }
+
+    @Override
+    public int screenW() {
+        return MAX_W;
+    }
+
+    @Override
+    public int screenH() {
+        return MAX_H;
+    }
+
+    @Override
+    public List<BlockPos> screenCells(BlockGetter level, BlockPos pos) {
+        Layout l = layout(level, pos);
+        return l == null ? List.of(pos) : l.cells();
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(ScreenGrid.SINGLE, ScreenGrid.RES);
     }
 
     @Override
@@ -135,6 +138,10 @@ public class ControlWallBlock extends DataPanelBlock implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (!(level.getBlockEntity(l.origin()) instanceof ControlWallBlockEntity master)) return InteractionResult.SUCCESS;
+        if (player.isShiftKeyDown() || master.view() == ControlWallBlockEntity.ONE) {
+            ControlWallMenu.open(sp, l.origin());
+            return InteractionResult.SUCCESS;
+        }
         Grid g = grid(l.w(), l.h(), master.tiles().size());
         Direction facing = state.getValue(FACING);
         if (hit.getDirection() != facing) return InteractionResult.SUCCESS;

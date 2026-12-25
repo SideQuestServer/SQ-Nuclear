@@ -47,7 +47,8 @@ public final class ItemOverview {
 
     public static boolean hidden(String id, Set<String> machines) {
         return id.endsWith("_kit_sqc") || id.endsWith("_controller_sqc") || machines.contains(id) || id.startsWith("header_")
-                || id.equals("spacer_sqc") || id.startsWith("geiger_counter_needle_") || id.matches("exo_core_sqc_\\d+") || id.contains("creative");
+                || id.equals("spacer_sqc") || id.startsWith("geiger_counter_needle_") || id.matches("exo_core_sqc_\\d+") || id.contains("creative")
+                || id.endsWith("_spawn_egg_sqc") || id.startsWith("corpse_");
     }
 
     public static boolean station(RecipeSources.Source s, Set<String> passed) {

@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.machine.client;
 
 import com.sqc.nuclearsq.NuclearClientConfig;
+import com.sqc.nuclearsq.client.Skins;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,13 +24,36 @@ public final class TermKit {
     public static final int AMBER = 0xFFFFB23A, RED = 0xFFFF5A4E, CYAN = 0xFF5FE3FF, VIOLET = 0xFF9C8CFF;
     private static final int SCAN = 0x2A000000;
 
-    private static final int M_BG = 0xFF202022, M_HEAD = 0xFF19191B, M_CARD = 0xFF2A2A2D, M_HI = 0xFF30323C;
-    private static final int M_EDGE = 0xFF38383C, M_TRACK = 0xFF161618, M_WHITE = 0xFFFFFFFF;
-    private static final int M_TEXT = 0xFFDDDDE0, M_MUTED = 0xFF8E8E96, M_SOFT = 0xFF6E6E76, M_DIM = 0xFF4A4A50;
-    private static final int M_GREEN = 0xFF46C46A, M_AMBER = 0xFFE8A33D, M_RED = 0xFFE05A5A, M_CYAN = 0xFFB4C2FF;
-    private static final int M_VIOLET = 0xFFA070D8, M_INK = 0xFF14171D;
+    private static int M_BG, M_HEAD, M_CARD, M_HI, M_EDGE, M_TRACK, M_WHITE, M_TEXT, M_MUTED, M_SOFT, M_DIM;
+    private static int M_GREEN, M_AMBER, M_RED, M_CYAN, M_VIOLET, M_INK;
 
-    private static boolean modern = NuclearClientConfig.modern();
+    private static boolean modern;
+
+    static {
+        load();
+    }
+
+    private static void load() {
+        modern = NuclearClientConfig.modern();
+        Skins.Palette p = Skins.now();
+        M_BG = p.bg();
+        M_HEAD = p.head();
+        M_CARD = p.card();
+        M_HI = p.active();
+        M_EDGE = p.edge();
+        M_TRACK = p.track();
+        M_WHITE = p.white();
+        M_TEXT = p.text();
+        M_MUTED = p.muted();
+        M_SOFT = p.soft();
+        M_DIM = p.dim();
+        M_GREEN = p.green();
+        M_AMBER = p.gold();
+        M_RED = p.red();
+        M_CYAN = p.blue();
+        M_VIOLET = p.violet();
+        M_INK = p.ink();
+    }
 
     public static boolean modern() {
         return modern;
@@ -146,30 +170,35 @@ public final class TermKit {
     }
 
     public static void monitor(GuiGraphics g, int x, int y, int w, int h, int head) {
-        modern = NuclearClientConfig.modern();
+        load();
         TIPS.clear();
         if (modern) {
             g.fill(x + 1, y, x + w - 1, y + h, M_EDGE);
             g.fill(x, y + 1, x + w, y + h - 1, M_EDGE);
             g.fill(x + 1, y + 1, x + w - 1, y + h - 1, M_BG);
+            Skins.back(g, x, y, w, h);
             g.fill(x + 1, y + 1, x + w - 1, y + head, M_HEAD);
             g.fill(x + 1, y + head, x + w - 1, y + head + 1, M_EDGE);
-        } else {
-            g.fill(x, y, x + w, y + h, BEZEL_LO);
-            g.fill(x + 1, y + 1, x + w - 1, y + h - 1, BEZEL);
-            g.fill(x + 1, y + 1, x + w - 1, y + 2, BEZEL_HI);
-            g.fill(x + 1, y + 1, x + 2, y + h - 1, BEZEL_HI);
-            g.fill(x + 4, y + 4, x + w - 4, y + h - 4, BEZEL_LO);
-            g.fill(x + 5, y + 5, x + w - 5, y + h - 5, SCREEN);
-            for (int[] c : new int[][] {{x + 5, y + 5}, {x + w - 6, y + 5}, {x + 5, y + h - 6}, {x + w - 6, y + h - 6}}) {
-                g.fill(c[0], c[1], c[0] + 1, c[1] + 1, BEZEL_LO);
-            }
-        }
+        } else tube(g, x, y, w, h);
         styleTab(g, x, y, w, h);
         recipeTab(g, x, y, w);
     }
 
+    public static void tube(GuiGraphics g, int x, int y, int w, int h) {
+        load();
+        g.fill(x, y, x + w, y + h, BEZEL_LO);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, BEZEL);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, BEZEL_HI);
+        g.fill(x + 1, y + 1, x + 2, y + h - 1, BEZEL_HI);
+        g.fill(x + 4, y + 4, x + w - 4, y + h - 4, BEZEL_LO);
+        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, SCREEN);
+        for (int[] c : new int[][] {{x + 5, y + 5}, {x + w - 6, y + 5}, {x + 5, y + h - 6}, {x + w - 6, y + h - 6}}) {
+            g.fill(c[0], c[1], c[0] + 1, c[1] + 1, BEZEL_LO);
+        }
+    }
+
     private static void styleTab(GuiGraphics g, int x, int y, int w, int h) {
+        if (!NuclearClientConfig.skins()) return;
         Font font = Minecraft.getInstance().font;
         tabX = x + w - TAB_W - 6;
         tabY = y - TAB_H >= 0 ? y - TAB_H : y + h;
@@ -177,18 +206,12 @@ public final class TermKit {
         int bg = modern ? M_HEAD : BEZEL, edge = modern ? M_EDGE : BEZEL_HI;
         g.fill(tabX, tabY, tabX + TAB_W, tabY + TAB_H, edge);
         g.fill(tabX + 1, top ? tabY + 1 : tabY, tabX + TAB_W - 1, top ? tabY + TAB_H : tabY + TAB_H - 1, bg);
-        int half = TAB_W / 2;
-        for (int i = 0; i < 2; i++) {
-            boolean on = (i == 1) == modern;
-            int sx = tabX + 2 + i * half, ex = tabX + (i + 1) * half - (i == 1 ? 2 : 0);
-            if (on) g.fill(sx, tabY + 2, ex, tabY + TAB_H - 2, modern ? M_HI : DIM);
-            if (on && modern) g.fill(sx, tabY + TAB_H - 3, ex, tabY + TAB_H - 1, M_AMBER);
-            Component lbl = Component.translatable(i == 0 ? "gui.nuclearsq.term.style.crt" : "gui.nuclearsq.term.style.modern");
-            int c = on ? (modern ? M_WHITE : GREEN) : (modern ? M_MUTED : MID);
-            g.drawString(font, lbl, (sx + ex) / 2 - font.width(lbl) / 2, tabY + 2, c, false);
-        }
-        tip(tabX, tabY, TAB_W, TAB_H, Component.translatable("gui.nuclearsq.term.style.tip"),
-                Component.translatable("gui.nuclearsq.term.style.tip2"));
+        g.fill(tabX + 4, tabY + 2, tabX + 12, tabY + 10, edge);
+        g.fill(tabX + 5, tabY + 3, tabX + 11, tabY + 9, modern ? M_AMBER : GREEN);
+        g.drawString(font, Skins.name(NuclearClientConfig.style()), tabX + 16, tabY + 2, modern ? M_TEXT : GREEN, false);
+        for (int i = 0; i < 3; i++) g.fill(tabX + TAB_W - 11 + i, tabY + 5 + i, tabX + TAB_W - 6 - i, tabY + 6 + i, modern ? M_MUTED : MID);
+        tip(tabX, tabY, TAB_W, TAB_H, Component.translatable("gui.nuclearsq.skin.tip"),
+                Component.translatable("gui.nuclearsq.skin.tip2"));
     }
 
     private static final int REC_W = 24, REC_H = 34;
@@ -227,14 +250,8 @@ public final class TermKit {
 
     public static boolean styleClick(double mx, double my) {
         if (recipeClick(mx, my)) return true;
-        if (mx < tabX || mx >= tabX + TAB_W || my < tabY || my >= tabY + TAB_H) return false;
-        boolean want = mx >= tabX + TAB_W / 2;
-        if (want != modern) {
-            NuclearClientConfig.setModern(want);
-            modern = want;
-            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance
-                    .forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
-        }
+        if (!NuclearClientConfig.skins() || mx < tabX || mx >= tabX + TAB_W || my < tabY || my >= tabY + TAB_H) return false;
+        Skins.toggle(tabX + TAB_W, tabY + TAB_H);
         return true;
     }
 
@@ -456,7 +473,7 @@ public final class TermKit {
         if (modern) {
             g.fill(x, y, x + w, y + h, M_EDGE);
             g.fill(x + 1, y + 1, x + w - 1, y + h - 1, M_TRACK);
-            g.fill(x + 1, y + 1, hx + 5, y + h - 1, 0xFF5A4520);
+            g.fill(x + 1, y + 1, hx + 5, y + h - 1, (M_AMBER & 0x00FFFFFF) | 0x50000000);
             for (int i = 0; i <= ticks; i++) {
                 int tx = x + 5 + Math.round((w - 10) * i / (float) ticks);
                 g.fill(tx, y + h - 4, tx + 1, y + h - 1, M_EDGE);
@@ -500,11 +517,11 @@ public final class TermKit {
             int len = i % 5 == 0 ? 5 : 2;
             line(g, cx + (int) Math.round(Math.cos(a) * r), cy + (int) Math.round(Math.sin(a) * r),
                     cx + (int) Math.round(Math.cos(a) * (r - len)), cy + (int) Math.round(Math.sin(a) * (r - len)),
-                    f >= redFrom ? RED : f <= v ? GREEN : FAINT);
+                    f >= redFrom ? RED : f <= v ? GREEN : modern ? DIM : FAINT);
         }
         double a = Math.toRadians(135 + 270 * v);
         line(g, cx, cy, cx + (int) Math.round(Math.cos(a) * (r - 4)), cy + (int) Math.round(Math.sin(a) * (r - 4)),
-                v >= redFrom ? RED : modern ? 0xFFE6E9ED : AMBER);
+                v >= redFrom ? RED : modern ? M_WHITE : AMBER);
         fill(g, cx - 1, cy - 1, cx + 2, cy + 2, MID);
         center(g, font, Component.literal(num), cx, cy + 8, v >= redFrom ? RED : GREEN);
         center(g, font, Component.literal(unit), cx, cy + 18, DIM);

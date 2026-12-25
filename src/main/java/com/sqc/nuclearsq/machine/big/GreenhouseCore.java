@@ -31,17 +31,22 @@ import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
+import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.FarmlandWaterManager;
 import net.neoforged.neoforge.common.ticket.AABBTicket;
@@ -51,12 +56,12 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class GreenhouseCore {
-    public static final int SEED_SLOTS = 9, FERT_SLOTS = 3, OUT_SLOTS = 27, CYCLE = 40, TREE_MAX = 2048, TREE_STAND = 2400, CHOP_PER_TICK = 1;
+    public static final int SEED_SLOTS = 9, FERT_SLOTS = 3, OUT_SLOTS = 27, CYCLE = 40, TREE_MAX = 2048, TREE_STAND = 2400, CHOP_PER_TICK = 1, SPREAD_MAX = 8;
 
     private final BigMachineBlockEntity be;
     private final BigMachine machine;
     private final MachineEnergy energy;
-    private final ItemStackHandler seeds, fert, out;
+    private final ItemStackHandler seeds, fert, out, mods;
     private final List<ItemStack> pending = new ArrayList<>();
     private boolean auto, wet, dirty;
     private int fertTicks, scan, ripe, plants, ripeCount, plantCount, factor, soil, soilCount, hint;
@@ -66,6 +71,7 @@ public class GreenhouseCore {
     private final List<BlockPos> fellBases = new ArrayList<>();
     private final List<ItemStack> fellDrops = new ArrayList<>();
     private final java.util.Map<Long, Long> grown = new java.util.HashMap<>();
+    private final java.util.Map<Block, Integer> spreadCount = new java.util.HashMap<>(), spreadLast = new java.util.HashMap<>(), spreadLeft = new java.util.HashMap<>();
     private long harvested;
     private double acc;
     private String state = "idle";
@@ -77,13 +83,19 @@ public class GreenhouseCore {
         this.seeds = handler(SEED_SLOTS, 0);
         this.fert = handler(FERT_SLOTS, 1);
         this.out = handler(OUT_SLOTS, 2);
+        this.mods = handler(1, 3);
     }
 
     private ItemStackHandler handler(int size, int kind) {
         return new ItemStackHandler(size) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return kind == 0 ? plantable(stack) : kind == 1 ? fertValue(stack) > 0 : true;
+                return kind == 0 ? plantable(stack) : kind == 1 ? fertValue(stack) > 0 : kind == 3 ? isModule(stack) : true;
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return kind == 3 ? Math.max(1, machine.extra("module_max")) : super.getSlotLimit(slot);
             }
 
             @Override
@@ -165,17 +177,36 @@ public class GreenhouseCore {
         Block b = bi.getBlock();
         return b instanceof CropBlock || b instanceof StemBlock || b instanceof PitcherCropBlock || b instanceof NetherWartBlock
                 || b instanceof SaplingBlock || b instanceof SweetBerryBushBlock || b instanceof SugarCaneBlock || b instanceof CactusBlock
-                || b instanceof BambooSaplingBlock || b instanceof CocoaBlock;
+                || b instanceof BambooSaplingBlock || b instanceof CocoaBlock || b instanceof FlowerBlock || b instanceof TallFlowerBlock || b instanceof MushroomBlock;
+    }
+
+    private static boolean flower(BlockState st) {
+        return st.getBlock() instanceof FlowerBlock || st.getBlock() instanceof TallFlowerBlock && st.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER
+                || st.getBlock() instanceof MushroomBlock;
+    }
+
+    public static boolean isModule(ItemStack stack) {
+        return stack.is(com.sqc.nuclearsq.greenhouse.GreenhouseRegistry.GROWTH_MODULE.get());
+    }
+
+    public int modules() {
+        return Math.min(mods.getStackInSlot(0).getCount(), Math.max(0, machine.extra("module_max")));
+    }
+
+    public int moduleUse() {
+        return modules() * machine.extra("module_fe_t");
     }
 
     public static boolean isFertilizer(ItemStack stack) {
-        return stack.is(Items.BONE_MEAL) || stack.is(Items.BONE_BLOCK) || stack.is(com.sqc.nuclearsq.registry.CatalogRegistry.COMPOST.get()) || ComposterBlock.COMPOSTABLES.getFloat(stack.getItem()) > 0;
+        return stack.is(Items.BONE_MEAL) || stack.is(Items.BONE_BLOCK) || stack.is(com.sqc.nuclearsq.registry.CatalogRegistry.COMPOST.get())
+                || stack.is(com.sqc.nuclearsq.registry.CatalogRegistry.AMMONIA_FERTILIZER.get()) || ComposterBlock.COMPOSTABLES.getFloat(stack.getItem()) > 0;
     }
 
     public int fertValue(ItemStack stack) {
         int base = Math.max(1, machine.extra("fert_ticks"));
         if (stack.is(Items.BONE_MEAL) || stack.is(com.sqc.nuclearsq.registry.CatalogRegistry.COMPOST.get())) return base;
         if (stack.is(Items.BONE_BLOCK)) return base * 9;
+        if (stack.is(com.sqc.nuclearsq.registry.CatalogRegistry.AMMONIA_FERTILIZER.get())) return base * 4;
         float c = ComposterBlock.COMPOSTABLES.getFloat(stack.getItem());
         return c <= 0 ? 0 : Math.max(1, Math.round(base * c / 7f));
     }
@@ -185,6 +216,8 @@ public class GreenhouseCore {
     public ItemStackHandler fertilizer() { return fert; }
 
     public ItemStackHandler output() { return out; }
+
+    public ItemStackHandler moduleSlot() { return mods; }
 
     public String state() { return state; }
 
@@ -261,7 +294,8 @@ public class GreenhouseCore {
     private boolean cropSeeds() {
         for (int i = 0; i < seeds.getSlots(); i++) {
             ItemStack st = seeds.getStackInSlot(i);
-            if (!st.isEmpty() && !st.is(ItemTags.SAPLINGS)) return true;
+            if (!st.isEmpty() && !st.is(ItemTags.SAPLINGS) && !(st.getItem() instanceof BlockItem bi
+                    && (bi.getBlock() instanceof CactusBlock || bi.getBlock() instanceof SugarCaneBlock || bi.getBlock() instanceof MushroomBlock))) return true;
         }
         return false;
     }
@@ -276,8 +310,6 @@ public class GreenhouseCore {
     }
 
     public long harvested() { return harvested; }
-
-    public boolean wet() { return wet; }
 
     public boolean canAuto() {
         if (energy.getEnergyStored() < Math.max(1, machine.energy.use())) return false;
@@ -322,6 +354,7 @@ public class GreenhouseCore {
         flush();
         int use = plants == 0 && (!auto || hintNow() != 0) ? 0 : machine.energy.use();
         if (fertTicks > 0) use = use * Math.max(100, machine.extra("fert_use_pct")) / 100;
+        if (use > 0) use += moduleUse();
         if (energy.getEnergyStored() < use) {
             factor = 0;
             wet = false;
@@ -373,7 +406,7 @@ public class GreenhouseCore {
         if (f <= 1) return;
         int iw = machine.w - 2, ih = machine.h - 1, id = machine.d - 2;
         int speed = sl.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-        acc += (f - 1) * speed * (double) (iw * ih * id) / 4096.0;
+        acc += (f - 1) * speed * (double) (iw * ih * id) / 4096.0 * (100 + modules() * machine.extra("module_pct")) / 100.0;
         int n = 0;
         while (acc >= 1 && n++ < 512) {
             acc -= 1;
@@ -388,6 +421,8 @@ public class GreenhouseCore {
                     || b instanceof SweetBerryBushBlock || b instanceof CocoaBlock || b instanceof MangrovePropaguleBlock) {
                 if (st.isRandomlyTicking()) st.randomTick(sl, p, sl.random);
                 if (b instanceof StemBlock) keepFruitInside(sl, p, st, false);
+            } else if (flower(st) && spreadLast.getOrDefault(b, 0) < SPREAD_MAX && sl.random.nextInt(8) == 0) {
+                bloom(sl, p, st);
             }
         }
         if (acc > 1) acc = 0;
@@ -406,6 +441,11 @@ public class GreenhouseCore {
                 ripeCount = 0;
                 plantCount = 0;
                 soilCount = 0;
+                spreadLast.clear();
+                spreadLast.putAll(spreadCount);
+                spreadCount.clear();
+                spreadLeft.clear();
+                for (var e : spreadLast.entrySet()) if (e.getValue() >= SPREAD_MAX) spreadLeft.put(e.getKey(), e.getValue());
                 int h = hintNow();
                 if (h != hint) {
                     hint = h;
@@ -453,14 +493,16 @@ public class GreenhouseCore {
                 }
                 continue;
             }
-            if (b == Blocks.SOUL_SAND && auto && y < machine.h - 2 && pending.isEmpty() && sl.getBlockState(p.above()).isAir()) {
-                plant(sl, p.above());
+            if ((b == Blocks.SOUL_SAND || st.is(BlockTags.SAND) || st.is(BlockTags.MUSHROOM_GROW_BLOCK)) && y < machine.h - 2 && sl.getBlockState(p.above()).isAir()) {
+                soilCount++;
+                if (auto && pending.isEmpty()) plant(sl, p.above());
                 continue;
             }
             if (y < 0) continue;
             if (b instanceof AttachedStemBlock && keepFruitInside(sl, p, st, true)) continue;
             boolean ready = ready(sl, p, st);
             if (plant(st)) plantCount++;
+            if (flower(st)) spreadCount.merge(b, 1, Integer::sum);
             if (ready) ripeCount++;
             if (!ready || !auto || !pending.isEmpty()) continue;
             if (lo == null) {
@@ -476,7 +518,7 @@ public class GreenhouseCore {
         Block b = st.getBlock();
         return b instanceof CropBlock || b instanceof StemBlock || b instanceof PitcherCropBlock || b instanceof NetherWartBlock
                 || b instanceof SaplingBlock || b instanceof SweetBerryBushBlock || b instanceof SugarCaneBlock || b instanceof CactusBlock
-                || b instanceof BambooStalkBlock || b instanceof BambooSaplingBlock || b instanceof CocoaBlock || st.is(BlockTags.LOGS);
+                || b instanceof BambooStalkBlock || b instanceof BambooSaplingBlock || b instanceof CocoaBlock || st.is(BlockTags.LOGS) || flower(st);
     }
 
     private boolean ready(ServerLevel sl, BlockPos p, BlockState st) {
@@ -496,6 +538,7 @@ public class GreenhouseCore {
             return sl.getBlockState(p.below()).is(b) && !sl.getBlockState(p.above()).is(b);
         }
         if (st.is(BlockTags.LOGS)) return sl.getBlockState(p.below()).is(BlockTags.DIRT);
+        if (flower(st)) return spreadLeft.getOrDefault(b, 0) > 1;
         return false;
     }
 
@@ -524,6 +567,10 @@ public class GreenhouseCore {
             sl.setBlock(p, take(drops, new ItemStack(Items.COCOA_BEANS)) ? st.setValue(CocoaBlock.AGE, 0) : Blocks.AIR.defaultBlockState(), 3);
         } else {
             sl.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            if (flower(st)) {
+                spreadLeft.merge(b, -1, Integer::sum);
+                spreadCount.merge(b, -1, Integer::sum);
+            }
         }
         harvested += count(drops);
         for (ItemStack d : drops) add(d);
@@ -587,7 +634,11 @@ public class GreenhouseCore {
     }
 
     private boolean nearStem(ServerLevel sl, BlockPos p) {
-        for (Direction d : Direction.Plane.HORIZONTAL) if (stem(sl.getBlockState(p.relative(d)))) return true;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos n = p.relative(d);
+            BlockState st = sl.getBlockState(n);
+            if (stem(st) || flower(st)) return true;
+        }
         return false;
     }
 
@@ -628,15 +679,32 @@ public class GreenhouseCore {
             ItemStack st = seeds.getStackInSlot(i);
             if (st.isEmpty() || !(st.getItem() instanceof BlockItem bi) || st.is(ItemTags.SAPLINGS)) continue;
             Block b = bi.getBlock();
-            if (b instanceof SaplingBlock || b instanceof CocoaBlock || b instanceof SugarCaneBlock || b instanceof CactusBlock
-                    || b instanceof BambooSaplingBlock || b instanceof SweetBerryBushBlock) continue;
-            if (b instanceof StemBlock && !fruitRoom(sl, p)) continue;
+            if (b instanceof SaplingBlock || b instanceof CocoaBlock || b instanceof BambooSaplingBlock || b instanceof SweetBerryBushBlock) continue;
+            if ((b instanceof StemBlock || b instanceof FlowerBlock || b instanceof TallFlowerBlock || b instanceof MushroomBlock) && !fruitRoom(sl, p)) continue;
             BlockState s = b.defaultBlockState();
-            if (!s.canSurvive(sl, p)) continue;
-            sl.setBlock(p, s, 3);
+            if (!s.canSurvive(sl, p) || b instanceof TallFlowerBlock && !sl.getBlockState(p.above()).isAir()) continue;
+            if (b instanceof TallFlowerBlock) DoublePlantBlock.placeAt(sl, s, p, 3);
+            else sl.setBlock(p, s, 3);
             seeds.extractItem(i, 1, false);
             return;
         }
+    }
+
+    private void bloom(ServerLevel sl, BlockPos p, BlockState st) {
+        List<BlockPos> free = new ArrayList<>();
+        boolean tall = st.getBlock() instanceof TallFlowerBlock;
+        BlockState s = st.getBlock().defaultBlockState();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos n = p.relative(d);
+            if (!interior(n) || !sl.getBlockState(n).isAir() || tall && !sl.getBlockState(n.above()).isAir()) continue;
+            BlockState below = sl.getBlockState(n.below());
+            if ((below.getBlock() instanceof FarmBlock || below.is(BlockTags.DIRT)) && s.canSurvive(sl, n)) free.add(n);
+        }
+        if (free.isEmpty()) return;
+        BlockPos n = free.get(sl.random.nextInt(free.size()));
+        if (tall) DoublePlantBlock.placeAt(sl, s, n, 3);
+        else sl.setBlock(n, s, 3);
+        be.setChanged();
     }
 
     private void fell(ServerLevel sl, BlockPos start, BlockPos lo, BlockPos hi) {
@@ -745,7 +813,7 @@ public class GreenhouseCore {
 
     public List<ItemStack> contents() {
         List<ItemStack> list = new ArrayList<>();
-        for (ItemStackHandler h : new ItemStackHandler[] {seeds, fert, out}) {
+        for (ItemStackHandler h : new ItemStackHandler[] {seeds, fert, out, mods}) {
             for (int i = 0; i < h.getSlots(); i++) {
                 if (!h.getStackInSlot(i).isEmpty()) list.add(h.getStackInSlot(i).copy());
                 h.setStackInSlot(i, ItemStack.EMPTY);
@@ -761,6 +829,7 @@ public class GreenhouseCore {
         tag.put("seeds", seeds.serializeNBT(registries));
         tag.put("fert", fert.serializeNBT(registries));
         tag.put("out", out.serializeNBT(registries));
+        tag.put("mods", mods.serializeNBT(registries));
         tag.putBoolean("auto", auto);
         tag.putInt("fertTicks", fertTicks);
         tag.putLong("harvested", harvested);
@@ -776,6 +845,7 @@ public class GreenhouseCore {
         if (tag.contains("seeds")) seeds.deserializeNBT(registries, tag.getCompound("seeds"));
         if (tag.contains("fert")) fert.deserializeNBT(registries, tag.getCompound("fert"));
         if (tag.contains("out")) out.deserializeNBT(registries, tag.getCompound("out"));
+        if (tag.contains("mods")) mods.deserializeNBT(registries, tag.getCompound("mods"));
         auto = tag.getBoolean("auto");
         fertTicks = tag.getInt("fertTicks");
         harvested = tag.getLong("harvested");

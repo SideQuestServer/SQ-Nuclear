@@ -1,17 +1,17 @@
 {
   "id": "pressurizer",
   "size": [
-    3,
+    5,
     8,
-    3
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -21,9 +21,9 @@
       "type": "primary",
       "dir": "out",
       "cell": [
-        1,
+        2,
         7,
-        1
+        4
       ]
     },
     {
@@ -31,9 +31,9 @@
       "type": "energy",
       "dir": "in",
       "cell": [
-        2,
+        4,
         0,
-        1
+        4
       ]
     },
     {
@@ -41,9 +41,9 @@
       "type": "primary",
       "dir": "in",
       "cell": [
+        1,
         0,
-        0,
-        1
+        4
       ]
     },
     {
@@ -51,9 +51,9 @@
       "type": "signal",
       "dir": "out",
       "cell": [
-        1,
-        1,
-        2
+        3,
+        2,
+        4
       ]
     },
     {
@@ -61,9 +61,19 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
-        1,
         2,
-        2
+        2,
+        4
+      ]
+    },
+    {
+      "name": "boric_in",
+      "type": "acid",
+      "dir": "in",
+      "cell": [
+        3,
+        0,
+        4
       ]
     }
   ],
@@ -73,48 +83,65 @@
     "p": "nuclearsq:machine_port_primary_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
     "s": "nuclearsq:machine_port_signal_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc"
   },
   "layers": [
     [
-      " @ ",
-      "pRe",
-      " R "
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RpRae"
     ],
     [
-      "RRR",
-      "RRR",
-      "RsR"
+      " RRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "RRR",
-      "RRR",
-      "RtR"
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRtsR"
     ],
     [
-      "RRR",
-      "RRR",
-      "RRR"
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "RRR",
-      "RRR",
-      "RRR"
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "RRR",
-      "RRR",
-      "RRR"
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "RRR",
-      "RRR",
-      "RRR"
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "   ",
-      " p ",
-      "   "
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "RRpRR"
     ]
   ]
 }

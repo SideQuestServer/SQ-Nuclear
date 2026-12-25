@@ -5,11 +5,11 @@
       "ingredient": {
         "type": "nuclearsq:optional",
         "items": [
-          "create:brass_ingot",
-          "minecraft:gold_ingot"
+          "create:brass_ingot"
         ],
         "tags": [
-          "c:ingots/brass"
+          "c:ingots/brass",
+          "c:ingots/bronze"
         ]
       },
       "count": 8

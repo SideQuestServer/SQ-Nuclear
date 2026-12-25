@@ -135,7 +135,7 @@ public final class NanoSwarm {
         java.util.Arrays.fill(this.botTree, -1);
         this.task = task;
         this.center = hover(owner);
-        NuclearSQ.LOGGER.info("[nanobots] Schwarm erstellt: Aufgabe {}, Besitzer {}, Exo-Kern im Inventar: {}", task, owner.getName().getString(), NanoPower.hasCore(owner));
+        NuclearSQ.LOGGER.debug("[nanobots] Schwarm erstellt: Aufgabe {}, Besitzer {}, Exo-Kern im Inventar: {}", task, owner.getName().getString(), NanoPower.hasCore(owner));
     }
 
     public void refreshSettings(ServerPlayer sp) {
@@ -173,16 +173,8 @@ public final class NanoSwarm {
         return false;
     }
 
-    public Vec3 center() {
-        return center;
-    }
-
     public int age() {
         return age;
-    }
-
-    public UUID owner() {
-        return owner;
     }
 
     public NanoTask task() {
@@ -223,7 +215,7 @@ public final class NanoSwarm {
 
     public void recall() {
         clearJobs(false);
-        NuclearSQ.LOGGER.info("[nanobots] {}: Rueckruf in Phase {} (Tick {})", task, phase, age);
+        NuclearSQ.LOGGER.debug("[nanobots] {}: Rueckruf in Phase {} (Tick {})", task, phase, age);
         resetTarget();
         setPhase(Phase.LEAVE, "Rueckruf");
     }
@@ -248,7 +240,7 @@ public final class NanoSwarm {
     }
 
     private void setPhase(Phase p, String why) {
-        if (p != phase) NuclearSQ.LOGGER.info("[nanobots] {}: Phase {} -> {} (Tick {}, Fracht {} Stapel, Grund: {})", task, phase, p, age, cargo.size(), why);
+        if (p != phase) NuclearSQ.LOGGER.debug("[nanobots] {}: Phase {} -> {} (Tick {}, Fracht {} Stapel, Grund: {})", task, phase, p, age, cargo.size(), why);
         if (p == Phase.DELIVER || p == Phase.LEAVE) stay = null;
         if (p == Phase.TRAVEL && firstTravelAge < 0) firstTravelAge = age;
         if (p == Phase.WORK && firstWorkAge < 0) firstWorkAge = age;
@@ -267,7 +259,7 @@ public final class NanoSwarm {
         age++;
         phaseTicks++;
         if (!sp.isAlive() || sp.level() != level) {
-            NuclearSQ.LOGGER.info("[nanobots] {}: Besitzer tot oder in anderer Dimension", task);
+            NuclearSQ.LOGGER.debug("[nanobots] {}: Besitzer tot oder in anderer Dimension", task);
             finish(sp);
             return false;
         }
@@ -309,7 +301,7 @@ public final class NanoSwarm {
         if (ended) return;
         ended = true;
         clearJobs(false);
-        NuclearSQ.LOGGER.info("[nanobots] {}: Schwarm beendet nach {} Ticks, Fracht {} Stapel", task, age, cargo.size());
+        NuclearSQ.LOGGER.debug("[nanobots] {}: Schwarm beendet nach {} Ticks, Fracht {} Stapel", task, age, cargo.size());
         deliver(sp);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, graceful ? NanoSwarmPayload.goneAfterEntry(owner) : NanoSwarmPayload.gone(owner));
     }
@@ -355,20 +347,20 @@ public final class NanoSwarm {
             return;
         }
         if (task == NanoTask.PLANT_SAPLINGS && findSapling(sp) == null) {
-            if (!announced) NuclearSQ.LOGGER.info("[nanobots] Pflanzen: findSapling liefert null, Inventar hat keine Setzlinge");
+            if (!announced) NuclearSQ.LOGGER.debug("[nanobots] Pflanzen: findSapling liefert null, Inventar hat keine Setzlinge");
             announceOnce(sp, "message.nuclearsq.nanobots.no_saplings");
             idle = 100;
             return;
         }
         if ((task == NanoTask.MINE_STONE || task == NanoTask.MINE_ORE)
                 && toolFor(sp, (task == NanoTask.MINE_STONE ? Blocks.STONE : Blocks.IRON_ORE).defaultBlockState()) == null) {
-            if (!announced) NuclearSQ.LOGGER.info("[nanobots] {}: keine passende Spitzhacke im Inventar", task);
+            if (!announced) NuclearSQ.LOGGER.debug("[nanobots] {}: keine passende Spitzhacke im Inventar", task);
             announceOnce(sp, "message.nuclearsq.nanobots.no_pickaxe");
             idle = 100;
             return;
         }
         if (task == NanoTask.TILL && findHoe(sp) == null) {
-            if (!announced) NuclearSQ.LOGGER.info("[nanobots] Umgraben: keine Hacke im Inventar");
+            if (!announced) NuclearSQ.LOGGER.debug("[nanobots] Umgraben: keine Hacke im Inventar");
             announceOnce(sp, "message.nuclearsq.nanobots.no_hoe");
             idle = 100;
             return;
@@ -443,11 +435,11 @@ public final class NanoSwarm {
         }
         scanStage = 0;
         if (hit == null) {
-            NuclearSQ.LOGGER.info("[nanobots] Suche {} um {}: kein Ziel im Umkreis {} (Filter: passender Block {}, weiter {}, dann {}, Rest {})",
+            NuclearSQ.LOGGER.debug("[nanobots] Suche {} um {}: kein Ziel im Umkreis {} (Filter: passender Block {}, weiter {}, dann {}, Rest {})",
                     task, sp.blockPosition(), radius, diag[0], diag[1], diag[2], diag[3]);
             return -1;
         }
-        NuclearSQ.LOGGER.info("[nanobots] Suche {}: Treffer bei {}", task, hit);
+        NuclearSQ.LOGGER.debug("[nanobots] Suche {}: Treffer bei {}", task, hit);
         boolean ok = switch (task) {
             case FELL_TREE -> planTree(hit, true);
             case MINE_ORE -> planVein(hit);
@@ -859,7 +851,7 @@ public final class NanoSwarm {
     }
 
     private void giveUpTarget() {
-        NuclearSQ.LOGGER.info("[nanobots] {}: Ziel {} aufgegeben (Anflug dauert zu lange, Schwarm bei {})", task, workPos, center);
+        NuclearSQ.LOGGER.debug("[nanobots] {}: Ziel {} aufgegeben (Anflug dauert zu lange, Schwarm bei {})", task, workPos, center);
         if (workPos != null) skip.add(workPos.asLong());
         if (itemId != null) skipItems.add(itemId);
         resetTarget();
@@ -966,7 +958,7 @@ public final class NanoSwarm {
             }
             it.remove();
             if (avoided != null) {
-                NuclearSQ.LOGGER.info("[nanobots] {}: Ziel {} belegt von Bot {} (Nachbarschaft), Bot {} weicht aus nach {}", task, avoided, avoidedBy, slot, q);
+                NuclearSQ.LOGGER.debug("[nanobots] {}: Ziel {} belegt von Bot {} (Nachbarschaft), Bot {} weicht aus nach {}", task, avoided, avoidedBy, slot, q);
             }
             return q;
         }
@@ -1054,11 +1046,11 @@ public final class NanoSwarm {
         if (NanoGadget.execute(sp, level, o, p, cargo, NanoSettings.canisterOf(sp))) {
             o.tunnel.remove(p);
             o.tunnelDone++;
-            NuclearSQ.LOGGER.info("[nanobots] Gadget {}: Tunnelblock {} abgebaut ({} von {}, Tick {}, Welt-Tick {})", task, p, o.tunnelDone, o.tunnelTotal(), age, level.getGameTime());
+            NuclearSQ.LOGGER.debug("[nanobots] Gadget {}: Tunnelblock {} abgebaut ({} von {}, Tick {}, Welt-Tick {})", task, p, o.tunnelDone, o.tunnelTotal(), age, level.getGameTime());
             return;
         }
         int tries = o.attempts.merge(p, 1, Integer::sum);
-        NuclearSQ.LOGGER.info("[nanobots] Gadget {}: Tunnelblock {} nicht abgebaut: {} (Versuch {} von 3)", task, p, o.why, tries);
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget {}: Tunnelblock {} nicht abgebaut: {} (Versuch {} von 3)", task, p, o.why, tries);
         if (tries >= 3) {
             NanoGadget.abortNoWay(sp, o);
             queue.clear();
@@ -1103,14 +1095,14 @@ public final class NanoSwarm {
         jobs[slot] = new Job(pos, total, wait, breaking);
         if (!startLogged) {
             startLogged = true;
-            NuclearSQ.LOGGER.info("[nanobots] {}: Start nach {} Ticks bis zum ersten Auftrag (Suche bis Tick {}, Anflug ab Tick {}, erste Arbeitsphase ab Tick {}, Wegzeit {}, Arbeitszeit {}, Bot {})",
+            NuclearSQ.LOGGER.debug("[nanobots] {}: Start nach {} Ticks bis zum ersten Auftrag (Suche bis Tick {}, Anflug ab Tick {}, erste Arbeitsphase ab Tick {}, Wegzeit {}, Arbeitszeit {}, Bot {})",
                     task, age, firstTravelAge, firstTravelAge, firstWorkAge, wait, total, slot);
         }
         workPos = pos;
         if (task.gadget()) {
             NanoGadget.Order go = NanoGadget.order(sp);
             if (go != null && go.total() <= 64) {
-                NuclearSQ.LOGGER.info("[nanobots] Gadget {} bei {}: Job gestartet (Bot {}, Tick {}, Welt-Tick {}, Block jetzt {}, bricht {}, Wegzeit {}, Arbeitszeit {})",
+                NuclearSQ.LOGGER.debug("[nanobots] Gadget {} bei {}: Job gestartet (Bot {}, Tick {}, Welt-Tick {}, Block jetzt {}, bricht {}, Wegzeit {}, Arbeitszeit {})",
                         task, pos, slot, age, level.getGameTime(), level.getBlockState(pos).getBlock().getDescriptionId(), breaking, jobs[slot].delay, total);
             }
         }
@@ -1217,17 +1209,17 @@ public final class NanoSwarm {
                 if (NanoGadget.execute(sp, level, o, p, cargo, NanoSettings.canisterOf(sp))) {
                     o.done++;
                     if (o.total() <= 64) {
-                        NuclearSQ.LOGGER.info("[nanobots] Gadget {} bei {}: bearbeitet ueber NanoGadget.execute (Bot {}, Tick {}, Welt-Tick {}, Fortschrittsstufe {}, Block danach {})",
+                        NuclearSQ.LOGGER.debug("[nanobots] Gadget {} bei {}: bearbeitet ueber NanoGadget.execute (Bot {}, Tick {}, Welt-Tick {}, Fortschrittsstufe {}, Block danach {})",
                                 task, p, stepBot, age, level.getGameTime(), stepStage, level.getBlockState(p).getBlock().getDescriptionId());
                     }
                 } else if (NanoGadget.GONE.equals(o.why)) {
                     o.gone++;
-                    NuclearSQ.LOGGER.info("[nanobots] Gadget {} bei {}: Block war schon Luft (bei der Bestaetigung stand dort: {}; Bot {}, Tick {}, Welt-Tick {})", task, p, o.startBlock(p), stepBot, age, level.getGameTime());
+                    NuclearSQ.LOGGER.debug("[nanobots] Gadget {} bei {}: Block war schon Luft (bei der Bestaetigung stand dort: {}; Bot {}, Tick {}, Welt-Tick {})", task, p, o.startBlock(p), stepBot, age, level.getGameTime());
                 } else {
                     int tries = o.attempts.merge(p, 1, Integer::sum);
                     if (tries < 3) o.retry.add(p);
                     else o.skipped++;
-                    NuclearSQ.LOGGER.info("[nanobots] Gadget {} bei {}: {} (Bot {}, Tick {}, Versuch {} von 3{})", task, p, o.why, stepBot, age, tries, tries < 3 ? ", kommt am Ende noch einmal dran" : ", endgueltig uebersprungen");
+                    NuclearSQ.LOGGER.debug("[nanobots] Gadget {} bei {}: {} (Bot {}, Tick {}, Versuch {} von 3{})", task, p, o.why, stepBot, age, tries, tries < 3 ? ", kommt am Ende noch einmal dran" : ", endgueltig uebersprungen");
                 }
                 if (o.ops().isEmpty() && !o.retry.isEmpty()) {
                     o.ops().addAll(o.retry);
@@ -1278,7 +1270,7 @@ public final class NanoSwarm {
         NeoForge.EVENT_BUS.post(ev);
         if (ev.isCanceled()) return plantFailed(pos, "EntityPlaceEvent abgebrochen");
         level.setBlock(pos, st, 3);
-        NuclearSQ.LOGGER.info("[nanobots] Setzling gepflanzt bei {} ({})", pos, st.getBlock().getDescriptionId());
+        NuclearSQ.LOGGER.debug("[nanobots] Setzling gepflanzt bei {} ({})", pos, st.getBlock().getDescriptionId());
         level.playSound(null, pos, st.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8f, 1.1f);
         if (!sp.getAbilities().instabuild) sap.shrink(1);
         return true;
@@ -1318,7 +1310,7 @@ public final class NanoSwarm {
     }
 
     private boolean rejected(ServerPlayer sp, BlockPos pos, String why) {
-        NuclearSQ.LOGGER.info("[nanobots] {}: Abbau bei {} abgelehnt: {}", task, pos, why);
+        NuclearSQ.LOGGER.debug("[nanobots] {}: Abbau bei {} abgelehnt: {}", task, pos, why);
         if (age - lastReject > 100) {
             lastReject = age;
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.protected"), true);
@@ -1327,7 +1319,7 @@ public final class NanoSwarm {
     }
 
     private static boolean plantFailed(BlockPos pos, String why) {
-        NuclearSQ.LOGGER.info("[nanobots] Pflanzen bei {} abgelehnt: {}", pos, why);
+        NuclearSQ.LOGGER.debug("[nanobots] Pflanzen bei {} abgelehnt: {}", pos, why);
         return false;
     }
 
@@ -1382,7 +1374,7 @@ public final class NanoSwarm {
         }
         int gained = 0;
         for (var e : before.entrySet()) gained += countInInventory(sp, e.getKey()) - e.getValue();
-        NuclearSQ.LOGGER.info("[nanobots] Lieferung: {} Stapel, {} Items, {} davon ins Inventar, {} vor die Fuesse des Spielers", cargo.size(), total, gained, total - gained);
+        NuclearSQ.LOGGER.debug("[nanobots] Lieferung: {} Stapel, {} Items, {} davon ins Inventar, {} vor die Fuesse des Spielers", cargo.size(), total, gained, total - gained);
         cargo.clear();
         if (sp.isAlive()) {
             level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3f, 1.2f);

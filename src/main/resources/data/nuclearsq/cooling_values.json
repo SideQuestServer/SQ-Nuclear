@@ -4,7 +4,8 @@
     "moderator_heat_pct_1": 120, "moderator_heat_pct_2": 140, "moderator_heat_pct_3": 220, "moderator_heat_pct_4": 360, "moderator_heat_pct_5": 420,
     "cooler_add_milli_1": 300, "cooler_add_milli_2": 600, "cooler_add_milli_3": 1000,
     "translator_fe_pct_1": 100, "translator_fe_pct_2": 110, "translator_fe_pct_3": 125, "translator_fe_pct_4": 150,
-    "translator_flow_pct_1": 100, "translator_flow_pct_2": 150, "translator_flow_pct_3": 200, "translator_flow_pct_4": 300
+    "translator_flow_pct_1": 100, "translator_flow_pct_2": 150, "translator_flow_pct_3": 200, "translator_flow_pct_4": 300,
+    "rod_cool_ticks_air": 1728000, "rod_cool_ticks_water": 720000, "rod_shield_water_blocks": 3
   },
   "machines": {
     "cooling_tower_large": {
@@ -25,15 +26,24 @@
       },
       "evaporation_mb_t": 4
     },
+    "vent_stack": {
+      "energy": null,
+      "ports": {
+        "wet_steam_in": {"type": "wet_steam", "dir": "in", "rate": 20480, "unit": "mB/t", "tank": 1000},
+        "wet_steam_in_2": {"type": "wet_steam", "dir": "in", "rate": 20480, "unit": "mB/t", "tank": 1000},
+        "wet_steam_in_3": {"type": "wet_steam", "dir": "in", "rate": 20480, "unit": "mB/t", "tank": 1000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
     "containment": {
-      "energy": {"capacity": 300000, "use": 150},
+      "energy": {"capacity": 600000, "use": 300},
       "ports": {
         "airlock_items": {"type": "item", "dir": "both", "rate": 1, "unit": "Stapel/t", "slots": 27},
         "feedwater_in": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
         "feedwater_out": {"type": "feedwater", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
         "wet_steam_in": {"type": "wet_steam", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
         "wet_steam_out": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 4000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 8000, "unit": "FE/t"},
         "energy_out": {"type": "energy", "dir": "out", "rate": 4000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"},
         "data_inner": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"},
@@ -70,28 +80,29 @@
       }
     },
     "high_pressure_injection": {
-      "energy": {"capacity": 300000, "use": 1800},
+      "energy": {"capacity": 600000, "use": 3600},
       "ports": {
         "primary_in": {"type": "primary", "dir": "in", "rate": 320, "unit": "mB/t", "tank": 16000},
         "primary_out": {"type": "primary", "dir": "out", "rate": 320, "unit": "mB/t", "tank": 16000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "pressurizer": {
-      "energy": {"capacity": 180000, "use": 1200},
+      "energy": {"capacity": 360000, "use": 2400},
       "ports": {
         "primary_in": {"type": "primary", "dir": "in", "rate": 160, "unit": "mB/t", "tank": 16000},
         "relief_out": {"type": "primary", "dir": "out", "rate": 160, "unit": "mB/t", "tank": 16000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "boric_in": {"type": "acid", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 4000},
         "pressure_signal": {"type": "signal", "dir": "out", "rate": 15, "unit": "Signal 0-15"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "control_rod_drive": {
-      "energy": {"capacity": 60000, "use": 60},
+      "energy": {"capacity": 120000, "use": 120},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1500, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
         "control_signal": {"type": "signal", "dir": "in", "rate": 15, "unit": "Signal 0-15"},
         "rod_terminal": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Bedienfeld"},
         "hydraulic_in": {"type": "water", "dir": "in", "rate": 2, "unit": "mB/t", "tank": 4000},
@@ -104,11 +115,12 @@
       "heat_rise_pct": 80
     },
     "emergency_cooling": {
-      "energy": {"capacity": 180000, "use": 360},
+      "energy": {"capacity": 360000, "use": 720},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
         "water_in": {"type": "water", "dir": "in", "rate": 320, "unit": "mB/t", "tank": 16000},
         "primary_out": {"type": "primary", "dir": "out", "rate": 320, "unit": "mB/t", "tank": 16000},
+        "boric_in": {"type": "acid", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 800},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
@@ -131,36 +143,36 @@
       }
     },
     "heavy_assembler": {
-      "energy": {"capacity": 1200000, "use": 0},
+      "energy": {"capacity": 3600000, "use": 0},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 72000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 26},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 26},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "main_coolant_pump": {
-      "energy": {"capacity": 480000, "use": 3600},
+      "energy": {"capacity": 1440000, "use": 10800},
       "ports": {
         "primary_in": {"type": "primary", "dir": "in", "rate": 2560, "unit": "mB/t", "tank": 64000},
         "primary_out": {"type": "primary", "dir": "out", "rate": 2560, "unit": "mB/t", "tank": 64000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 36000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "high_pressure_pump": {
-      "energy": {"capacity": 1200000, "use": 9600},
+      "energy": {"capacity": 3600000, "use": 28800},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 72000, "unit": "FE/t"},
         "primary_in": {"type": "primary", "dir": "in", "rate": 5120, "unit": "mB/t", "tank": 128000},
         "primary_out": {"type": "primary", "dir": "out", "rate": 5120, "unit": "mB/t", "tank": 128000},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "reprocessing_plant": {
-      "energy": {"capacity": 600000, "use": 0},
+      "energy": {"capacity": 1200000, "use": 0},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -169,52 +181,77 @@
     "shaft_generator": {
       "energy": {"capacity": 64000000, "use": 0},
       "ports": {
-        "energy_out": {"type": "energy", "dir": "out", "rate": 160000, "unit": "FE/t"},
+        "energy_out": {"type": "energy", "dir": "out", "rate": 230000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       },
       "efficiency_pct": 100
     },
     "waste_repository": {
-      "energy": {"capacity": 120000, "use": 600},
+      "energy": {"capacity": 240000, "use": 1200},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
         "items": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "ore_mill": {
-      "energy": {"capacity": 300000, "use": 0},
+      "energy": {"capacity": 600000, "use": 0},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "enrichment_centrifuge": {
-      "energy": {"capacity": 300000, "use": 0},
+      "energy": {"capacity": 600000, "use": 0},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "uf6_in": {"type": "gas", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 8000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "isotope_centrifuge": {
+      "energy": {"capacity": 3600000, "use": 0},
+      "ports": {
+        "energy_in": {"type": "energy", "dir": "in", "rate": 88000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "spent_fuel_rack": {
-      "cool_ticks": 6000,
+      "cool_ticks": 144000,
+      "chilled_cool_ticks": 36000,
       "flow_mb_t": 10,
+      "waste_mb_t": 1,
       "column_min": 5,
       "ports": {
         "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 2000},
+        "wastewater_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 4000},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "spent_fuel_rack_large": {
-      "cool_ticks": 6000,
+      "cool_ticks": 144000,
+      "chilled_cool_ticks": 36000,
       "flow_mb_t": 40,
+      "waste_mb_t": 4,
       "column_min": 5,
       "ports": {
         "water_in": {"type": "water", "dir": "in", "rate": 400, "unit": "mB/t", "tank": 8000},
+        "wastewater_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "chiller": {
+      "energy": {"capacity": 600000, "use": 6000},
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "chilled_out": {"type": "water", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
@@ -270,10 +307,10 @@
       }
     },
     "control_desk": {
-      "energy": {"capacity": 60000, "use": 24},
+      "energy": {"capacity": 120000, "use": 48},
       "ports": {
         "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 600, "unit": "FE/t"}
+        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"}
       }
     },
     "reheater": {
@@ -388,25 +425,46 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 131072,
+          "rate": 393216,
           "unit": "FE/t"
         },
         "energy_in_2": {
           "type": "energy",
           "dir": "in",
-          "rate": 131072,
+          "rate": 393216,
           "unit": "FE/t"
         },
         "energy_out": {
           "type": "energy",
           "dir": "out",
-          "rate": 131072,
+          "rate": 393216,
           "unit": "FE/t"
         },
         "energy_out_2": {
           "type": "energy",
           "dir": "out",
-          "rate": 131072,
+          "rate": 393216,
+          "unit": "FE/t"
+        },
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "battery_huge": {
+      "energy": {
+        "capacity": 256000000,
+        "use": 0
+      },
+      "ports": {
+        "energy_in": {
+          "type": "energy",
+          "dir": "in",
+          "rate": 12582912,
+          "unit": "FE/t"
+        },
+        "energy_out": {
+          "type": "energy",
+          "dir": "out",
+          "rate": 12582912,
           "unit": "FE/t"
         },
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -414,8 +472,8 @@
     },
     "steam_purifier": {
       "energy": {
-        "capacity": 480000,
-        "use": 960
+        "capacity": 960000,
+        "use": 1920
       },
       "ports": {
         "steam_in": {
@@ -439,21 +497,23 @@
           "unit": "Items",
           "slots": 1
         },
+        "wastewater_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 8000},
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 12000,
+          "rate": 24000,
           "unit": "FE/t"
         },
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       },
       "residue_every_mb": 512000,
+      "waste_per_1000": 50,
       "residue_max": 16
     },
     "condenser": {
       "energy": {
-        "capacity": 120000,
-        "use": 240
+        "capacity": 240000,
+        "use": 480
       },
       "ports": {
         "exhaust_in": {
@@ -487,7 +547,7 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 3000,
+          "rate": 6000,
           "unit": "FE/t"
         },
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -496,8 +556,8 @@
     },
     "water_treatment": {
       "energy": {
-        "capacity": 180000,
-        "use": 720
+        "capacity": 360000,
+        "use": 1440
       },
       "ports": {
         "water_in": {
@@ -601,7 +661,7 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 3000,
+          "rate": 6000,
           "unit": "FE/t"
         },
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -609,8 +669,8 @@
     },
     "feedwater_pump": {
       "energy": {
-        "capacity": 240000,
-        "use": 480
+        "capacity": 480000,
+        "use": 960
       },
       "ports": {
         "feedwater_in": {
@@ -630,7 +690,7 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 6000,
+          "rate": 12000,
           "unit": "FE/t"
         },
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -638,17 +698,17 @@
     },
     "reactor_assembler": {
       "energy": {
-        "capacity": 600000,
+        "capacity": 1200000,
         "use": 0
       },
-      "fe_per_tick": 1350,
-      "fe_per_tick_reactor": 3840,
+      "fe_per_tick": 2700,
+      "fe_per_tick_reactor": 7680,
       "craft_ticks": 400,
       "ports": {
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 12000,
+          "rate": 24000,
           "unit": "FE/t"
         },
         "item_in": {
@@ -669,30 +729,52 @@
       }
     },
     "particle_assembler": {
-      "energy": {"capacity": 1200000, "use": 0},
-      "fe_per_tick": 3840,
+      "energy": {"capacity": 2400000, "use": 0},
+      "fe_per_tick": 7680,
       "cycle_ticks": 160,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 256000, "unit": "FE/t"},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 14},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "small_parts_assembler": {
-      "energy": {"capacity": 300000, "use": 0},
-      "fe_per_tick": 960,
+      "energy": {"capacity": 600000, "use": 0},
+      "fe_per_tick": 1920,
       "craft_ticks": 100,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "clean_room": {
-      "energy": {"capacity": 1200000, "use": 0},
-      "fe_per_tick": 1920,
+      "energy": {"capacity": 2400000, "use": 0},
+      "fe_per_tick": 3840,
       "craft_ticks": 200,
+      "ports": {
+        "energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "cnc_mill": {
+      "energy": {"capacity": 240000, "use": 0},
+      "fe_per_tick": 960,
+      "craft_ticks": 50,
+      "ports": {
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "solder_machine": {
+      "energy": {"capacity": 600000, "use": 0},
+      "fe_per_tick": 1920,
+      "craft_ticks": 100,
       "ports": {
         "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
@@ -700,47 +782,44 @@
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
-    "cnc_mill": {
-      "energy": {"capacity": 120000, "use": 0},
-      "fe_per_tick": 480,
-      "craft_ticks": 50,
-      "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "solder_machine": {
-      "energy": {"capacity": 300000, "use": 0},
-      "fe_per_tick": 960,
-      "craft_ticks": 100,
-      "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
     "micro_assembler": {
-      "energy": {"capacity": 120000, "use": 0},
-      "fe_per_tick": 360,
+      "energy": {"capacity": 240000, "use": 0},
+      "fe_per_tick": 720,
       "craft_ticks": 100,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "equipment_assembler": {
-      "energy": {"capacity": 600000, "use": 0},
-      "fe_per_tick": 1350,
+      "energy": {"capacity": 1200000, "use": 0},
+      "fe_per_tick": 2700,
       "craft_ticks": 400,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "groundwater_pump": {
+      "energy": {"capacity": 50000, "use": 500},
+      "ports": {
+        "water_out_w": {"type": "water", "dir": "out", "rate": 500, "unit": "mB/t", "tank": 4000},
+        "water_out_e": {"type": "water", "dir": "out", "rate": 500, "unit": "mB/t", "tank": 4000},
+        "water_out_s": {"type": "water", "dir": "out", "rate": 500, "unit": "mB/t", "tank": 4000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 5000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "charging_station": {
+      "energy": {"capacity": 400000, "use": 0},
+      "ports": {
+        "energy_in": {"type": "energy", "dir": "in", "rate": 40000, "unit": "FE/t"},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t"},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
@@ -751,73 +830,73 @@
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
-    "compute_cluster": {"energy": {"capacity": 600000, "use": 0}, "ports": {"energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"}, "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000}, "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}}},
+    "compute_cluster": {"energy": {"capacity": 1200000, "use": 0}, "ports": {"energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"}, "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000}, "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}}},
     "server_rack_small": {
-      "energy": {"capacity": 60000, "use": 24},
+      "energy": {"capacity": 120000, "use": 48},
       "slots": 6,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 2400, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}
       }
     },
     "server_rack": {
-      "energy": {"capacity": 60000, "use": 24},
+      "energy": {"capacity": 120000, "use": 48},
       "slots": 12,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 4500, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}
       }
     },
     "server_rack_large": {
-      "energy": {"capacity": 60000, "use": 24},
+      "energy": {"capacity": 120000, "use": 48},
       "slots": 40,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 14000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}
       }
     },
     "pattern_rack": {
-      "energy": {"capacity": 12000, "use": 12},
+      "energy": {"capacity": 24000, "use": 24},
       "slots": 40,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 300, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 600, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "in", "rate": 0, "unit": "Datennetz"}
       }
     },
     "component_assembler": {
-      "energy": {"capacity": 3000000, "use": 0},
-      "fe_per_tick": 1440,
+      "energy": {"capacity": 6000000, "use": 0},
+      "fe_per_tick": 2880,
       "cycle_ticks": 40,
       "crafts_per_cycle": 4,
       "max_jobs": 8,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 196608, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 640000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "compute_assembler": {
-      "energy": {"capacity": 3000000, "use": 0},
-      "fe_per_tick": 1350,
-      "fe_per_tick_reactor": 3840,
+      "energy": {"capacity": 6000000, "use": 0},
+      "fe_per_tick": 2700,
+      "fe_per_tick_reactor": 7680,
       "craft_ticks": 400,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 196608, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 393216, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 10},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "quantum_computer": {
-      "energy": {"capacity": 18000000, "use": 0},
-      "fe_per_tick": 106875,
+      "energy": {"capacity": 54000000, "use": 0},
+      "fe_per_tick": 320625,
       "cycle_ticks": 20,
       "crafts_per_cycle": 128,
       "max_lanes": 8,
       "max_jobs": 8,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3145728, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 9437184, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -836,12 +915,12 @@
       }
     },
     "fast_breeder": {
-      "energy": {"capacity": 150000, "use": 720},
+      "energy": {"capacity": 300000, "use": 1440},
       "ports": {
         "sodium_in": {"type": "coolant", "dir": "in", "rate": 320, "unit": "mB/t", "tank": 32000},
         "feedwater_in": {"type": "feedwater", "dir": "in", "rate": 240, "unit": "mB/t", "tank": 16000},
         "wet_steam_out": {"type": "wet_steam", "dir": "out", "rate": 240, "unit": "mB/t", "tank": 16000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 20},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 8},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -855,7 +934,7 @@
     },
     "leaching_plant": {
       "energy": {
-        "capacity": 300000,
+        "capacity": 600000,
         "use": 0
       },
       "ports": {
@@ -890,7 +969,7 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 3000,
+          "rate": 6000,
           "unit": "FE/t"
         },
         "data": {
@@ -903,7 +982,7 @@
     },
     "uf6_converter": {
       "energy": {
-        "capacity": 360000,
+        "capacity": 720000,
         "use": 0
       },
       "ports": {
@@ -914,12 +993,12 @@
           "unit": "Stapel/t",
           "slots": 6
         },
-        "item_out": {
-          "type": "item",
+        "uf6_out": {
+          "type": "gas",
           "dir": "out",
-          "rate": 1,
-          "unit": "Stapel/t",
-          "slots": 5
+          "rate": 50,
+          "unit": "mB/t",
+          "tank": 8000
         },
         "hf_in": {
           "type": "acid",
@@ -931,7 +1010,7 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 6000,
+          "rate": 12000,
           "unit": "FE/t"
         },
         "data": {
@@ -943,92 +1022,117 @@
       }
     },
     "pellet_factory": {
-      "energy": {"capacity": 450000, "use": 0},
+      "energy": {"capacity": 900000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "fuel_assembly_plant": {
+      "energy": {"capacity": 960000, "use": 4800},
+      "work_ticks": 400,
+      "ports": {
+        "core_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "hull_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 19200, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "fuel_disassembly_plant": {
+      "energy": {"capacity": 640000, "use": 3200},
+      "work_ticks": 300,
+      "ports": {
+        "scrap_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "fuel_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12800, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "foundry": {
+      "energy": {"capacity": 1200000, "use": 0},
+      "argon_mb": 50,
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 18000, "unit": "FE/t"},
+        "argon_in": {"type": "gas", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 4000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "slag_crusher": {
+      "energy": {"capacity": 480000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
-    "foundry": {
-      "energy": {"capacity": 600000, "use": 0},
+    "plate_mill": {
+      "energy": {"capacity": 360000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 9000, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "slag_crusher": {
-      "energy": {"capacity": 240000, "use": 0},
-      "ports": {
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "plate_mill": {
-      "energy": {"capacity": 180000, "use": 0},
-      "ports": {
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1500, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "hammer_mill": {
-      "energy": {"capacity": 180000, "use": 0},
+      "energy": {"capacity": 360000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1500, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "composter": {
-      "energy": {"capacity": 60000, "use": 0},
-      "ports": {
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 600, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "kiln": {
-      "energy": {"capacity": 180000, "use": 0},
-      "ports": {
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 1500, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "blast_furnace": {
-      "energy": {"capacity": 600000, "use": 0},
-      "ports": {
-        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 9000, "unit": "FE/t"},
-        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
-      }
-    },
-    "oil_derrick": {
-      "energy": {"capacity": 300000, "use": 450},
-      "pump_mb_t": 40,
-      "ports": {
-        "crude_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 8000},
         "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
+    "composter": {
+      "energy": {"capacity": 120000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "kiln": {
+      "energy": {"capacity": 360000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "blast_furnace": {
+      "energy": {"capacity": 1800000, "use": 0},
+      "o2_mb_t": 5,
+      "ports": {
+        "oxygen_in": {"type": "gas", "dir": "in", "rate": 40, "unit": "mB/t", "tank": 8000},
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 40, "unit": "mB/t", "tank": 8000},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 34000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "oil_derrick": {
+      "energy": {"capacity": 600000, "use": 900},
+      "pump_mb_t": 40,
+      "ports": {
+        "crude_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
     "quarry": {
-      "energy": {"capacity": 200000, "use": 0},
-      "fe_per_block": 800,
-      "fe_per_hardness": 400,
+      "energy": {"capacity": 400000, "use": 300},
+      "fe_per_block": 4800,
+      "fe_per_hardness": 2400,
       "ticks_per_block": 20,
-      "frame_fe": 1500,
+      "frame_fe": 9000,
       "frame_ticks": 0,
       "fill_per_tick": 64,
       "max_chips": 8,
@@ -1040,46 +1144,213 @@
       "ports": {
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 4000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 104000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "distillation_column": {
-      "energy": {"capacity": 600000, "use": 1200},
+      "energy": {"capacity": 1800000, "use": 3600},
       "crude_mb_t": 20,
       "naphtha_pm": 300,
       "diesel_pm": 350,
       "tar_pm": 250,
+      "gas_pm": 100,
       "crude_per_sulfur": 1000,
       "ports": {
         "crude_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 16000},
         "naphtha_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "diesel_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "tar_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
+        "gas_out": {"type": "gas", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 18000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "cracker": {
-      "energy": {"capacity": 600000, "use": 1800},
+      "energy": {"capacity": 1200000, "use": 3600},
       "naphtha_mb_t": 20,
       "ethylene_pm": 400,
+      "ethylene_h2_pm": 500,
+      "h2_mb_t": 2,
       "ports": {
         "naphtha_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 40, "unit": "mB/t", "tank": 8000},
         "ethylene_out": {"type": "gas", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "electrolyzer": {
       "energy": {"capacity": 900000, "use": 2400},
-      "h2_cmb_t": 200,
+      "h2_cmb_t": 216,
       "ports": {
         "water_in": {"type": "water", "dir": "in", "rate": 64, "unit": "mB/t", "tank": 8000},
         "hydrogen_out": {"type": "gas", "dir": "out", "rate": 40, "unit": "mB/t", "tank": 8000},
         "oxygen_out": {"type": "gas", "dir": "out", "rate": 40, "unit": "mB/t", "tank": 8000},
         "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "large_electrolyzer": {
+      "energy": {"capacity": 9000000, "use": 24000},
+      "h2_cmb_t": 2160,
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 256, "unit": "mB/t", "tank": 32000},
+        "hydrogen_out": {"type": "gas", "dir": "out", "rate": 256, "unit": "mB/t", "tank": 32000},
+        "oxygen_out": {"type": "gas", "dir": "out", "rate": 256, "unit": "mB/t", "tank": 32000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 60000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "steam_reformer": {
+      "energy": {"capacity": 800000, "use": 8000},
+      "gas_mb_t": 5,
+      "steam_mb_t": 10,
+      "h2_mb_t": 20,
+      "ports": {
+        "gas_in": {"type": "gas", "dir": "in", "rate": 40, "unit": "mB/t", "tank": 8000},
+        "steam_in": {"type": "steam", "dir": "in", "rate": 40, "unit": "mB/t", "tank": 8000},
+        "hydrogen_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 16000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "hydrotreater": {
+      "energy": {"capacity": 600000, "use": 3000},
+      "diesel_mb_t": 14,
+      "h2_mb_t": 1,
+      "refined_mb_t": 14,
+      "diesel_per_sulfur": 2000,
+      "ports": {
+        "diesel_in": {"type": "acid", "dir": "in", "rate": 64, "unit": "mB/t", "tank": 16000},
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 20, "unit": "mB/t", "tank": 4000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "refined_diesel_out": {"type": "acid", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 16000},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "emergency_diesel": {
+      "energy": {"capacity": 16000, "use": 0},
+      "fe_per_tick": 16000,
+      "refined_mb_t": 8,
+      "raw_mb_t": 16,
+      "ramp_t": 100,
+      "auto_on_pct": 20,
+      "auto_off_pct": 90,
+      "ports": {
+        "diesel_in": {"type": "acid", "dir": "in", "rate": 256, "unit": "mB/t", "tank": 256000},
+        "energy_out": {"type": "energy", "dir": "out", "rate": 16384, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "chlor_alkali": {
+      "energy": {"capacity": 2700000, "use": 0},
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "chlorine_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 8000},
+        "lye_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
+        "hydrogen_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 72000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "chlorinator": {
+      "energy": {"capacity": 720000, "use": 7200},
+      "cycle_t": 20,
+      "hcl_cl2": 100,
+      "hcl_h2": 100,
+      "hcl_out": 200,
+      "pvc_ethylene": 100,
+      "pvc_cl2": 100,
+      "pvc_items": 2,
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "chlorine_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "ethylene_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "hcl_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 24000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "ore_synthesizer": {
+      "energy": {"capacity": 1440000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 8000},
+        "acid_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "nitric_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "hcl_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 48000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "concrete_mixer": {
+      "energy": {"capacity": 96000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 7},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 4800, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "sawmill": {
+      "energy": {"capacity": 32000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 1600, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "ore_washer": {
+      "energy": {"capacity": 32000, "use": 0},
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 1600, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "air_separation": {
+      "energy": {"capacity": 1800000, "use": 18000},
+      "cycle_t": 20,
+      "n2_mb": 160,
+      "o2_mb": 40,
+      "ar_mb": 2,
+      "ports": {
+        "nitrogen_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 16000},
+        "oxygen_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 8000},
+        "argon_out": {"type": "gas", "dir": "out", "rate": 16, "unit": "mB/t", "tank": 4000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 54000, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "ammonia_plant": {
+      "energy": {"capacity": 960000, "use": 9600},
+      "cycle_t": 20,
+      "synth_h2": 300,
+      "synth_n2": 100,
+      "synth_nh3": 200,
+      "ostwald_nh3": 200,
+      "ostwald_o2": 400,
+      "ostwald_hno3": 400,
+      "ports": {
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "nitrogen_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "oxygen_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "ammonia_out": {"type": "gas", "dir": "out", "rate": 64, "unit": "mB/t", "tank": 8000},
+        "nitric_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 34000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
@@ -1129,14 +1400,17 @@
       }
     },
     "greenhouse_small": {
-      "energy": {"capacity": 120000, "use": 600},
+      "energy": {"capacity": 240000, "use": 1200},
       "factor": 4,
       "fert_factor": 8,
       "fert_use_pct": 150,
       "fert_ticks": 600,
+      "module_fe_t": 1200,
+      "module_pct": 25,
+      "module_max": 4,
       "water_mb_t": 20,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 2400, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 8000},
         "seed_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "fertilizer_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 3},
@@ -1145,14 +1419,17 @@
       }
     },
     "greenhouse_large": {
-      "energy": {"capacity": 480000, "use": 2400},
+      "energy": {"capacity": 1440000, "use": 7200},
       "factor": 4,
       "fert_factor": 8,
       "fert_use_pct": 150,
       "fert_ticks": 600,
+      "module_fe_t": 1200,
+      "module_pct": 25,
+      "module_max": 4,
       "water_mb_t": 80,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 9600, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 28800, "unit": "FE/t"},
         "water_in": {"type": "water", "dir": "in", "rate": 400, "unit": "mB/t", "tank": 16000},
         "seed_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "fertilizer_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 3},
@@ -1161,17 +1438,30 @@
       }
     },
     "greenhouse_mini": {
-      "energy": {"capacity": 30000, "use": 150},
+      "energy": {"capacity": 60000, "use": 300},
       "factor": 4,
       "fert_factor": 8,
       "fert_use_pct": 150,
       "fert_ticks": 600,
+      "module_fe_t": 1200,
+      "module_pct": 25,
+      "module_max": 4,
       "water_mb_t": 5,
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 600, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 7200, "unit": "FE/t"},
         "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
         "seed_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 9},
         "harvest_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 27},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "animal_pen": {
+      "energy": {"capacity": 24000, "use": 100},
+      "max_adults": 10,
+      "ports": {
+        "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
+        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 18},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 1200, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
@@ -1185,36 +1475,37 @@
         "energy_in": {"type": "energy", "dir": "in", "rate": 1000, "unit": "FE/t"},
         "lye_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
         "diesel_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
+        "wastewater_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 4000},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
         "item_out_back": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "acid_plant": {
-      "energy": {"capacity": 480000, "use": 0},
+      "energy": {"capacity": 960000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
         "acid_out": {"type": "acid", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 16000},
         "hf_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "heavy_water_plant": {
-      "energy": {"capacity": 600000, "use": 0},
+      "energy": {"capacity": 1200000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 16000},
         "heavy_out": {"type": "water", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 4000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 22000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "polymer_plant": {
-      "energy": {"capacity": 600000, "use": 0},
+      "energy": {"capacity": 1200000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
@@ -1222,24 +1513,24 @@
         "tar_in": {"type": "acid", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 8000},
         "naphtha_in": {"type": "acid", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 8000},
         "ethylene_in": {"type": "gas", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 8000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 3000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "vitrification_plant": {
-      "energy": {"capacity": 900000, "use": 0},
+      "energy": {"capacity": 1800000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 6},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "acid_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
         "nitric_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
         "hlw_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 9000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 36000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "chemical_lab": {
-      "energy": {"capacity": 600000, "use": 0},
+      "energy": {"capacity": 1200000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
@@ -1249,36 +1540,39 @@
         "lye_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "nitric_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "diesel_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "hydrogen_in": {"type": "gas", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 8000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 15000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "boric_acid_plant": {
-      "energy": {"capacity": 300000, "use": 0},
+      "energy": {"capacity": 600000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
-        "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
+        "boric_out": {"type": "acid", "dir": "out", "rate": 50, "unit": "mB/t", "tank": 8000},
         "water_in": {"type": "water", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 4000},
         "acid_in": {"type": "acid", "dir": "in", "rate": 50, "unit": "mB/t", "tank": 4000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "ion_exchanger": {
-      "energy": {"capacity": 300000, "use": 0},
+      "energy": {"capacity": 600000, "use": 0},
       "ports": {
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "primary_in": {"type": "primary", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
         "primary_out": {"type": "primary", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 4000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "wastewater_in": {"type": "acid", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 4000},
+        "water_out": {"type": "water", "dir": "out", "rate": 100, "unit": "mB/t", "tank": 4000},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "weapons_processing": {
-      "energy": {"capacity": 600000, "use": 0},
+      "energy": {"capacity": 1200000, "use": 0},
       "ports": {
-        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 36000, "unit": "FE/t"},
         "item_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "item_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 5},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
@@ -1321,21 +1615,21 @@
       }
     },
     "deuterium_separator": {
-      "energy": {"capacity": 1200000, "use": 2400},
+      "energy": {"capacity": 2400000, "use": 4800},
       "water_ratio": 32,
       "out_cmb_t": 200,
       "heavy_factor": 20,
       "ports": {
         "water_in": {"type": "water", "dir": "in", "rate": 64, "unit": "mB/t", "tank": 8000},
         "deuterium_out": {"type": "gas", "dir": "out", "rate": 40, "unit": "mB/t", "tank": 8000},
-        "energy_in": {"type": "energy", "dir": "in", "rate": 6000, "unit": "FE/t"},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12000, "unit": "FE/t"},
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     },
     "intake_pump": {
       "energy": {
-        "capacity": 360000,
-        "use": 1200
+        "capacity": 720000,
+        "use": 2400
       },
       "ports": {
         "water_out_l_1": {
@@ -1411,9 +1705,306 @@
         "energy_in": {
           "type": "energy",
           "dir": "in",
-          "rate": 3000,
+          "rate": 6000,
           "unit": "FE/t"
         },
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk": {
+      "energy": null,
+      "fe_per_channel": 28500,
+      "ports": {
+        "feedwater_in": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_2": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_3": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_4": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_5": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_6": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_7": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_8": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_9": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_10": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_11": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_12": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_2": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_3": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_4": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_5": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_6": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_7": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_8": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_9": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_10": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_11": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_12": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_medium": {
+      "energy": null,
+      "fe_per_channel": 28500,
+      "ports": {
+        "feedwater_in": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_2": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_3": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_4": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_5": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_6": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_7": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_8": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_9": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_10": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_11": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_12": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_13": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_14": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_15": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_16": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_17": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_18": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_19": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_20": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_21": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_22": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_23": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_24": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_2": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_3": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_4": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_5": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_6": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_7": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_8": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_9": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_10": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_11": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_12": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_13": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_14": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_15": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_16": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_17": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_18": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_19": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_20": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_21": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_22": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_23": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_24": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_large": {
+      "energy": null,
+      "fe_per_channel": 28500,
+      "ports": {
+        "feedwater_in": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_2": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_3": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_4": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_5": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_6": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_7": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_8": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_9": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_10": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_11": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_12": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_13": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_14": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_15": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_16": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_17": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_18": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_19": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_20": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_21": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_22": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_23": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_24": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_25": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_26": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_27": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_28": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_29": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_30": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_31": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_32": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_33": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_34": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_35": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_36": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_37": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_38": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_39": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_40": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_41": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_42": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_43": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_44": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_45": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_46": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_47": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "feedwater_in_48": {"type": "feedwater", "dir": "in", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_2": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_3": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_4": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_5": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_6": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_7": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_8": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_9": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_10": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_11": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_12": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_13": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_14": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_15": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_16": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_17": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_18": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_19": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_20": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_21": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_22": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_23": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_24": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_25": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_26": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_27": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_28": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_29": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_30": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_31": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_32": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_33": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_34": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_35": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_36": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_37": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_38": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_39": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_40": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_41": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_42": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_43": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_44": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_45": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_46": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_47": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "wet_steam_out_48": {"type": "wet_steam", "dir": "out", "rate": 1280, "unit": "mB/t", "tank": 32000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_assembly_plant": {
+      "energy": {"capacity": 960000, "use": 4800},
+      "work_ticks": 400,
+      "ports": {
+        "core_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "parts_in": {"type": "item", "dir": "in", "rate": 1, "unit": "Stapel/t", "slots": 2},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 19200, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_disassembly_plant": {
+      "energy": {"capacity": 640000, "use": 3200},
+      "work_ticks": 300,
+      "ports": {
+        "scrap_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "fuel_out": {"type": "item", "dir": "out", "rate": 1, "unit": "Stapel/t", "slots": 4},
+        "energy_in": {"type": "energy", "dir": "in", "rate": 12800, "unit": "FE/t"},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_pool": {
+      "energy": null,
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 100, "unit": "mB/t", "tank": 16000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_pool_medium": {
+      "energy": null,
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 32000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_pool_large": {
+      "energy": null,
+      "ports": {
+        "water_in": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 32000},
+        "water_in_2": {"type": "water", "dir": "in", "rate": 200, "unit": "mB/t", "tank": 32000},
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_core_map_panel": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_rod_desk": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_main_desk": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_gauge_panel": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_recorder_panel": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_monitor_1": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_monitor_2": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_alarm_panel": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_pump_desk": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_aux_desk": {
+      "energy": null,
+      "ports": {
+        "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
+      }
+    },
+    "rbmk_screen_desk": {
+      "energy": null,
+      "ports": {
         "data": {"type": "terminal", "dir": "both", "rate": 0, "unit": "Datennetz"}
       }
     }

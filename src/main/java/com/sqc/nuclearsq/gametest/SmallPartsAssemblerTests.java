@@ -62,7 +62,7 @@ public final class SmallPartsAssemblerTests {
             charge(be);
             h.runAfterDelay(5, () -> {
                 if (c.partsRecipe() == null) throw new GameTestAssertException("Rezept fuer das Reaktor-Assembler-Kit nicht erkannt");
-                if (c.energyPerTick() != 480 * 91 / 100) throw new GameTestAssertException("436 FE/t (480 FE/t mal Rechenstufe 0 mit 91 %) erwartet, ist " + c.energyPerTick());
+                if (c.energyPerTick() != 960 * 91 / 100) throw new GameTestAssertException("873 FE/t (960 FE/t mal Rechenstufe 0 mit 91 %) erwartet, ist " + c.energyPerTick());
                 h.runAfterDelay(M.extra("craft_ticks") * 100 / 91 + 20, () -> {
                     ItemStack out = be.items().getStackInSlot(9);
                     if (!out.is(KitRegistry.KITS.get("reactor_assembler").get())) throw new GameTestAssertException("Kein Reaktor-Assembler-Kit im Ergebnisfeld: " + out);

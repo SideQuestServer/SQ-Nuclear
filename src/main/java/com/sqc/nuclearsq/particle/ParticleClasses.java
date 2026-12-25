@@ -153,10 +153,6 @@ public final class ParticleClasses {
         return at(table(Upgrade.OUTPUT).bonusPct(), levels[Upgrade.OUTPUT.ordinal()]);
     }
 
-    public double[] weights(int[] levels) {
-        return weights(levels, ALL);
-    }
-
     public double[] weights(int[] levels, int tier) {
         double boost = at(table(Upgrade.EFFICIENCY).boostPct(), levels[Upgrade.EFFICIENCY.ordinal()]) / 100.0;
         double[] w = new double[classes.size()];

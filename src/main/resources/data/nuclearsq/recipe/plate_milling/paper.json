@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:plate_milling",
+  "ingredient": {
+    "tag": "c:dusts/wood"
+  },
+  "count": 4,
+  "time": 40,
+  "energy_per_tick": 180,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:paper",
+        "count": 1
+      }
+    }
+  ]
+}

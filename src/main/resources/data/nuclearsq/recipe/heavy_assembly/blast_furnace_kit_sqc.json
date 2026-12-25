@@ -2,13 +2,13 @@
   "type": "nuclearsq:heavy_assembly",
   "pattern": [
     "cIiIc",
-    "IKBKI",
+    "IK@KI",
     "cIFIe",
     "cIiIm"
   ],
   "key": {
-    "B": {
-      "item": "nuclearsq:control_board_1_sqc"
+    "@": {
+      "item": "nuclearsq:blast_furnace_controller_sqc"
     },
     "F": {
       "item": "minecraft:blast_furnace"
@@ -37,5 +37,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "head=false,kind=1": {
+      "model": "nuclearsq:block/rbmk_insert_graphite"
+    },
+    "head=true,kind=1": {
+      "model": "nuclearsq:block/rbmk_insert_graphite_head"
+    },
+    "head=false,kind=2": {
+      "model": "nuclearsq:block/rbmk_insert_fuel_channel"
+    },
+    "head=true,kind=2": {
+      "model": "nuclearsq:block/rbmk_insert_fuel_channel_head"
+    },
+    "head=false,kind=3": {
+      "model": "nuclearsq:block/rbmk_insert_control_rod"
+    },
+    "head=true,kind=3": {
+      "model": "nuclearsq:block/rbmk_insert_control_rod_head"
+    },
+    "head=false,kind=4": {
+      "model": "nuclearsq:block/rbmk_insert_scram_rod"
+    },
+    "head=true,kind=4": {
+      "model": "nuclearsq:block/rbmk_insert_scram_rod_head"
+    },
+    "head=false,kind=5": {
+      "model": "nuclearsq:block/rbmk_insert_sensor"
+    },
+    "head=true,kind=5": {
+      "model": "nuclearsq:block/rbmk_insert_sensor_head"
+    }
+  }
+}

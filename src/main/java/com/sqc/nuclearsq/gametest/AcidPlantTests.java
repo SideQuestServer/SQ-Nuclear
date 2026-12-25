@@ -133,7 +133,7 @@ public final class AcidPlantTests {
         be.itemsAt("item_in").insertItem(0, new ItemStack(ReactorRegistry.URANIUM_OXIDE.get(), 2), false);
         h.runAfterDelay(380, () -> {
             formed(be);
-            if (out(be, s -> s.is(ReactorRegistry.UF6_CYLINDER.get())) != 1) throw new GameTestAssertException("Erwartet 1 UF6-Zylinder, Zustand " + be.crafter().status());
+            if (be.tank("uf6_out").getFluidAmount() != 1000 || !be.tank("uf6_out").getFluid().is(ModFluids.UF6.source.get())) throw new GameTestAssertException("Erwartet 1000 mB UF6, ist " + be.tank("uf6_out").getFluid() + " (Zustand " + be.crafter().status() + ")");
             if (be.tank("hf_in").getFluidAmount() != 300) throw new GameTestAssertException("Flusssaeure " + be.tank("hf_in").getFluidAmount() + " statt 300");
             h.succeed();
         });

@@ -1,10 +1,11 @@
 package com.sqc.nuclearsq.explosion.client;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -14,20 +15,26 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.sqc.nuclearsq.NuclearClientConfig;
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.iris.IrisCompat;
+import com.sqc.nuclearsq.registry.ModParticles;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -64,6 +71,7 @@ public final class NukeEffects {
 
     private static final List<Blast> BLASTS = new ArrayList<>();
     private static float red;
+    private static long lastBoom = Long.MIN_VALUE / 2;
 
     public static void start(ResourceKey<Level> dim, double x, double y, double z, float scale) {
         BLASTS.add(new Blast(dim, new Vec3(x, y, z), scale));
@@ -85,10 +93,10 @@ public final class NukeEffects {
             if (b.hitAge < 0 && b.age >= d / SHOCK_SPEED) {
                 b.hitAge = b.age;
                 b.hitStrength = (float) Mth.clamp(1.0 - d / (500.0 * b.s), 0.0, 1.0);
-                if (b.hitStrength > 0) {
-                    float vol = 0.4f + 0.6f * b.hitStrength;
-                    mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE.value(), 0.45f, vol));
-                    mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.5f, vol * 0.8f));
+                if (Math.abs(mc.level.getGameTime() - lastBoom) >= 20) {
+                    lastBoom = mc.level.getGameTime();
+                    boom(mc, b, me, BLAST_NEAR, b.hitStrength * 1.4f - 0.3f);
+                    boom(mc, b, me, BLAST_FAR, (float) (1.1 - 0.9 * d / (700.0 * b.s)));
                 }
             }
             if (b.hitAge >= 0 && b.age - b.hitAge < GUST_TICKS && b.hitStrength > 0) gust(mc, b, me);
@@ -99,17 +107,33 @@ public final class NukeEffects {
         red = sky;
     }
 
+    private static final SoundEvent BLAST_NEAR = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "nuke_blast_near"));
+    private static final SoundEvent BLAST_FAR = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "nuke_blast_far"));
+
+    private static void boom(Minecraft mc, Blast b, Vec3 me, SoundEvent sound, float volume) {
+        if (volume <= 0.02f) return;
+        Vec3 at = me.add(b.at.subtract(me).normalize().scale(10));
+        mc.getSoundManager().play(new SimpleSoundInstance(sound.getLocation(), SoundSource.MASTER, Math.min(1f, volume), Mth.clamp(1.06f - 0.04f * b.s, 0.8f, 1f),
+                mc.level.random, false, 0, SoundInstance.Attenuation.NONE, at.x, at.y, at.z, false));
+    }
+
     private static final int GUST_TICKS = 14;
 
     private static void gust(Minecraft mc, Blast b, Vec3 me) {
         Vec3 dir = new Vec3(me.x - b.at.x, 0, me.z - b.at.z).normalize();
         RandomSource r = mc.level.random;
-        for (int k = 0, n = Math.round(36 * b.hitStrength); k < n; k++) {
+        NukeDustParticle.nextGust = true;
+        NukeDustParticle.nextSize = 0.35f;
+        net.minecraft.client.ParticleStatus status = mc.options.particles().get();
+        int share = status == net.minecraft.client.ParticleStatus.MINIMAL ? 4 : status == net.minecraft.client.ParticleStatus.DECREASED ? 2 : 1;
+        for (int k = 0, n = Math.round(22 * b.hitStrength) / share; k < n; k++) {
             double back = 4 + r.nextDouble() * 16, side = (r.nextDouble() - 0.5) * 28, v = 1.2 + r.nextDouble() * 1.4;
-            mc.level.addParticle(k % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.POOF,
-                    me.x - dir.x * back - dir.z * side, me.y + r.nextDouble() * 6, me.z - dir.z * back + dir.x * side,
+            mc.level.addAlwaysVisibleParticle(ModParticles.NUKE_DUST.get(), true,
+                    me.x - dir.x * back - dir.z * side, me.y - 1 + r.nextDouble() * 7, me.z - dir.z * back + dir.x * side,
                     dir.x * v, 0.02, dir.z * v);
         }
+        NukeDustParticle.nextGust = false;
+        NukeDustParticle.nextSize = 1f;
     }
 
     private static void ash(Minecraft mc, Blast b, double d) {
@@ -143,32 +167,39 @@ public final class NukeEffects {
         return NuclearClientConfig.RED_SKY.get() ? red : 0f;
     }
 
-    @SubscribeEvent
+    private static final float[] SKY_TOP = {0.55f, 0.07f, 0.03f};
+    private static final int[] SKY_RINGS = {-90, -45, -20, -8, 0, 4, 8, 12, 16, 20, 25, 30, 36, 43, 51, 60, 70, 80, 90};
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRenderSky(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        boolean shader = IrisCompat.shaderPackInUse();
+        if (event.getStage() != (shader ? RenderLevelStageEvent.Stage.AFTER_ENTITIES : RenderLevelStageEvent.Stage.AFTER_SKY)) return;
         float a = redLevel();
         if (a <= 0.01f) return;
         Matrix4fStack mv = RenderSystem.getModelViewStack();
         mv.pushMatrix();
-        mv.mul(event.getModelViewMatrix());
+        mv.identity().mul(event.getModelViewMatrix());
         RenderSystem.applyModelViewMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
+        if (shader) {
+            RenderSystem.enableDepthTest();
+            GL11.glDepthRange(1.0, 1.0);
+        }
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        Matrix4f m = new Matrix4f();
-        float r = 100f;
-        float topA = 0.74f * a, midA = 0.66f * a;
-        int[] top = {140, 18, 8}, mid = {235, 80, 25};
-        quad(b, m, -r, r, -r, r, r, -r, r, r, r, -r, r, r, top, topA, top, topA);
-        quad(b, m, -r, r, -r, -r, r, r, -r, -r, r, -r, -r, -r, top, topA, mid, midA);
-        quad(b, m, r, r, -r, r, r, r, r, -r, r, r, -r, -r, top, topA, mid, midA);
-        quad(b, m, -r, r, -r, r, r, -r, r, -r, -r, -r, -r, -r, top, topA, mid, midA);
-        quad(b, m, -r, r, r, r, r, r, r, -r, r, -r, -r, r, top, topA, mid, midA);
-        quad(b, m, -r, -r, -r, r, -r, -r, r, -r, r, -r, -r, r, mid, midA, mid, midA);
+        float[] fog = RenderSystem.getShaderFogColor();
+        for (int i = 1; i < SKY_RINGS.length; i++)
+            for (int k = 0; k < 32; k++) {
+                skyPoint(b, SKY_RINGS[i - 1], k, fog, a, shader);
+                skyPoint(b, SKY_RINGS[i - 1], k + 1, fog, a, shader);
+                skyPoint(b, SKY_RINGS[i], k + 1, fog, a, shader);
+                skyPoint(b, SKY_RINGS[i], k, fog, a, shader);
+            }
         BufferUploader.drawWithShader(b.buildOrThrow());
+        if (shader) GL11.glDepthRange(0.0, 1.0);
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
@@ -176,13 +207,24 @@ public final class NukeEffects {
         RenderSystem.applyModelViewMatrix();
     }
 
-    private static void quad(BufferBuilder b, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1,
-            float x2, float y2, float z2, float x3, float y3, float z3, int[] c0, float a0, int[] c1, float a1) {
-        int A0 = Math.round(a0 * 255), A1 = Math.round(a1 * 255);
-        b.addVertex(m, x0, y0, z0).setColor(c0[0], c0[1], c0[2], A0);
-        b.addVertex(m, x1, y1, z1).setColor(c0[0], c0[1], c0[2], A0);
-        b.addVertex(m, x2, y2, z2).setColor(c1[0], c1[1], c1[2], A1);
-        b.addVertex(m, x3, y3, z3).setColor(c1[0], c1[1], c1[2], A1);
+    private static void skyPoint(BufferBuilder b, int height, int k, float[] fog, float a, boolean shader) {
+        float up = height * Mth.DEG_TO_RAD, yaw = k * Mth.TWO_PI / 32, flat = 100f * Mth.cos(up);
+        float c = (float) Mth.smoothstep(Mth.clamp(height / 75.0, 0.0, 1.0)), thin = (float) Mth.smoothstep(Mth.clamp((height - 12) / 60.0, 0.0, 1.0));
+        b.addVertex(flat * Mth.cos(yaw), 100f * Mth.sin(up), flat * Mth.sin(yaw))
+                .setColor(Mth.lerp(c, fog[0], SKY_TOP[0]), Mth.lerp(c, fog[1], SKY_TOP[1]), Mth.lerp(c, fog[2], SKY_TOP[2]), a * (shader ? Mth.lerp(thin, 0.8f, 0.5f) : Mth.lerp(thin, 0.97f, 0.74f)));
+    }
+
+    private static final String BLISS_FADE = "if(TEXTURE.a < 0.7 && TEXTURE.a > 0.2)", BLISS_BLEND = "if (TranslucentShader.a > 0.0){", BLISS_FOG = "color += vl.rgb;",
+            BLISS_CUT = "gl_FragData[0] *= clamp(1.0 - length(feetPlayerPos) / 100.0 ,0.0,1.0);";
+
+    public static String blissSource(Path path, String source) {
+        if (source == null) return null;
+        if (path.toString().endsWith("gbuffers_textured_lit.fsh") && source.contains("#define PARTICLES")) return source.replace("#define PARTICLES", "#define PARTICLES\n#define FAR_SMOKE");
+        if (source.contains(BLISS_BLEND) && source.contains(BLISS_FOG)) return source
+                .replace(BLISS_BLEND, "bool noDepth = abs(z - z2) < 0.0000001 && isEyeInWater == 0;\n  if (TranslucentShader.a > 0.0 && !noDepth){")
+                .replace(BLISS_FOG, BLISS_FOG + "\n  if (noDepth) color = color * (1.0 - TranslucentShader.a) + TranslucentShader.rgb * 10.0;");
+        if (!source.contains(BLISS_FADE) || !source.contains(BLISS_CUT)) return source;
+        return source.replace(BLISS_FADE, "#if !defined LINES && !defined FAR_SMOKE\n\t\t" + BLISS_FADE).replace(BLISS_CUT, BLISS_CUT + "\n\t\t#endif");
     }
 
     @SubscribeEvent

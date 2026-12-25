@@ -10,6 +10,7 @@ import com.sqc.nuclearsq.camera.CameraConfig;
 import com.sqc.nuclearsq.camera.MonitorBlock;
 import com.sqc.nuclearsq.camera.MonitorBlockEntity;
 import com.sqc.nuclearsq.camera.MonitorControlPayload;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 import com.sqc.nuclearsq.monitor.client.MonitorOcclusion;
 
 import net.minecraft.Util;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> {
     private static final float PX = 1 / 16f;
-    private static final float Z = 12 / 16f - 0.003f;
+    private static float Z = 12 / 16f - 0.003f;
     private static final float FEED_ASPECT = 16f / 9f;
     private static final int BEZEL = 0xFF383D44, SCREEN = 0xFF030A06, GREEN = 0xFF46F07A, GREEN_DIM = 0xFF1E8A4A, RED = 0xFFFF5050;
 
@@ -49,11 +50,12 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> 
         if (s == null || !s.origin().equals(be.getBlockPos())) return;
         BlockPos corner = s.origin().relative(s.right(), s.width() - 1).above(s.height() - 1);
         AABB box = new AABB(s.origin()).minmax(new AABB(corner));
-        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 eye = SableCompat.toShip(be.getLevel(), be.getBlockPos(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
         double dist = box.distanceToSqr(eye);
         int view = CameraConfig.viewDistance();
         if (dist > 128 * 128 || MonitorOcclusion.hidden(be, box)) return;
 
+        Z = (be.getBlockState().getBlock() instanceof MonitorBlock m && !m.panel ? 0f : 12 / 16f) - 0.003f;
         float w = s.width(), h = s.height();
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

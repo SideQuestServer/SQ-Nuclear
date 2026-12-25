@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/ore_washer_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/ore_washer_shell_sqc"
+    }
+  }
+}

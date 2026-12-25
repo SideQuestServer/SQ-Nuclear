@@ -192,6 +192,7 @@ final class SqcJeiCategories {
             }
             noTags(b.addSlot(RecipeIngredientRole.INPUT, 1, 1)).addItemStacks(counted(r.ingredient(), r.count()));
             if (r.hasAux()) noTags(b.addSlot(RecipeIngredientRole.INPUT, 1, 21)).addItemStacks(counted(r.aux(), r.auxCount()));
+            if (r.hasExtra()) noTags(b.addSlot(RecipeIngredientRole.INPUT, 1, 41)).addItemStacks(counted(r.extra(), r.extraCount()));
             int n = 0;
             for (ReprocessingRecipe.Result res : r.results()) {
                 IRecipeSlotBuilder s = b.addSlot(RecipeIngredientRole.OUTPUT, 80 + (n % 2) * 18, 1 + (n / 2) * 18)

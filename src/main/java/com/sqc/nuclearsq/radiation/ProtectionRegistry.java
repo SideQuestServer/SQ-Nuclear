@@ -18,7 +18,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -101,15 +100,15 @@ public final class ProtectionRegistry {
                     () -> BlockEntityType.Builder.of(ContaminationMonitorBlockEntity::new, MONITOR.get()).build(null));
 
     public static final DeferredBlock<Block> LEAD_BLOCK = BLOCKS.register("lead_block_sqc",
-            () -> new ShieldBlock(RadiationValues.SHIELD_LEAD, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+            () -> new ConnectedShieldBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
                     .strength(5.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
     public static final DeferredItem<BlockItem> LEAD_BLOCK_ITEM = ITEMS.register("lead_block_sqc", () -> new ShieldBlockItem(LEAD_BLOCK.get(), new Item.Properties()));
     public static final DeferredBlock<Block> RADIATION_CONCRETE = BLOCKS.register("radiation_concrete_sqc",
-            () -> new ShieldBlock(RadiationValues.SHIELD_HEAVY_CONCRETE, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+            () -> new ConnectedShieldBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
                     .strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final DeferredItem<BlockItem> RADIATION_CONCRETE_ITEM = ITEMS.register("radiation_concrete_sqc", () -> new ShieldBlockItem(RADIATION_CONCRETE.get(), new Item.Properties()));
-    public static final DeferredBlock<TransparentBlock> LEAD_GLASS = BLOCKS.register("lead_glass_sqc",
-            () -> new TransparentBlock(BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.HAT).strength(0.6f, 6.0f)
+    public static final DeferredBlock<LeadGlassBlock> LEAD_GLASS = BLOCKS.register("lead_glass_sqc",
+            () -> new LeadGlassBlock(BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.HAT).strength(0.6f, 6.0f)
                     .sound(SoundType.GLASS).noOcclusion().isValidSpawn((st, lv, pos, type) -> false)
                     .isRedstoneConductor((st, lv, pos) -> false).isSuffocating((st, lv, pos) -> false)
                     .isViewBlocking((st, lv, pos) -> false)));

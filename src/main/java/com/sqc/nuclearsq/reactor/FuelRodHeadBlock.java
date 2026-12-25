@@ -1,7 +1,5 @@
 package com.sqc.nuclearsq.reactor;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -18,14 +16,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.BlockHitResult;
 import com.sqc.nuclearsq.multiblock.Waterlog;
-import net.minecraft.core.Direction;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
 
-public class FuelRodHeadBlock extends Block implements SimpleWaterloggedBlock {
+public class FuelRodHeadBlock extends WaterlogBlock {
     public static final int ROD_BLOCKS = 4;
     public static final IntegerProperty HULL = IntegerProperty.create("hull", 1, 4);
 
@@ -48,10 +40,6 @@ public class FuelRodHeadBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ReactorProps.ROD_FORMED, ReactorProps.DRIVEN, ReactorProps.GLOWING, HULL, Waterlog.WATERLOGGED);
-    }
-
-    public int tier() {
-        return tier;
     }
 
     public int maxHull() {
@@ -79,40 +67,9 @@ public class FuelRodHeadBlock extends Block implements SimpleWaterloggedBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-
-        if (state.getValue(ReactorProps.ROD_FORMED)) {
-            setRodFormed(level, pos, false);
-            player.displayClientMessage(Component.translatable("message.nuclearsq.rod_disassembled"), true);
-            return InteractionResult.CONSUME;
-        }
-
-        int missing = countMissing(level, pos);
-        if (missing > 0) {
-            player.displayClientMessage(Component.translatable("message.nuclearsq.rod_incomplete", missing), true);
-            return InteractionResult.CONSUME;
-        }
-        int needed = strongestHull(level, pos);
-        if (needed > maxHull()) {
-            player.displayClientMessage(Component.translatable("message.nuclearsq.rod_docker_too_weak", needed), true);
-            return InteractionResult.CONSUME;
-        }
-        setRodFormed(level, pos, true);
-        player.displayClientMessage(Component.translatable("message.nuclearsq.rod_assembled"), true);
+        player.displayClientMessage(Component.translatable(state.getValue(ReactorProps.ROD_FORMED)
+                ? "message.nuclearsq.rod_needs_disassembly" : "message.nuclearsq.rod_needs_plant"), true);
         return InteractionResult.CONSUME;
-    }
-
-    private static int countMissing(Level level, BlockPos head) {
-        int missing = 0;
-        for (int i = 1; i <= ROD_BLOCKS; i++) {
-            if (!(level.getBlockState(head.below(i)).getBlock() instanceof FuelRodBlock)) missing++;
-        }
-        return missing;
-    }
-
-    private static int strongestHull(Level level, BlockPos head) {
-        int max = 0;
-        for (int i = 1; i <= ROD_BLOCKS; i++) max = Math.max(max, FuelRodBlock.tier(level.getBlockState(head.below(i))));
-        return max;
     }
 
     private static int weakestHull(Level level, BlockPos head) {
@@ -141,7 +98,7 @@ public class FuelRodHeadBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    private static void setRodFormed(Level level, BlockPos head, boolean value) {
+    public static void setRodFormed(Level level, BlockPos head, boolean value) {
         int hull = value ? weakestHull(level, head) : 1;
         for (int i = 0; i <= ROD_BLOCKS; i++) {
             BlockPos p = head.below(i);
@@ -157,44 +114,5 @@ public class FuelRodHeadBlock extends Block implements SimpleWaterloggedBlock {
             }
             if (next != st) level.setBlock(p, next, 3);
         }
-    }
-
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return Waterlog.place(super.getStateForPlacement(ctx), ctx);
-    }
-
-    @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-        return Waterlog.canFlowIn(state, fluid);
-    }
-
-    @Override
-    public boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluid) {
-        return Waterlog.flowIn(level, pos, state, fluid);
-    }
-
-    @Override
-    protected FluidState getFluidState(BlockState state) {
-        return Waterlog.fluid(state);
-    }
-
-    @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos,
-                                     BlockPos neighborPos) {
-        Waterlog.tick(state, level, pos);
-        Waterlog.recheck(state, level, pos);
-        return super.updateShape(state, dir, neighbor, level, pos, neighborPos);
-    }
-
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-        super.onPlace(state, level, pos, old, moved);
-        Waterlog.recheck(state, level, pos);
-    }
-
-    @Override
-    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
-        Waterlog.drainIfDry(state, level, pos);
     }
 }

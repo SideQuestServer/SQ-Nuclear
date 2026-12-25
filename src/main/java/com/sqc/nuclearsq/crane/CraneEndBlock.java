@@ -109,14 +109,7 @@ public class CraneEndBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!CraneEndBlockEntity.isHead(stack) || !(level.getBlockEntity(pos) instanceof CraneEndBlockEntity be)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) {
-            CraneEndBlockEntity m = be.masterEnd();
-            if (m == null) player.displayClientMessage(be.statusLine(), true);
-            else if (m.mountHead(stack)) {
-                if (!player.getAbilities().instabuild) stack.shrink(1);
-                player.displayClientMessage(Component.translatable("message.nuclearsq.crane.docker_mounted"), true);
-            } else player.displayClientMessage(Component.translatable("message.nuclearsq.crane.docker_present"), true);
-        }
+        if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.nuclearsq.crane.docker_not_needed"), true);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 

@@ -16,9 +16,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class GreenhouseMenu extends AbstractContainerMenu {
-    public static final int DATA = 19;
-    public static final int SEEDS = GreenhouseCore.SEED_SLOTS, FERT = GreenhouseCore.FERT_SLOTS, OUT = GreenhouseCore.OUT_SLOTS, OWN = SEEDS + FERT + OUT;
-    public static final int W = 288, SLOT_Y = 94, SEED_X = 9, FERT_X = 89, OUT_X = 119, INV_Y = 180;
+    public static final int DATA = 20;
+    public static final int SEEDS = GreenhouseCore.SEED_SLOTS, FERT = GreenhouseCore.FERT_SLOTS, OUT = GreenhouseCore.OUT_SLOTS, MODS = 1, OWN = SEEDS + FERT + OUT + MODS;
+    public static final int W = 288, SLOT_Y = 94, SEED_X = 9, FERT_X = 89, OUT_X = 119, MOD_X = 67, MOD_Y = SLOT_Y + 36, INV_Y = 180;
     public static final int INV_X = (W - 9 * 18) / 2 + 1;
 
     public final BlockPos pos;
@@ -27,14 +27,14 @@ public class GreenhouseMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
 
     public GreenhouseMenu(int id, Inventory inv, BlockPos pos) {
-        this(id, inv, false, new ItemStackHandler(SEEDS), new ItemStackHandler(FERT), new ItemStackHandler(OUT), new SimpleContainerData(DATA), pos);
+        this(id, inv, false, new ItemStackHandler(SEEDS), new ItemStackHandler(FERT), new ItemStackHandler(OUT), new ItemStackHandler(MODS), new SimpleContainerData(DATA), pos);
     }
 
-    public GreenhouseMenu(int id, Inventory inv, BlockPos pos, IItemHandler seeds, IItemHandler fert, IItemHandler out, ContainerData data) {
-        this(id, inv, true, seeds, fert, out, data, pos);
+    public GreenhouseMenu(int id, Inventory inv, BlockPos pos, IItemHandler seeds, IItemHandler fert, IItemHandler out, IItemHandler mods, ContainerData data) {
+        this(id, inv, true, seeds, fert, out, mods, data, pos);
     }
 
-    private GreenhouseMenu(int id, Inventory inv, boolean server, IItemHandler seeds, IItemHandler fert, IItemHandler out, ContainerData data, BlockPos pos) {
+    private GreenhouseMenu(int id, Inventory inv, boolean server, IItemHandler seeds, IItemHandler fert, IItemHandler out, IItemHandler mods, ContainerData data, BlockPos pos) {
         super(GreenhouseRegistry.MENU.get(), id);
         this.server = server;
         this.pos = pos;
@@ -64,6 +64,12 @@ public class GreenhouseMenu extends AbstractContainerMenu {
                 }
             });
         }
+        addSlot(new SlotItemHandler(mods, 0, MOD_X, MOD_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return GreenhouseCore.isModule(stack);
+            }
+        });
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, INV_X + c * 18, INV_Y + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, INV_X + c * 18, INV_Y + 58));
         addDataSlots(data);
@@ -85,6 +91,7 @@ public class GreenhouseMenu extends AbstractContainerMenu {
         ItemStack copy = st.copy();
         boolean moved;
         if (index < OWN) moved = moveItemStackTo(st, OWN, slots.size(), true);
+        else if (GreenhouseCore.isModule(st)) moved = moveItemStackTo(st, OWN - MODS, OWN, false);
         else if (GreenhouseCore.plantable(st)) moved = moveItemStackTo(st, 0, SEEDS, false) || moveItemStackTo(st, SEEDS, SEEDS + FERT, false);
         else moved = moveItemStackTo(st, SEEDS, SEEDS + FERT, false);
         if (!moved) return ItemStack.EMPTY;

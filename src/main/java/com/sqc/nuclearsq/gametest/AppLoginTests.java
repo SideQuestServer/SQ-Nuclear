@@ -81,8 +81,9 @@ public final class AppLoginTests {
             m = LoginMonitor.apply(p, new AppPayloads.Action(abs, AppPayloads.LOGOUT, "", "", ""));
             check("bye".equals(m) && !AppSessions.loggedIn(p), "Abmelden: " + m);
 
-            m = LoginMonitor.apply(p, new AppPayloads.Action(abs, AppPayloads.CHANGE, "geheim", "neu123", "neu123"));
-            check("not_in".equals(m), "Kennwort aendern ohne Anmeldung: " + m);
+            m = LoginMonitor.apply(p, new AppPayloads.Action(abs, AppPayloads.CHANGE, "falsch", "neu123", "neu123"));
+            check("wrong".equals(m) && !AppSessions.loggedIn(p), "Kennwort aendern mit falschem alten Kennwort: " + m);
+            check(acc.failsLeft(PROFILE.getId()) == AppAccounts.MAX_FAILS - 1, "Fehlversuch nicht gezaehlt");
 
             m = LoginMonitor.apply(p, new AppPayloads.Action(abs, AppPayloads.LOGIN, "falsch", "", ""));
             check("wrong".equals(m) && !AppSessions.loggedIn(p), "falsches Kennwort: " + m);

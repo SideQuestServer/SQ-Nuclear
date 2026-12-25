@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.machine;
 
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -21,7 +22,7 @@ import javax.annotation.Nullable;
 
 @EventBusSubscriber(modid = NuclearSQ.MODID)
 public final class MonitorClick {
-    private static final double BEHIND = 0.4;
+    private static final double BEHIND = 0.75;
     private static final int RANGE = 8;
 
     private MonitorClick() {}
@@ -29,8 +30,8 @@ public final class MonitorClick {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRightClick(PlayerInteractEvent.RightClickBlock e) {
         Player p = e.getEntity();
-        if (e.getHand() != InteractionHand.MAIN_HAND || p.isSecondaryUseActive() || p.isSpectator()) return;
-        Vec3 eye = p.getEyePosition(), hit = e.getHitVec().getLocation();
+        if (e.getHand() != InteractionHand.MAIN_HAND || p.isSecondaryUseActive() || p.isSpectator() || e.getItemStack().getItem() instanceof FlowUpgradeItem) return;
+        Vec3 eye = SableCompat.toShip(e.getLevel(), e.getPos(), p.getEyePosition()), hit = e.getHitVec().getLocation();
         BlockEntity be = find(e.getLevel(), e.getPos(), eye, hit);
         if (be == null || !e.getLevel().mayInteract(p, be.getBlockPos())) return;
         if (p instanceof ServerPlayer sp) {

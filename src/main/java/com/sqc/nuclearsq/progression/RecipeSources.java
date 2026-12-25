@@ -33,6 +33,14 @@ public final class RecipeSources {
         HEAVY_ASSEMBLER("heavy_assembler", "nuclearsq:heavy_assembler_controller_sqc", true),
         ORE_MILLING("ore_milling", "nuclearsq:ore_mill_controller_sqc", false),
         ENRICHMENT("enrichment", "nuclearsq:enrichment_centrifuge_controller_sqc", false),
+        ISOTOPE_SEPARATION("isotope_separation", "nuclearsq:isotope_centrifuge_controller_sqc", false),
+        AMMONIA("ammonia", "nuclearsq:ammonia_plant_controller_sqc", false),
+        CHLOR_ALKALI("chlor_alkali", "nuclearsq:chlor_alkali_controller_sqc", false),
+        CHLORINATION("chlorination", "nuclearsq:chlorinator_controller_sqc", false),
+        ORE_SYNTHESIS("ore_synthesis", "nuclearsq:ore_synthesizer_controller_sqc", false),
+        CONCRETE_MIXING("concrete_mixing", "nuclearsq:concrete_mixer_controller_sqc", false),
+        ORE_WASHING("ore_washing", "nuclearsq:ore_washer_controller_sqc", false),
+        SAWING("sawing", "nuclearsq:sawmill_controller_sqc", false),
         REPROCESSING("reprocessing", "nuclearsq:reprocessing_plant_controller_sqc", false),
         WEAPONS_PROCESSING("weapons_processing", "nuclearsq:weapons_processing_controller_sqc", false),
         ACID_PLANT("acid_plant", "nuclearsq:acid_plant_controller_sqc", false),
@@ -84,8 +92,8 @@ public final class RecipeSources {
 
     public static final List<Where> CATALOG_STAGES = List.of(Where.WORKBENCH, Where.FURNACE,
             Where.BLAST_FURNACE, Where.SMALL_PARTS_ASSEMBLER, Where.REACTOR_ASSEMBLER, Where.EQUIPMENT_ASSEMBLER,
-            Where.HEAVY_ASSEMBLER, Where.ORE_MILLING, Where.PLATE_MILLING, Where.CNC_MILL, Where.SOLDER_MACHINE, Where.DUST_MILLING, Where.COMPOSTING, Where.KILN_FIRING, Where.BLAST_SMELTING, Where.ACID_PLANT, Where.LEACHING, Where.UF6_CONVERSION, Where.ENRICHMENT, Where.PELLETING, Where.FOUNDRY, Where.SLAG_CRUSHING,
-            Where.BORIC_ACID, Where.ION_EXCHANGE, Where.HEAVY_WATER, Where.POLYMER, Where.VITRIFICATION, Where.CHEMISTRY, Where.REPROCESSING, Where.WEAPONS_PROCESSING, Where.OTHER);
+            Where.HEAVY_ASSEMBLER, Where.ORE_MILLING, Where.PLATE_MILLING, Where.CNC_MILL, Where.SOLDER_MACHINE, Where.DUST_MILLING, Where.COMPOSTING, Where.KILN_FIRING, Where.BLAST_SMELTING, Where.ACID_PLANT, Where.LEACHING, Where.UF6_CONVERSION, Where.ENRICHMENT, Where.ISOTOPE_SEPARATION, Where.PELLETING, Where.FOUNDRY, Where.SLAG_CRUSHING,
+            Where.BORIC_ACID, Where.ION_EXCHANGE, Where.HEAVY_WATER, Where.POLYMER, Where.VITRIFICATION, Where.CHEMISTRY, Where.AMMONIA, Where.CHLOR_ALKALI, Where.CHLORINATION, Where.ORE_SYNTHESIS, Where.CONCRETE_MIXING, Where.ORE_WASHING, Where.SAWING, Where.REPROCESSING, Where.WEAPONS_PROCESSING, Where.OTHER);
 
     private static final java.util.Map<String, String> OTHER_MACHINES = java.util.Map.of(
             "mekanism:enriching", "mekanism:enrichment_chamber");
@@ -257,6 +265,14 @@ public final class RecipeSources {
             case KILN_FIRING -> Where.KILN_FIRING;
             case BLAST_SMELTING -> Where.BLAST_SMELTING;
             case COMPOSTING -> Where.COMPOSTING;
+            case ISOTOPE_SEPARATION -> Where.ISOTOPE_SEPARATION;
+            case AMMONIA -> Where.AMMONIA;
+            case CHLOR_ALKALI -> Where.CHLOR_ALKALI;
+            case CHLORINATION -> Where.CHLORINATION;
+            case ORE_SYNTHESIS -> Where.ORE_SYNTHESIS;
+            case CONCRETE_MIXING -> Where.CONCRETE_MIXING;
+            case ORE_WASHING -> Where.ORE_WASHING;
+            case SAWING -> Where.SAWING;
         };
         if (r.getType() == RecipeType.CRAFTING) return Where.WORKBENCH;
         if (r.getType() == RecipeType.SMELTING) return Where.FURNACE;
@@ -275,6 +291,7 @@ public final class RecipeSources {
                     List<Need> in = new ArrayList<>();
                     in.add(new Need(rr.ingredient(), rr.count()));
                     if (rr.hasAux()) in.add(new Need(rr.aux(), rr.auxCount()));
+                    if (rr.hasExtra()) in.add(new Need(rr.extra(), rr.extraCount()));
                     return new Source(where, type, in, res.stack(), res.chance(), null);
                 }
             }

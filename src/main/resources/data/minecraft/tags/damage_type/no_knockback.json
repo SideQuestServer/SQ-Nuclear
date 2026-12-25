@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nuclearsq:radiation"
+    "nuclearsq:radiation",
+    "nuclearsq:sawmill"
   ]
 }

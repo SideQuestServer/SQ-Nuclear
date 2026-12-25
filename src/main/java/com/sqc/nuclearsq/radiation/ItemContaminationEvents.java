@@ -50,7 +50,7 @@ public final class ItemContaminationEvents {
 
     @SubscribeEvent
     public static void onFinishUsing(LivingEntityUseItemEvent.Finish event) {
-        if (!(event.getEntity() instanceof Player p) || p.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof Player p) || p.level().isClientSide() || !com.sqc.nuclearsq.NuclearConfig.radiationEnabled()) return;
         double add = ItemContamination.eatDose(event.getItem());
         if (add <= 0) return;
         Contamination.setBody(p, Contamination.body(p) + add);

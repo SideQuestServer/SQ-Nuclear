@@ -114,7 +114,7 @@ public class RobotArmBlock extends HorizontalDirectionalBlock implements EntityB
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RobotArmBlockEntity arm) {
+        if (!movedByPiston && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RobotArmBlockEntity arm) {
             net.minecraft.world.Containers.dropContents(level, pos, arm.upgrades());
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

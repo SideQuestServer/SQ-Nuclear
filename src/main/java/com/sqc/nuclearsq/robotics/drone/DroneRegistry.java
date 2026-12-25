@@ -27,7 +27,7 @@ public final class DroneRegistry {
     private static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, NuclearSQ.MODID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SurveyDroneEntity>> DRONE = ENTITIES.register("survey_drone",
-            () -> EntityType.Builder.of(SurveyDroneEntity::new, MobCategory.MISC).sized(0.8f, 0.35f).clientTrackingRange(10).fireImmune().build("survey_drone"));
+            () -> EntityType.Builder.of(SurveyDroneEntity::new, MobCategory.MISC).sized(0.8f, 0.35f).clientTrackingRange(20).updateInterval(1).fireImmune().build("survey_drone"));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> BOUND = COMPONENTS.register("survey_tablet_drone",
             () -> DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC).build());

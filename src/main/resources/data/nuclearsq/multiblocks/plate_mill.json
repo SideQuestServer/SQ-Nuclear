@@ -1,17 +1,17 @@
 {
   "id": "plate_mill",
   "size": [
+    5,
     3,
-    2,
     3
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -21,19 +21,9 @@
       "type": "item",
       "dir": "in",
       "cell": [
-        1,
-        1,
-        1
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
         0,
         0,
-        1
+        2
       ]
     },
     {
@@ -41,9 +31,19 @@
       "type": "item",
       "dir": "out",
       "cell": [
+        4,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
         2,
         0,
-        1
+        2
       ]
     },
     {
@@ -51,8 +51,8 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
+        2,
         1,
-        0,
         2
       ]
     }
@@ -66,14 +66,19 @@
   },
   "layers": [
     [
-      "R@R",
-      "eRi",
-      "RtR"
+      "RR@RR",
+      "RRRRR",
+      "iReRi"
     ],
     [
-      "   ",
-      " i ",
-      "   "
+      "RRRRR",
+      "RRRRR",
+      "RRtRR"
+    ],
+    [
+      "     ",
+      "  R  ",
+      "RRRRR"
     ]
   ]
 }

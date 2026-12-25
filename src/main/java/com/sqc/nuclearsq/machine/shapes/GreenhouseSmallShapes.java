@@ -5,11 +5,11 @@ public final class GreenhouseSmallShapes {
 
     public static final int COUNT = 101;
 
-    public static final double[][][] BOXES = join(boxes0(), boxes1());
+    public static final double[][][] BOXES = ShapeData.join(boxes0(), boxes1());
 
     public static final boolean[] LADDER = {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
 
-    public static final int[][] CELLS = join(cells0(), cells1());
+    public static final int[][] CELLS = ShapeData.join(cells0(), cells1());
 
     public static final double[] MONITOR = {0.1875, 1, 0.0156, 0.5625, 1.4375, 0.0312};
 
@@ -206,18 +206,5 @@ public final class GreenhouseSmallShapes {
                 {10, 7, 11, 94}, {10, 7, 12, 96}, {10, 8, 0, 97}, {10, 8, 1, 98}, {10, 8, 2, 99}, {10, 8, 3, 98}, {10, 8, 4, 99}, {10, 8, 5, 98},
                 {10, 8, 6, 99}, {10, 8, 7, 98}, {10, 8, 8, 99}, {10, 8, 9, 98}, {10, 8, 10, 99}, {10, 8, 11, 98}, {10, 8, 12, 100},
         };
-    }
-
-    @SafeVarargs
-    private static <T> T[] join(T[]... parts) {
-        int n = 0;
-        for (T[] p : parts) n += p.length;
-        T[] out = java.util.Arrays.copyOf(parts[0], n);
-        int i = parts[0].length;
-        for (int k = 1; k < parts.length; k++) {
-            System.arraycopy(parts[k], 0, out, i, parts[k].length);
-            i += parts[k].length;
-        }
-        return out;
     }
 }

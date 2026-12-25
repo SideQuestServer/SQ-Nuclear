@@ -59,12 +59,12 @@ public class TurbinePortBlockEntity extends BlockEntity {
         }
         player.sendSystemMessage(switch (t) {
             case ENERGY -> Component.translatable(k + "turbine_energy.state",
-                    c.energyStored(), TurbineControllerBlockEntity.CAP, c.lastFe(), TurbineControllerBlockEntity.OUT);
+                    c.energyStored(), TurbineControllerBlockEntity.CAP, c.lastFe(), c.maxOut());
             case STEAM -> Component.translatable(k + "turbine_steam.state",
                     c.steam().getFluidAmount(), TurbineControllerBlockEntity.TANK, c.maxMb());
             case WATER -> Component.translatable(k + "turbine_water.state",
                     c.condensateOut().getFluidInTank(0).getAmount(), TurbineControllerBlockEntity.WATER_TANK,
-                    TurbineControllerBlockEntity.WATER_OUT);
+                    c.maxWaterOut());
         });
         player.sendSystemMessage(Component.translatable(k + "formed", c.rpm(), TurbineControllerBlockEntity.MAX_RPM));
     }

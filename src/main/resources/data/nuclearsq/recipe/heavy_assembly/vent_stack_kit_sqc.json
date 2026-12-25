@@ -1,0 +1,42 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "cl@lc",
+    "lvBvl",
+    "SlllS",
+    "ulull",
+    "cSmSc"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:vent_stack_controller_sqc"
+    },
+    "B": {
+      "item": "nuclearsq:control_board_1_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "l": {
+      "item": "nuclearsq:cooling_tower_plated_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    },
+    "u": {
+      "item": "nuclearsq:machine_port_wet_steam_sqc"
+    },
+    "v": {
+      "item": "nuclearsq:vent_grille_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:vent_stack_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

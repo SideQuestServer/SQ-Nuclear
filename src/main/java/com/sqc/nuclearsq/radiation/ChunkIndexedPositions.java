@@ -48,11 +48,6 @@ public final class ChunkIndexedPositions {
         return size == 0;
     }
 
-    public void clear() {
-        byChunk.clear();
-        size = 0;
-    }
-
     public LongSet chunks() {
         return byChunk.keySet();
     }

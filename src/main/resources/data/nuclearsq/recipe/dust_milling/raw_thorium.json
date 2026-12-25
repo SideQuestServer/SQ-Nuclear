@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "tag": "c:raw_materials/thorium"
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:thorium_oxide_sqc",
+        "count": 2
+      }
+    }
+  ]
+}

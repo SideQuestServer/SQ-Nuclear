@@ -1,5 +1,7 @@
 package com.sqc.nuclearsq;
 
+import com.sqc.nuclearsq.undead.UndeadType;
+
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class NuclearConfig {
@@ -102,6 +104,16 @@ public final class NuclearConfig {
     public static final ModConfigSpec.IntValue VEIN_MINER_LIMIT = BUILDER
             .comment("Maximum number of blocks broken at once by the vein miner (including the first one).")
             .defineInRange("maxBlocks", 64, 2, 1024);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("kits");
+    }
+
+    public static final ModConfigSpec.IntValue KIT_RANGE = BUILDER
+            .comment("How far away (in blocks) a machine kit preview can be aimed and placed with right-click.",
+                    "An anchored preview is dropped once the player is more than twice this far away.")
+            .defineInRange("placeRange", 32, 5, 128);
 
     static {
         BUILDER.pop();
@@ -279,6 +291,170 @@ public final class NuclearConfig {
             .comment("Multiplier on how fast a player takes up radiation from the ground and fallout (1 = default, 0 = none). Also multiplied by the preset.")
             .defineInRange("radiationFactor", 1.0, 0.0, 10.0);
 
+    public static final ModConfigSpec.BooleanValue RADIATION_ENABLED = BUILDER
+            .comment("false = radiation is off completely: no dose from reactors, fuel rods, cores, fallout or the ground, no new contamination, meters show nothing.")
+            .define("radiationEnabled", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("buildingTool");
+    }
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_MAX_SIZE = BUILDER
+            .comment("Largest side length in blocks of the area the Building Tool copies.")
+            .defineInRange("maxSize", 100, 1, 100);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_MAX_BUILD = BUILDER
+            .comment("Largest side length in blocks of the surface the Building Tool builds in build mode.")
+            .defineInRange("maxBuildSize", 1024, 1, 1024);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_MAX_RANGE = BUILDER
+            .comment("Largest range in blocks of the Building Tool build shapes (column, wall, stairs, grid).")
+            .defineInRange("maxRange", 32, 1, 64);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_BLOCKS_PER_TICK = BUILDER
+            .comment("Most blocks one Building Tool job places, removes or replaces per server tick. Lower values keep the server smoother with many players.")
+            .defineInRange("blocksPerTick", 512, 16, 8192);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_ANIMATION_TICKS = BUILDER
+            .comment("Duration in ticks of the build animations (wave, bit by bit). blocksPerTick still applies.")
+            .defineInRange("animationTicks", 30, 1, 400);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_FILL_MAX = BUILDER
+            .comment("Most blocks the Fill shape of the Building Tool fills at once.")
+            .defineInRange("fillMax", 16384, 64, 262144);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_UNDO_STEPS = BUILDER
+            .comment("How many actions per player the Building Tool can undo and redo (kept in memory until logout).")
+            .defineInRange("undoSteps", 20, 1, 100);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_COOLDOWN = BUILDER
+            .comment("Ticks a player has to wait between two Building Tool actions (build, erase, replace, paste, undo, redo). 0 = no wait.")
+            .defineInRange("cooldownTicks", 10, 0, 200);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_ENERGY_CAPACITY = BUILDER
+            .comment("Battery of the Building Tool in FE.")
+            .defineInRange("energyCapacity", 1_000_000, 1_000, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_ENERGY_PER_BLOCK = BUILDER
+            .comment("FE the Building Tool uses for every block it places, removes or replaces. Undo is free, creative players pay nothing. 0 = no power needed.")
+            .defineInRange("energyPerBlock", 100, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_SURVIVAL_BUILD = BUILDER
+            .comment("Largest side length in blocks of every Building Tool shape for players without creative mode (round shapes: diameter). maxBuildSize and maxRange still apply.")
+            .defineInRange("survivalMaxBuildSize", 21, 3, 1024);
+
+    public static final ModConfigSpec.IntValue BUILDING_TOOL_SURVIVAL_COPY = BUILDER
+            .comment("Largest side length in blocks of the area players without creative mode copy and paste. maxSize still applies.")
+            .defineInRange("survivalMaxCopySize", 32, 1, 100);
+
+    public static final ModConfigSpec.BooleanValue BUILDING_TOOL_OWN_CLAIM = BUILDER
+            .comment("Players without creative mode build, erase, replace and paste with the Building Tool only in chunks claimed by themselves or their team. Needs FTB Chunks, without it the tool works everywhere.")
+            .define("ownClaimOnly", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("undead");
+    }
+
+    public static final ModConfigSpec.BooleanValue UNDEAD_SPAWN = BUILDER
+            .comment("Irradiated zombies spawn on their own: in contaminated areas and fallout at any time, elsewhere at night, in addition to normal zombies.")
+            .define("naturalSpawn", true);
+
+    public static final ModConfigSpec.IntValue UNDEAD_CAP = BUILDER
+            .comment("Most irradiated zombies around one player. No new ones spawn above that.")
+            .defineInRange("maxNearPlayer", 12, 0, 64);
+
+    public static final ModConfigSpec.IntValue UNDEAD_INTERVAL = BUILDER
+            .comment("Ticks between two spawn attempts per player (200 = 10 seconds).")
+            .defineInRange("intervalTicks", 200, 20, 72000);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_NIGHT_CHANCE = BUILDER
+            .comment("Chance per attempt at night in the overworld outside contaminated areas.")
+            .defineInRange("nightSpawnChance", 1.0, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_RADIATION = BUILDER
+            .comment("Ground contamination in Sv/h from which an area counts as contaminated.")
+            .defineInRange("contaminatedFrom", 0.001, 0.00001, 10.0);
+
+    public static final ModConfigSpec.IntValue CORPSE_CHUNKS = BUILDER
+            .comment("One corpse per this many newly generated chunks on average. 0 = none.")
+            .defineInRange("corpseChunks", 40, 0, 10000);
+
+    public enum UndeadDifficulty {
+        EASY(0.75, 0.9, 0.75), NORMAL(1, 1, 1), HARD(1.5, 1.15, 1.5), NIGHTMARE(2, 1.3, 2);
+
+        final double health, speed, damage;
+
+        UndeadDifficulty(double health, double speed, double damage) {
+            this.health = health;
+            this.speed = speed;
+            this.damage = damage;
+        }
+    }
+
+    public static final ModConfigSpec.EnumValue<UndeadDifficulty> UNDEAD_DIFFICULTY = BUILDER
+            .comment("How tough irradiated zombies are. Applies to newly spawned ones and multiplies the health and damage values below.",
+                    "EASY: health 0.75x, speed 0.9x, damage 0.75x. NORMAL: 1x. HARD: health 1.5x, speed 1.15x, damage 1.5x. NIGHTMARE: health 2x, speed 1.3x, damage 2x.")
+            .defineEnum("difficulty", UndeadDifficulty.NORMAL);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_HEALTH_FACTOR = BUILDER
+            .comment("Multiplier on the health of all irradiated zombies, on top of the difficulty.")
+            .defineInRange("healthFactor", 1.0, 0.1, 10.0);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_SPEED_FACTOR = BUILDER
+            .comment("Multiplier on the speed of all irradiated zombies, on top of the difficulty.")
+            .defineInRange("speedFactor", 1.0, 0.5, 2.0);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_DAMAGE_FACTOR = BUILDER
+            .comment("Multiplier on the attack damage of all irradiated zombies, on top of the difficulty.")
+            .defineInRange("damageFactor", 1.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.BooleanValue UNDEAD_HORDES = BUILDER
+            .comment("Horde behaviour of irradiated zombies: noticing a player calls others, and they gather in groups. false = every zombie on its own.")
+            .define("hordes", true);
+
+    public static final ModConfigSpec.DoubleValue UNDEAD_HORDE_STRENGTH = BUILDER
+            .comment("Strength of the horde behaviour, multiplies callRange and the group size by player level. 0.5 = half the range and half the size, 0 = off.")
+            .defineInRange("hordeStrength", 1.0, 0.0, 2.0);
+
+    public static final ModConfigSpec.IntValue UNDEAD_CALL_RANGE = BUILDER
+            .comment("An irradiated zombie that notices a player makes a noise. Others within this many blocks come to look. 0 = off.")
+            .defineInRange("callRange", 24, 0, 64);
+
+    public static final ModConfigSpec.IntValue UNDEAD_GROUP = BUILDER
+            .comment("Irradiated zombies gather in groups. Each group rolls its size between 1 and the sum over all players nearby, by experience level:",
+                    "below 4: 1, from 4: 2, from 8: 3, from 12: 4, from 16: 5, from 25: 6, then one more every 10 levels. Never above this value. 0 = no groups.")
+            .defineInRange("maxGroupSize", 20, 0, 64);
+
+    public static final java.util.Map<UndeadType, ModConfigSpec.DoubleValue> UNDEAD_HEALTH = new java.util.EnumMap<>(UndeadType.class);
+    public static final java.util.Map<UndeadType, ModConfigSpec.DoubleValue> UNDEAD_DAMAGE = new java.util.EnumMap<>(UndeadType.class);
+    public static final java.util.Map<UndeadType, ModConfigSpec.IntValue> UNDEAD_WEIGHT = new java.util.EnumMap<>(UndeadType.class);
+
+    static {
+        for (UndeadType t : UndeadType.ALL) {
+            BUILDER.push(t.id);
+            UNDEAD_HEALTH.put(t, BUILDER.comment("Health (2 = one heart).").defineInRange("health", t.health, 1.0, 1000.0));
+            UNDEAD_DAMAGE.put(t, BUILDER.comment("Attack damage on normal difficulty (2 = one heart).").defineInRange("damage", t.damage, 0.0, 1000.0));
+            UNDEAD_WEIGHT.put(t, BUILDER.comment("How often it spawns compared to the others. 0 = never.").defineInRange("weight", t.weight, 0, 1000));
+            BUILDER.pop();
+        }
+        BUILDER.pop();
+        BUILDER.push("mobs");
+    }
+
+    public static final ModConfigSpec.DoubleValue CREEPER_SHARE = BUILDER
+            .comment("Share of natural creeper spawns that stay, compared to vanilla. 1 = as in vanilla, 0 = none.")
+            .defineInRange("creeperShare", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.BooleanValue CREEPER_CRATERS = BUILDER
+            .comment("Creepers leave a crater in the shape of their kind. Off = vanilla explosion. mobGriefing still applies.")
+            .define("creeperCraters", true);
+
+    public static final ModConfigSpec.IntValue CRATER_ZOMBIES = BUILDER
+            .comment("Most zombies that climb out of a creeper crater (at least 3 if this is 3 or more). 0 = none.")
+            .defineInRange("craterZombies", 10, 0, 30);
+
     static {
         BUILDER.pop();
     }
@@ -287,6 +463,26 @@ public final class NuclearConfig {
 
     public static <T> T value(ModConfigSpec.ConfigValue<T> v) {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
+    }
+
+    public static double undeadHordes() {
+        return value(UNDEAD_HORDES) ? value(UNDEAD_HORDE_STRENGTH) : 0;
+    }
+
+    public static double undeadHealth(UndeadType t) {
+        return value(UNDEAD_HEALTH.get(t)) * value(UNDEAD_HEALTH_FACTOR) * value(UNDEAD_DIFFICULTY).health;
+    }
+
+    public static double undeadSpeed() {
+        return value(UNDEAD_SPEED_FACTOR) * value(UNDEAD_DIFFICULTY).speed;
+    }
+
+    public static double undeadDamage(UndeadType t) {
+        return value(UNDEAD_DAMAGE.get(t)) * value(UNDEAD_DAMAGE_FACTOR) * value(UNDEAD_DIFFICULTY).damage;
+    }
+
+    public static int kitRange() {
+        return value(KIT_RANGE);
     }
 
     public static int fuseSeconds() {
@@ -299,6 +495,10 @@ public final class NuclearConfig {
 
     public static boolean hardcoreCosts() {
         return value(DIFFICULTY) == Difficulty.HARDCORE;
+    }
+
+    public static boolean radiationEnabled() {
+        return value(RADIATION_ENABLED);
     }
 
     public static double radiationFactor() {

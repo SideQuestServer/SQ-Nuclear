@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public final class AuctionPayloads {
     private AuctionPayloads() {}
 
-    public static final int OPEN = 0, CREATE = 1, BID = 2, BUYOUT = 3, CANCEL = 4, TAKE = 5;
+    public static final int OPEN = 0, CREATE = 1, BID = 2, BUYOUT = 3, CANCEL = 4, TAKE = 5, LOGOUT = 6;
 
     public record Action(BlockPos pos, int op, int id, long a, long b, int c) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "app_auction_action"));
@@ -31,7 +31,7 @@ public final class AuctionPayloads {
     }
 
     public record Entry(int id, ItemStack stack, String seller, long price, long minBid, long buyout, int bids, long left, boolean mine,
-                        boolean leading) {
+                        boolean leading, boolean extended) {
         static void write(RegistryFriendlyByteBuf buf, Entry e) {
             ByteBufCodecs.VAR_INT.encode(buf, e.id);
             ItemStack.STREAM_CODEC.encode(buf, e.stack);
@@ -43,12 +43,13 @@ public final class AuctionPayloads {
             ByteBufCodecs.VAR_LONG.encode(buf, e.left);
             buf.writeBoolean(e.mine);
             buf.writeBoolean(e.leading);
+            buf.writeBoolean(e.extended);
         }
 
         static Entry read(RegistryFriendlyByteBuf buf) {
             return new Entry(ByteBufCodecs.VAR_INT.decode(buf), ItemStack.STREAM_CODEC.decode(buf), ByteBufCodecs.stringUtf8(32).decode(buf),
                     ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf), buf.readBoolean(), buf.readBoolean());
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
         }
     }
 

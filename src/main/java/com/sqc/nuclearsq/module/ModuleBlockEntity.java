@@ -51,10 +51,6 @@ public class ModuleBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean active() {
-        return machine != null && active;
-    }
-
     public Component statusLine() {
         String k = "message.nuclearsq.module.";
         if (machine == null) return Component.translatable(k + "none").withStyle(ChatFormatting.GRAY);

@@ -1,0 +1,45 @@
+{
+  "id": "rbmk_screen_desk",
+  "size": [
+    3,
+    2,
+    2
+  ],
+  "controller": [
+    1,
+    0,
+    0
+  ],
+  "anchor": [
+    1,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_screen_desk_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "R@R",
+      "RtR"
+    ],
+    [
+      "RRR",
+      "RRR"
+    ]
+  ]
+}

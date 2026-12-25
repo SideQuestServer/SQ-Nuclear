@@ -22,20 +22,22 @@ public final class DataCcCompat {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new DataNetworkPeripheral(level, pos),
                 DataRegistry.TERMINAL.get(), DataRegistry.TERMINAL_PANEL.get(), DataRegistry.CONSOLE.get(), BigMachineRegistry.CONTROLLERS.get(BigMachine.CONTROL_DESK).get(),
-                DataRegistry.MULTI.get(), DataRegistry.GAUGE.get(), DataRegistry.BAR.get(), DataRegistry.DISPLAY.get(), DataRegistry.WALL.get(), DataRegistry.WALL_PANEL.get(),
-                com.sqc.nuclearsq.storage.StorageRegistry.MONITOR.get());
+                DataRegistry.MULTI.get(), DataRegistry.VALUE.get(), DataRegistry.VALUE_PANEL.get(), DataRegistry.WALL.get(), DataRegistry.WALL_PANEL.get(),
+                com.sqc.nuclearsq.storage.StorageRegistry.MONITOR.get(), com.sqc.nuclearsq.storage.StorageRegistry.MONITOR_BLOCK.get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> {
             if (!(be instanceof BigPortBlockEntity port)) return null;
             var c = port.findController();
             return c != null && c.machine() == BigMachine.CONTROL_DESK ? new DataNetworkPeripheral(level, c.getBlockPos()) : null;
         }, BigMachineRegistry.PORTS.get(BigPortKind.TERMINAL).get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new LogbookPeripheral(level, pos),
-                DataRegistry.LOGBOOK.get());
+                DataRegistry.LOGBOOK.get(), DataRegistry.LOGBOOK_BLOCK.get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new PowerPeripheral(level, pos),
-                DataRegistry.POWER.get());
+                DataRegistry.POWER.get(), DataRegistry.POWER_BLOCK.get());
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new StoragePeripheral(level, pos),
                 com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL_PANEL.get(),
                 com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL.get(), com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_TERMINAL_PANEL.get());
+        event.registerBlock(PeripheralCapability.get(), (level, pos, state, be, side) -> new TextDisplayPeripheral(level, pos),
+                DataRegistry.TEXT_DISPLAY.get(), DataRegistry.TEXT_DISPLAY_PANEL.get());
         registerMachines(event);
         event.registerBlockEntity(PeripheralCapability.get(), DataRegistry.CONTROL_BE.get(), (be, side) -> new ControlPeripheral(be));
         event.registerBlockEntity(PeripheralCapability.get(), com.sqc.nuclearsq.monitor.ImageMonitorRegistry.MONITOR_BE.get(),

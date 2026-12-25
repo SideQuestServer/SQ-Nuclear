@@ -5,11 +5,11 @@
   },
   "count": 1,
   "time": 400,
-  "energy_per_tick": 300,
+  "energy_per_tick": 600,
   "results": [
     {
       "item": {
-        "id": "nuclearsq:uranium_oxide_dust_sqc",
+        "id": "nuclearsq:reprocessed_uranium_oxide_sqc",
         "count": 6
       }
     },
@@ -18,13 +18,6 @@
         "id": "nuclearsq:nuclear_ash_sqc",
         "count": 2
       }
-    },
-    {
-      "item": {
-        "id": "nuclearsq:enriched_uranium_sqc",
-        "count": 1
-      },
-      "chance": 0.3
     },
     {
       "item": {

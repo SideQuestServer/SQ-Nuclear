@@ -133,6 +133,7 @@ public final class SpentFuelRackLargeTests {
                 if (be.rackState(shaft) != BigCrafter.RackView.COOLED) throw new GameTestAssertException("Stab nicht abgeklungen (" + be.crafter().status() + ")");
                 if (!be.rackReleased(shaft)) throw new GameTestAssertException("Abgeklungener Stab nicht freigegeben");
                 if (be.crafter().waterAmount() >= 8000) throw new GameTestAssertException("Kein Wasser verbraucht");
+                if (be.tank("wastewater_out").getFluidAmount() <= 0 || !be.tank("wastewater_out").getFluid().is(com.sqc.nuclearsq.registry.ModFluids.WASTEWATER.source.get())) throw new GameTestAssertException("Kein Abwasser");
                 h.succeed();
             });
         });

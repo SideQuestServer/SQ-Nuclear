@@ -95,19 +95,23 @@ public final class RadiationAusbauTests {
     }
 
     @GameTest(template = FLOOR, batch = "rad_lead", timeoutTicks = 20)
-    public static void leadShieldsMoreThanConcrete(GameTestHelper h) {
+    public static void shieldBlocksEqualAndThreeThickStopAll(GameTestHelper h) {
         for (int x = 0; x <= 6; x++) h.setBlock(new BlockPos(x, 4, 5), Blocks.AIR);
         BlockPos src = h.absolutePos(new BlockPos(1, 4, 5));
-        BlockPos wall = new BlockPos(3, 4, 5);
         Vec3 target = Vec3.atCenterOf(h.absolutePos(new BlockPos(5, 4, 5)));
-        Block[] mats = {ProtectionRegistry.LEAD_BLOCK.get(), ProtectionRegistry.RADIATION_CONCRETE.get(), Blocks.GRAY_CONCRETE};
-        double[] got = new double[mats.length];
-        for (int i = 0; i < mats.length; i++) {
-            h.setBlock(wall, mats[i]);
-            got[i] = Shielding.trace(h.getLevel(), Vec3.atCenterOf(src), target, src, BlockPos.containing(target));
-        }
-        if (!(got[0] < got[1] && got[1] < got[2])) {
-            throw new GameTestAssertException("Blei/Strahlenschutzbeton/Beton: " + got[0] + " / " + got[1] + " / " + got[2]);
+        h.setBlock(new BlockPos(3, 4, 5), Blocks.GRAY_CONCRETE);
+        double plain = Shielding.trace(h.getLevel(), Vec3.atCenterOf(src), target, src, BlockPos.containing(target));
+        Block[] mats = {ProtectionRegistry.LEAD_BLOCK.get(), ProtectionRegistry.RADIATION_CONCRETE.get(), ProtectionRegistry.LEAD_GLASS.get(), ProtectionRegistry.LEAD_PLATING.get()};
+        double first = -1;
+        for (Block mat : mats) {
+            for (int x = 2; x <= 4; x++) h.setBlock(new BlockPos(x, 4, 5), Blocks.AIR);
+            h.setBlock(new BlockPos(3, 4, 5), mat);
+            double one = Shielding.trace(h.getLevel(), Vec3.atCenterOf(src), target, src, BlockPos.containing(target));
+            if (first < 0) first = one;
+            if (Math.abs(one - first) > first * 1e-6 || !(one > 0 && one < plain)) throw new GameTestAssertException(mat + " ein Block: " + one + ", erster " + first + ", Beton " + plain);
+            for (int x = 2; x <= 4; x++) h.setBlock(new BlockPos(x, 4, 5), mat);
+            double three = Shielding.trace(h.getLevel(), Vec3.atCenterOf(src), target, src, BlockPos.containing(target));
+            if (three != 0) throw new GameTestAssertException(mat + " drei Bloecke: " + three);
         }
         h.succeed();
     }

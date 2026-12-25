@@ -27,6 +27,16 @@
       ]
     },
     {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
       "name": "item_out",
       "type": "item",
       "dir": "out",
@@ -40,16 +50,6 @@
       "name": "data",
       "type": "terminal",
       "dir": "both",
-      "cell": [
-        1,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
       "cell": [
         1,
         1,
@@ -66,12 +66,12 @@
   },
   "layers": [
     [
-      "@t",
+      "@R",
       "ei"
     ],
     [
       "RR",
-      "Ri"
+      "it"
     ]
   ]
 }

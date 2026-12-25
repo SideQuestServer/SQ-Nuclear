@@ -1,0 +1,115 @@
+{
+  "id": "steam_reformer",
+  "size": [
+    5,
+    5,
+    5
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "gas_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "steam_in",
+      "type": "steam",
+      "dir": "in",
+      "cell": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "hydrogen_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        4,
+        1,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:steam_reformer_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc",
+    "d": "nuclearsq:machine_port_steam_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RReRR"
+    ],
+    [
+      "RRRRR",
+      "RRR R",
+      "RRR R",
+      "RRRRR",
+      "gRRtg"
+    ],
+    [
+      "RRR  ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "RRR  ",
+      "RRR R",
+      "RRR  ",
+      "RRRR ",
+      "RdRRR"
+    ],
+    [
+      "     ",
+      "RRR R",
+      "RRR  ",
+      "RRRR ",
+      "RRRRR"
+    ]
+  ]
+}

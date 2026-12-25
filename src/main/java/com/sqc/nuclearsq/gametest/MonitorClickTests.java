@@ -32,8 +32,10 @@ public final class MonitorClickTests {
     public static Collection<TestFunction> monitorClicks() {
         List<TestFunction> out = new ArrayList<>();
         List<String> ids = new ArrayList<>();
-        for (BigMachine m : BigMachine.values()) if (m.monitor != null) ids.add(m.id);
+        for (BigMachine m : BigMachine.values()) if (m.monitor != null && !m.isRbmkModule()) ids.add(m.id);
         ids.add("turbine");
+        out.add(new TestFunction("monitorclick_alle_maschinen", "nuclearsq:monitorclick_alle_maschinen", "nuclearsq:floor", Rotation.NONE, 20, 0, true, false, 1, 1,
+                false, MonitorClickTests::allHaveMonitor));
         for (String id : ids) {
             for (int rot = 0; rot < 4; rot++) {
                 int r = rot;
@@ -43,6 +45,14 @@ public final class MonitorClickTests {
             }
         }
         return out;
+    }
+
+    private static void allHaveMonitor(GameTestHelper h) {
+        java.util.Set<BigMachine> none = java.util.EnumSet.of(BigMachine.ANIMAL_PEN, BigMachine.CONTROL_ROD_DRIVE, BigMachine.COOLING_TOWER_LARGE, BigMachine.COOLING_TOWER_XL, BigMachine.VENT_STACK, BigMachine.RBMK, BigMachine.RBMK_MEDIUM, BigMachine.RBMK_LARGE);
+        List<String> missing = new ArrayList<>();
+        for (BigMachine m : BigMachine.values()) if (m.monitor == null && !none.contains(m)) missing.add(m.id);
+        if (!missing.isEmpty()) throw new GameTestAssertException("Terminal nur ueber Data-Port: " + missing);
+        h.succeed();
     }
 
     private static MultiblockStructure structure(String id) {

@@ -2,8 +2,8 @@
   "id": "emergency_cooling",
   "size": [
     5,
-    3,
-    4
+    4,
+    7
   ],
   "controller": [
     2,
@@ -17,23 +17,23 @@
   ],
   "ports": [
     {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
-        1,
-        0,
-        0
-      ]
-    },
-    {
       "name": "water_in",
       "type": "water",
       "dir": "in",
       "cell": [
+        1,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        4,
         0,
-        0,
-        2
+        6
       ]
     },
     {
@@ -42,8 +42,8 @@
       "dir": "out",
       "cell": [
         4,
-        1,
-        1
+        3,
+        6
       ]
     },
     {
@@ -52,37 +52,66 @@
       "dir": "both",
       "cell": [
         2,
-        2,
-        2
+        0,
+        6
+      ]
+    },
+    {
+      "name": "boric_in",
+      "type": "acid",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        6
       ]
     }
   ],
   "legend": {
     "@": "nuclearsq:emergency_cooling_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
-    "e": "nuclearsq:machine_port_energy_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
     "p": "nuclearsq:machine_port_primary_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc"
   },
   "layers": [
     [
-      " e@RR",
-      "R RRR",
-      "wRRRR",
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "aRtRe"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      " R   ",
+      "RwRRR"
+    ],
+    [
+      "RRRR ",
+      "RRRR ",
+      "RRRRR",
+      "RRRR ",
+      "RRRR ",
+      " R   ",
       "RRRRR"
     ],
     [
-      " RRR ",
-      "RRRRp",
       "RRRR ",
-      "RRRR "
-    ],
-    [
-      "     ",
-      "     ",
-      "RRtR ",
-      " RR  "
+      "RRR R",
+      "RRRRR",
+      "RRR R",
+      "RRRRR",
+      "    R",
+      "RRRRp"
     ]
   ]
 }

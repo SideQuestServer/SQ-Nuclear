@@ -4,11 +4,14 @@
     "cGiGc",
     "$K@Kc",
     "cSBSc",
-    "cieAm"
+    "c&eAm"
   ],
   "key": {
     "$": {
       "item": "nuclearsq:machine_port_acid_sqc"
+    },
+    "&": {
+      "item": "nuclearsq:machine_port_gas_sqc"
     },
     "@": {
       "item": "nuclearsq:uf6_converter_controller_sqc"
@@ -46,5 +49,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

@@ -55,13 +55,6 @@ public final class ContainmentCableTests {
         return BigMachine.CONTAINMENT.structure.world(pl.anchor(), pl.rot(), p.x(), p.y(), p.z());
     }
 
-    private static BigMachineBlockEntity controller(GameTestHelper h, MachineKits.Placement pl) {
-        if (!(h.getLevel().getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity be) || !be.isFormed()) {
-            throw new GameTestAssertException("Huelle nicht aufgebaut");
-        }
-        return be;
-    }
-
     private static String dump(GameTestHelper h, MachineKits.Placement pl, BlockPos out, BlockPos in, Direction inward, BigMachineBlockEntity sink) {
         var lv = h.getLevel();
         BigMachineBlockEntity hull = lv.getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity b ? b : null;
@@ -132,6 +125,29 @@ public final class ContainmentCableTests {
             check(sink.energy().getEnergyStored() > 0, "Strom kommt innen nicht an" + dump(h, pl, out, in, inward, sink));
             IEnergyStorage outer = h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, out, inward);
             check(outer != null && !outer.canExtract() && outer.extractEnergy(1000, true) == 0, "Aeusserer Stromanschluss gibt Strom ab");
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "containment_cable", timeoutTicks = 800)
+    public static void hullKeepsPowerForItself(GameTestHelper h) {
+        MachineKits.Placement pl = hull(h, 140);
+        BlockPos[] sinkAt = new BlockPos[1];
+        int[] t = new int[1];
+        h.onEachTick(() -> {
+            keepLoaded(h, pl);
+            if (!formed(h, pl) || !(h.getLevel().getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity hull)) return;
+            if (sinkAt[0] == null) {
+                BlockPos out = port(pl, "energy_in"), in = port(pl, "energy_out");
+                Direction inward = Direction.fromDelta(in.getX() - out.getX(), 0, in.getZ() - out.getZ());
+                sinkAt[0] = TestSinks.batteryAt(h, in.relative(inward), inward.getOpposite()).getBlockPos();
+            }
+            if (!(h.getLevel().getBlockEntity(sinkAt[0]) instanceof BigMachineBlockEntity sink) || !sink.isFormed()) return;
+            if (t[0] % 40 == 0) hull.energy().add(100000);
+            if (t[0]++ < 5) return;
+            check(!"no_power".equals(hull.stateKey()), "Huelle ohne Strom nach " + t[0] + " Ticks, Puffer " + hull.energy().getEnergyStored());
+            if (t[0] < 200) return;
+            check(sink.energy().getEnergyStored() > 0, "Strom kommt innen nicht an");
+            h.succeed();
         });
     }
 }

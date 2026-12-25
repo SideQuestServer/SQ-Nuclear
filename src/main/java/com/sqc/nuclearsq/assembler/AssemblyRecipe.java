@@ -53,12 +53,6 @@ public record AssemblyRecipe(List<Need> ingredients, ItemStack result, int time,
         public boolean test(ItemStack stack) {
             return !stack.isEmpty() && ingredient.test(stack);
         }
-
-        public ItemStack display(long ms) {
-            ItemStack[] all = ingredient.getItems();
-            if (all.length == 0) return new ItemStack(net.minecraft.world.item.Items.BARRIER);
-            return all[(int) ((ms / 1000) % all.length)].copyWithCount(1);
-        }
     }
 
     public record Input(List<ItemStack> items) implements RecipeInput {
@@ -151,12 +145,6 @@ public record AssemblyRecipe(List<Need> ingredients, ItemStack result, int time,
             if (h.value().result.is(item)) return h.value();
         }
         return null;
-    }
-
-    public static List<ItemStack> results(RecipeManager recipes) {
-        List<ItemStack> out = new ArrayList<>();
-        for (RecipeHolder<AssemblyRecipe> h : all(recipes)) out.add(h.value().result);
-        return out;
     }
 
     @Override

@@ -5,20 +5,17 @@
   },
   "count": 1,
   "time": 200,
-  "energy_per_tick": 120,
+  "energy_per_tick": 240,
   "results": [
     {
       "item": {
-        "id": "nuclearsq:copper_dust_sqc",
+        "id": "minecraft:copper_ingot",
         "count": 2
       }
-    },
-    {
-      "item": {
-        "id": "nuclearsq:copper_dust_sqc",
-        "count": 1
-      },
-      "chance": 0.05
     }
-  ]
+  ],
+  "aux": {
+    "item": "nuclearsq:coke_sqc"
+  },
+  "aux_count": 1
 }

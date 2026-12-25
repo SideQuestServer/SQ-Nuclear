@@ -1,16 +1,17 @@
 package com.sqc.nuclearsq.futurechest.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
+import com.sqc.nuclearsq.crate.client.ChestButtons;
 import com.sqc.nuclearsq.futurechest.FutureChestBlockEntity;
 import com.sqc.nuclearsq.futurechest.FutureChestMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class FutureChestScreen extends AbstractContainerScreen<FutureChestMenu> {
+public class FutureChestScreen extends TermScreen<FutureChestMenu> {
     private static final String[] UPGRADES = {"capacity", "magnet", "sorter"};
 
     public FutureChestScreen(FutureChestMenu menu, Inventory inv, Component title) {
@@ -24,9 +25,8 @@ public class FutureChestScreen extends AbstractContainerScreen<FutureChestMenu> 
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        super.render(g, mx, my, partial);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
+    public boolean mouseClicked(double mx, double my, int button) {
+        return button == 0 && (TermKit.styleClick(mx, my) || ChestButtons.click(menu, leftPos, topPos, mx, my)) || super.mouseClicked(mx, my, button);
     }
 
     @Override
@@ -45,10 +45,7 @@ public class FutureChestScreen extends AbstractContainerScreen<FutureChestMenu> 
             }
         }
         TermKit.rule(g, x + 8, y + menu.slots.get(invFirst).y - 6, w - 16, TermKit.FAINT);
+        ChestButtons.draw(g, font, menu, x, y, mx, my);
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
     }
 }

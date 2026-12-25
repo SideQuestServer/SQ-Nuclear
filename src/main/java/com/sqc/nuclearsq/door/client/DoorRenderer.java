@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.door.DoorBlockEntity;
+import com.sqc.nuclearsq.door.DoorPaint;
+import com.sqc.nuclearsq.door.DoorPanelBlock;
 import com.sqc.nuclearsq.door.DoorRegistry;
 
 import net.minecraft.client.renderer.LevelRenderer;
@@ -27,28 +29,33 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
     private static final float P = 1 / 16f, GAP = 0.02f, E = P / 4, M = E / 4;
     private static final ResourceLocation SLATS = tex("slats"), HAZARD = tex("hazard"), FRAME = tex("frame"),
-            HULL = tex("hull"), VAULT = tex("vault"), WHEEL_RED = tex("wheel_red"),
+            HULL = tex("hull"),
             SECTIONS = tex("sections"), WINDOW = tex("window"), GRILLE = tex("grille"), FOLD = tex("fold"),
             LOCK_PLATE = tex("lock_plate"), LOCK_WEAR = tex("lock_wear"), LOCK_RIM = tex("lock_rim"), LOCK_FRAME = tex("lock_frame"),
             LOCK_WHEEL = tex("lock_wheel"), LOCK_GLASS = tex("lock_glass"), LOCK_LAMP = tex("lock_lamp"),
             LAB_PLATE = tex("lab_plate"), INOX = tex("inox"), PANE = tex("pane"), ALU = tex("alu"), LEAD = tex("lead"), TREFOIL = tex("trefoil"),
             COLD = tex("cold"), MESH = tex("mesh"), GALV = tex("galv"), GALV_BAND = tex("galv_band"), PERF = tex("perf"), PVC = tex("pvc"),
-            LIFT = tex("lift"), SCREEN = tex("screen"), RUBBER = tex("rubber");
+            LIFT = tex("lift"), SCREEN = tex("screen"), RUBBER = tex("rubber"), VAULT_FRAME = tex("vault_frame");
 
     private interface Leaf {
         void draw(float f, float sw, float hinge, float d, float len);
     }
 
     private PoseStack stack;
-    private PoseStack.Pose pose;
-    private MultiBufferSource buffers;
+    PoseStack.Pose pose;
+    MultiBufferSource buffers;
     private VertexConsumer vc;
     private DoorBlockEntity be;
-    private final int[] uDir = new int[3], vDir = new int[3], nDir = new int[3];
-    private final float[] base = new float[3];
-    private int w, h;
+    final int[] uDir = new int[3], vDir = new int[3], nDir = new int[3], cell = new int[3];
+    final float[] base = new float[3];
+    private int w, rows, paint;
+    private float h;
     private boolean swap, glow;
     private int[] lights = new int[0];
+    private final VaultRenderer vaults = new VaultRenderer();
+    private record Cached(float[] key, java.util.Map<RenderType, ?> recs) {}
+    private final java.util.Map<DoorBlockEntity, Cached> cache = new java.util.WeakHashMap<>();
+    private final java.util.Map<DoorBlockEntity, long[]> shade = new java.util.WeakHashMap<>();
 
     public DoorRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -73,39 +80,78 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         return com.sqc.nuclearsq.NuclearClientConfig.viewDistance();
     }
 
-    private static void unit(Direction.Axis a, int[] out) {
-        out[0] = a == Direction.Axis.X ? 1 : 0;
-        out[1] = a == Direction.Axis.Y ? 1 : 0;
-        out[2] = a == Direction.Axis.Z ? 1 : 0;
+    private static void unit(Direction.Axis a, int sign, int[] out) {
+        out[0] = a == Direction.Axis.X ? sign : 0;
+        out[1] = a == Direction.Axis.Y ? sign : 0;
+        out[2] = a == Direction.Axis.Z ? sign : 0;
     }
 
     @Override
     public void render(DoorBlockEntity door, float partial, PoseStack stack, MultiBufferSource source, int light, int overlay) {
         if (door.getLevel() == null || door.panels().isEmpty() || door.retired()) return;
+        if (!com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass() && !com.sqc.nuclearsq.client.OcclusionCull.inFrustum(getRenderBoundingBox(door))) return;
         be = door;
         this.stack = stack;
         pose = stack.last();
         buffers = source;
-        unit(door.wide(), uDir);
-        unit(door.tall(), vDir);
-        unit(door.axis(), nDir);
+        unit(door.wide(), door.uSign(), uDir);
+        unit(door.tall(), door.vSign(), vDir);
+        unit(door.axis(), 1, nDir);
         BlockPos o = door.getBlockPos(), m = door.min();
+        w = door.width();
+        rows = door.height();
+        h = rows;
+        paint = door.paint();
         base[0] = m.getX() - o.getX();
         base[1] = m.getY() - o.getY();
         base[2] = m.getZ() - o.getZ();
+        for (int i = 0; i < 3; i++) {
+            int c = (uDir[i] < 0 ? w : 0) + (vDir[i] < 0 ? rows : 0);
+            base[i] += c;
+            cell[i] = c == 0 ? 0 : c - 1;
+        }
         if (door.flip()) for (int i = 0; i < 3; i++) {
             nDir[i] = -nDir[i];
             base[i] -= nDir[i];
         }
-        w = door.width();
-        h = door.height();
-        if (lights.length < w * h) lights = new int[w * h];
-        java.util.Arrays.fill(lights, 0, w * h, -1);
+        float rim = door.axis() == Direction.Axis.Y ? rim(door.kind())[0] * P : 0;
+        for (int i = 0; i < 3; i++) base[i] += vDir[i] * rim;
+        h -= rim;
+        if (lights.length < w * rows) lights = new int[w * rows];
+        java.util.Arrays.fill(lights, 0, w * rows, -1);
         float f = Mth.clamp(door.fraction(partial), 0, 1);
+        float[] key = {door.kind().ordinal(), paint, f, w, h, door.flip() ? 1 : 0, door.flat() ? 1 : 0, base[0], base[1], base[2], uDir[0], uDir[1], uDir[2], vDir[0], vDir[1], vDir[2],
+                nDir[0], nDir[1], nDir[2], shade(door)};
+        Cached c = cache.get(door);
+        if (c == null || !java.util.Arrays.equals(c.key, key)) {
+            c = new Cached(key, com.sqc.nuclearsq.machine.big.client.BakedMachines.recordRaw((ps, bufs) -> {
+                this.stack = ps;
+                pose = ps.last();
+                buffers = bufs;
+                shape(door, f);
+            }));
+            cache.put(door, c);
+        }
+        com.sqc.nuclearsq.machine.big.client.BakedMachines.replayRaw(c.recs, stack, source);
+    }
+
+    private float shade(DoorBlockEntity door) {
+        long t = door.getLevel().getGameTime();
+        long[] s = shade.get(door);
+        if (s != null && t >= s[0] && t - s[0] < 20) return s[1];
+        int sum = 0;
+        for (int cv = 0; cv < rows; cv++)
+            for (int cu = 0; cu < w; cu++) sum = sum * 31 + light(cu, cv);
+        sum &= 0xFFFFFF;
+        shade.put(door, new long[] {t, sum});
+        return sum;
+    }
+
+    private void shape(DoorBlockEntity door, float f) {
         switch (door.kind()) {
             case HANGAR -> hangar(f);
             case AIRLOCK -> airlock(f);
-            case VAULT -> vault(f);
+            case VAULT, ROUND_VAULT, SECURE_VAULT, BUNKER -> vaults.draw(this, door, f, w, h);
             case SECTIONAL -> sectional(f);
             case GRILLE -> grille(f);
             case FOLDING -> folding(f);
@@ -120,6 +166,11 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
             case SPEED -> speed(f);
             case LIFT -> lift(f);
         }
+        if (door.axis() != Direction.Axis.Y) return;
+        float[] r = rim(door.kind());
+        if (door.kind() == DoorPanelBlock.Kind.FOLDING) raw(FRAME);
+        else use(RIMS[(int) r[1]]);
+        box(0, -r[0] * P, r[2] * P, w, 0, r[3] * P, 0, 0);
     }
 
     private void hangar(float f) {
@@ -280,7 +331,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         float top = h - 3 * P, half = (w - 4 * P) / 2;
         int n = Math.max(2, Math.round(half * 2) / 2 * 2);
         float pw = half / n, angle = f * 80, c = Mth.cos(angle * Mth.DEG_TO_RAD);
-        use(FRAME);
+        raw(FRAME);
         box(0, 0, 3 * P, 2 * P, top, 13 * P, 0, 0);
         box(w - 2 * P, 0, 3 * P, w, top, 13 * P, 0, 0);
         box(0, top, 3 * P, w, h, 13 * P, 0, 0);
@@ -294,63 +345,6 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
                 back();
             }
         }
-    }
-
-    private void vault(float f) {
-        float t = 2 * P;
-        use(FRAME);
-        box(0, 0, 3 * P, t, h - t, 13 * P, 0, 0);
-        box(w - t, 0, 3 * P, w, h - t, 13 * P, 0, 0);
-        box(t, 0, 3 * P, w - t, P, 13 * P, 0, 0);
-        use(HAZARD);
-        box(0, h - t, 2.5f * P, w, h, 13.5f * P, 0, 0);
-        if (w >= 4) {
-            leaf(f, t, w / 2f);
-            leaf(f, w - t, w / 2f);
-        } else {
-            leaf(f, t, w - t);
-        }
-    }
-
-    private void leaf(float f, float hinge, float edge) {
-        float dir = Math.signum(edge - hinge), len = Math.abs(edge - hinge), top = h - 2 * P, cx = len / 2, cv = (P + top) / 2;
-        float r = Math.min(1.2f, Math.min(len, h) * 0.3f), in = Mth.clamp((f - 0.15f) / 0.2f, 0, 1) * 3 * P;
-        float swing = Mth.clamp((f - 0.35f) / 0.65f, 0, 1);
-        for (float v : new float[] {P + (top - P) * 0.18f, P + (top - P) * 0.82f - 4 * P}) {
-            use(FRAME);
-            span(hinge, -dir, 0, 2 * P, v - P, v + 5 * P, 2 * P, 3 * P);
-        }
-        turn((be.axis() == Direction.Axis.Z ? 90 : -90) * dir * swing * swing * (3 - 2 * swing), vDir, hinge + dir * (P / 2 + E), 0, 5.6f * P);
-        use(VAULT);
-        span(hinge, dir, E, len - E, P + E, top - E, 6.2f * P, 9.8f * P);
-        use(FRAME);
-        span(hinge, dir, 0, len, P, 4 * P, 5.6f * P, 10.4f * P);
-        span(hinge, dir, 0, len, top - 3 * P, top, 5.6f * P, 10.4f * P);
-        span(hinge, dir, 0, 3 * P, 4 * P, top - 3 * P, 5.6f * P, 10.4f * P);
-        span(hinge, dir, len - 3 * P, len, 4 * P, top - 3 * P, 5.6f * P, 10.4f * P);
-        float cut = r * 0.3f;
-        span(hinge, dir, cx - r, cx + r, cv - r + cut, cv + r - cut, 5.6f * P, 10.4f * P);
-        span(hinge, dir, cx - r + cut, cx + r - cut, cv + r - cut, cv + r, 5.6f * P, 10.4f * P);
-        span(hinge, dir, cx - r + cut, cx + r - cut, cv - r, cv - r + cut, 5.6f * P, 10.4f * P);
-        if (h >= 2) {
-            for (float v : new float[] {P + (top - P) * 0.18f, P + (top - P) * 0.82f - 4 * P}) {
-                span(hinge, dir, E, Math.min(len * 0.45f, cx - 2 * P), v, v + 4 * P, 5.3f * P, 10.7f * P);
-            }
-        }
-        use(HULL);
-        span(hinge, dir, E + in, cx - r + E, cv - P, cv + P, 5.3f * P, 10.7f * P);
-        span(hinge, dir, cx + r - E, len - E - in, cv - P, cv + P, 5.3f * P, 10.7f * P);
-        span(hinge, dir, cx - P, cx + P, cv + r - E, top - E - in, 5.3f * P, 10.7f * P);
-        span(hinge, dir, cx - P, cx + P, P + E + in, cv - r + E, 5.3f * P, 10.7f * P);
-        if (h >= 2) {
-            use(HAZARD);
-            span(hinge, dir, 3 * P, len - 3 * P, 4 * P, 7 * P, 5.9f * P, 10.1f * P);
-        }
-        turn(360 * Mth.clamp(f / 0.3f, 0, 1), nDir, hinge + dir * cx, cv, 0);
-        use(WHEEL_RED);
-        decal(hinge + dir * cx, cv, r * 0.9f, 5.6f * P);
-        back();
-        back();
     }
 
     private float sgn() {
@@ -673,18 +667,42 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         pose = stack.last();
     }
 
+    private static final ResourceLocation[] RIMS = {FRAME, LOCK_FRAME, HULL, ALU, GALV, RUBBER, VAULT_FRAME};
+
+    private static float[] rim(DoorPanelBlock.Kind kind) {
+        return switch (kind) {
+            case AIRLOCK -> new float[] {3, 1, 2, 14};
+            case FOLDING -> new float[] {2, 0, 3, 13};
+            case LAB -> new float[] {1.5f, 2, 5, 11};
+            case GLASS -> new float[] {1.5f, 3, 5, 11};
+            case SHIELD -> new float[] {3, 0, 2, 14};
+            case COLD -> new float[] {2.5f, 2, 2.5f, 13.5f};
+            case CAGE -> new float[] {1.5f, 0, 5, 11};
+            case SLIDE -> new float[] {2, 3, 3, 13};
+            case INDUSTRIAL -> new float[] {2, 4, 4, 12};
+            case SPEED -> new float[] {3, 5, 3, 13};
+            case LIFT -> new float[] {2, 0, 3, 13};
+            case VAULT, ROUND_VAULT, SECURE_VAULT, BUNKER -> new float[] {2, 6, 2, 14};
+            default -> new float[] {2, 0, 4, 12};
+        };
+    }
+
     private void use(ResourceLocation texture) {
+        vc = buffers.getBuffer(RenderType.entityCutoutNoCull(DoorPaint.tex(texture, paint)));
+    }
+
+    private void raw(ResourceLocation texture) {
         vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
     }
 
     private void glass(ResourceLocation texture) {
-        vc = buffers.getBuffer(RenderType.entityTranslucent(texture));
+        vc = buffers.getBuffer(RenderType.entityTranslucent(DoorPaint.tex(texture, paint)));
     }
 
-    private int light(float u, float v) {
-        int cu = Mth.clamp(Mth.floor(u), 0, w - 1), cv = Mth.clamp(Mth.floor(v), 0, h - 1), i = cu + cv * w;
+    int light(float u, float v) {
+        int cu = Mth.clamp(Mth.floor(u), 0, w - 1), cv = Mth.clamp(Mth.floor(v), 0, rows - 1), i = cu + cv * w;
         if (lights[i] < 0) {
-            BlockPos m = be.min();
+            BlockPos m = be.min().offset(cell[0], cell[1], cell[2]);
             lights[i] = LevelRenderer.getLightColor(be.getLevel(),
                     m.offset(cu * uDir[0] + cv * vDir[0], cu * uDir[1] + cv * vDir[1], cu * uDir[2] + cv * vDir[2]));
         }

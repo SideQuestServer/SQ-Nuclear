@@ -1,34 +1,784 @@
 {
-  "variants": {
-    "facing=north,half=lower": {
-      "model": "nuclearsq:block/well_sqc_base"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_0"
+      }
     },
-    "facing=north,half=upper": {
-      "model": "nuclearsq:block/well_sqc"
+    {
+      "when": {
+        "facing": "north",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_0"
+      }
     },
-    "facing=east,half=lower": {
-      "model": "nuclearsq:block/well_sqc_base",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_0",
+        "y": 90
+      }
     },
-    "facing=east,half=upper": {
-      "model": "nuclearsq:block/well_sqc",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_0",
+        "y": 90
+      }
     },
-    "facing=south,half=lower": {
-      "model": "nuclearsq:block/well_sqc_base",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_0",
+        "y": 180
+      }
     },
-    "facing=south,half=upper": {
-      "model": "nuclearsq:block/well_sqc",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_0",
+        "y": 180
+      }
     },
-    "facing=west,half=lower": {
-      "model": "nuclearsq:block/well_sqc_base",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_0",
+        "y": 270
+      }
     },
-    "facing=west,half=upper": {
-      "model": "nuclearsq:block/well_sqc",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "0"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "1"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "2"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "3"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "4"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "5"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "6"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "7"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_water_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "8"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "8"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "8"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "8"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "9"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "9"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "9"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "9"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "10"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_10"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "10"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "10"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "10"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "11"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_11"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "11"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "11"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "11"
+      },
+      "apply": {
+        "model": "nuclearsq:block/well_sqc_11",
+        "y": 270
+      }
     }
-  }
+  ]
 }

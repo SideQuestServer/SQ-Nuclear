@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/large_electrolyzer_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/large_electrolyzer_shell_sqc"
+    }
+  }
+}

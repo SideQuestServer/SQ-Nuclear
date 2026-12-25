@@ -29,11 +29,11 @@ public final class ToolbenchClient {
     public static final class Crafting {
         private Crafting() {}
 
-        private static Button button;
+        private static Button button, weapons;
 
         @SubscribeEvent
         public static void onInit(ScreenEvent.Init.Post event) {
-            button = null;
+            button = weapons = null;
             if (!(event.getScreen() instanceof CraftingScreen screen)
                     || !(screen.getTitle().getContents() instanceof TranslatableContents text) || !text.getKey().equals(ToolbenchBlock.TITLE)) {
                 return;
@@ -43,12 +43,17 @@ public final class ToolbenchClient {
                     b -> mc.gameMode.handleInventoryButtonClick(screen.getMenu().containerId, ToolbenchBlock.SWITCH))
                     .bounds(screen.getGuiLeft() + 119, screen.getGuiTop() + 58, 50, 14).build();
             event.addListener(button);
+            weapons = Button.builder(Component.translatable("gui.nuclearsq.toolbench.weapons"),
+                    b -> mc.gameMode.handleInventoryButtonClick(screen.getMenu().containerId, ToolbenchBlock.TO_WEAPONS))
+                    .bounds(screen.getGuiLeft() + 119, screen.getGuiTop() + 14, 50, 14).build();
+            event.addListener(weapons);
         }
 
         @SubscribeEvent
         public static void onRender(ScreenEvent.Render.Pre event) {
             if (button != null && event.getScreen() instanceof CraftingScreen screen) {
                 button.setPosition(screen.getGuiLeft() + 119, screen.getGuiTop() + 58);
+                weapons.setPosition(screen.getGuiLeft() + 119, screen.getGuiTop() + 14);
             }
         }
     }

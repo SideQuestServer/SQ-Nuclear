@@ -95,13 +95,13 @@ public class NanoCanisterItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide || !(player instanceof ServerPlayer sp)) {
-            if (level.isClientSide && !player.isShiftKeyDown()) com.sqc.nuclearsq.nanobot.client.NanoWheelScreen.open();
-            if (!level.isClientSide) NuclearSQ.LOGGER.info("[nanobots] Kanister: Spieler {} ist kein ServerPlayer", player.getClass().getSimpleName());
+            if (!level.isClientSide) NuclearSQ.LOGGER.debug("[nanobots] Kanister: Spieler {} ist kein ServerPlayer", player.getClass().getSimpleName());
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (player.isShiftKeyDown()) {
             applyTask(sp, stack, task(stack).next());
-            return InteractionResultHolder.success(stack);
+        } else {
+            openMenu(sp, hand);
         }
         return InteractionResultHolder.success(stack);
     }
@@ -118,7 +118,7 @@ public class NanoCanisterItem extends Item {
         GadgetData gd = NanoGadget.data(stack);
         if (gd.points() > 0) NanoGadget.setData(stack, gd.withPoints(java.util.Optional.empty(), java.util.Optional.empty()));
         if (running != null) running.setTask(next);
-        NuclearSQ.LOGGER.info("[nanobots] Kanister: Aufgabe {} (Schwarm laeuft: {})", next, running != null);
+        NuclearSQ.LOGGER.debug("[nanobots] Kanister: Aufgabe {} (Schwarm laeuft: {})", next, running != null);
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.task", next.label()), true);
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4f, 1.4f);
     }
@@ -126,21 +126,21 @@ public class NanoCanisterItem extends Item {
     public static void toggle(ServerPlayer sp, ItemStack stack) {
         NanoSwarm running = NanoSwarms.get(sp);
         if (running != null && !running.isEnded()) {
-            NuclearSQ.LOGGER.info("[nanobots] Kanister: Rueckruf, Phase {}", running.phase());
+            NuclearSQ.LOGGER.debug("[nanobots] Kanister: Rueckruf, Phase {}", running.phase());
             running.recall();
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.recalled"), true);
         } else if (!NanoPower.hasCore(sp)) {
-            NuclearSQ.LOGGER.info("[nanobots] Kanister: kein Exo-Kern im Inventar von {}", sp.getName().getString());
+            NuclearSQ.LOGGER.debug("[nanobots] Kanister: kein Exo-Kern im Inventar von {}", sp.getName().getString());
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.no_reactor"), true);
             return;
         } else if (!NuclearConfig.value(NuclearConfig.NANOBOT_ENABLED)) {
-            NuclearSQ.LOGGER.info("[nanobots] Kanister: Nano-Bots in der Config ausgeschaltet");
+            NuclearSQ.LOGGER.debug("[nanobots] Kanister: Nano-Bots in der Config ausgeschaltet");
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.disabled"), true);
             return;
         } else {
             NanoTask t = task(stack);
             NanoSwarms.start(sp, t);
-            NuclearSQ.LOGGER.info("[nanobots] Kanister: Schwarm gestartet, Aufgabe {}", t);
+            NuclearSQ.LOGGER.debug("[nanobots] Kanister: Schwarm gestartet, Aufgabe {}", t);
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.started", t.label()), true);
         }
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6f, 1.6f);

@@ -6,8 +6,10 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
+import com.sqc.nuclearsq.kit.MachineKitItem;
 import com.sqc.nuclearsq.radiation.RadiationCompass;
 import com.sqc.nuclearsq.registry.ModDataComponents;
+import com.sqc.nuclearsq.tool.BuildingToolItem;
 import com.sqc.nuclearsq.transport.WrenchItem;
 
 import net.minecraft.core.BlockPos;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -42,6 +45,8 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -59,15 +64,18 @@ public class RoboPetEntity extends TamableAnimal {
     private static final EntityDataAccessor<ItemStack> CARRIED = SynchedEntityData.defineId(RoboPetEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> PET = SynchedEntityData.defineId(RoboPetEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COLLAR = SynchedEntityData.defineId(RoboPetEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(RoboPetEntity.class, EntityDataSerializers.INT);
     public static final int POINT_TICKS = 100, POINT_PAUSE = 600, LAMP_LIGHT = 12;
-    private static final int[] DOG_DUR = {0, 200, 200, 60, 50, 90, 35, 60}, CAT_DUR = {0, 200, 200, 80, 60, 40, 50, 0};
 
-    private int warnCooldown, play, pointPause;
+    private int warnCooldown, play, pointPause, front, rise;
     @Nullable private BlockPos chest, light;
     @Nullable private net.minecraft.world.phys.Vec3 source;
-    private int still, act;
-    private float actW, actWo, petW, petWo;
-    public float gait, gaitPos, turnW, ampW, ampWo;
+    private final RoboPetIdle idle = new RoboPetIdle();
+    private final float[] pose = new float[RoboPetPose.N], from = new float[RoboPetPose.N];
+    private boolean pointing, roams;
+    private int shown;
+    private float since = -100f, fade = 8f, petW, petWo;
+    public float gait, gaitPos, turnW, ampW, ampWo, wagW, sniffW;
 
     public RoboPetEntity(EntityType<? extends RoboPetEntity> type, Level level) {
         super(type, level);
@@ -82,7 +90,7 @@ public class RoboPetEntity extends TamableAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ENERGY, BATTERY).define(SNIFF, 0).define(CARRIED, ItemStack.EMPTY).define(PET, 0).define(COLLAR, 0);
+        builder.define(ENERGY, BATTERY).define(SNIFF, 0).define(CARRIED, ItemStack.EMPTY).define(PET, 0).define(COLLAR, 0).define(ACT, 0);
     }
 
     public boolean isCat() {
@@ -136,16 +144,52 @@ public class RoboPetEntity extends TamableAnimal {
         goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new FetchGoal());
         goalSelector.addGoal(3, new PointGoal());
-        goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.1, 5f, 2f) {
+        goalSelector.addGoal(4, new AsideGoal());
+        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.1, 5f, 2f) {
             @Override
             public void tick() {
                 super.tick();
                 if (getOwner() != null && distanceToSqr(getOwner()) > 100) getNavigation().setSpeedModifier(1.6);
             }
         });
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6) {
+            @Override
+            public boolean canUse() {
+                return idle.strolls() && super.canUse();
+            }
+
+            @Nullable
+            @Override
+            protected Vec3 getPosition() {
+                Vec3 to = super.getPosition();
+                return to == null || inFront(to) ? null : to;
+            }
+
+            @Override
+            public void start() {
+                super.start();
+                roams = true;
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                roams = false;
+            }
+        });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6f));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (posture() == RoboPetAct.STAND) super.clientTick();
+                else yHeadRot = Mth.rotateIfNecessary(yHeadRot, yBodyRot, 75f);
+            }
+        };
     }
 
     @Override
@@ -189,6 +233,13 @@ public class RoboPetEntity extends TamableAnimal {
             entityData.set(PET, pet() - 1);
             if (pet() % 20 == 10) sl.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.6, getZ(), 1, 0.2, 0.2, 0.2, 0.0);
         }
+        boolean calm = dx * dx + dz * dz < 1e-4 && onGround() && !isInWater() && getNavigation().isDone()
+                && carried().isEmpty() && play == 0 && !pointing && sniff() < (isCat() ? 1 : 2);
+        if (!calm && !roams) idle.wake();
+        front = front < 0 ? front + 1 : pet() > 0 || play > 0 || !inFront(position()) ? 0 : front + (builds(getOwner().getMainHandItem().getItem()) ? 8 : 1);
+        idle.tick(random, isCat(), getUUID().hashCode(), lying(), isInSittingPose(), calm, front > 0, pet() > 0);
+        rise = posture() == RoboPetAct.STAND ? Math.max(0, rise - 1) : 14;
+        entityData.set(ACT, idle.key());
         if (tickCount % 10 == 0) lamp(sl);
         if (pointPause > 0) pointPause--;
         if (tickCount % 40 == 0) {
@@ -198,12 +249,44 @@ public class RoboPetEntity extends TamableAnimal {
         }
     }
 
-    public int act() {
-        return act;
+    private static boolean builds(Item held) {
+        return held instanceof BlockItem || held instanceof MachineKitItem || held instanceof BuildingToolItem;
     }
 
-    public float actWeight(float partialTick) {
-        return Mth.lerp(partialTick, actWo, actW);
+    private boolean inFront(Vec3 at) {
+        if (!(getOwner() instanceof Player o) || o.level() != level() || isOrderedToSit()) return false;
+        Vec3 v = at.subtract(o.position());
+        return v.lengthSqr() < 36 && v.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, o.getYRot())) > 0.75;
+    }
+
+    @Override
+    public void travel(Vec3 to) {
+        super.travel(rise > 0 && onGround() ? Vec3.ZERO : to);
+    }
+
+    public RoboPetAct act() {
+        return RoboPetAct.ALL[entityData.get(ACT) & 31];
+    }
+
+    public RoboPetAct posture() {
+        return RoboPetAct.ALL[entityData.get(ACT) >> 5 & 7];
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!ACT.equals(key) || !level().isClientSide) return;
+        System.arraycopy(pose, 0, from, 0, from.length);
+        from[RoboPetPose.SPIN] = (float) Math.IEEEremainder(from[RoboPetPose.SPIN], Mth.TWO_PI);
+        fade = posture().ordinal() == shown ? Math.max(8f, fade + since - tickCount) : 23f;
+        since = tickCount < 2 ? -100f : tickCount;
+        shown = posture().ordinal();
+    }
+
+    public float[] pose(float age, float calm) {
+        RoboPetPose.eval(pose, isCat(), act(), posture(), entityData.get(ACT) >> 8, age - since, age, calm);
+        RoboPetPose.blend(pose, from, isCat(), Math.min(1f, (age - since) / fade));
+        return pose;
     }
 
     public float petWeight(float partialTick) {
@@ -213,20 +296,14 @@ public class RoboPetEntity extends TamableAnimal {
     private void idleTick() {
         double dx = getX() - xo, dz = getZ() - zo;
         boolean moving = dx * dx + dz * dz > 1e-4;
-        still = moving || !onGround() ? 0 : still + 1;
         ampWo = ampW;
         ampW += ((moving ? 1f : 0f) - ampW) * 0.3f;
         float turn = Mth.degreesDifferenceAbs(yBodyRot, yBodyRotO);
         gait += turn * TURN_STEP;
         turnW += (Math.min(turn / 6f, 1f) * 0.5f - turnW) * 0.2f;
-        int[] dur = isCat() ? CAT_DUR : DOG_DUR;
-        int t = still - 200, r = Math.floorMod((t / 200 * 0x9E3779B1) ^ (getId() * 0x85EBCA6B), dur.length);
-        int want = lying() ? 2 : isInSittingPose() ? 1 : t < 0 || t % 200 >= dur[r] ? 0 : r;
-        actWo = actW;
-        if (want != act) {
-            actW = Math.max(0f, actW - 0.1f);
-            if (actW == 0f) act = want;
-        } else if (act != 0) actW = Math.min(1f, actW + 0.08f);
+        boolean happy = !isCat() && act().posture() && posture().ordinal() < 3 && getOwner() != null && distanceToSqr(getOwner()) < 16 && Mth.sin(tickCount * 0.02f + getId()) > 0.2f;
+        wagW += ((happy ? 1f : 0f) - wagW) * 0.12f;
+        sniffW += ((!isCat() && sniff() > 0 && act() == RoboPetAct.STAND ? 1f : 0f) - sniffW) * 0.2f;
         petWo = petW;
         petW = Mth.clamp(petW + (pet() > 0 ? 0.12f : -0.08f), 0f, 1f);
     }
@@ -446,6 +523,41 @@ public class RoboPetEntity extends TamableAnimal {
         }
     }
 
+    private class AsideGoal extends Goal {
+        AsideGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (front < 60 || lying() || !(getOwner() instanceof Player o)) return false;
+            front = -60;
+            Vec3 v = position().subtract(o.position());
+            float yaw = o.getYRot(), side = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-v.x, v.z)) - yaw) < 0 ? -1f : 1f;
+            for (int turn : new int[] {120, -120, 180, 90, -90}) {
+                var path = getNavigation().createPath(BlockPos.containing(o.position().add(Vec3.directionFromRotation(0, yaw + side * turn).scale(3))), 0);
+                if (path != null && path.canReach() && getNavigation().moveTo(path, 1.1)) return true;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            roams = true;
+        }
+
+        @Override
+        public void stop() {
+            roams = false;
+            front = 0;
+        }
+    }
+
     private class PointGoal extends Goal {
         private int left;
 
@@ -461,6 +573,7 @@ public class RoboPetEntity extends TamableAnimal {
         @Override
         public void start() {
             left = POINT_TICKS;
+            pointing = true;
         }
 
         @Override
@@ -482,6 +595,7 @@ public class RoboPetEntity extends TamableAnimal {
         @Override
         public void stop() {
             pointPause = POINT_PAUSE;
+            pointing = false;
         }
     }
 

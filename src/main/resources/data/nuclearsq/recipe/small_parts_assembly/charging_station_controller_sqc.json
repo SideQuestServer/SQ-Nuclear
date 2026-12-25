@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "type": "nuclearsq:optional",
+        "items": [
+          "mekanism:basic_control_circuit",
+          "nuclearsq:basic_circuit_sqc"
+        ]
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:copper_coil_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:charging_station_controller_sqc",
+    "count": 1
+  }
+}

@@ -49,7 +49,7 @@ public final class ChunkMachines {
 
     public static final ModelProperty<Payload> PROP = new ModelProperty<>();
 
-    private record Key(BigMachine machine, int rot) {}
+    private record Key(BigMachine machine, int rot, int bands) {}
 
     private record Info(boolean glow, boolean dynamic) {}
 
@@ -104,7 +104,7 @@ public final class ChunkMachines {
 
     static boolean chunkable(BigMachineBlockEntity be) {
         return be.machine().chunkBaked() && NuclearClientConfig.chunkBaking() && BakedMachines.active()
-                && !(be.machine().isCoolingTower() && shaderOn())
+                && !(be.machine().isTower() && shaderOn())
                 && !be.isRemoved() && be.formedRot() >= 0 && be.getLevel() != null;
     }
 
@@ -198,7 +198,7 @@ public final class ChunkMachines {
 
     static boolean update(BigMachineBlockEntity be, ResourceLocation texture, boolean dynamic, BakedMachines.Painter painter) {
         if (!chunkable(be)) return false;
-        Key key = new Key(be.machine(), be.formedRot());
+        Key key = new Key(be.machine(), be.formedRot(), be.bands());
         if (FAILED.contains(key)) return false;
         if (!QUADS.containsKey(key)) {
             record(key, texture, dynamic, painter);
@@ -251,7 +251,7 @@ public final class ChunkMachines {
         if (!chunkable(be)) return "nicht backbar";
         long pos = be.getBlockPos().asLong();
         if (returning(pos)) return "kommt zurueck";
-        Info i = INFO.get(new Key(be.machine(), be.formedRot()));
+        Info i = INFO.get(new Key(be.machine(), be.formedRot(), be.bands()));
         if (i == null) return "Mesh noch nicht aufgenommen";
         if (!delivered(pos)) return "Mesh noch nicht geliefert";
         if (i.dynamic()) return "bewegte Teile";
@@ -261,8 +261,8 @@ public final class ChunkMachines {
 
     static boolean idle(BigMachineBlockEntity be) {
         BigMachine m = be.machine();
-        if (!m.chunkBaked() || be.formedRot() < 0) return false;
-        Info i = INFO.get(new Key(m, be.formedRot()));
+        if (!m.chunkBaked() || m.isRbmk() || m.isRbmkModule() || be.formedRot() < 0) return false;
+        Info i = INFO.get(new Key(m, be.formedRot(), be.bands()));
         return i != null && !i.dynamic() && (!i.glow() || BigMachineGlowLayer.glowFrame(be) < 0
                 || !BigMachineGlowLayer.inRange(be))
                 && chunkable(be) && delivered(be.getBlockPos().asLong()) && !returning(be.getBlockPos().asLong());
@@ -345,12 +345,18 @@ public final class ChunkMachines {
             }
             layer[i] = best + 1;
             if (layer[i] == 0) continue;
+            float sh = layer[i] * LAYER_STEP;
+            for (int t = s + 1; t < n && d[order[t]] - d[i] < sh + LAYER_STEP; t++) {
+                int j = order[t];
+                if (nm[j] == null || d[j] - d[i] < LAYER_NEAR || nm[i][0] * nm[j][0] + nm[i][1] * nm[j][1] + nm[i][2] * nm[j][2] < 0.9999f) continue;
+                if (overlap(box[i], box[j], nm[i])) sh = Math.min(sh, d[j] - d[i] - LAYER_STEP);
+            }
             BakedQuad q = in.get(i);
             int[] v = q.getVertices().clone();
-            float sh = layer[i] * LAYER_STEP;
             for (int k = 0; k < 4; k++)
                 for (int a = 0; a < 3; a++) v[k * 8 + a] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * 8 + a]) + nm[i][a] * sh);
             out.set(i, new BakedQuad(v, q.getTintIndex(), q.getDirection(), q.getSprite(), q.isShade()));
+            out.add(q);
         }
         return List.copyOf(out);
     }
@@ -390,8 +396,25 @@ public final class ChunkMachines {
         return true;
     }
 
+    public static List<BakedQuad> flatten(List<float[]> pos, List<float[]> uv, List<float[]> normals, int[] colors, TextureAtlasSprite sprite) {
+        List<BakedQuad> out = new ArrayList<>();
+        for (int q = 0; q < pos.size(); q++) {
+            float[] p = pos.get(q), t = uv.get(q), n = normals.get(q);
+            float[][] pt = new float[4][];
+            boolean inside = true;
+            for (int k = 0; k < 4; k++) {
+                pt[k] = new float[] {p[k * 3], p[k * 3 + 1], p[k * 3 + 2], t[k * 2], t[k * 2 + 1]};
+                inside &= pt[k][3] > -1e-3f && pt[k][3] < 1.001f && pt[k][4] > -1e-3f && pt[k][4] < 1.001f;
+            }
+            int[] col = {colors[q], colors[q], colors[q], colors[q]};
+            Direction dir = Direction.getNearest(n[0], n[1], n[2]);
+            for (float[][] piece : inside ? List.<float[][]>of(pt) : wrapPieces(pt)) addQuad(out, sprite, piece, col, n, dir);
+        }
+        return layered(out);
+    }
+
     private static void addQuad(List<BakedQuad> out, TextureAtlasSprite sprite, float[][] pt, int[] col, float[] nrm, Direction dir) {
-        float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
+        float u0 = sprite == null ? 0 : sprite.getU0(), u1 = sprite == null ? 1 : sprite.getU1(), v0 = sprite == null ? 0 : sprite.getV0(), v1 = sprite == null ? 1 : sprite.getV1();
         int[] v = new int[32];
         for (int k = 0; k < 4; k++) {
             int b = k * 8;
@@ -482,7 +505,7 @@ public final class ChunkMachines {
                 int[] v = q.getVertices();
                 float nx = (byte) v[7] / 127f, ny = (byte) (v[7] >> 8) / 127f, nz = (byte) (v[7] >> 16) / 127f;
                 int light = p.faceLight() ? faceLight(ctx.getRegion(), at, o, v, nx, ny, nz, p.light()) : p.light();
-                int sh = shade(nx, ny, nz, q.isShade());
+                int sh = shade(nx, ny, nz, q.isShade()), tint = v[3];
                 float tx = nx + 0.1f, ty = ny + 0.1f, tz = nz + 0.1f, tl = (float) Math.sqrt(tx * tx + ty * ty + tz * tz);
                 tx /= tl;
                 ty /= tl;
@@ -495,7 +518,7 @@ public final class ChunkMachines {
                         float sx = mode == 1 ? 0f : rev ? -tx : tx, sy = mode == 1 ? 0f : rev ? -ty : ty, sz = mode == 1 ? 0f : rev ? -tz : tz;
                         vc.addVertex(at.getX() + Float.intBitsToFloat(v[b]) - o.getX(), at.getY() + Float.intBitsToFloat(v[b + 1]) - o.getY(),
                                         at.getZ() + Float.intBitsToFloat(v[b + 2]) - o.getZ())
-                                .setColor(sh, sh, sh, 255)
+                                .setColor(sh * (tint & 255) / 255, sh * (tint >> 8 & 255) / 255, sh * (tint >> 16 & 255) / 255, 255)
                                 .setUv(Float.intBitsToFloat(v[b + 4]), Float.intBitsToFloat(v[b + 5]))
                                 .setLight(light)
                                 .setNormal(sx, sy, sz);
@@ -529,7 +552,7 @@ public final class ChunkMachines {
         }
     }
 
-    private static int machineLight(BigMachineBlockEntity be) {
+    static int machineLight(BigMachineBlockEntity be) {
         BlockPos c = be.getBlockPos();
         BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
         int block = 0, sky = 0;
@@ -549,6 +572,7 @@ public final class ChunkMachines {
                         block = Math.max(block, l >> 4 & 15);
                         sky = Math.max(sky, l >> 20 & 15);
                     }
+            if (m.isTower() && sky > 0) block = 0;
             return block << 4 | sky << 20;
         } catch (RuntimeException e) {
             block = 0;
@@ -746,7 +770,7 @@ public final class ChunkMachines {
             if (side != null || (renderType != null && renderType != RenderType.cutout())) return List.of();
             Payload p = data.get(PROP);
             if (p == null || shaderOn()) return List.of();
-            List<BakedQuad> q = QUADS.get(new Key(p.machine(), p.rot()));
+            List<BakedQuad> q = QUADS.get(new Key(p.machine(), p.rot(), -1));
             if (q == null) return List.of();
             DELIVERED.putIfAbsent(p.pos(), System.nanoTime());
             return HIDDEN.contains(p.pos()) ? List.of() : q;

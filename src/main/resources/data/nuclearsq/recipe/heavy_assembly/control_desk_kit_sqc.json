@@ -17,7 +17,7 @@
       "item": "minecraft:redstone_block"
     },
     "F": {
-      "item": "nuclearsq:data_display_sqc"
+      "item": "nuclearsq:data_value_panel_sqc"
     },
     "S": {
       "item": "nuclearsq:steel_sheet_sqc"
@@ -37,5 +37,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

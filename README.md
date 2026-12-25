@@ -95,6 +95,7 @@ Development remains a manual, creative process where AI helps overcome hurdles f
 - RTX Remix compatibility by LithicDev, contributed under the MIT License.
 - Compendium examples page, 3D view with port markers and compendium hotkeys by zakharfsk, contributed under the MIT License.
 - Developed with the assistance of Claude.ai by Anthropic (see "Use of AI").
+- Night sky: star positions from the Yale Bright Star Catalogue (5th edition). The Milky Way is computed by `tools/gen_star_sky.py`. Moon: computed by `tools/gen_moon.py` from public domain maps of the USGS Astrogeology Science Center (Clementine UVVIS; LRO LOLA DEM by the LOLA Science Team, NASA Goddard Space Flight Center).
 - [GeckoLib](https://github.com/bernie-g/geckolib) (MIT) for animated machine models.
 - Sable Companion by RyanHCode and Ocelot (MIT), bundled in the jar with its license.
 - Parts of the build setup come from the NeoForged MDK (MIT, see `TEMPLATE_LICENSE.txt`).

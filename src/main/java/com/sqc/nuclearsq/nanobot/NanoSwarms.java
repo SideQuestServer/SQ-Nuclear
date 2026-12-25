@@ -44,10 +44,6 @@ public final class NanoSwarms {
         if (s != null) s.refreshSettings(sp);
     }
 
-    public static int count() {
-        return SWARMS.size();
-    }
-
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer sp) || SWARMS.isEmpty()) return;

@@ -69,10 +69,6 @@ public final class CherenkovGlow {
         }
     }
 
-    public static void draw(PoseStack pose, MultiBufferSource buffers, float strength) {
-        draw(pose, buffers, strength, 0f);
-    }
-
     public static void draw(PoseStack pose, MultiBufferSource buffers, float strength, float clip) {
         if (strength <= 0.01f || QUEUE.size() >= MAX_QUEUE) return;
         Matrix4f m = pose.last().pose();

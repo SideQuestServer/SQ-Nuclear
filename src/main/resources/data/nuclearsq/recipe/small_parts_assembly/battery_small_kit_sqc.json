@@ -3,9 +3,9 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:copper_coil_sqc"
+        "item": "nuclearsq:battery_small_controller_sqc"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
@@ -15,15 +15,9 @@
     },
     {
       "ingredient": {
-        "item": "nuclearsq:data_cable_sqc"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
         "item": "minecraft:redstone_block"
       },
-      "count": 2
+      "count": 1
     }
   ],
   "result": {

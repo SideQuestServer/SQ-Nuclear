@@ -14,6 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -27,7 +28,11 @@ public final class EconomyData extends SavedData {
     public static final int MAX_INTEREST = 100, MAX_DAYS = 60;
     public static final long DAY = 24000L;
     private static final long KEEP = 7 * DAY;
-    private static final int MAX_OPEN_PER_PLAYER = 50;
+    private static final int MAX_OPEN_PER_PLAYER = 100;
+    public static final long OFFER_LIFE = 7 * DAY;
+    public static final int LEDGER_MAX = 40;
+
+    public record Ledger(long time, String kind, String other, long delta) {}
 
     public enum Status { OPEN, ACTIVE, DONE, DECLINED, CANCELLED }
 
@@ -38,6 +43,7 @@ public final class EconomyData extends SavedData {
         public long proceeds;
         public final List<ItemStack> pickup = new ArrayList<>();
         public final Map<String, Long> goods = new java.util.HashMap<>();
+        public final java.util.ArrayDeque<Ledger> ledger = new java.util.ArrayDeque<>();
 
         Account(UUID id, String name) {
             this.id = id;
@@ -70,7 +76,7 @@ public final class EconomyData extends SavedData {
         public final long amount;
         public final int interest, days;
         public Status status = Status.OPEN;
-        public long due, changed, created;
+        public long due, changed, created, paid;
 
         Loan(int id, UUID lender, UUID borrower, long amount, int interest, int days, long now) {
             this.id = id;
@@ -85,6 +91,10 @@ public final class EconomyData extends SavedData {
 
         public long repay() {
             return Math.addExact(amount, Math.addExact(Math.multiplyExact(amount, (long) interest), 99L) / 100);
+        }
+
+        public long owed() {
+            return Math.max(0, repay() - paid);
         }
 
         public boolean overdue(long now) {
@@ -122,10 +132,22 @@ public final class EconomyData extends SavedData {
     long feesBurned;
     private final Exchange exchange = new Exchange(this);
     private final Auctions auctions = new Auctions(this);
+    private final BankBuyback buyback = new BankBuyback(this);
+    private final Jobs jobs = new Jobs(this);
+    private final Map<UUID, Long> traded = new java.util.HashMap<>();
     private final java.util.ArrayDeque<String> audit = new java.util.ArrayDeque<>();
     private final Map<UUID, long[]> rate = new java.util.HashMap<>();
 
     public static final int AUDIT_MAX = 500;
+    public static final long POST_FEE = 10;
+    private static final java.util.Set<String> INCOME = java.util.Set.of("received", "request_got", "loan_in", "loan_repaid", "offer_sold",
+            "auction_sold", "job_reward");
+
+    public interface Notifier {
+        void note(UUID who, Component text);
+    }
+
+    public static volatile Notifier notifier = (who, text) -> {};
     public static final int RATE_MAX = 40;
     public static final long RATE_WINDOW = 20;
     public static final long EXPIRY = 3 * DAY;
@@ -149,6 +171,49 @@ public final class EconomyData extends SavedData {
         LOGGER.info("[bank] {}", line);
     }
 
+    public void book(UUID who, long now, String kind, @Nullable UUID other, long delta) {
+        Account a = accounts.get(who);
+        if (a == null) return;
+        a.ledger.addFirst(new Ledger(now, kind, other == null ? "" : name(other), delta));
+        while (a.ledger.size() > LEDGER_MAX) a.ledger.removeLast();
+        if (delta > 0 && INCOME.contains(kind))
+            notifier.note(who, Component.translatable("message.nuclearsq.app_note.money", delta, other == null ? "?" : name(other)));
+    }
+
+    public void trade(UUID who, long amount) {
+        if (amount > 0) traded.merge(who, amount, (x, y) -> Math.min(MAX_AMOUNT, x + y));
+    }
+
+    public long traded(UUID who) {
+        return traded.getOrDefault(who, 0L);
+    }
+
+    public List<Account> accountList() {
+        return new ArrayList<>(accounts.values());
+    }
+
+    @Nullable
+    Account accountOrNull(UUID id) {
+        return accounts.get(id);
+    }
+
+    public Jobs jobs() {
+        return jobs;
+    }
+
+    public void post(UUID from, String toName, ItemStack stack, long now) {
+        if (stack.isEmpty() || !Exchange.tradable(stack)) throw new BankException("blocked");
+        Account a = account(from), b = target(toName);
+        if (a == b) throw new BankException("cannot send money to yourself");
+        debit(a, POST_FEE);
+        feesBurned += POST_FEE;
+        b.pickup.add(stack.copy());
+        book(a.id, now, "post", b.id, -POST_FEE);
+        notifier.note(b.id, Component.translatable("message.nuclearsq.app_note.post", stack.getCount(), stack.getHoverName(), a.name));
+        log(now, "post " + a.name + " to " + b.name + " " + stack.getCount() + "x " + stack.getItem());
+        setDirty();
+    }
+
     public List<String> auditLog() {
         return new ArrayList<>(audit);
     }
@@ -166,12 +231,16 @@ public final class EconomyData extends SavedData {
         long sum = feesBurned;
         for (Account a : accounts.values()) sum += a.balance + a.proceeds;
         for (Loan l : loans.values()) if (l.status == Status.OPEN) sum += l.amount;
-        sum += exchange.escrowTotal() + auctions.escrowTotal();
+        sum += exchange.escrowTotal() + auctions.escrowTotal() + jobs.escrowTotal();
         return sum == inflow && exchange.invariantHolds();
     }
 
     public Exchange exchange() {
         return exchange;
+    }
+
+    public BankBuyback buyback() {
+        return buyback;
     }
 
     public Auctions auctions() {
@@ -267,6 +336,7 @@ public final class EconomyData extends SavedData {
         positive(amount);
         credit(account(who), amount);
         inflow += amount;
+        book(who, now, "deposit", null, amount);
         log(now, "deposit " + name(who) + " " + amount);
         setDirty();
     }
@@ -275,8 +345,30 @@ public final class EconomyData extends SavedData {
         positive(amount);
         debit(account(who), amount);
         inflow -= amount;
+        book(who, now, "withdraw", null, -amount);
         log(now, "withdraw " + name(who) + " " + amount);
         setDirty();
+    }
+
+    public void mint(UUID who, long amount, long now, String kind) {
+        positive(amount);
+        credit(account(who), amount);
+        inflow += amount;
+        book(who, now, kind, null, amount);
+        log(now, kind + " " + name(who) + " " + amount);
+        setDirty();
+    }
+
+    public long burn(UUID who, long amount, long now) {
+        positive(amount);
+        Account a = account(who);
+        long take = Math.min(a.balance, amount);
+        a.balance -= take;
+        inflow -= take;
+        if (take > 0) book(who, now, "admin", null, -take);
+        log(now, "admin take " + a.name + " " + take);
+        setDirty();
+        return take;
     }
 
     public void transfer(UUID from, String toName, long amount, long now) {
@@ -286,6 +378,8 @@ public final class EconomyData extends SavedData {
         if (b.balance + amount > MAX_AMOUNT) throw new BankException("the balance of " + b.name + " would be too large");
         debit(a, amount);
         credit(b, amount);
+        book(a.id, now, "sent", b.id, -amount);
+        book(b.id, now, "received", a.id, amount);
         log(now, "transfer " + a.name + " -> " + b.name + " " + amount);
         setDirty();
     }
@@ -339,6 +433,8 @@ public final class EconomyData extends SavedData {
             debit(payer, r.amount);
             credit(payee, r.amount);
             r.status = Status.DONE;
+            book(payer.id, now, "request_paid", payee.id, -r.amount);
+            book(payee.id, now, "request_got", payer.id, r.amount);
             log(now, "request #" + id + " paid " + payer.name + " -> " + payee.name + " " + r.amount);
         } else {
             r.status = Status.DECLINED;
@@ -372,6 +468,7 @@ public final class EconomyData extends SavedData {
         debit(a, amount);
         Loan l = new Loan(nextId++, lender, b.id, amount, interest, days, now);
         loans.put(l.id, l);
+        book(a.id, now, "loan_out", b.id, -amount);
         log(now, "loan #" + l.id + " offered " + a.name + " -> " + b.name + " " + amount + " at " + interest + "% for " + days + "d");
         setDirty();
         return l;
@@ -382,7 +479,7 @@ public final class EconomyData extends SavedData {
         if (l == null || l.status != Status.OPEN) throw new BankException("no open loan offer #" + id);
         if (!l.borrower.equals(me)) throw new BankException("this offer is not addressed to you");
         if (now - l.created > EXPIRY) {
-            refund(l);
+            refund(l, now);
             l.status = Status.CANCELLED;
             l.changed = now;
             setDirty();
@@ -394,9 +491,10 @@ public final class EconomyData extends SavedData {
             b.balance += l.amount;
             l.status = Status.ACTIVE;
             l.due = now + l.days * DAY;
+            book(b.id, now, "loan_in", l.lender, l.amount);
             log(now, "loan #" + id + " accepted by " + b.name + " " + l.amount + ", repay " + l.repay());
         } else {
-            refund(l);
+            refund(l, now);
             l.status = Status.DECLINED;
             log(now, "loan #" + id + " declined");
         }
@@ -408,19 +506,46 @@ public final class EconomyData extends SavedData {
         Loan l = loans.get(id);
         if (l == null || l.status != Status.OPEN) throw new BankException("no open loan offer #" + id);
         if (!l.lender.equals(me)) throw new BankException("this is not your offer");
-        refund(l);
+        refund(l, now);
         l.status = Status.CANCELLED;
         l.changed = now;
         log(now, "loan #" + id + " cancelled by lender");
         setDirty();
     }
 
-    private void refund(Loan l) {
+    private void refund(Loan l, long now) {
         Account a = account(l.lender);
         long room = MAX_AMOUNT - a.balance;
         long back = Math.min(room, l.amount);
         a.balance += back;
         a.proceeds += l.amount - back;
+        book(a.id, now, "loan_back", l.borrower, l.amount);
+    }
+
+    private static void creditOrProceeds(Account a, long amount) {
+        long back = Math.min(MAX_AMOUNT - a.balance, amount);
+        a.balance += back;
+        a.proceeds = Math.addExact(a.proceeds, amount - back);
+    }
+
+    private void collect(Loan l, long now) {
+        Account b = account(l.borrower), a = account(l.lender);
+        long want = l.owed();
+        long fromBal = Math.min(b.balance, want);
+        long fromProc = Math.min(b.proceeds, want - fromBal);
+        long got = fromBal + fromProc;
+        if (got <= 0) return;
+        b.balance -= fromBal;
+        b.proceeds -= fromProc;
+        creditOrProceeds(a, got);
+        l.paid += got;
+        book(b.id, now, "loan_collect", a.id, -got);
+        book(a.id, now, "loan_repaid", b.id, got);
+        log(now, "loan #" + l.id + " collected " + got + " from " + b.name);
+        if (l.owed() == 0) {
+            l.status = Status.DONE;
+            l.changed = now;
+        }
     }
 
     public void repayLoan(UUID me, int id, long now) {
@@ -428,10 +553,12 @@ public final class EconomyData extends SavedData {
         if (l == null || l.status != Status.ACTIVE) throw new BankException("no active loan #" + id);
         if (!l.borrower.equals(me)) throw new BankException("this is not your loan");
         Account b = account(me), a = account(l.lender);
-        long pay = l.repay();
-        if (a.balance + pay > MAX_AMOUNT) throw new BankException("the balance of " + a.name + " would be too large");
+        long pay = l.owed();
         debit(b, pay);
-        credit(a, pay);
+        creditOrProceeds(a, pay);
+        l.paid += pay;
+        book(b.id, now, "loan_repay", a.id, -pay);
+        book(a.id, now, "loan_repaid", b.id, pay);
         l.status = Status.DONE;
         l.changed = now;
         log(now, "loan #" + id + " repaid " + b.name + " -> " + a.name + " " + pay);
@@ -448,6 +575,7 @@ public final class EconomyData extends SavedData {
         positive(price);
         account(seller);
         if (stack.isEmpty()) throw new BankException("no item in that slot");
+        if (!Exchange.tradable(stack)) throw new BankException("this item cannot be traded");
         checkOpenLimit(seller);
         Offer o = new Offer(nextId++, seller, stack.copy(), price, now);
         offers.put(o.id, o);
@@ -484,6 +612,10 @@ public final class EconomyData extends SavedData {
         s.proceeds += gain;
         feesBurned += fee;
         b.pickup.add(o.stack.copy());
+        trade(b.id, o.price);
+        trade(s.id, o.price);
+        book(b.id, now, "offer_bought", s.id, -o.price);
+        book(s.id, now, "offer_sold", b.id, gain);
         o.status = Status.DONE;
         o.changed = now;
         log(now, "buy offer #" + id + " " + b.name + " from " + s.name + " price " + o.price + " fee " + fee);
@@ -528,6 +660,7 @@ public final class EconomyData extends SavedData {
     }
 
     public void prune(long now) {
+        jobs.prune(now);
         boolean any = false;
         for (Request r : requests.values()) {
             if (r.status == Status.OPEN && now - r.created > EXPIRY) {
@@ -538,11 +671,28 @@ public final class EconomyData extends SavedData {
         }
         for (Loan l : loans.values()) {
             if (l.status == Status.OPEN && now - l.created > EXPIRY) {
-                refund(l);
+                refund(l, now);
                 l.status = Status.CANCELLED;
                 l.changed = now;
                 log(now, "loan #" + l.id + " offer expired");
                 any = true;
+            }
+        }
+        for (Offer o : offers.values()) {
+            if (o.status == Status.OPEN && now - o.changed > OFFER_LIFE) {
+                Account a = accounts.get(o.seller);
+                if (a != null) a.pickup.add(o.stack.copy());
+                o.status = Status.CANCELLED;
+                o.changed = now;
+                log(now, "offer #" + o.id + " expired");
+                any = true;
+            }
+        }
+        for (Loan l : loans.values()) {
+            if (l.overdue(now)) {
+                long before = l.paid;
+                collect(l, now);
+                any |= l.paid != before;
             }
         }
         any |= requests.values().removeIf(r -> closed(r.status) && now - r.changed > KEEP);
@@ -576,6 +726,16 @@ public final class EconomyData extends SavedData {
             CompoundTag goods = new CompoundTag();
             for (Map.Entry<String, Long> g : a.goods.entrySet()) goods.putLong(g.getKey(), g.getValue());
             t.put("goods", goods);
+            ListTag led = new ListTag();
+            for (Ledger e : a.ledger) {
+                CompoundTag x = new CompoundTag();
+                x.putLong("t", e.time());
+                x.putString("k", e.kind());
+                x.putString("o", e.other());
+                x.putLong("d", e.delta());
+                led.add(x);
+            }
+            t.put("ledger", led);
             acc.add(t);
         }
         tag.put("accounts", acc);
@@ -606,6 +766,7 @@ public final class EconomyData extends SavedData {
             t.putLong("due", l.due);
             t.putLong("cr", l.created);
             t.putLong("ch", l.changed);
+            if (l.paid > 0) t.putLong("paid", l.paid);
             ln.add(t);
         }
         tag.put("loans", ln);
@@ -623,6 +784,11 @@ public final class EconomyData extends SavedData {
         tag.put("offers", of);
         tag.put("exchange", exchange.save());
         tag.put("auctions", auctions.save(registries));
+        tag.put("buyback", buyback.save());
+        tag.put("jobs", jobs.save());
+        CompoundTag tr = new CompoundTag();
+        for (Map.Entry<UUID, Long> e : traded.entrySet()) tr.putLong(e.getKey().toString(), e.getValue());
+        tag.put("traded", tr);
         return tag;
     }
 
@@ -646,6 +812,10 @@ public final class EconomyData extends SavedData {
             for (Tag it : t.getList("pickup", Tag.TAG_COMPOUND)) ItemStack.parse(registries, it).ifPresent(a.pickup::add);
             CompoundTag goods = t.getCompound("goods");
             for (String g : goods.getAllKeys()) a.goods.put(g, goods.getLong(g));
+            for (Tag x : t.getList("ledger", Tag.TAG_COMPOUND)) {
+                CompoundTag c = (CompoundTag) x;
+                a.ledger.addLast(new Ledger(c.getLong("t"), c.getString("k"), c.getString("o"), c.getLong("d")));
+            }
             d.accounts.put(a.id, a);
         }
         for (Tag e : tag.getList("requests", Tag.TAG_COMPOUND)) {
@@ -661,6 +831,7 @@ public final class EconomyData extends SavedData {
             l.status = status(t);
             l.due = t.getLong("due");
             l.created = t.contains("cr") ? t.getLong("cr") : l.changed;
+            l.paid = t.getLong("paid");
             d.loans.put(l.id, l);
         }
         for (Tag e : tag.getList("offers", Tag.TAG_COMPOUND)) {
@@ -673,6 +844,15 @@ public final class EconomyData extends SavedData {
         }
         d.exchange.load(tag.getCompound("exchange"));
         d.auctions.load(tag.getCompound("auctions"), registries);
+        d.buyback.load(tag.getCompound("buyback"));
+        d.jobs.load(tag.getCompound("jobs"));
+        CompoundTag tr = tag.getCompound("traded");
+        for (String k : tr.getAllKeys()) {
+            try {
+                d.traded.put(UUID.fromString(k), tr.getLong(k));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
         return d;
     }
 }

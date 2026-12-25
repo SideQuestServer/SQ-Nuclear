@@ -7,6 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
+import com.sqc.nuclearsq.tool.BuildingToolItem;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -215,13 +217,18 @@ public class WifiAdapterBlockEntity extends BlockEntity {
             int budget = perPlayerBudget;
             for (int i = 0; i < inv.getContainerSize() && budget > 0 && energy.getEnergyStored() > 0; i++) {
                 ItemStack s = inv.getItem(i);
-                if (!(s.getItem() instanceof WifiTerminalItem)) continue;
-                int room = WifiTerminalItem.capacity() - WifiTerminalItem.energy(s);
+                boolean tool = s.getItem() instanceof BuildingToolItem;
+                if (!tool && !(s.getItem() instanceof WifiTerminalItem)) continue;
+                int room = tool ? BuildingToolItem.capacity() - BuildingToolItem.energy(s) : WifiTerminalItem.capacity() - WifiTerminalItem.energy(s);
                 if (room <= 0) continue;
-                int give = energy.drain(Math.min(room, Math.min(budget, energy.getEnergyStored())));
+                int give = energy.drain(Math.min(room, Math.min(tool ? BuildingToolItem.FIELD_RATE * CHARGE_INTERVAL : budget, energy.getEnergyStored())));
                 if (give <= 0) continue;
-                WifiTerminalItem.charge(s, give);
-                budget -= give;
+                if (tool) {
+                    BuildingToolItem.setEnergy(s, BuildingToolItem.energy(s) + give);
+                } else {
+                    WifiTerminalItem.charge(s, give);
+                    budget -= give;
+                }
                 n++;
             }
         }

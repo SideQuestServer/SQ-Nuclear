@@ -5,7 +5,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.progression.CompendiumSearch;
+import com.sqc.nuclearsq.progression.GuideProgress;
 import com.sqc.nuclearsq.progression.RecipeSources;
 import com.sqc.nuclearsq.progression.ResourceCalc;
 import com.sqc.nuclearsq.progression.ResourceCalc.Res;
@@ -502,7 +504,7 @@ final class CalcPanel {
             Map<Res, Long> dir = res.direct(CalcStore.PICKS);
             Comparator<Res> byAmt = Comparator.comparingLong((Res q) -> -dir.getOrDefault(q, 0L)).thenComparing(Res::key);
             List<Res> raw = dir.keySet().stream().filter(q -> !q.isFluid()).sorted(byAmt).toList();
-            g.drawString(font, tr("compendium.calc.raw"), x, cy, ACCENT, false);
+            g.drawString(font, tr("compendium.calc.direct"), x, cy, ACCENT, false);
             int miss = 0;
             for (Res r : raw) if (have(r.item()) < dir.getOrDefault(r, 0L)) miss++;
             if (miss > 0) {
@@ -517,6 +519,34 @@ final class CalcPanel {
                 g.drawString(font, tr("compendium.calc.fluids"), x, cy, ACCENT, false);
                 cy += 13;
                 cy = entries(g, font, x, cy, sw, fl, res, dir, mx, my, top, bottom, true);
+            }
+            List<Res> all = res.rawItems();
+            if (!all.isEmpty()) {
+                cy += 4;
+                g.fill(x, cy, x + sw, cy + 1, EDGE);
+                cy += 6;
+                g.drawString(font, tr("compendium.calc.raw_total"), x, cy, ACCENT, false);
+                int lack = 0;
+                for (Res r : all) if (have(r.item()) < res.demand().getOrDefault(r, 0L)) lack++;
+                if (lack > 0) {
+                    String m = tr("compendium.calc.missing").formatted(lack);
+                    g.drawString(font, m, x + sw - font.width(m), cy, RED, false);
+                }
+                cy += 13;
+                cy = entries(g, font, x, cy, sw, all, res, res.demand(), mx, my, top, bottom, true);
+            }
+            List<Res> allFl = res.rawFluids();
+            if (!allFl.isEmpty()) {
+                cy += 3;
+                g.drawString(font, tr("compendium.calc.fluids"), x, cy, ACCENT, false);
+                cy += 13;
+                cy = entries(g, font, x, cy, sw, allFl, res, res.demand(), mx, my, top, bottom, true);
+            }
+            if (!res.machines().isEmpty()) {
+                cy += 4;
+                g.fill(x, cy, x + sw, cy + 1, EDGE);
+                cy += 6;
+                cy = machineList(g, font, x, cy, sw, res, mx, my, top, bottom);
             }
             List<Res> mid = res.order().stream().filter(q -> res.chosen().containsKey(q)).toList();
             if (!mid.isEmpty()) {
@@ -598,6 +628,49 @@ final class CalcPanel {
                 if (raw) addClipped(ex, ey + 3, ex + 10, ey + 13, top, bottom, Act.CHECK, 0, r);
                 if (canRecipe) addClipped(ex, ey - 1, ex + colw - 2, ey + ENTRY - 1, top, bottom, Act.RECIPE, opts, r);
                 else if (canPick) addClipped(ex, ey - 1, ex + colw - 2, ey + ENTRY - 1, top, bottom, Act.PICK, pickN, first);
+            }
+        }
+        return cy + ((list.size() + 1) / 2) * ENTRY;
+    }
+
+    private static boolean owned(Item it) {
+        var id = BuiltInRegistries.ITEM.getKey(it);
+        if (!id.getNamespace().equals(NuclearSQ.MODID)) return true;
+        if (have(it) > 0) return true;
+        String p = id.getPath();
+        if (!p.endsWith("_controller_sqc")) return false;
+        String m = p.substring(0, p.length() - 15);
+        Item kit = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, m + "_kit_sqc"));
+        return GuideProgress.known("formed:" + m) || kit != net.minecraft.world.item.Items.AIR && have(kit) > 0;
+    }
+
+    private int machineList(GuiGraphics g, Font font, int x, int cy, int w, ResourceCalc.Result res, int mx, int my, int top, int bottom) {
+        List<Item> list = new ArrayList<>(res.machines().keySet());
+        int miss = 0;
+        for (Item it : list) if (!owned(it)) miss++;
+        g.drawString(font, tr("compendium.calc.machines").formatted(list.size()), x, cy, ACCENT, false);
+        if (miss > 0) {
+            String m = tr("compendium.calc.machines.missing").formatted(miss);
+            g.drawString(font, m, x + w - font.width(m), cy, RED, false);
+        }
+        cy += 13;
+        int colw = w / 2;
+        for (int i = 0; i < list.size(); i++) {
+            Item it = list.get(i);
+            ItemStack st = new ItemStack(it);
+            boolean ok = owned(it);
+            int ex = x + (i % 2) * colw, ey = cy + (i / 2) * ENTRY;
+            if (ey + ENTRY > top && ey < bottom) {
+                MachineThumbs.drawStack(g, st, ex, ey);
+                String mark = ok ? "✔" : "✘";
+                int mw = font.width(mark) + 4;
+                g.drawString(font, font.plainSubstrByWidth(st.getHoverName().getString(), colw - 22 - mw), ex + 19, ey + 4, ok ? GREEN : RED, false);
+                g.drawString(font, mark, ex + colw - 4 - font.width(mark), ey + 4, ok ? GREEN : RED, false);
+            }
+            if (in(mx, my, ex, Math.max(ey, top), ex + colw - 2, Math.min(ey + ENTRY - 1, bottom))) {
+                tipSrc = null;
+                tip = List.of(st.getHoverName().copy().withStyle(ChatFormatting.YELLOW),
+                        Component.literal(tr(ok ? "compendium.calc.tip.machine.have" : "compendium.calc.tip.machine.missing")).withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.RED));
             }
         }
         return cy + ((list.size() + 1) / 2) * ENTRY;

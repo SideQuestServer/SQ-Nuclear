@@ -41,7 +41,7 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760,
+  "energy_per_tick": 17280,
   "hardcore_pattern": [
     "crrrc",
     "rs@sr",

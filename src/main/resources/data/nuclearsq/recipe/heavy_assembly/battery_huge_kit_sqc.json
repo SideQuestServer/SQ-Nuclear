@@ -1,0 +1,45 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "cLmLc",
+    "Ke@eK",
+    "LTCTL",
+    "KRRRK",
+    "cLKLc"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:battery_huge_controller_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "K": {
+      "item": "nuclearsq:copper_coil_sqc"
+    },
+    "L": {
+      "item": "nuclearsq:lead_shielding_sqc"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "nuclearsq:control_board_3_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:battery_huge_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

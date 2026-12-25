@@ -1,0 +1,22 @@
+{
+  "type": "nuclearsq:pelleting",
+  "ingredient": {
+    "item": "nuclearsq:uranium_pellet_sqc"
+  },
+  "count": 6,
+  "time": 240,
+  "energy_per_tick": 5400,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:boron_uranium_core_sqc",
+        "count": 3
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:borax_sqc"
+  },
+  "aux_count": 1,
+  "priority": 1
+}

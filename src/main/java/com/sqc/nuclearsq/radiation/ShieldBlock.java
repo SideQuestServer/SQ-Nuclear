@@ -27,10 +27,6 @@ public class ShieldBlock extends Block {
         registerDefaultState(defaultBlockState().setValue(SEALED, false));
     }
 
-    public double base() {
-        return base;
-    }
-
     public static double transmission(BlockState st) {
         if (st.getValue(SEALED)) return RadiationValues.SHIELD_SEALED;
         return st.getBlock() instanceof ShieldBlock sb ? sb.base : 1.0;

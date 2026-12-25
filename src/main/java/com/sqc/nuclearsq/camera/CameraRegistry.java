@@ -37,11 +37,13 @@ public final class CameraRegistry {
     public static final DeferredItem<BlockItem> CAMERA_ITEM = ITEMS.registerSimpleBlockItem("security_camera_sqc", CAMERA);
     public static final DeferredBlock<MonitorBlock> MONITOR = BLOCKS.register("camera_monitor_sqc", () -> new MonitorBlock(props()));
     public static final DeferredItem<BlockItem> MONITOR_ITEM = ITEMS.registerSimpleBlockItem("camera_monitor_sqc", MONITOR);
+    public static final DeferredBlock<MonitorBlock> MONITOR_BLOCK = BLOCKS.register("camera_monitor_block_sqc", () -> new MonitorBlock(props(), false));
+    public static final DeferredItem<BlockItem> MONITOR_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("camera_monitor_block_sqc", MONITOR_BLOCK);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CameraBlockEntity>> CAMERA_BE = BLOCK_ENTITIES.register("security_camera",
             () -> BlockEntityType.Builder.of(CameraBlockEntity::new, CAMERA.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MonitorBlockEntity>> MONITOR_BE = BLOCK_ENTITIES.register("camera_monitor",
-            () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR.get(), MONITOR_BLOCK.get()).build(null));
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);

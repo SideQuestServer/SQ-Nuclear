@@ -23,7 +23,7 @@
       "ingredient": {
         "item": "nuclearsq:zircaloy_sheet_sqc"
       },
-      "count": 8
+      "count": 3
     },
     {
       "ingredient": {
@@ -41,5 +41,13 @@
   "result": {
     "id": "nuclearsq:acid_plant_controller_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    2,
+    2,
+    1,
+    8,
+    8,
+    4
+  ]
 }

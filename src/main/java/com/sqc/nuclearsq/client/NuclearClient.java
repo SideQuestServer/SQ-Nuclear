@@ -27,21 +27,37 @@ public final class NuclearClient {
         event.register(MultiblockRegistry.DEVICE_MENU.get(), (com.sqc.nuclearsq.machine.DeviceMenu m, net.minecraft.world.entity.player.Inventory inv,
                 net.minecraft.network.chat.Component title) -> m.kind == com.sqc.nuclearsq.machine.DeviceMenu.ROD_DRIVE
                 ? new com.sqc.nuclearsq.machine.client.RodDriveScreen(m, inv, title)
+                : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.RBMK || m.kind == com.sqc.nuclearsq.machine.DeviceMenu.RBMK_MEDIUM || m.kind == com.sqc.nuclearsq.machine.DeviceMenu.RBMK_LARGE
+                ? new com.sqc.nuclearsq.machine.client.RbmkScreen(m, inv, title)
+                : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.LIFT
+                ? new com.sqc.nuclearsq.lift.client.LiftScreen(m, inv, title)
                 : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.AIRLOCK
                 ? new com.sqc.nuclearsq.door.client.AirlockScreen(m, inv, title)
                 : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.DOOR
                 ? new com.sqc.nuclearsq.door.client.DoorScreen(m, inv, title)
+                : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.KEYPAD
+                ? new com.sqc.nuclearsq.door.client.KeypadScreen(m, inv, title)
+                : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.POWER_SPLITTER
+                ? new com.sqc.nuclearsq.transport.client.PowerSplitterScreen(m, inv, title)
+                : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.FLOW_VALVE
+                ? new com.sqc.nuclearsq.transport.client.FlowValveScreen(m, inv, title)
                 : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.POWER_GATE
                 ? new com.sqc.nuclearsq.transport.client.PowerGateScreen(m, inv, title)
                 : m.kind == com.sqc.nuclearsq.machine.DeviceMenu.BIG
                 ? new com.sqc.nuclearsq.machine.client.BigMachineScreen(m, inv, title) : new DeviceScreen(m, inv, title));
         event.register(com.sqc.nuclearsq.registry.HeavyAssemblyRegistry.CRAFTER_MENU.get(), com.sqc.nuclearsq.machine.client.BigCrafterScreen::new);
+        event.register(com.sqc.nuclearsq.registry.HeavyAssemblyRegistry.RBMK_PLANT_MENU.get(), com.sqc.nuclearsq.machine.client.RbmkPlantScreen::new);
         event.register(com.sqc.nuclearsq.nanobot.NanobotRegistry.MENU.get(), com.sqc.nuclearsq.nanobot.client.NanoCanisterScreen::new);
         event.register(com.sqc.nuclearsq.data.DataRegistry.TERMINAL_MENU.get(), com.sqc.nuclearsq.data.client.DataTerminalScreen::new);
         event.register(com.sqc.nuclearsq.data.DataRegistry.CONSOLE_MENU.get(), com.sqc.nuclearsq.data.client.DataConsoleScreen::new);
         event.register(com.sqc.nuclearsq.data.DataRegistry.LOGBOOK_MENU.get(), com.sqc.nuclearsq.data.client.LogbookScreen::new);
         event.register(com.sqc.nuclearsq.data.DataRegistry.POWER_MENU.get(), com.sqc.nuclearsq.data.client.PowerMonitorScreen::new);
         event.register(com.sqc.nuclearsq.data.DataRegistry.MULTI_MENU.get(), com.sqc.nuclearsq.data.client.DataMultiScreen::new);
+        event.register(com.sqc.nuclearsq.data.DataRegistry.VALUE_MENU.get(), com.sqc.nuclearsq.data.client.DataValueScreen::new);
+        event.register(com.sqc.nuclearsq.data.DataRegistry.TREND_MENU.get(), com.sqc.nuclearsq.data.client.TrendScreen::new);
+        event.register(com.sqc.nuclearsq.data.DataRegistry.TEXT_DISPLAY_MENU.get(), com.sqc.nuclearsq.data.client.TextDisplayScreen::new);
+        event.register(com.sqc.nuclearsq.data.DataRegistry.CORE_MAP_MENU.get(), com.sqc.nuclearsq.data.client.CoreMapScreen::new);
+        event.register(com.sqc.nuclearsq.data.DataRegistry.WALL_MENU.get(), com.sqc.nuclearsq.data.client.ControlWallScreen::new);
         event.register(com.sqc.nuclearsq.storage.StorageRegistry.TERMINAL_MENU.get(), com.sqc.nuclearsq.storage.client.StorageTerminalScreen<com.sqc.nuclearsq.storage.StorageTerminalMenu>::new);
         event.register(com.sqc.nuclearsq.storage.StorageRegistry.CRAFTING_MENU.get(), com.sqc.nuclearsq.storage.client.CraftingTerminalScreen::new);
         event.register(com.sqc.nuclearsq.storage.StorageRegistry.RACK_MENU.get(), com.sqc.nuclearsq.storage.client.ServerRackScreen::new);

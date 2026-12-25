@@ -5,6 +5,15 @@
     "nuclearsq:copper_dust_sqc",
     "nuclearsq:lead_dust_sqc",
     "nuclearsq:tin_dust_sqc",
-    "nuclearsq:osmium_dust_sqc"
+    "nuclearsq:osmium_dust_sqc",
+    "nuclearsq:chromite_dust_sqc",
+    "nuclearsq:bauxite_dust_sqc",
+    "nuclearsq:rutile_dust_sqc",
+    "nuclearsq:nickel_dust_sqc",
+    "nuclearsq:salt_sqc",
+    "nuclearsq:tungsten_dust_sqc",
+    "nuclearsq:cobalt_dust_sqc",
+    "nuclearsq:manganese_dust_sqc",
+    "nuclearsq:silver_dust_sqc"
   ]
 }

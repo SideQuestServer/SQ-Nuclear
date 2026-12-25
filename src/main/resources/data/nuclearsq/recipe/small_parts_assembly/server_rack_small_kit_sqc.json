@@ -3,6 +3,12 @@
   "ingredients": [
     {
       "ingredient": {
+        "item": "nuclearsq:server_rack_small_controller_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
         "item": "minecraft:iron_ingot"
       },
       "count": 24
@@ -12,24 +18,6 @@
         "item": "minecraft:iron_bars"
       },
       "count": 12
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 16
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:copper_ingot"
-      },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "nuclearsq:data_cable_sqc"
-      },
-      "count": 2
     }
   ],
   "result": {
@@ -37,5 +25,5 @@
     "count": 1
   },
   "time": 200,
-  "energy_per_tick": 480
+  "energy_per_tick": 960
 }

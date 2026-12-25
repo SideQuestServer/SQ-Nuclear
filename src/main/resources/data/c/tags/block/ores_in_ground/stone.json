@@ -8,6 +8,16 @@
     "nuclearsq:fluorite_ore_sqc",
     "nuclearsq:zircon_ore_sqc",
     "nuclearsq:lithium_ore_sqc",
-    "nuclearsq:borax_ore_sqc"
+    "nuclearsq:borax_ore_sqc",
+    "nuclearsq:chromite_ore_sqc",
+    "nuclearsq:bauxite_ore_sqc",
+    "nuclearsq:rutile_ore_sqc",
+    "nuclearsq:nickel_ore_sqc",
+    "nuclearsq:thorium_ore_sqc",
+    "nuclearsq:salt_ore_sqc",
+    "nuclearsq:tungsten_ore_sqc",
+    "nuclearsq:cobalt_ore_sqc",
+    "nuclearsq:manganese_ore_sqc",
+    "nuclearsq:silver_ore_sqc"
   ]
 }

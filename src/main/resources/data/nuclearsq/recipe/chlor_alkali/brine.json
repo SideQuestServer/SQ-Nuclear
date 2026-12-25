@@ -1,0 +1,33 @@
+{
+  "type": "nuclearsq:chlor_alkali",
+  "ingredient": {
+    "tag": "c:dusts/salt"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 27000,
+  "results": [],
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 500
+    }
+  ],
+  "fluid_results": [
+    {
+      "port": "chlorine_out",
+      "fluid": "nuclearsq:chlorine",
+      "amount": 250
+    },
+    {
+      "port": "lye_out",
+      "fluid": "nuclearsq:lye",
+      "amount": 250
+    },
+    {
+      "port": "hydrogen_out",
+      "fluid": "nuclearsq:hydrogen",
+      "amount": 250
+    }
+  ]
+}

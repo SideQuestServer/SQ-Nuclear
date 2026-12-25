@@ -23,17 +23,7 @@
       "cell": [
         0,
         0,
-        1
-      ]
-    },
-    {
-      "name": "energy_out",
-      "type": "energy",
-      "dir": "out",
-      "cell": [
-        2,
-        0,
-        1
+        2
       ]
     },
     {
@@ -42,6 +32,16 @@
       "dir": "out",
       "cell": [
         1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "energy_out",
+      "type": "energy",
+      "dir": "out",
+      "cell": [
+        2,
         0,
         2
       ]
@@ -52,7 +52,7 @@
       "dir": "both",
       "cell": [
         1,
-        1,
+        0,
         2
       ]
     }
@@ -67,13 +67,13 @@
   "layers": [
     [
       "R@R",
-      "iRe",
-      "RiR"
+      "RRR",
+      "ite"
     ],
     [
       "   ",
       " R ",
-      " tR"
+      " iR"
     ],
     [
       "   ",

@@ -23,7 +23,27 @@
       "cell": [
         0,
         0,
-        2
+        4
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        0,
+        4
       ]
     },
     {
@@ -33,27 +53,7 @@
       "cell": [
         4,
         0,
-        2
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        4,
-        2,
-        2
-      ]
-    },
-    {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
-      "cell": [
-        0,
-        1,
-        0
+        4
       ]
     }
   ],
@@ -68,21 +68,21 @@
     [
       "RR@RR",
       "RRRRR",
-      "eRRRi",
       "RRRRR",
-      "RRRRR"
+      "RRRRR",
+      "eRtRi"
     ],
     [
-      "t   R",
+      "R   R",
       "     ",
       "     ",
       "     ",
-      "R   R"
+      "i   R"
     ],
     [
       "RRRRR",
       "R   R",
-      "R   i",
+      "R   R",
       "R   R",
       "RRRRR"
     ]

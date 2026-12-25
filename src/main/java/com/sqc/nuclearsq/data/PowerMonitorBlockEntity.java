@@ -227,10 +227,6 @@ public class PowerMonitorBlockEntity extends BlockEntity {
 
     private long shownPeak;
 
-    public long shownPeak() {
-        return shownPeak;
-    }
-
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         shown = unflat(tag.getLongArray("shown"));

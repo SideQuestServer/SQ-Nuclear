@@ -1,0 +1,51 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:control_board_1_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:reactor_casing_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:data_cable_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:radiation_concrete_sqc"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:stainless_steel_sheet_sqc"
+      },
+      "count": 12
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:boron_steel_sheet_sqc"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:glass_seal_sqc"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_pool_controller_sqc",
+    "count": 1
+  }
+}

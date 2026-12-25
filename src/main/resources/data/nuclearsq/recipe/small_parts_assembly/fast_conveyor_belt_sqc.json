@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:conveyor_belt_sqc"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "nuclearsq:optional",
+        "items": [
+          "mekanism:elite_control_circuit",
+          "nuclearsq:elite_circuit_sqc"
+        ]
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:fast_conveyor_belt_sqc",
+    "count": 8
+  }
+}

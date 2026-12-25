@@ -1,19 +1,19 @@
 package com.sqc.nuclearsq.greenhouse.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.greenhouse.GreenhouseMenu;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.network.DeviceControlPayload;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class GreenhouseScreen extends AbstractContainerScreen<GreenhouseMenu> {
+public class GreenhouseScreen extends TermScreen<GreenhouseMenu> {
     private static final int W = GreenhouseMenu.W, SEG_Y = 152, SEG_H = 14, ON_X = 8, ON_W = 76, AUTO_X = 92, AUTO_W = 138, RIGHTS_X = W - 52;
     private static final int HALF = (W - 24) / 2, RIGHT_X = 16 + HALF;
 
@@ -117,6 +117,8 @@ public class GreenhouseScreen extends AbstractContainerScreen<GreenhouseMenu> {
             TermKit.frame(gr, font, x + s.x - 1, y + s.y - 1, 18, 18, null, own ? TermKit.MID : TermKit.FAINT);
         }
         tip(GreenhouseMenu.SEED_X - 1, GreenhouseMenu.SLOT_Y - 12, 54, 10, g("seeds"), g("tip.seeds"));
+        int mods = menu.data(19);
+        tip(GreenhouseMenu.MOD_X - 1, GreenhouseMenu.MOD_Y - 1, 18, 18, g("modules"), g("tip.modules", mods, mods * 25, mods * 600));
         int fw = TermKit.width(font, g("fert_slot"));
         tip(GreenhouseMenu.FERT_X + 17 - fw, GreenhouseMenu.SLOT_Y - 12, fw, 10, g("fert_slot"), g("tip.fert_slot"));
 
@@ -138,15 +140,5 @@ public class GreenhouseScreen extends AbstractContainerScreen<GreenhouseMenu> {
         tip(RIGHTS_X, SEG_Y + 1, 44, 12, Component.translatable("gui.nuclearsq.access.button"), Component.translatable("gui.nuclearsq.access.button.tip"));
         TermKit.rule(gr, x + 8, y + GreenhouseMenu.INV_Y - 8, W - 16, TermKit.FAINT);
         TermKit.scanlines(gr, x - 4, y - 4, W + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics gr, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics gr, int mx, int my, float pt) {
-        super.render(gr, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(gr, font, mx, my)) renderTooltip(gr, mx, my);
     }
 }

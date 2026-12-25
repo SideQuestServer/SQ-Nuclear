@@ -127,6 +127,12 @@ public final class GuideProgress {
         if (m.lastOut() > 0) out.add("power:" + id);
         if (m.rodCount() > 0) out.add("rods");
         if (m.reactorPower() > 0) out.add("reactor_power");
+        var core = m.rbmk();
+        if (core == null) return;
+        out.add("formed:rbmk");
+        if (core.filled() == core.N) out.add("rbmk_filled");
+        if (core.fueled() > 0) out.add("rbmk_fuel");
+        if (core.started() && core.power() > 0) out.add("rbmk_power");
     }
 
     public static void sync(ServerPlayer p) {
@@ -159,7 +165,7 @@ public final class GuideProgress {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlace(BlockEvent.EntityPlaceEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer sp) || sp.getData(TEXTURE_HINT_SHOWN.get())) return;
+        if (!(e.getEntity() instanceof ServerPlayer sp) || com.sqc.nuclearsq.lift.LiftDriveBlockEntity.probing() || sp.getData(TEXTURE_HINT_SHOWN.get())) return;
         boolean machine = isMachine(e.getPlacedBlock());
         if (!machine && e instanceof BlockEvent.EntityMultiPlaceEvent m) {
             for (BlockSnapshot s : m.getReplacedBlockSnapshots()) {
@@ -175,7 +181,7 @@ public final class GuideProgress {
     public static boolean isMachine(BlockState st) {
         Block b = st.getBlock();
         return b instanceof EntityBlock && NuclearSQ.MODID.equals(BuiltInRegistries.BLOCK.getKey(b).getNamespace())
-                && !(b instanceof ConduitBlock || b instanceof BigPipeBlock || b instanceof PowerMastBlock || b instanceof PowerGateBlock);
+                && !(b instanceof ConduitBlock || b instanceof BigPipeBlock || b instanceof PowerMastBlock || b instanceof PowerGateBlock || b instanceof com.sqc.nuclearsq.transport.PowerSplitterBlock || b instanceof com.sqc.nuclearsq.transport.FlowValveBlock || b instanceof com.sqc.nuclearsq.door.KeypadBlock);
     }
 
     public static boolean textureHint(ServerPlayer sp) {

@@ -3,8 +3,10 @@ package com.sqc.nuclearsq.exo;
 import java.util.List;
 
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
@@ -14,6 +16,11 @@ import net.minecraft.world.level.Level;
 public class ExoArmorItem extends ArmorItem {
     public ExoArmorItem(Holder<ArmorMaterial> material, Type type, Properties props) {
         super(material, type, props);
+    }
+
+    @Override
+    public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean inner) {
+        return layer.texture(ExoRegistry.isScrap(stack));
     }
 
     @Override

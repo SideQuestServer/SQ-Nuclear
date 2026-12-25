@@ -9,7 +9,7 @@
           "nuclearsq:ultimate_circuit_sqc"
         ]
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
@@ -21,5 +21,9 @@
   "result": {
     "id": "nuclearsq:control_board_3_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    4,
+    1
+  ]
 }

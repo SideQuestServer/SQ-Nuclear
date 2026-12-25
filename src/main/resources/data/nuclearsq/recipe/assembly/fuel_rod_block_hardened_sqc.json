@@ -5,7 +5,8 @@
       "ingredient": {
         "type": "nuclearsq:fuel_charge",
         "item": "nuclearsq:fuel_rod_block_reinforced_sqc",
-        "full": true
+        "full": false,
+        "unloaded": true
       },
       "count": 1
     },

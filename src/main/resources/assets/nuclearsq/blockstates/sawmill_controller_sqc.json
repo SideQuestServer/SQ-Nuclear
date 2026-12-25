@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/sawmill_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/sawmill_shell_sqc"
+    }
+  }
+}

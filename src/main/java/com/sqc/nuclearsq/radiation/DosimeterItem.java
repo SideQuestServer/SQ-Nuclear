@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.sqc.nuclearsq.network.DosimeterPayload;
+import com.sqc.nuclearsq.registry.ModSounds;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -73,9 +74,7 @@ public class DosimeterItem extends Item {
             d = d.withWarn(level);
             sp.displayClientMessage(Component.translatable(level == 2 ? "message.nuclearsq.dosimeter.limit" : "message.nuclearsq.dosimeter.half",
                     mSv(today), mSv(DAY_LIMIT_SV)).withStyle(level == 2 ? ChatFormatting.RED : ChatFormatting.GOLD), false);
-            for (int k = 0; k < (level == 2 ? 3 : 1); k++) {
-                sp.level().playSound(null, sp.blockPosition(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.8f, 1.8f);
-            }
+            sp.level().playSound(null, sp.blockPosition(), ModSounds.get("dosimeter_alarm"), SoundSource.PLAYERS, 0.8f, level == 2 ? 1.2f : 1f);
         }
         store(sp, d.withShown((float) rate, (float) outside, (float) suit));
         send(sp);

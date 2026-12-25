@@ -43,7 +43,7 @@ public final class VeinMiner {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (running || event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer sp) || !isHeld(sp)
+        if (running || event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer sp) || com.sqc.nuclearsq.lift.LiftDriveBlockEntity.probing() || !isHeld(sp)
                 || com.sqc.nuclearsq.tool.PickaxeEvents.areaActive(sp)) return;
         if (!NuclearConfig.VEIN_MINER.get() || !(event.getLevel() instanceof Level level)) return;
         BlockState state = event.getState();

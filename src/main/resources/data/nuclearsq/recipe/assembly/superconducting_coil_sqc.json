@@ -11,7 +11,13 @@
       "ingredient": {
         "item": "nuclearsq:osmium_heat_plate_sqc"
       },
-      "count": 4
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:cobalt_sheet_sqc"
+      },
+      "count": 2
     },
     {
       "ingredient": {

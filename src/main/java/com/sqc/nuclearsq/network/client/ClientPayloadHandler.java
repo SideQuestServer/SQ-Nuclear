@@ -36,6 +36,10 @@ public final class ClientPayloadHandler {
         com.sqc.nuclearsq.explosion.client.NukeDebris.throwPieces(p);
     }
 
+    public static void lidFlight(com.sqc.nuclearsq.network.LidFlightPayload p) {
+        com.sqc.nuclearsq.explosion.client.LidFlight.launch(p);
+    }
+
     public static void dataOutput(DataPayloads.Output p) {
         DataConsoleScreen.receive(p.lines());
     }
@@ -78,6 +82,22 @@ public final class ClientPayloadHandler {
 
     public static void appLogin(com.sqc.nuclearsq.apps.AppPayloads.State p) {
         com.sqc.nuclearsq.apps.client.LoginMonitorScreen.receive(p);
+    }
+
+    public static void appBank(com.sqc.nuclearsq.apps.BankPayloads.State p) {
+        com.sqc.nuclearsq.apps.client.LoginMonitorScreen.receiveBank(p);
+    }
+
+    public static void appChat(com.sqc.nuclearsq.apps.ChatPayloads.State p) {
+        com.sqc.nuclearsq.apps.client.ChatScreen.receive(p);
+    }
+
+    public static void hub(com.sqc.nuclearsq.hub.HubPayloads.State p) {
+        com.sqc.nuclearsq.hub.client.HubClient.receive(p);
+    }
+
+    public static void appPage(com.sqc.nuclearsq.apps.PagePayloads.State p) {
+        com.sqc.nuclearsq.apps.client.PageScreen.receive(p);
     }
 
     public static void appAuction(com.sqc.nuclearsq.apps.AuctionPayloads.State p) {

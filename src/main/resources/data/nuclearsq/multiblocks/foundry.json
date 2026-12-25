@@ -1,31 +1,21 @@
 {
   "id": "foundry",
   "size": [
+    7,
     5,
-    3,
-    4
+    5
   ],
   "controller": [
-    2,
+    3,
     0,
     0
   ],
   "anchor": [
-    2,
+    3,
     0,
     0
   ],
   "ports": [
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        1,
-        2,
-        2
-      ]
-    },
     {
       "name": "energy_in",
       "type": "energy",
@@ -33,17 +23,7 @@
       "cell": [
         0,
         0,
-        1
-      ]
-    },
-    {
-      "name": "item_out",
-      "type": "item",
-      "dir": "out",
-      "cell": [
-        4,
-        0,
-        2
+        4
       ]
     },
     {
@@ -51,37 +31,85 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
-        2,
         0,
-        3
+        1,
+        4
+      ]
+    },
+    {
+      "name": "argon_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        6,
+        0,
+        4
       ]
     }
   ],
   "legend": {
     "@": "nuclearsq:foundry_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
   },
   "layers": [
     [
-      "RR@RR",
-      "eRRRR",
-      "RRRRi",
-      "RRtRR"
+      "RRR@RRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "eRRRRRi"
     ],
     [
-      "     ",
-      "     ",
-      " R   ",
-      "     "
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRR ",
+      "tRRRRRR"
     ],
     [
-      "     ",
-      "     ",
-      " i   ",
-      "     "
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRRiRR"
+    ],
+    [
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRRRR ",
+      "RRRgRRR"
+    ],
+    [
+      "       ",
+      " RRR   ",
+      " RRR   ",
+      "       ",
+      "RRRRRRR"
     ]
   ]
 }

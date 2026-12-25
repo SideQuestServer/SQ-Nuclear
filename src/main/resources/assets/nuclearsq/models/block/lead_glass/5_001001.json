@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "north": "nuclearsq:block/lead_glass/5_0001",
+    "south": "nuclearsq:block/lead_glass/5_0001",
+    "east": "nuclearsq:block/lead_glass/5_1001",
+    "west": "nuclearsq:block/lead_glass/5_0101",
+    "up": "nuclearsq:block/lead_glass/5_0001",
+    "down": "nuclearsq:block/lead_glass/5_0010",
+    "particle": "nuclearsq:block/lead_glass/5_1111"
+  }
+}

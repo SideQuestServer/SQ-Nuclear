@@ -111,11 +111,52 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
     @SubscribeEvent
     public static void onBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tint) -> camo(level, pos) != null ? camoColor(level, pos, tint)
-                        : !full(level, pos) ? 0xFFFFFF : state.getBlock() instanceof ItemPipeBlock ? 0xFFC040 : 0x6FA8FF,
+                        : !full(level, pos) ? 0xFFFFFF : state.getBlock() instanceof ItemPipeBlock ? 0xFFC040 : pipeColor(level, pos),
                 java.util.stream.Stream.concat(TransportRegistry.PIPES.values().stream(), TransportRegistry.ITEM_PIPES.values().stream())
                         .map(b -> b.get()).toArray(net.minecraft.world.level.block.Block[]::new));
         event.register((state, level, pos, tint) -> camo(level, pos) != null ? camoColor(level, pos, tint) : full(level, pos) ? 0xFFFFFF : 0x707070,
                 TransportRegistry.CABLES.values().stream().map(b -> b.get()).toArray(net.minecraft.world.level.block.Block[]::new));
+    }
+
+    private static final java.util.Map<net.minecraft.world.level.material.Fluid, Integer> FLUID_COLORS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static int pipeColor(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
+        net.minecraft.world.level.material.Fluid f = level.getBlockEntity(pos) instanceof ConduitBlockEntity c ? c.shownFluid() : net.minecraft.world.level.material.Fluids.EMPTY;
+        return f == net.minecraft.world.level.material.Fluids.EMPTY ? 0x6FA8FF : FLUID_COLORS.computeIfAbsent(f, CableModel::fluidColor);
+    }
+
+    private static int fluidColor(net.minecraft.world.level.material.Fluid f) {
+        if (f == com.sqc.nuclearsq.registry.ModFluids.STEAM.source.get()) return 0xC8DCF0;
+        int c = com.sqc.nuclearsq.registry.ModFluids.color(f) & 0xFFFFFF;
+        if (c == 0) {
+            net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(f);
+            c = ext.getTintColor() & 0xFFFFFF;
+            if (c == 0xFFFFFF) c = spriteColor(ext.getStillTexture());
+        }
+        int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+        float m = Math.min(2f, 255f / Math.max(1, Math.max(r, Math.max(g, b))));
+        r = (int) (Math.min(255, r * m) * 0.85f + 38);
+        g = (int) (Math.min(255, g * m) * 0.85f + 38);
+        b = (int) (Math.min(255, b * m) * 0.85f + 38);
+        return r << 16 | g << 8 | b;
+    }
+
+    private static int spriteColor(@Nullable ResourceLocation tex) {
+        if (tex == null) return 0x6FA8FF;
+        net.minecraft.client.renderer.texture.SpriteContents s = Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(tex).contents();
+        com.mojang.blaze3d.platform.NativeImage img = s.getOriginalImage();
+        long r = 0, g = 0, b = 0, n = 0;
+        for (int y = 0; y < s.height(); y++) {
+            for (int x = 0; x < s.width(); x++) {
+                int p = img.getPixelRGBA(x, y);
+                if ((p >>> 24) < 16) continue;
+                r += p & 255;
+                g += p >> 8 & 255;
+                b += p >> 16 & 255;
+                n++;
+            }
+        }
+        return n == 0 ? 0x6FA8FF : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 
     private static boolean full(@Nullable net.minecraft.world.level.BlockAndTintGetter level, @Nullable net.minecraft.core.BlockPos pos) {
@@ -333,6 +374,10 @@ public final class CableModel implements IUnbakedGeometry<CableModel> {
                     String key = keys.get(i);
                     if (key.equals("post")) {
                         if (!values.get(i).contains(Long.toString(c >>> 32))) return false;
+                        continue;
+                    }
+                    if (key.equals("sleeve")) {
+                        if (!values.get(i).contains((c & ConduitBlockEntity.SLEEVE_BIT) != 0 ? "1" : "0")) return false;
                         continue;
                     }
                     if (key.equals("raised")) {

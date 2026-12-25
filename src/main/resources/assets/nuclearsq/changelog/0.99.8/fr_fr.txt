@@ -1,0 +1,64 @@
+# SQ-Nuclear 0.99.8
+
+Changements depuis 0.99.7.1
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Important pour les mondes existants
+- Les pompes, les générateurs de vapeur et les autres machines du circuit se raccordent désormais au réacteur par des tuyaux au lieu d'une portée. Vérifiez dans vos installations que chaque machine est reliée au réacteur par des tuyaux, sinon aucune eau n'y arrive.
+- Si une pièce est supprimée ou reçoit une nouvelle recette, un coffre contenant la nouvelle pièce ou ses ingrédients est placé à son ancien emplacement.
+- La petite batterie ne stocke plus que 500 000 FE. Les batteries plus chargées sont plafonnées à 500 000 FE.
+
+## Réacteur et tuyaux
+- Les pompes, pressuriseurs, refroidissement d'urgence, injection d'alimentation, échangeurs d'ions et générateurs de vapeur ne trouvent plus le réacteur que par des tuyaux raccordés, la portée a disparu. Raison : tous les réacteurs se comportaient de la même façon, sans aucune variété.
+- Les barres et modérateurs plus puissants demandent plus de pompes, de générateurs de vapeur, d'eau alimentaire et de pompes de prise d'eau.
+- La limite du port du mécanisme a disparu, seul le niveau du tuyau limite le débit.
+- Chaque raccordement affiche "non raccordé" ou le débit en mB/t.
+- Fuite au générateur de vapeur avec jet de vapeur et sifflement.
+- Nouveau filtre de tuyau pour les tuyaux d'objets.
+- Un clic droit sur le mécanisme des barres ou sur son port de terminal ouvre à nouveau sa fenêtre.
+- Les barres des ports affichent désormais le débit, y compris sur les pompes de prise d'eau et les pompes alimentaires.
+- Regarder un tuyau avec la clé affiche son contenu, son sens et sa quantité. Le sens est indiqué par une flèche de boussole jaune, vers le haut ou le bas pour un écoulement vertical.
+- Les câbles et les tuyaux ne se centrent plus que lorsqu'ils suivent la même ligne, plus lorsqu'ils se croisent.
+- Le contour de la ligne n'apparaît plus qu'avec Ctrl + clé.
+- Le contour de la ligne ne fige plus le jeu sur les lignes très longues.
+
+## Carrière
+- Ports à gauche et à droite.
+- Lors du remblai, la carrière reconstruit le terrain couche par couche depuis le bas, exactement comme avant : la terre en terre, le reste en pierre taillée, les grottes restent ouvertes. Vous livrez vous-même le matériau par son entrée de remblai dédiée.
+- Les modules de vitesse fonctionnent aussi pendant le déplacement de la tête de forage.
+- Le remblai est un bouton optionnel après une passe terminée et va deux fois plus vite que l'extraction.
+- Nouvelles images dans le compendium.
+
+## Moniteurs et FPS
+- Moniteurs plus rapides et plus nets, visibles avec Bliss, le texte fonctionne aussi avec ImmediatelyFast.
+- Portée des caméras jusqu'à 128 blocs.
+- Les images des caméras sont réparties entre toutes les caméras et n'affichent que les machines dans la zone de la caméra, ce qui donne plus de FPS.
+- Grille FPS et précalcul des chunks aussi avec les shaders, sans scintillement ni trous.
+- Les petites machines sont précalculées comme les grandes.
+- Les machines hors de votre champ de vision ne coûtent plus de temps de rendu.
+- Correction des machines noires sans shaders.
+- L'enceinte de confinement et le mécanisme des barres projettent des ombres avec Sodium et les shaders, le soleil ne traverse plus le mur.
+- Les tours de refroidissement ne sont plus précalculées avec les shaders, il n'y a donc plus de trou dans le mur.
+- Le verre des machines et des serres est enregistré une fois au lieu d'être recalculé à chaque image, ce qui donne plus de FPS.
+- Les enceintes de confinement et les pinces des emplacements de barres sont aussi enregistrées, ce qui donne plus de FPS.
+- Correction du scintillement sur les batteries, les pompes et les générateurs de vapeur.
+
+## Compendium
+- Textes mis à jour pour le raccordement par tuyaux : les machines du circuit se raccordent au réacteur par des tuyaux, et non plus au mécanisme des barres le plus proche.
+- Correction de tailles erronées, entre autres derrick, colonne haute, haut fourneau et traitement de l'eau.
+- Les pages de la carrière correspondent aux ports du jeu.
+- Ajout des mâts et des raccordements, description de l'affichage de la clé, du contour avec Ctrl et du croisement des câbles.
+
+## Mâts électriques
+- Le grand mât est plus fin, la tige verticale du bras a disparu.
+- Casser un mât en survie laisse à sa base un coffre avec le mât et ses câbles.
+
+## Serre
+- Fenêtre sans textes qui se chevauchent, bouton de récolte avec le texte complet.
+- Aucune consommation d'énergie sans plantes.
+
+## Recettes
+- La petite batterie peut être fabriquée dans l'assembleur de petites pièces : 2 bobines de cuivre, 2 tôles d'acier, 1 câble de données, 2 blocs de redstone.
+- La petite batterie ne stocke plus que 500 000 FE, la vitesse de charge et de décharge reste la même.
+- Blindage : l'insert de blindage avec 1 lingot de plomb + 1 tôle d'acier en donne 8, les blocs de blindage décoratifs avec 1 bloc de base en donnent 4.

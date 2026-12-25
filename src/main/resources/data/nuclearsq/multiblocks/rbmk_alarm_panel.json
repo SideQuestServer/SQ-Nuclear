@@ -1,0 +1,46 @@
+{
+  "id": "rbmk_alarm_panel",
+  "size": [
+    4,
+    3,
+    1
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_alarm_panel_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "Rt@R"
+    ],
+    [
+      "RRRR"
+    ],
+    [
+      "RRRR"
+    ]
+  ]
+}

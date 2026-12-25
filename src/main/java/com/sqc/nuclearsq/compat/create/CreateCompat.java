@@ -20,5 +20,6 @@ public final class CreateCompat {
         MovementBehaviour.REGISTRY.register(RoboticsRegistry.ROD_GRIPPER.get(), new RodGripperMovementBehaviour());
         FuelRodAttachment.register();
         BombAttachment.register();
+        PartsAttachment.register();
     }
 }

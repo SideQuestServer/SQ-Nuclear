@@ -13,7 +13,7 @@
               "condition": "minecraft:block_state_property",
               "block": "nuclearsq:well_sqc",
               "properties": {
-                "half": "lower"
+                "part": "0"
               }
             }
           ]

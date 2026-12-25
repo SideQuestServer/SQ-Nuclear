@@ -1,0 +1,44 @@
+{
+  "type": "nuclearsq:ore_washing",
+  "ingredient": {
+    "item": "minecraft:sand"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:heavy_mineral_sand_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:clay_ball",
+        "count": 1
+      },
+      "chance": 0.3
+    },
+    {
+      "item": {
+        "id": "minecraft:iron_nugget",
+        "count": 1
+      },
+      "chance": 0.1
+    },
+    {
+      "item": {
+        "id": "nuclearsq:tin_nugget_sqc",
+        "count": 1
+      },
+      "chance": 0.05
+    }
+  ],
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 125
+    }
+  ]
+}

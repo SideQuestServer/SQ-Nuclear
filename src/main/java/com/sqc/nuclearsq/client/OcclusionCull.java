@@ -2,6 +2,7 @@ package com.sqc.nuclearsq.client;
 
 import com.sqc.nuclearsq.NuclearClientConfig;
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 import com.sqc.nuclearsq.machine.big.BigShellBlock;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -66,7 +67,13 @@ public final class OcclusionCull {
         return inFrustum(box) && visible(level, key, box);
     }
 
+    public static double cameraDistSq(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(SableCompat.toWorld(mc.level, Vec3.atCenterOf(pos)));
+    }
+
     public static boolean inFrustum(AABB box) {
+        if (SableCompat.isOnSubLevel(Minecraft.getInstance().level, BlockPos.containing(box.getCenter()))) return true;
         try {
             return Minecraft.getInstance().levelRenderer.getFrustum().isVisible(box);
         } catch (RuntimeException e) {
@@ -75,7 +82,7 @@ public final class OcclusionCull {
     }
 
     public static boolean visible(Level level, BlockPos key, AABB box) {
-        if (level == null || !NuclearClientConfig.occlusionCulling()) return true;
+        if (level == null || !NuclearClientConfig.occlusionCulling() || SableCompat.isOnSubLevel(level, key)) return true;
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         if (cam.x >= box.minX - 1.5 && cam.x < box.maxX + 1.5 && cam.y >= box.minY - 1.5 && cam.y < box.maxY + 1.5
                 && cam.z >= box.minZ - 1.5 && cam.z < box.maxZ + 1.5) {
@@ -183,7 +190,7 @@ public final class OcclusionCull {
         double tmz = dz == 0 ? Double.MAX_VALUE : ((dz > 0 ? z + 1 : z) - cam.z) / dz;
         double tdx = dx == 0 ? Double.MAX_VALUE : sx / dx, tdy = dy == 0 ? Double.MAX_VALUE : sy / dy, tdz = dz == 0 ? Double.MAX_VALUE : sz / dz;
         BlockState st0 = level.getBlockState(MUT.set(x, y, z));
-        if (st0.getBlock() instanceof BigShellBlock sb0 && !sb0.machine().isGreenhouse() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
+        if (st0.getBlock() instanceof BigShellBlock sb0 && !sb0.machine().isWalkIn() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
             VoxelShape sh0 = st0.getCollisionShape(level, MUT);
             if (!sh0.isEmpty() && sh0.clip(cam, new Vec3(tx, ty, tz), MUT) != null) return false;
         }
@@ -205,7 +212,7 @@ public final class OcclusionCull {
             if (t >= t0) return true;
             BlockState st = level.getBlockState(MUT.set(x, y, z));
             if (st.canOcclude() && st.isSolidRender(level, MUT)) return false;
-            if (st.getBlock() instanceof BigShellBlock sb && !sb.machine().isGreenhouse() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
+            if (st.getBlock() instanceof BigShellBlock sb && !sb.machine().isWalkIn() && !b.contains(x + 0.5, y + 0.5, z + 0.5)) {
                 VoxelShape sh = st.getCollisionShape(level, MUT);
                 if (!sh.isEmpty() && sh.clip(cam, new Vec3(tx, ty, tz), MUT) != null) return false;
             }

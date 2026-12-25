@@ -64,13 +64,13 @@ public final class Titles {
 
     public static final int POWER_RANK = 5;
 
-    public static final Set<String> FOSSIL_MACHINES = Set.of("coal_generator", "gas_generator");
+    public static final Set<String> FOSSIL_MACHINES = Set.of("coal_generator", "gas_generator", "emergency_diesel");
 
     public static final Set<String> CLEAN_MACHINES = Set.of("solar_field", "solar_panel", "wind_turbine_small", "wind_turbine_medium",
             "wind_turbine_large", "rtg", "turbine", "shaft_generator", "fuel_cell", "fusion_reactor");
 
     public static final Set<String> CHEM_MACHINES = Set.of("acid_plant", "polymer_plant", "oil_derrick", "distillation_column",
-            "cracker", "gas_generator", "storage_tank_small", "storage_tank_large", "storage_tank_huge");
+            "cracker", "hydrotreater", "gas_generator", "emergency_diesel", "storage_tank_small", "storage_tank_large", "storage_tank_huge");
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
@@ -168,6 +168,7 @@ public final class Titles {
         if (!GuideProgress.award(p, "title:" + id)) return false;
         if (p.connection != null) p.sendSystemMessage(Component.translatable("title.nuclearsq.earned", name(id)).withStyle(ChatFormatting.GOLD));
         if (p.getData(SELECTED.get()).isEmpty()) select(p, id);
+        com.sqc.nuclearsq.hub.HubStats.title(p, id);
         reward(p, id);
         return true;
     }
@@ -252,7 +253,7 @@ public final class Titles {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlace(BlockEvent.EntityPlaceEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        if (!(e.getEntity() instanceof ServerPlayer sp) || com.sqc.nuclearsq.lift.LiftDriveBlockEntity.probing()) return;
         if (!(e instanceof BlockEvent.EntityMultiPlaceEvent m)) {
             placed(sp, e.getPlacedBlock().getBlock());
             return;

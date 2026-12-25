@@ -1,17 +1,17 @@
 {
   "id": "cnc_mill",
   "size": [
-    2,
-    2,
+    3,
+    3,
     3
   ],
   "controller": [
-    0,
+    1,
     0,
     0
   ],
   "anchor": [
-    0,
+    1,
     0,
     0
   ],
@@ -19,16 +19,6 @@
     {
       "name": "item_in",
       "type": "item",
-      "dir": "in",
-      "cell": [
-        0,
-        1,
-        2
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
       "dir": "in",
       "cell": [
         0,
@@ -40,6 +30,16 @@
       "name": "item_out",
       "type": "item",
       "dir": "out",
+      "cell": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
       "cell": [
         1,
         0,
@@ -66,14 +66,19 @@
   },
   "layers": [
     [
-      "@R",
-      "RR",
-      "ei"
+      "R@R",
+      "RRR",
+      "iei"
     ],
     [
-      "RR",
-      "RR",
-      "it"
+      "RRR",
+      "RRR",
+      "RtR"
+    ],
+    [
+      "RRR",
+      "RRR",
+      "RRR"
     ]
   ]
 }

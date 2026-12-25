@@ -19,7 +19,8 @@ public final class SpentFuel {
     }
 
     public static boolean isCooled(ItemStack stack) {
-        return stack.is(SpentFuelRegistry.SPENT_FUEL.get());
+        return stack.is(SpentFuelRegistry.SPENT_FUEL.get()) || stack.is(SpentFuelRegistry.SPENT_NATURAL_FUEL.get())
+                || stack.is(SpentFuelRegistry.SPENT_THORIUM_FUEL.get()) || stack.is(SpentFuelRegistry.SPENT_MOX_FUEL.get());
     }
 
     public static boolean fitsCastor(ItemStack stack) {

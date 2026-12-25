@@ -1,0 +1,101 @@
+{
+  "id": "animal_pen",
+  "size": [
+    10,
+    3,
+    9
+  ],
+  "controller": [
+    0,
+    0,
+    7
+  ],
+  "anchor": [
+    5,
+    0,
+    4
+  ],
+  "ports": [
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        5,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        6,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        7,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        8,
+        0,
+        8
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:animal_pen_controller_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc"
+  },
+  "layers": [
+    [
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "@         ",
+      "     itei "
+    ],
+    [
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          "
+    ],
+    [
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          ",
+      "          "
+    ]
+  ]
+}

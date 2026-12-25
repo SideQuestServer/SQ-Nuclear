@@ -95,6 +95,8 @@ public final class MultiblockRegistry {
             modBus.addListener(com.sqc.nuclearsq.client.VeinMinerClient::registerKeys);
             modBus.addListener(com.sqc.nuclearsq.progression.client.GuideKeysClient::registerKeys);
             modBus.addListener(com.sqc.nuclearsq.nanobot.client.GadgetKeysClient::registerKeys);
+            modBus.addListener(com.sqc.nuclearsq.tool.client.BuildingToolPreview::registerKeys);
+            modBus.addListener(com.sqc.nuclearsq.kit.client.KitHologramClient::registerKeys);
         }
     }
 

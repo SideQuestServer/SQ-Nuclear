@@ -28,6 +28,8 @@ public final class Exchange {
     public static final long MAX_QTY = 10_000, MAX_PRICE = 1_000_000_000L, MAX_STOCK = 1_000_000_000L;
     public static final int FEE_PERCENT = 2;
     public static final long MAX_WITHDRAW = 18L * 64;
+    public static final long HOUR = 1000L;
+    public static final int HOURS = 720;
 
     public enum Side {
         BUY, SELL;
@@ -52,7 +54,8 @@ public final class Exchange {
     };
 
     private static final java.util.Set<String> NOT_TRADABLE = java.util.Set.of(
-            "nuclearsq:creative_energy_source_sqc", "nuclearsq:creative_fluid_source_sqc", "nuclearsq:spacer_sqc",
+            "nuclearsq:creative_energy_source_sqc", "nuclearsq:creative_fluid_source_sqc",
+            "nuclearsq:creative_energy_consumer_sqc", "nuclearsq:creative_fluid_consumer_sqc", "nuclearsq:spacer_sqc",
             "nuclearsq:header_manufacturing_sqc", "nuclearsq:header_chemistry_sqc", "nuclearsq:header_robotics_sqc", "nuclearsq:header_computing_sqc",
             "nuclearsq:header_energy_sqc", "nuclearsq:header_reactor_sqc", "nuclearsq:header_protection_sqc", "nuclearsq:header_weapons_sqc",
             "nuclearsq:radioactive_fallout_sqc", "nuclearsq:contaminated_rubble_sqc", "nuclearsq:reactor_detonator_sqc",
@@ -77,6 +80,11 @@ public final class Exchange {
         if (rl.getNamespace().equals(NuclearSQ.MODID)) return !NOT_TRADABLE.contains(id);
         for (String g : GOOD_IDS) if (g.equals(id)) return true;
         return false;
+    }
+
+    public static boolean tradable(net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty() || Coins.value(stack) > 0) return false;
+        return !NOT_TRADABLE.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     public static Item itemOf(String id) {
@@ -129,6 +137,7 @@ public final class Exchange {
     private final Map<Integer, Order> orders = new LinkedHashMap<>();
     private final Map<String, ArrayDeque<Trade>> trades = new HashMap<>();
     private final Map<String, Long> goodsInflow = new HashMap<>();
+    private final Map<String, TreeMap<Long, Long>> hourly = new HashMap<>();
     private long seq;
 
     Exchange(EconomyData d) {
@@ -257,9 +266,12 @@ public final class Exchange {
         credit(seller, cost - fee);
         d.feesBurned += fee;
         buyer.goods.merge(buy.good, q, Long::sum);
+        d.trade(buyer.id, cost);
+        d.trade(seller.id, cost);
         ArrayDeque<Trade> hist = trades.computeIfAbsent(buy.good, k -> new ArrayDeque<>());
         hist.addLast(new Trade(now, tp, q));
         while (hist.size() > HISTORY) hist.removeFirst();
+        hour(buy.good, now, tp);
         d.log(now, "xtrade " + buy.good + " " + q + " @ " + tp + " buyer " + buyer.name + " seller " + seller.name + " fee " + fee);
     }
 
@@ -343,6 +355,27 @@ public final class Exchange {
         return new Info(last, high, low, change, volume, bid, ask);
     }
 
+    private void hour(String good, long time, long price) {
+        TreeMap<Long, Long> m = hourly.computeIfAbsent(good, k -> new TreeMap<>());
+        m.put(time / HOUR, price);
+        while (m.size() > HOURS) m.pollFirstEntry();
+    }
+
+    public List<Long> chart(String good, long now, int hours) {
+        TreeMap<Long, Long> m = hourly.get(good);
+        List<Long> out = new ArrayList<>();
+        if (m == null || m.isEmpty()) return out;
+        long end = now / HOUR, start = end - Math.max(1, Math.min(HOURS, hours)) + 1;
+        Map.Entry<Long, Long> before = m.floorEntry(start);
+        long cur = before == null ? 0 : before.getValue();
+        for (long h = start; h <= end; h++) {
+            Long v = m.get(h);
+            if (v != null) cur = v;
+            out.add(cur);
+        }
+        return out;
+    }
+
     public record Ticker(String good, Info info, List<Long> history) {}
 
     public List<Ticker> ticker(long now, int points) {
@@ -416,6 +449,17 @@ public final class Exchange {
         CompoundTag gi = new CompoundTag();
         for (Map.Entry<String, Long> e : goodsInflow.entrySet()) gi.putLong(e.getKey(), e.getValue());
         t.put("inflow", gi);
+        CompoundTag hr = new CompoundTag();
+        for (Map.Entry<String, TreeMap<Long, Long>> e : hourly.entrySet()) {
+            long[] a = new long[e.getValue().size() * 2];
+            int i = 0;
+            for (Map.Entry<Long, Long> x : e.getValue().entrySet()) {
+                a[i++] = x.getKey();
+                a[i++] = x.getValue();
+            }
+            hr.put(e.getKey(), new LongArrayTag(a));
+        }
+        t.put("hourly", hr);
         return t;
     }
 
@@ -438,5 +482,12 @@ public final class Exchange {
         }
         CompoundTag gi = t.getCompound("inflow");
         for (String k : gi.getAllKeys()) goodsInflow.put(k, gi.getLong(k));
+        CompoundTag hr = t.getCompound("hourly");
+        for (String k : hr.getAllKeys()) {
+            long[] a = hr.getLongArray(k);
+            for (int i = 0; i + 1 < a.length; i += 2) hourly.computeIfAbsent(k, x -> new TreeMap<>()).put(a[i], a[i + 1]);
+        }
+        for (Map.Entry<String, ArrayDeque<Trade>> e : trades.entrySet())
+            if (!hourly.containsKey(e.getKey())) for (Trade x : e.getValue()) hour(e.getKey(), x.time(), x.price());
     }
 }

@@ -14,8 +14,14 @@ public final class ModDamageTypes {
 
     public static final ResourceKey<DamageType> RADIATION =
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "radiation"));
+    public static final ResourceKey<DamageType> SAWMILL =
+            ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "sawmill"));
 
     public static DamageSource radiation(Level level) {
         return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(RADIATION));
+    }
+
+    public static DamageSource sawmill(Level level) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SAWMILL));
     }
 }

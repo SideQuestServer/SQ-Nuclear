@@ -67,6 +67,11 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
     }
 
     @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return lightTight(state) ? super.getShadeBrightness(state, level, pos) : 1f;
+    }
+
+    @Override
     protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return lightTight(state) ? 15 : super.getLightBlock(state, level, pos);
     }
@@ -120,6 +125,7 @@ public class BigMachineControllerBlock extends Block implements EntityBlock, Sim
             BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (machine == BigMachine.WASTE_REPOSITORY && com.sqc.nuclearsq.spent.SpentFuel.isWaste(stack)
                 || machine.isSpentFuelRack() && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(stack)
+                || machine.isGreenhouse() && BigMachineBlockEntity.holdsWater(stack)
                 || machine.isStorageTank() && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()) {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof BigMachineBlockEntity be) be.acceptHeld(player, hand);
             return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);

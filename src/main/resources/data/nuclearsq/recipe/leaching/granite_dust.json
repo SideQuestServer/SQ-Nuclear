@@ -1,0 +1,28 @@
+{
+  "type": "nuclearsq:leaching",
+  "ingredient": {
+    "item": "nuclearsq:granite_dust_sqc"
+  },
+  "count": 16,
+  "time": 600,
+  "energy_per_tick": 480,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:uranium_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ],
+  "fluids": [
+    {
+      "port": "acid_in",
+      "amount": 250
+    },
+    {
+      "port": "water_in",
+      "amount": 500
+    }
+  ]
+}

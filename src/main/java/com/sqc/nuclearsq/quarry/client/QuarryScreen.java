@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.quarry.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import com.sqc.nuclearsq.machine.big.QuarryCore;
 import com.sqc.nuclearsq.machine.client.TermKit;
@@ -7,14 +8,13 @@ import com.sqc.nuclearsq.network.DeviceControlPayload;
 import com.sqc.nuclearsq.quarry.QuarryMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
+public class QuarryScreen extends TermScreen<QuarryMenu> {
     private static final int W = QuarryMenu.W, SEG_X = 104, SEG_Y = 116, SEG_W = 76, SEG_H = 14, RIGHTS_X = W - 52, FILL_X = 92, FILL_Y = 87, FILL_W = 64;
 
     public QuarryScreen(QuarryMenu menu, Inventory inv, Component title) {
@@ -119,15 +119,5 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
         tip(RIGHTS_X, SEG_Y + 1, 44, 12, Component.translatable("gui.nuclearsq.access.button"), Component.translatable("gui.nuclearsq.access.button.tip"));
         TermKit.rule(g, x + 8, y + QuarryMenu.INV_Y - 8, W - 16, TermKit.FAINT);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

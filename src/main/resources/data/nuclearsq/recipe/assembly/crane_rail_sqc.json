@@ -5,7 +5,13 @@
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 6
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:manganese_sheet_sqc"
+      },
+      "count": 2
     },
     {
       "ingredient": {

@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:enrichment",
+  "ingredient": {
+    "item": "nuclearsq:enriched_uranium_sqc"
+  },
+  "count": 2,
+  "time": 200,
+  "energy_per_tick": 480,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:haleu_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

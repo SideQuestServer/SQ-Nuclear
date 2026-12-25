@@ -139,7 +139,7 @@ public final class WaterTreatmentTests {
     }
 
     @GameTest(template = "floor", batch = "water_treatment_power", timeoutTicks = 200)
-    public static void uses720FePerTick(GameTestHelper h) {
+    public static void uses1440FePerTick(GameTestHelper h) {
         BigMachineBlockEntity be = place(h);
         be.energy().setStored(M.energy.capacity());
         int[] last = {-1}, seen = {-1};
@@ -151,13 +151,13 @@ public final class WaterTreatmentTests {
             feed(be);
         });
         h.succeedWhen(() -> {
-            if (seen[0] != 720) throw new GameTestAssertException("Erwartet 720 FE/t, ist " + seen[0]);
+            if (seen[0] != 1440) throw new GameTestAssertException("Erwartet 1440 FE/t, ist " + seen[0]);
         });
     }
 
     @GameTest(template = "floor", batch = "water_treatment_ports", timeoutTicks = 20)
     public static void portRates(GameTestHelper h) {
-        if (M.energy.use() != 720) throw new GameTestAssertException("Strom " + M.energy.use());
+        if (M.energy.use() != 1440) throw new GameTestAssertException("Strom " + M.energy.use());
         for (int i = 1; i <= 10; i++) {
             String n = i == 1 ? "water_in" : "water_in_" + i;
             if (M.port(n) == null || M.port(n).rate() != 320) throw new GameTestAssertException(n + " nicht 320 mB/t");

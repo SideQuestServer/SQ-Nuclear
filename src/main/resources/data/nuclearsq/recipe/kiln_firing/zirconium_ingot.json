@@ -3,9 +3,9 @@
   "ingredient": {
     "item": "nuclearsq:zirconium_dust_sqc"
   },
-  "count": 8,
+  "count": 2,
   "time": 100,
-  "energy_per_tick": 300,
+  "energy_per_tick": 600,
   "results": [
     {
       "item": {

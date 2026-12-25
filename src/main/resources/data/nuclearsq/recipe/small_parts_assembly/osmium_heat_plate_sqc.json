@@ -11,17 +11,21 @@
           "c:ingots/osmium"
         ]
       },
-      "count": 12
+      "count": 6
     },
     {
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 5
+      "count": 3
     }
   ],
   "result": {
     "id": "nuclearsq:osmium_heat_plate_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    12,
+    5
+  ]
 }

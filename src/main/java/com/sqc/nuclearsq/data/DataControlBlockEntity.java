@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class DataControlBlockEntity extends BlockEntity {
     public static final int PERIOD = 40;
-    static final Set<String> SWITCHES = Set.of("enable", "run", "manual", "rod_mode", "open");
+    static final Set<String> SWITCHES = Set.of("enable", "run", "manual", "rod_mode", "open", "call");
     static final Set<String> ACTIONS = Set.of("scram", "reset_peak", "cycle");
     static final Set<String> RANGES = Set.of("rod", "throttle", "channel", "radius");
 

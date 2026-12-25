@@ -81,7 +81,7 @@ public final class DataPortTests {
 
     @GameTest(template = FLOOR, batch = "data_ports", timeoutTicks = 60)
     public static void dataPortJoinsNetwork(GameTestHelper h) {
-        BigMachineBlockEntity pump = build(h, BigMachine.MAIN_COOLANT_PUMP, new BlockPos(5, 2, 5));
+        BigMachineBlockEntity pump = build(h, BigMachine.MAIN_COOLANT_PUMP, new BlockPos(2, 2, 2));
         BigMachineBlockEntity substation = build(h, BigMachine.SUBSTATION, new BlockPos(10, 2, 9));
         h.runAfterDelay(5, () -> {
             wired(h, pump);

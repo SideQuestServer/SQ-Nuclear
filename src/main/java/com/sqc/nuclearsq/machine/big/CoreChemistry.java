@@ -21,7 +21,6 @@ public final class CoreChemistry {
     public static final float XE_STOP = 100f, XE_RESUME = 60f, XE_WARN = 80f;
     public static final float XE_FREE = 30f;
     public static final int XE_LOSS_PCT = 40;
-    public static final float MOX_POWER = 1.3f, MOX_HEAT = 1.15f, MOX_XENON = 1.5f;
     public static final int FILTER_TICKS = 24000, RECOMBINER_RANGE = 24, HULL_HEAL_TICKS = 6000;
     public static final float BLAST_HULL = 3f, BLAST_ROOM = 22f;
     public static final int BORON_PER_ITEM = 100, BORON_MAX = 1000, BORON_LOSS_PCT = 50;
@@ -38,7 +37,6 @@ public final class CoreChemistry {
     private int recombiners, filters;
 
     public float gas() { return gas; }
-    public float xenon() { return xenon; }
     public int gasPercent() { return Math.round(gas); }
     public int xenonPercent() { return Math.round(xenon); }
     public boolean poisoned() { return poisoned; }

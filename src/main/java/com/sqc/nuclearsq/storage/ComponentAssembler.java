@@ -69,9 +69,6 @@ public final class ComponentAssembler {
             return step < left.length ? Math.max(0, left[step] - inflight) : 0;
         }
 
-        public int size() { return size; }
-        public long id() { return id; }
-
         public int steps() { return patterns.size(); }
         public int step() { return step; }
         Pattern current() { return patterns.get(step); }
@@ -504,10 +501,6 @@ public final class ComponentAssembler {
 
     public boolean fits(int size) {
         return sizeUsed() + size <= sizeCap;
-    }
-
-    public void addJob(ItemStack target, int amount, List<CraftPlanner.Step> steps) {
-        addJob(target, amount, steps, null, Map.of());
     }
 
     public boolean addJob(ItemStack target, int amount, List<CraftPlanner.Step> steps, @Nullable StorageAccess storage, Map<ItemKey, Long> reserve) {

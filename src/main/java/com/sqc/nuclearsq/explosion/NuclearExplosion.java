@@ -71,7 +71,7 @@ public final class NuclearExplosion {
 
     public static final int BASE_RADIUS = 50;
     public static final int MAX_RADIUS = 320;
-    public static final double SHOCK_SPEED = 8.0;
+    public static final double SHOCK_SPEED = 5.0;
     public static final double C_CRATER = 35, C_LIGHT = 75, C_FALLOUT = 150;
     public static final int STEAM_RADIUS = 12;
     private static final double STEAM_LIFT = 0.5;
@@ -372,13 +372,19 @@ public final class NuclearExplosion {
         detonate(level, c, Blast.reactor(), true);
     }
 
+    public static boolean detonateSteam(ServerLevel level, Vec3 c, int radius) {
+        Blast b = Blast.reactor();
+        float k = radius / (float) b.radius();
+        return detonate(level, c, new Blast(radius, b.scale() * k, b.maxDamage() * k, b.damageRange() * k, 0, false), true);
+    }
+
     public static void detonate(ServerLevel level, Vec3 c0, Blast blast) {
         if (NuclearConfig.BOMBS_ENABLED.get()) detonate(level, c0, blast, false);
     }
 
-    private static void detonate(ServerLevel level, Vec3 c0, Blast blast, boolean steam) {
+    private static boolean detonate(ServerLevel level, Vec3 c0, Blast blast, boolean steam) {
         Vec3 c = com.sqc.nuclearsq.compat.sable.SableCompat.toWorld(level, c0);
-        if (NeoForge.EVENT_BUS.post(new NuclearDetonationEvent(level, c, blast)).isCanceled()) return;
+        if (NeoForge.EVENT_BUS.post(new NuclearDetonationEvent(level, c, blast)).isCanceled()) return false;
         Vec3 core = c;
         if (steam) {
             c = c.add(0, blast.radius() * STEAM_LIFT, 0);
@@ -429,6 +435,7 @@ public final class NuclearExplosion {
             BlastAftermath.flatten(level, c, (int) Math.round(blast.radius() * RIM_WIDTH * 0.85),
                     (int) Math.min(Math.ceil(blast.damageRange()), Math.round(blast.radius() * RIM_WIDTH * BlastAftermath.FLATTEN_REACH)));
         }
+        return true;
     }
 
     static void sendFar(ServerLevel level, ParticleOptions type, Vec3 c, int count, double dx, double dy, double dz) {

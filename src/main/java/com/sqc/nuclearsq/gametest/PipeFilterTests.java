@@ -5,6 +5,9 @@ import java.util.List;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.transport.ConduitBlock;
 import com.sqc.nuclearsq.transport.ConduitBlockEntity;
+import com.sqc.nuclearsq.transport.ConduitSide;
+import com.sqc.nuclearsq.transport.PipeFilterBlock;
+import com.sqc.nuclearsq.transport.PipeFilterBlockEntity;
 import com.sqc.nuclearsq.transport.PipeFilterItem;
 import com.sqc.nuclearsq.transport.PipeFilterMenu;
 import com.sqc.nuclearsq.transport.TransportRegistry;
@@ -65,15 +68,26 @@ public final class PipeFilterTests {
         ((ConduitBlock) h.getLevel().getBlockState(abs).getBlock()).refresh(h.getLevel(), abs);
     }
 
+    private static PipeFilterBlockEntity filterBlock(GameTestHelper h, BlockPos abs, Direction.Axis axis, Item... items) {
+        h.getLevel().setBlockAndUpdate(abs, TransportRegistry.PIPE_FILTER_BLOCK.get().defaultBlockState().setValue(PipeFilterBlock.AXIS, axis));
+        if (!(h.getLevel().getBlockEntity(abs) instanceof PipeFilterBlockEntity be)) throw new GameTestAssertException("Filterblock ohne BlockEntity");
+        be.setFilter(filter(items));
+        for (Direction d : Direction.values()) {
+            if (h.getLevel().getBlockState(abs.relative(d)).getBlock() instanceof ConduitBlock c) c.refresh(h.getLevel(), abs.relative(d));
+        }
+        return be;
+    }
+
     @GameTest(template = FLOOR, batch = "pipe_filter_sort", timeoutTicks = 400)
-    public static void filterSortsMatchingItemsIntoSideChest(GameTestHelper h) {
+    public static void filterBlockSortsMatchingItemsIntoSideChest(GameTestHelper h) {
         BlockPos src = h.absolutePos(new BlockPos(1, 4, 3));
         ChestBlockEntity from = chest(h, src, new ItemStack(Items.COBBLESTONE, 32), new ItemStack(Items.IRON_INGOT, 16), new ItemStack(Items.DIRT, 8));
         for (int i = 1; i <= 3; i++) pipe(h, src.east(i));
-        ChestBlockEntity side = chest(h, src.east(2).south());
+        filterBlock(h, src.east(2).south(), Direction.Axis.Z, Items.COBBLESTONE, Items.DIRT);
+        ChestBlockEntity side = chest(h, src.east(2).south(2));
         ChestBlockEntity rest = chest(h, src.east(4));
         pull(h, src.east(), Direction.WEST);
-        ((ConduitBlockEntity) h.getLevel().getBlockEntity(src.east(2))).setFilter(Direction.SOUTH, filter(Items.COBBLESTONE, Items.DIRT));
+        if (ConduitBlock.sideAt(h.getLevel(), src.east(2), Direction.SOUTH) != ConduitSide.ON) throw new GameTestAssertException("Rohr nicht mit Filterblock verbunden");
         h.runAfterDelay(320, () -> {
             if (count(from, Items.COBBLESTONE) + count(from, Items.IRON_INGOT) + count(from, Items.DIRT) != 0) throw new GameTestAssertException("Quell-Truhe nicht leer");
             if (count(side, Items.COBBLESTONE) != 32 || count(side, Items.DIRT) != 8) throw new GameTestAssertException("Filter-Truhe hat " + count(side, Items.COBBLESTONE) + " Bruchstein, " + count(side, Items.DIRT) + " Erde");
@@ -84,13 +98,13 @@ public final class PipeFilterTests {
     }
 
     @GameTest(template = FLOOR, batch = "pipe_filter_pull", timeoutTicks = 300)
-    public static void filterOnPullSideOnlyPullsEnteredItems(GameTestHelper h) {
+    public static void pipePullingThroughFilterBlockOnlyGetsEnteredItems(GameTestHelper h) {
         BlockPos src = h.absolutePos(new BlockPos(1, 4, 3));
         ChestBlockEntity from = chest(h, src, new ItemStack(Items.COBBLESTONE, 32), new ItemStack(Items.IRON_INGOT, 16));
-        for (int i = 1; i <= 2; i++) pipe(h, src.east(i));
-        ChestBlockEntity to = chest(h, src.east(3));
-        pull(h, src.east(), Direction.WEST);
-        ((ConduitBlockEntity) h.getLevel().getBlockEntity(src.east())).setFilter(Direction.WEST, filter(Items.IRON_INGOT));
+        filterBlock(h, src.east(), Direction.Axis.X, Items.IRON_INGOT);
+        for (int i = 2; i <= 3; i++) pipe(h, src.east(i));
+        ChestBlockEntity to = chest(h, src.east(4));
+        pull(h, src.east(2), Direction.WEST);
         h.runAfterDelay(200, () -> {
             if (count(to, Items.IRON_INGOT) != 16) throw new GameTestAssertException("nur " + count(to, Items.IRON_INGOT) + " Eisen angekommen");
             if (count(to, Items.COBBLESTONE) != 0 || count(from, Items.COBBLESTONE) != 32) throw new GameTestAssertException("Bruchstein trotz Filter angesaugt");
@@ -99,7 +113,7 @@ public final class PipeFilterTests {
     }
 
     @GameTest(template = FLOOR, batch = "pipe_filter_item", timeoutTicks = 40)
-    public static void filterWindowStoresItemsAndPipeDropsFilter(GameTestHelper h) {
+    public static void filterWindowStoresItemsAndBlockKeepsThem(GameTestHelper h) {
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TransportRegistry.PIPE_FILTER.get()));
         player.getInventory().setItem(1, new ItemStack(Items.COBBLESTONE, 5));
@@ -111,14 +125,35 @@ public final class PipeFilterTests {
         menu.quickMoveStack(player, PipeFilterItem.SLOTS + 27 + 1);
         if (PipeFilterItem.list(player.getMainHandItem()).get(1).is(Items.COBBLESTONE)) throw new GameTestAssertException("Bruchstein doppelt eingetragen");
         BlockPos p = h.absolutePos(new BlockPos(3, 4, 3));
-        ConduitBlockEntity be = pipe(h, p);
-        be.setFilter(Direction.NORTH, player.getMainHandItem());
-        if (be.filterMask() != 1 << Direction.NORTH.ordinal()) throw new GameTestAssertException("Filter nicht im Rohr");
+        PipeFilterBlockEntity be = filterBlock(h, p, Direction.Axis.Z);
+        be.setFilter(player.getMainHandItem());
+        player.getInventory().setItem(2, new ItemStack(Items.DIRT));
+        PipeFilterMenu blockMenu = new PipeFilterMenu(2, player.getInventory(), p);
+        blockMenu.quickMoveStack(player, PipeFilterItem.SLOTS + 27 + 2);
+        if (!PipeFilterItem.list(be.filter()).get(1).is(Items.DIRT)) throw new GameTestAssertException("Fenster am Block speichert nicht");
         h.getLevel().destroyBlock(p, false);
         h.runAfterDelay(2, () -> {
             var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(p).inflate(2), e -> e.getItem().is(TransportRegistry.PIPE_FILTER.get()));
-            if (drops.isEmpty()) throw new GameTestAssertException("Filter beim Abbau des Rohrs verloren");
-            if (!PipeFilterItem.list(drops.get(0).getItem()).get(0).is(Items.COBBLESTONE)) throw new GameTestAssertException("Filter verlor seine Eintraege");
+            if (drops.isEmpty()) throw new GameTestAssertException("Filterblock beim Abbau verloren");
+            List<ItemStack> kept = PipeFilterItem.list(drops.get(0).getItem());
+            if (!kept.get(0).is(Items.COBBLESTONE) || !kept.get(1).is(Items.DIRT)) throw new GameTestAssertException("Filterblock verlor seine Eintraege");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "pipe_filter_old", timeoutTicks = 60)
+    public static void oldCartridgeInPipeGoesIntoChest(GameTestHelper h) {
+        BlockPos p = h.absolutePos(new BlockPos(3, 4, 3));
+        ConduitBlockEntity be = pipe(h, p);
+        be.setFilter(Direction.NORTH, filter(Items.COBBLESTONE));
+        h.runAfterDelay(5, () -> {
+            if (be.filterMask() != 0) throw new GameTestAssertException("Kassette steckt noch im Rohr");
+            ChestBlockEntity box = null;
+            for (Direction d : Direction.values()) {
+                if (h.getLevel().getBlockEntity(p.relative(d)) instanceof ChestBlockEntity c) box = c;
+            }
+            if (box == null) throw new GameTestAssertException("keine Kiste neben dem Rohr");
+            if (!box.getItem(0).is(TransportRegistry.PIPE_FILTER.get()) || !PipeFilterItem.list(box.getItem(0)).get(0).is(Items.COBBLESTONE)) throw new GameTestAssertException("Kassette nicht mit Eintraegen in der Kiste");
             h.succeed();
         });
     }

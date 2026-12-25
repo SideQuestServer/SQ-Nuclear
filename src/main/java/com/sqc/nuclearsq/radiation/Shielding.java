@@ -86,7 +86,7 @@ public final class Shielding {
     }
 
     private static final List<Map.Entry<TagKey<Block>, Double>> TAGS = List.of(
-            Map.entry(tag("lead_glass"), RadiationValues.SHIELD_LEAD_GLASS),
+            Map.entry(tag("lead_glass"), RadiationValues.SHIELD_BLOCK),
             Map.entry(tag("lead"), RadiationValues.SHIELD_LEAD),
             Map.entry(tag("heavy_concrete"), RadiationValues.SHIELD_HEAVY_CONCRETE),
             Map.entry(tag("hull"), RadiationValues.SHIELD_HULL),

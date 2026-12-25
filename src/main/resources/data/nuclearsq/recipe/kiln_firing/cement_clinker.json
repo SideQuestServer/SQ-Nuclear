@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:kiln_firing",
+  "ingredient": {
+    "tag": "nuclearsq:limestone"
+  },
+  "count": 2,
+  "time": 200,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:cement_clinker_sqc",
+        "count": 2
+      }
+    }
+  ],
+  "aux": {
+    "item": "minecraft:clay_ball"
+  },
+  "aux_count": 1
+}

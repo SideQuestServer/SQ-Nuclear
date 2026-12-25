@@ -24,6 +24,18 @@
     "nuclearsq:deepslate_poor_copper_ore_sqc",
     "nuclearsq:lead_bricks_sqc",
     "nuclearsq:lead_plating_sqc",
-    "nuclearsq:steel_lead_composite_sqc"
+    "nuclearsq:steel_lead_composite_sqc",
+    "nuclearsq:bauxite_ore_sqc",
+    "nuclearsq:deepslate_bauxite_ore_sqc",
+    "nuclearsq:poor_bauxite_ore_sqc",
+    "nuclearsq:deepslate_poor_bauxite_ore_sqc",
+    "nuclearsq:salt_ore_sqc",
+    "nuclearsq:deepslate_salt_ore_sqc",
+    "nuclearsq:poor_salt_ore_sqc",
+    "nuclearsq:deepslate_poor_salt_ore_sqc",
+    "nuclearsq:manganese_ore_sqc",
+    "nuclearsq:deepslate_manganese_ore_sqc",
+    "nuclearsq:poor_manganese_ore_sqc",
+    "nuclearsq:deepslate_poor_manganese_ore_sqc"
   ]
 }

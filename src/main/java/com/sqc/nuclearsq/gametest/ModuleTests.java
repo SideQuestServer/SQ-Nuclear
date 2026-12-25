@@ -91,7 +91,7 @@ public final class ModuleTests {
             be.items().insertItem(4, new ItemStack(Items.BLAST_FURNACE), false);
             charge(be);
             h.runAfterDelay(5, () -> {
-                int want = b.energy(480) * 91 / 100;
+                int want = b.energy(960) * 91 / 100;
                 if (c.energyPerTick() != want) throw new GameTestAssertException(want + " FE/t erwartet, ist " + c.energyPerTick());
                 h.runAfterDelay(85, () -> {
                     if (!be.items().getStackInSlot(9).is(KitRegistry.KITS.get("reactor_assembler").get())) {

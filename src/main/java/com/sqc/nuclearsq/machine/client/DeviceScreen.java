@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
-    private static final int W = 256, H = 196, HB = 268;
+    private static final int W = 320, H = 196, HB = 314;
     private static final int GREEN = TermKit.GREEN, MID = TermKit.MID, DIM = TermKit.DIM, AMBER = TermKit.AMBER;
     private static final int RED = TermKit.RED, CYAN = TermKit.CYAN, VIOLET = TermKit.VIOLET;
 
@@ -58,9 +58,16 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         return Component.translatable("gui.nuclearsq.device.battery.port." + (portOut(i) ? "out" : "in"), i + 1);
     }
 
-    private static final int P_X = 10, P_Y = 174, P_W = 56, P_H = 20, P_GAP = 4;
-    private static final int M_X = 10, M_Y = 202, M_W = 236, M_H = 16;
-    private static final int S_Y = 232, S_H = 14;
+    private static final int P_X = 10, P_Y = 172, P_H = 20, P_GAP = 4;
+    private static final int M_X = 10, M_Y = 207, M_W = 300, M_H = 16;
+    private static final int S_Y = 238, S_W = 146, S_H = 14, S_ROW = 27;
+    private static final int A_W = 76, A_X = W - 10 - A_W, A_Y = 291, A_H = 14;
+
+    private static int portW(int n) { return (M_W - (n - 1) * P_GAP) / n; }
+
+    private static int stepX(int i) { return P_X + i % 2 * (S_W + 8); }
+
+    private static int stepY(int i) { return S_Y + i / 2 * S_ROW; }
 
     private int thresh(int i) { return menu.u(BigBattery.THRESH_FIRST + i); }
 
@@ -69,7 +76,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     }
 
     private int stepper(double mx, double my) {
-        for (int i = 0; i < 4; i++) if (in(mx, my, P_X + i * (P_W + P_GAP), S_Y, P_W, S_H)) return i;
+        for (int i = 0; i < 4; i++) if (in(mx, my, stepX(i), stepY(i), S_W, S_H)) return i;
         return -1;
     }
 
@@ -95,9 +102,9 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && TermKit.styleClick(mx, my)) return true;
         if ((button == 0 || button == 1) && bigBattery()) {
-            int n = batteryPorts().size();
+            int n = batteryPorts().size(), w = portW(Math.max(1, n));
             for (int i = 0; i < n; i++) {
-                if (in(mx, my, P_X + i * (P_W + P_GAP), P_Y, P_W, P_H)) {
+                if (in(mx, my, P_X + i * (w + P_GAP), P_Y, w, P_H)) {
                     if (button == 0) send(DeviceControlPayload.BATTERY_PORT, i * 2 + (portOn(i) ? 0 : 1));
                     else send(DeviceControlPayload.BATTERY_PORT_DIR, i * 2 + (portOut(i) ? 0 : 1));
                     return true;
@@ -107,13 +114,13 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
         if (button == 0 && bigBattery()) {
             int s = stepper(mx, my);
             if (s >= 0) {
-                boolean plus = mx >= leftPos + P_X + s * (P_W + P_GAP) + P_W / 2.0;
+                boolean plus = mx >= leftPos + stepX(s) + S_W / 2.0;
                 int step = hasShiftDown() ? 1 : BigBattery.STEP;
                 bump(s, plus ? step : -step);
                 return true;
             }
         }
-        if (button == 0 && bigBattery() && in(mx, my, W - 52, 252, 44, 11)) {
+        if (button == 0 && bigBattery() && in(mx, my, A_X, A_Y, A_W, A_H)) {
             AccessScreen.request(menu.pos);
             return true;
         }
@@ -194,7 +201,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             tip(12 + 16 * i, 100, 12, 64, b.tip, Component.literal(Math.round(Mth.clamp(b.v, 0f, 1f) * 100) + " %"));
         }
 
-        int tx = x + 80, ty = y + 99, tw = 166, th = 66;
+        int tx = x + 80, ty = y + 99, tw = W - 90, th = 66;
         TermKit.frame(g, font, tx, ty, tw, th, null, DIM);
         for (int i = 0; i < lines.size() && i < 6; i++) {
             L l = lines.get(i);
@@ -203,25 +210,26 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 
         if (bigBattery()) {
             List<BigMachine.Port> ports = batteryPorts();
+            int pw = portW(Math.max(1, ports.size()));
             for (int i = 0; i < ports.size(); i++) {
-                int bx = P_X + i * (P_W + P_GAP);
+                int bx = P_X + i * (pw + P_GAP);
                 boolean on = portOn(i);
                 Component label = Component.literal("").append(portLabel(i)).append(" ").append(t(on ? "battery.on" : "battery.off"));
-                TermKit.button(g, font, x + bx, y + P_Y, P_W, P_H, label, !on ? RED : portOut(i) ? CYAN : GREEN, true,
-                        in(mx, my, bx, P_Y, P_W, P_H), on);
-                tip(bx, P_Y, P_W, P_H, portLabel(i), Component.translatable("port.nuclearsq." + BigMachine.values()[menu.u(11)].id + "."
+                TermKit.button(g, font, x + bx, y + P_Y, pw, P_H, label, !on ? RED : portOut(i) ? CYAN : GREEN, true,
+                        in(mx, my, bx, P_Y, pw, P_H), on);
+                tip(bx, P_Y, pw, P_H, portLabel(i), Component.translatable("port.nuclearsq." + BigMachine.values()[menu.u(11)].id + "."
                         + ports.get(i).name()), t(portOut(i) ? "battery.tip.port_out" : "battery.tip.port_in", ports.get(i).rate()));
             }
             String[] cap = {"battery.reg.charge_lo", "battery.reg.charge_hi", "battery.reg.release_lo", "battery.reg.release_hi"};
             for (int i = 0; i < 4; i++) {
-                int bx = P_X + i * (P_W + P_GAP);
-                boolean hv = in(mx, my, bx, S_Y, P_W, S_H);
-                TermKit.text(g, font, t(cap[i]), x + bx, y + S_Y - 9, MID);
+                int bx = stepX(i), by = stepY(i);
+                boolean hv = in(mx, my, bx, by, S_W, S_H);
+                TermKit.text(g, font, t(cap[i]), x + bx, y + by - 10, MID);
                 int v = thresh(i);
-                TermKit.button(g, font, x + bx, y + S_Y, P_W, S_H, Component.literal("- " + v + " % +"), i < 2 ? GREEN : CYAN, true, hv, false);
-                tip(bx, S_Y, P_W, S_H, t(cap[i]), t(cap[i] + ".tip"), t("battery.reg.use"));
+                TermKit.button(g, font, x + bx, y + by, S_W, S_H, Component.literal("-   " + v + " %   +"), i < 2 ? GREEN : CYAN, true, hv, false);
+                tip(bx, by, S_W, S_H, t(cap[i]), t(cap[i] + ".tip"), t("battery.reg.use"));
             }
-            TermKit.text(g, font, t("battery.mode_caption"), x + M_X, y + M_Y - 9, MID);
+            TermKit.text(g, font, t("battery.mode_caption"), x + M_X, y + M_Y - 10, MID);
             int mode = Math.min(BigBattery.MODES - 1, menu.u(12));
             int seg = in(mx, my, M_X, M_Y, M_W, M_H) ? Mth.clamp((mx - x - M_X) * BigBattery.MODES / M_W, 0, BigBattery.MODES - 1) : -1;
             Component[] modes = new Component[BigBattery.MODES];
@@ -232,11 +240,12 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
             }
         }
         if (bigBattery()) {
-            TermKit.button(g, font, x + W - 52, y + 252, 44, 11, Component.translatable("gui.nuclearsq.access.button"), CYAN, true,
-                    in(mx, my, W - 52, 252, 44, 11), false);
-            tip(W - 52, 252, 44, 11, Component.translatable("gui.nuclearsq.access.button"), Component.translatable("gui.nuclearsq.access.button.tip"));
+            TermKit.button(g, font, x + A_X, y + A_Y, A_W, A_H, Component.translatable("gui.nuclearsq.access.button"), CYAN, true,
+                    in(mx, my, A_X, A_Y, A_W, A_H), false);
+            tip(A_X, A_Y, A_W, A_H, Component.translatable("gui.nuclearsq.access.button"), Component.translatable("gui.nuclearsq.access.button.tip"));
         }
-        TermKit.prompt(g, font, x + 8, y + (bigBattery() ? 254 : 180), foot, footColor);
+        if (bigBattery()) TermKit.wrap(g, font, foot, x + 10, y + A_Y - 1, A_X - 16, 2, footColor);
+        else TermKit.prompt(g, font, x + 8, y + 180, foot, footColor);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, imageHeight + 8);
     }
 

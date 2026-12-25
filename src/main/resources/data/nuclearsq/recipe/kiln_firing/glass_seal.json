@@ -1,11 +1,11 @@
 {
   "type": "nuclearsq:kiln_firing",
   "ingredient": {
-    "item": "minecraft:glass"
+    "item": "nuclearsq:dense_glass_sqc"
   },
-  "count": 30,
+  "count": 1,
   "time": 100,
-  "energy_per_tick": 300,
+  "energy_per_tick": 600,
   "results": [
     {
       "item": {

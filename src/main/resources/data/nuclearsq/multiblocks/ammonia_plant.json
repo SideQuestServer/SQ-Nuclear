@@ -1,0 +1,156 @@
+{
+  "id": "ammonia_plant",
+  "size": [
+    5,
+    5,
+    5
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "hydrogen_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "nitrogen_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        1,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "oxygen_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "nitric_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        3,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "ammonia_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        4,
+        0,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:ammonia_plant_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "ReRig"
+    ],
+    [
+      "    R",
+      "RRR R",
+      "R R  ",
+      "RRRRR",
+      "gRgRR"
+    ],
+    [
+      "     ",
+      "RRR R",
+      "RR   ",
+      "R  RR",
+      "gRRRR"
+    ],
+    [
+      "     ",
+      "RRRRR",
+      "RRR R",
+      "  RR ",
+      "RRaiR"
+    ],
+    [
+      "     ",
+      "RR  R",
+      "RR  R",
+      "   R ",
+      "RRtRR"
+    ]
+  ]
+}

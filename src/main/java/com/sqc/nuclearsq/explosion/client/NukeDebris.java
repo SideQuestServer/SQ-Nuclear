@@ -67,7 +67,7 @@ public final class NukeDebris {
     private static final List<Chunk> CHUNKS = new ArrayList<>();
 
     static int max() {
-        return NuclearClientConfig.DEBRIS.get();
+        return (int) (NuclearClientConfig.DEBRIS.get() * NuclearClientConfig.detail());
     }
 
     public static void throwChunk(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, float big) {

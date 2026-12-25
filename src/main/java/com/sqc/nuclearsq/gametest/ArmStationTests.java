@@ -63,6 +63,46 @@ public final class ArmStationTests {
         });
     }
 
+    @GameTest(template = FLOOR, batch = "arm_station", timeoutTicks = 260)
+    public static void solderAnimationLastsOneCraft(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h);
+        float[] last = {-1f};
+        int[] wraps = {0};
+        h.runAfterDelay(25, () -> {
+            chipTwoIngredients(be);
+            chipTwoIngredients(be);
+        });
+        h.onEachTick(() -> {
+            be.energy().receiveEnergy(12000, false);
+            if (be.crafter().maxProgress() <= 0) return;
+            float p = be.solder().progress(h.getLevel().getGameTime(), 0f), d = Math.abs(p - be.crafter().progress());
+            if (Math.min(d, be.crafter().maxProgress() - d) > 5) throw new GameTestAssertException("Animation bei " + p + ", Herstellung bei " + be.crafter().progress());
+            if (p < last[0]) wraps[0]++;
+            last[0] = p;
+        });
+        h.succeedWhen(() -> {
+            if (be.items().getStackInSlot(com.sqc.nuclearsq.machine.big.BigCrafter.SMALL_OUT).isEmpty()) throw new GameTestAssertException("noch kein Chip II");
+            if (wraps[0] > 1) throw new GameTestAssertException("Animation lief " + wraps[0] + " mal fuer ein Teil");
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "arm_station", timeoutTicks = 20)
+    public static void solderAnimationIsSmooth(GameTestHelper h) {
+        for (int time : new int[] {20, 53, 80, 107, 160, 240, 340, 480, 640}) {
+            float before = com.sqc.nuclearsq.machine.big.SolderClock.tick(0f, time), top = 0f;
+            if (before != 0f) throw new GameTestAssertException("Start bei " + before);
+            float step = 2.1f * Math.max(1f, 80f / time);
+            for (int i = 1; i < time; i++) {
+                float now = com.sqc.nuclearsq.machine.big.SolderClock.tick((float) i / time, time);
+                if (Math.abs(now - before) > step) throw new GameTestAssertException(time + " Ticks: Sprung von " + before + " auf " + now);
+                before = now;
+                top = Math.max(top, now);
+            }
+            if (before < 80f - step - 0.1f || top >= 80f) throw new GameTestAssertException(time + " Ticks: Ende bei " + before);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "arm_station", timeoutTicks = 20)
     public static void solderMachineOwnsArmProducts(GameTestHelper h) {
         for (String id : new String[] {"chip_2_sqc", "cpu_module_sqc", "cpu_module_8_sqc", "cpu_module_16_sqc", "ram_module_1gb_sqc", "ram_module_2gb_sqc", "ram_module_4gb_sqc"}) {

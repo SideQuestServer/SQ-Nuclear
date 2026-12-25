@@ -54,6 +54,7 @@ public interface GridNode {
                     if (!(o instanceof BigMachineBlockEntity c) || c.machine() != BigMachine.SUBSTATION || c.substation() == null) continue;
                     if (o.getBlockPos().distManhattan(pos) > 3 * SUBSTATION_RANGE) continue;
                     if (c.cellPositions().contains(pos)) return c.substation();
+                    for (BigMachine.Port p : c.machine().ports) if (pos.equals(c.portPos(p))) return c.substation();
                 }
             }
         }

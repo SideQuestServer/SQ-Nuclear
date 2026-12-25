@@ -1,0 +1,11 @@
+# SQ-Nuclear 0.99.7.1
+
+Änderungen seit 0.99.7
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Fixes
+- Gewächshaus: Glas nicht mehr ausgefranst oder lückenhaft, mit und ohne Shader.
+- Spitzhacken: das gelb-schwarze Warnzeichen am Kragen sitzt mittig und ist nicht mehr abgeschnitten.
+- Kabel: liegen nur noch mittig, wenn sie im Gestell zwischen Kabeln oder Rohren verlaufen, am Übergang sitzt ein Klemmenkasten, Rohr-Ecken bekommen keinen doppelten Fuß mehr.
+- Der Umriss beim Anschauen eines Kabels oder Rohrs zeigt die ganze verbundene Leitung, in Gelb.

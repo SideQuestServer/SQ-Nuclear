@@ -1,0 +1,39 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:rbmk_graphite_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:zircaloy_sheet_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "type": "nuclearsq:optional",
+        "tags": [
+          "c:ingots/silver"
+        ],
+        "fallback": [
+          "minecraft:gold_ingot"
+        ]
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:data_cable_sqc"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_sensor_sqc",
+    "count": 1
+  }
+}

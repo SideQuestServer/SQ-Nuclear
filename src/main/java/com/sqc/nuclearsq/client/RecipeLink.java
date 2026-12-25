@@ -12,7 +12,7 @@ import net.neoforged.fml.ModList;
 public final class RecipeLink {
     private RecipeLink() {}
 
-    private static boolean jei() {
+    public static boolean jei() {
         return ModList.get().isLoaded("jei");
     }
 
@@ -33,6 +33,10 @@ public final class RecipeLink {
 
     public static boolean showRecipe(ItemStack stack) {
         return jei() && com.sqc.nuclearsq.compat.jei.JeiBridge.showRecipe(stack);
+    }
+
+    public static boolean showUses(ItemStack stack) {
+        return jei() && com.sqc.nuclearsq.compat.jei.JeiBridge.showUses(stack);
     }
 
     public static void show(ItemStack machine) {

@@ -5,7 +5,7 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 6
+      "count": 2
     },
     {
       "ingredient": {
@@ -16,18 +16,6 @@
     {
       "ingredient": {
         "item": "minecraft:chest"
-      },
-      "count": 2
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:hopper"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:glass_pane"
       },
       "count": 2
     }

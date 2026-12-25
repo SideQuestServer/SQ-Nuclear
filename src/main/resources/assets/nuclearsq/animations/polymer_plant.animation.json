@@ -8,24 +8,24 @@
     },
     "running": {
       "loop": true,
-      "animation_length": 1.0,
+      "animation_length": 2.0,
       "bones": {
-        "roller": {
+        "stirrer": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.5": [
-              0,
-              0,
-              -180
-            ],
             "1.0": [
               0,
+              -180,
+              0
+            ],
+            "2.0": [
               0,
-              -360
+              -360,
+              0
             ]
           }
         }

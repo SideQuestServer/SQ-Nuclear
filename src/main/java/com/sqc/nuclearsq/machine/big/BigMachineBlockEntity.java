@@ -2,6 +2,7 @@ package com.sqc.nuclearsq.machine.big;
 
 import com.sqc.nuclearsq.machine.CoolantTypes;
 import com.sqc.nuclearsq.machine.DeviceMenu;
+import com.sqc.nuclearsq.machine.FlowUpgradeItem;
 import com.sqc.nuclearsq.machine.MachineEnergy;
 import com.sqc.nuclearsq.multiblock.MultiblockStructure;
 import com.sqc.nuclearsq.reactor.FuelRodBlockEntity;
@@ -52,10 +53,11 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity, com.sqc.nuclearsq.machine.MonitorTerminal,
+public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity, com.sqc.nuclearsq.machine.MonitorTerminal, FlowUpgradeItem.Target,
         com.sqc.nuclearsq.turbine.ShaftConsumer, com.sqc.nuclearsq.reactor.Cherenkov.Holder, com.sqc.nuclearsq.machine.MachineAccess.Holder {
     public static final int ROD_MAX = 15, ROD_STEP_TICKS = 10;
     public static final int CHANNELS = 16, LINK_RANGE = 64;
+    private static final java.util.Set<BigMachineBlockEntity> MACHINES = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<BigMachineBlockEntity> DRIVES = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<BigMachineBlockEntity> BAYS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<BigMachineBlockEntity> CLIENT_DRIVES = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -64,6 +66,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private static final java.util.Set<BigMachineBlockEntity> HULLS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<BigMachineBlockEntity> CLIENT_HULLS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<BigMachineBlockEntity> NO_MOBS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final int HULL_RESERVE_TICKS = 200;
     public static final int CONTAINMENT_DRIVE_Y = BigMachine.CONTAINMENT.h - 1 - BigMachine.CONTROL_ROD_DRIVE.h;
     public static final double REACTOR_RANGE = 9;
     private static final int[][] ROD_SHAFTS = {{1, 1}, {2, 1}, {3, 1}, {1, 2}, {2, 2}, {3, 2}, {1, 3}, {2, 3}, {3, 3}};
@@ -97,8 +100,16 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private boolean formed, running, blocked, fission;
     private boolean legacyBuffer;
     private boolean legacyPump;
+    private boolean legacyWind;
+    private boolean legacyPorts;
     private boolean legacyRods;
+    private boolean legacyRodPlants;
+    private boolean legacyPortMoves;
+    private boolean shellClean;
     private boolean marksChecked;
+    private boolean legacyAssembler;
+    private boolean legacyFoundry;
+    private ItemStack shown = ItemStack.EMPTY;
     private boolean reassert;
     private boolean doorOpen, doorPowered;
     @Nullable private Boolean doorShown;
@@ -117,14 +128,14 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private int target, channel;
     private boolean terminalMode;
     private boolean enabled = true, manual;
-    public static final String[] STATES = {"running", "idle", "no_power", "standby", "no_reactor", "off", "no_shaft", "no_sun", "residue_full", "no_primary", "venting", "low_pressure", "tube_leak", "no_sodium", "no_driver", "sodium_leak", "no_fuel", "no_coolant", "ash_full", "wall_worn", "disrupted", "heating", "plasma", "no_wind", "no_area", "output_full", "done", "frame_blocked", "no_water", "no_material", "unconnected"};
+    public static final String[] STATES = {"running", "idle", "no_power", "standby", "no_reactor", "off", "no_shaft", "no_sun", "residue_full", "no_primary", "venting", "low_pressure", "tube_leak", "no_sodium", "no_driver", "sodium_leak", "no_fuel", "no_coolant", "ash_full", "wall_worn", "disrupted", "heating", "plasma", "no_wind", "no_area", "output_full", "done", "frame_blocked", "no_water", "no_material", "unconnected", "no_hulls", "no_docker", "rod_pickup", "rod_misplaced", "rod_hot", "rod_ready", "no_rod", "rod_moving", "no_part", "rbmk_pickup", "rbmk_no_insert", "rbmk_hot", "rbmk_cooling", "rbmk_cooled", "rbmk_misplaced", "no_battery", "starting", "no_animals", "no_feed"};
     public static final int FUSION_DATA = 16, FUSION_MAX_MK = FusionCore.MAX_MK;
     public static final int[] FUSION_PORTS = {5, 6, 7, 8, 9};
     public static int termRows(BigMachine m) {
         return m == BigMachine.FUSION_REACTOR ? FUSION_PORTS.length : Math.min(m.ports.size(), MAX_TERM_PORTS);
     }
 
-    public static final int TERM_PORTS = 24, PORT_VALUES = 7, MAX_TERM_PORTS = 6;
+    public static final int TERM_PORTS = 24, PORT_VALUES = 7, MAX_TERM_PORTS = 20;
     public static final int FUSION_EXTRA = TERM_PORTS + PORT_VALUES * FUSION_PORTS.length;
     private final RodShaft[] shafts;
     private final boolean[] released = new boolean[BigCrafter.MAX_SHAFTS];
@@ -133,11 +144,20 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private final BigCrafter crafter;
     @Nullable
     private final com.sqc.nuclearsq.data.ControlDesk desk;
+    @Nullable private final RbmkCore rbmk;
+    @Nullable private BlockPos rbmkLink;
+    private byte[] rbmkView = new byte[0];
+    private int rbmkDeskSeen = -1;
+    private long rbmkWatched = -100;
+    private long[] rbmkSink = new long[0];
+    private long rbmkJump = -1;
+    private byte[] rbmkFuel = new byte[0];
     @Nullable
     private final com.sqc.nuclearsq.storage.ServerRack rack;
     private final com.sqc.nuclearsq.storage.ClusterMachine cluster;
     @Nullable
     private final com.sqc.nuclearsq.exo.ExoChamber exo;
+    @Nullable private final com.sqc.nuclearsq.charging.ChargingBays bays;
     @Nullable private java.util.UUID owner;
     private final com.sqc.nuclearsq.machine.MachineAccess access = new com.sqc.nuclearsq.machine.MachineAccess();
     private int tierSync;
@@ -149,6 +169,13 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private final DeconDock dock;
     @Nullable private final QuarryCore quarry;
     @Nullable private final GreenhouseCore greenhouse;
+    @Nullable private final AnimalPenCore pen;
+    @Nullable private final RodPlant plant;
+    @Nullable private final RbmkPlant rbmkPlant;
+    private byte[] poolView = new byte[0];
+    @Nullable private final RbmkDesk rbmkDesk;
+    @Nullable private RbmkDesk.View rbmkDeskView;
+    private float hatch, prevHatch;
     @Nullable private Boolean backShown;
     private boolean noReactor;
     private int shaftIn;
@@ -164,14 +191,16 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Nullable
     private final FusionCore fusion;
     private int sepAcc;
-    private int elecAcc;
-    private int residueAcc;
+    private int elecAcc, o2Acc;
+    private int airAcc, synthAcc, ostwaldAcc, hclAcc, pvcAcc;
+    private int residueAcc, wasteAcc;
     private int evaporated;
 
     public BigMachineBlockEntity(BlockPos pos, BlockState state) {
         super(BigMachineRegistry.CONTROLLER_BE.get(), pos, state);
         machine = ((BigMachineControllerBlock) state.getBlock()).machine();
-        int[][] cells = machine == BigMachine.CONTROL_ROD_DRIVE ? ROD_SHAFTS : machine.isSpentFuelRack() ? rackCells(machine.rackSide()) : new int[0][];
+        int[][] cells = machine == BigMachine.CONTROL_ROD_DRIVE ? ROD_SHAFTS : machine.isSpentFuelRack() ? rackCells(machine.rackSide())
+                : machine.isRodPlant() ? new int[][] {{machine.w / 2, machine.d / 2}} : new int[0][];
         shafts = java.util.Arrays.stream(cells).map(c -> new RodShaft(c[0], c[1])).toArray(RodShaft[]::new);
         int slots = 0;
         for (BigMachine.Port p : machine.ports) {
@@ -226,33 +255,42 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         crafter = BigCrafter.handles(machine) && (machine.isSpentFuelRack() || items != null && energy != null)
                 ? new BigCrafter(machine, items, energy, tanks) : null;
         if (crafter != null && machine.isSpentFuelRack()) crafter.setRack(rackView());
+        if (crafter != null && machine == BigMachine.CLEAN_ROOM) crafter.setRoom(() -> CleanRoomCheck.state(level, worldPosition, structure(), formedRot()));
         desk = machine == BigMachine.CONTROL_DESK ? new com.sqc.nuclearsq.data.ControlDesk() : null;
+        rbmk = machine.isRbmk() ? new RbmkCore(RbmkCore.layout(machine)) : null;
         rack = com.sqc.nuclearsq.storage.ServerRack.handles(machine) && energy != null
                 ? new com.sqc.nuclearsq.storage.ServerRack(machine, energy, this::setChanged) : null;
         cluster = com.sqc.nuclearsq.storage.ClusterMachine.handles(machine) && energy != null ? new com.sqc.nuclearsq.storage.ClusterMachine(energy) : null;
         exo = com.sqc.nuclearsq.exo.ExoChamber.handles(machine) && energy != null ? new com.sqc.nuclearsq.exo.ExoChamber(energy, this::setChanged) : null;
+        bays = com.sqc.nuclearsq.charging.ChargingBays.handles(machine) && energy != null ? new com.sqc.nuclearsq.charging.ChargingBays(energy, this::setChanged) : null;
         assembler = com.sqc.nuclearsq.storage.ComponentAssembler.handles(machine) && energy != null && items != null
                 ? new com.sqc.nuclearsq.storage.ComponentAssembler(machine, energy, items, this::setChanged) : null;
         core = machine == BigMachine.CONTROL_ROD_DRIVE ? new DriveCore() : null;
         substation = Substation.handles(machine) ? new Substation(this) : null;
         quarry = QuarryCore.handles(machine) && energy != null && items != null ? new QuarryCore(this, energy, items) : null;
         greenhouse = GreenhouseCore.handles(machine) && energy != null ? new GreenhouseCore(this, energy) : null;
-        dock = DeconDock.handles(machine) && energy != null ? new DeconDock(this, energy, tanks.get("lye_in"), tanks.get("diesel_in")) : null;
+        pen = machine == BigMachine.ANIMAL_PEN && energy != null ? new AnimalPenCore(this, energy) : null;
+        plant = RodPlant.handles(machine) ? new RodPlant(machine, this::setChanged) : null;
+        rbmkPlant = RbmkPlant.handles(machine) ? new RbmkPlant(machine, this::setChanged) : null;
+        rbmkDesk = machine.isRbmk() ? new RbmkDesk(RbmkCore.layout(machine).N) : null;
+        dock = DeconDock.handles(machine) && energy != null ? new DeconDock(this, energy, tanks.get("lye_in"), tanks.get("diesel_in"), tanks.get("wastewater_out")) : null;
         fusion = FusionCore.handles(machine) && energy != null ? new FusionCore(machine, this::setChanged) : null;
     }
 
     public static Predicate<FluidStack> accepts(BigMachine machine, BigMachine.Port p) {
         return switch (p.kind()) {
-            case WET_STEAM -> machine == BigMachine.STEAM_DRYER && p.in()
+            case WET_STEAM -> machine == BigMachine.VENT_STACK ? fs -> false : machine == BigMachine.STEAM_DRYER && p.in()
                     ? fs -> fs.is(ModFluids.WET_STEAM.source.get()) || fs.is(ModFluids.CONTAMINATED_STEAM.source.get()) || fs.is(ModFluids.STEAM.source.get())
                     : machine == BigMachine.STEAM_GENERATOR || machine == BigMachine.STEAM_SEPARATOR || machine == BigMachine.STEAM_DRYER || machine == BigMachine.CONTAINMENT
                     ? fs -> fs.is(ModFluids.WET_STEAM.source.get()) || fs.is(ModFluids.CONTAMINATED_STEAM.source.get())
                     : fs -> fs.is(ModFluids.WET_STEAM.source.get());
-            case FEEDWATER -> machine == BigMachine.STEAM_GENERATOR || machine == BigMachine.FEEDWATER_PUMP || machine == BigMachine.CONTAINMENT || machine == BigMachine.FAST_BREEDER
+            case FEEDWATER -> machine == BigMachine.STEAM_GENERATOR || machine == BigMachine.FEEDWATER_PUMP || machine == BigMachine.CONTAINMENT || machine == BigMachine.FAST_BREEDER || machine.isRbmk()
                     || machine == BigMachine.FEEDWATER_HEATER && p.out()
                     ? fs -> fs.is(ModFluids.FEEDWATER.source.get()) || fs.is(ModFluids.PREHEATED_FEEDWATER.source.get())
                     : fs -> fs.is(ModFluids.FEEDWATER.source.get());
             case WATER -> p.name().contains("heavy") ? fs -> fs.is(ModFluids.HEAVY_WATER.source.get())
+                    : p.name().contains("chilled") ? fs -> fs.is(ModFluids.CHILLED_WATER.source.get())
+                    : machine.isSpentFuelRack() ? fs -> fs.is(FluidTags.WATER) || fs.is(ModFluids.CHILLED_WATER.source.get())
                     : machine == BigMachine.DEUTERIUM_SEPARATOR ? fs -> fs.is(FluidTags.WATER) || fs.is(ModFluids.HEAVY_WATER.source.get())
                     : p.name().equals("hydraulic_in") ? fs -> fs.is(FluidTags.WATER) || fs.is(ModFluids.FEEDWATER.source.get()) || fs.is(ModFluids.PREHEATED_FEEDWATER.source.get())
                     : machine == BigMachine.EMERGENCY_COOLING ? fs -> fs.is(FluidTags.WATER) || fs.is(ModFluids.FEEDWATER.source.get())
@@ -275,18 +313,29 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             case ACID -> machine.isStorageTank() ? fs -> true
                     : p.name().contains("crude") ? fs -> fs.is(ModFluids.CRUDE_OIL.source.get())
                     : p.name().contains("naphtha") ? fs -> fs.is(ModFluids.NAPHTHA.source.get())
+                    : p.name().contains("refined_diesel") ? fs -> fs.is(ModFluids.REFINED_DIESEL.source.get())
+                    : p.name().contains("diesel") && machine == BigMachine.EMERGENCY_DIESEL ? fs -> fs.is(ModFluids.DIESEL.source.get()) || fs.is(ModFluids.REFINED_DIESEL.source.get())
                     : p.name().contains("diesel") ? fs -> fs.is(ModFluids.DIESEL.source.get())
                     : p.name().startsWith("tar") ? fs -> fs.is(ModFluids.TAR.source.get())
                     : p.name().contains("lye") ? fs -> fs.is(ModFluids.LYE.source.get())
                     : p.name().contains("nitric") ? fs -> fs.is(ModFluids.NITRIC_ACID.source.get())
                     : p.name().contains("hlw") ? fs -> fs.is(ModFluids.HLW.source.get())
+                    : p.name().contains("boric") ? fs -> fs.is(ModFluids.BORIC_ACID.source.get())
+                    : p.name().contains("wastewater") ? fs -> fs.is(ModFluids.WASTEWATER.source.get())
                     : p.name().contains("hf") ? fs -> fs.is(ModFluids.HYDROFLUORIC_ACID.source.get())
+                    : p.name().contains("hcl") ? fs -> fs.is(ModFluids.HYDROCHLORIC_ACID.source.get())
                     : fs -> fs.is(ModFluids.SULFURIC_ACID.source.get());
-            case GAS -> p.name().contains("ethylene") ? fs -> fs.is(ModFluids.ETHYLENE.source.get()) || machine == BigMachine.GAS_GENERATOR && fs.is(ModFluids.DIESEL.source.get())
+            case GAS -> p.name().contains("ethylene") ? fs -> fs.is(ModFluids.ETHYLENE.source.get()) || machine == BigMachine.GAS_GENERATOR && fs.is(ModFluids.NATURAL_GAS.source.get())
                     : p.name().contains("hydrogen") ? fs -> fs.is(ModFluids.HYDROGEN.source.get())
                     : p.name().contains("oxygen") ? fs -> fs.is(ModFluids.OXYGEN.source.get())
                     : p.name().contains("deuterium") ? fs -> fs.is(ModFluids.DEUTERIUM.source.get())
                     : p.name().contains("tritium") ? fs -> fs.is(ModFluids.TRITIUM.source.get())
+                    : p.name().contains("uf6") ? fs -> fs.is(ModFluids.UF6.source.get())
+                    : p.name().contains("nitrogen") ? fs -> fs.is(ModFluids.NITROGEN.source.get())
+                    : p.name().contains("argon") ? fs -> fs.is(ModFluids.ARGON.source.get())
+                    : p.name().contains("ammonia") ? fs -> fs.is(ModFluids.AMMONIA.source.get())
+                    : p.name().startsWith("gas_") ? fs -> fs.is(ModFluids.NATURAL_GAS.source.get())
+                    : p.name().contains("chlorine") ? fs -> fs.is(ModFluids.CHLORINE.source.get())
                     : fs -> fs.is(ModFluids.HELIUM.source.get());
             default -> fs -> false;
         };
@@ -323,8 +372,17 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     public BigMachine machine() { return machine; }
     public boolean isFormed() { return formed; }
     public boolean isRunning() { return running; }
+    public boolean blocked() { return blocked; }
     public boolean fission() { return fission; }
     public int formedRot() { return formed ? formedRot : -1; }
+    public int hiddenRot() { return hiddenRot; }
+    public boolean legacyWind() { return legacyWind; }
+
+    public void keepWind() {
+        legacyWind = false;
+        setChanged();
+    }
+
     public int rod() { return rod; }
     public int rodTarget() { return target; }
     public boolean terminalMode() { return terminalMode; }
@@ -335,6 +393,8 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Nullable public com.sqc.nuclearsq.storage.ServerRack rack() { return rack; }
     @Nullable public com.sqc.nuclearsq.storage.ClusterMachine cluster() { return cluster; }
     @Nullable public java.util.UUID owner() { return owner; }
+
+    public static java.util.Collection<BigMachineBlockEntity> machines() { return MACHINES; }
     public com.sqc.nuclearsq.machine.MachineAccess access() { return access; }
 
     public void setOwner(@Nullable java.util.UUID id) {
@@ -356,6 +416,62 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     public void syncDesk() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    private boolean rbmkViewDirty;
+
+    @Nullable public RbmkCore rbmk() { return rbmk; }
+
+    @Nullable public RbmkPlant rbmkPlant() { return rbmkPlant; }
+
+    public byte[] poolView() { return poolView; }
+    public long[] rbmkSink() { return rbmkSink; }
+    public long rbmkJump() { return rbmkJump; }
+    public byte[] rbmkFuel() { return rbmkFuel; }
+
+    @Nullable public RbmkDesk rbmkDesk() { return rbmkDesk; }
+
+    @Nullable
+    public RbmkDesk rbmkPanelDesk() {
+        if (!machine.isRbmkModule()) return null;
+        BigMachineBlockEntity hull = rbmkHull();
+        return hull == null ? null : hull.rbmkDesk;
+    }
+
+    @Nullable public RbmkDesk.View rbmkDeskView() { return rbmkDeskView; }
+
+    public byte[] rbmkView() { return rbmkView; }
+
+    @Nullable public BlockPos rbmkLink() { return rbmkLink; }
+
+    public BlockPos rbmkCell(int i) {
+        RbmkCore.Layout L = RbmkCore.layout(machine);
+        return structure().world(worldPosition, Math.max(formedRot, 0), L.CENTER_X + L.DX[i], L.TOP_Y, L.CENTER_Z + L.DZ[i]);
+    }
+
+    @Nullable
+    public BigMachineBlockEntity rbmkHull() {
+        if (rbmk != null) return this;
+        if (rbmkLink == null || level == null || !level.isLoaded(rbmkLink)) return null;
+        return level.getBlockEntity(rbmkLink) instanceof BigMachineBlockEntity b && b.rbmk != null && b.formed ? b : null;
+    }
+
+    private void rbmkConsoleScan() {
+        BlockPos found = null;
+        for (com.sqc.nuclearsq.data.DataSource src : com.sqc.nuclearsq.data.DataNet.scan(level, cellPositions())) {
+            if (level.getBlockEntity(src.pos()) instanceof BigMachineBlockEntity b && b.rbmk != null && b.formed) {
+                found = b.getBlockPos();
+                break;
+            }
+        }
+        rbmkLink = found;
+        BigMachineBlockEntity hull = rbmkHull();
+        if (hull != null && machine.isRbmkModule()) hull.rbmkWatched = level.getGameTime();
+        byte[] now = hull == null ? new byte[0] : hull.rbmk.view();
+        if (!java.util.Arrays.equals(now, rbmkView)) {
+            rbmkView = now;
+            rbmkViewDirty = true;
+        }
     }
 
     public java.util.List<BlockPos> cellPositions() {
@@ -395,9 +511,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Nullable public MachineEnergy energy() { return energy; }
 
     @Nullable public com.sqc.nuclearsq.exo.ExoChamber exo() { return exo; }
+    @Nullable public com.sqc.nuclearsq.charging.ChargingBays bays() { return bays; }
 
     public boolean isGenerator() {
-        return machine == BigMachine.SOLAR_FIELD || machine.isWind() || machine == BigMachine.COAL_GENERATOR || machine == BigMachine.FUEL_CELL || machine == BigMachine.GAS_GENERATOR;
+        return machine == BigMachine.SOLAR_FIELD || machine.isWind() || machine == BigMachine.COAL_GENERATOR || machine == BigMachine.FUEL_CELL || machine == BigMachine.GAS_GENERATOR || machine == BigMachine.EMERGENCY_DIESEL;
     }
 
     public int generatorPeak() {
@@ -451,7 +568,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     public IItemHandler itemsAt(String port) {
         BigMachine.Port p = machine.port(port);
         if (p == null || p.kind() != BigPortKind.ITEM) return null;
+        if (plant != null) return plant.at(p);
+        if (rbmkPlant != null) return rbmkPlant.at(p);
         if (greenhouse != null) return p.out() ? extractOnly(greenhouse.output()) : insertOnly(p.name().startsWith("seed") ? greenhouse.seeds() : greenhouse.fertilizer());
+        if (pen != null) return p.out() ? extractOnly(pen.output()) : insertOnly(pen.feed());
+        if (bays != null) return p.in() ? insertOnly(bays.items()) : bays.full();
         if (items == null) return null;
         if (quarry != null) return p.in() ? insertOnly(quarry.stock()) : extractOnly(items);
         if (assembler != null && p.in()) return assembler.input(this);
@@ -499,10 +620,19 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         };
     }
 
+    public static boolean holdsWater(ItemStack stack) {
+        return FluidUtil.getFluidContained(stack).filter(f -> f.is(net.minecraft.world.level.material.Fluids.WATER)).isPresent();
+    }
+
     public boolean acceptHeld(Player player, net.minecraft.world.InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (machine.isSpentFuelRack() && com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(held)) {
             player.displayClientMessage(Component.translatable("message.nuclearsq.rack.assembled_only"), true);
+            return true;
+        }
+        if (machine.isGreenhouse()) {
+            boolean denied = player instanceof net.minecraft.server.level.ServerPlayer rp && !access.can(rp, owner, com.sqc.nuclearsq.machine.MachineAccess.USE);
+            if (denied || !formed || !FluidUtil.interactWithFluidHandler(player, hand, portFluids.get("water_in"))) use(player);
             return true;
         }
         if (machine.isStorageTank()) return formed && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, tanks.get("fluid_in"));
@@ -599,7 +729,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Nullable
     public static int[] rodSeat(net.minecraft.world.level.Level level, int x, int z, int belowY) {
         for (BigMachineBlockEntity m : BAYS) {
-            if (m.isRemoved() || m.level != level || !m.formed) continue;
+            if (m.isRemoved() || m.level != level || !m.formed || m.machine == BigMachine.FUEL_ASSEMBLY_PLANT) continue;
             for (RodShaft s : m.shafts) {
                 BlockPos base = m.rodBase(s);
                 if (base.getX() == x && base.getZ() == z && base.getY() < belowY)
@@ -678,6 +808,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     public int inletY() {
+        if (machine.isRodPlant()) return machine.h - 1;
         if (machine.isSpentFuelRack() || containmentOnTop() == null) return machine.h - machine.ay;
         return RodShaft.FULL_HEAD_Y + BigMachine.CONTAINMENT.h - CONTAINMENT_DRIVE_Y - BigMachine.CONTROL_ROD_DRIVE.h + 1;
     }
@@ -741,6 +872,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     private int stroke() {
+        if (plant != null) return plant.stroke();
         return machine.isSpentFuelRack() ? ROD_MAX : rod;
     }
 
@@ -804,18 +936,73 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             if (hidden && (st.isAir() || st.is(Blocks.WATER))) {
                 level.setBlock(p, com.sqc.nuclearsq.multiblock.Waterlog.at(
                         shell.state(doorShape(cell), rot), level, p), flags);
+            } else if (hidden && st.is(shell)) {
+                BlockState want = com.sqc.nuclearsq.multiblock.Waterlog.at(shell.state(doorShape(cell), rot), level, p);
+                if (want != st) level.setBlock(p, want, flags);
             } else if (!hidden && st.is(shell)) {
                 level.setBlock(p, com.sqc.nuclearsq.multiblock.Waterlog.leftover(st), flags);
+            }
+        }
+        if (hidden && shellClean) {
+            shellClean = false;
+            java.util.Set<Long> used = new java.util.HashSet<>();
+            for (int[] cell : machine.cells) used.add(BlockPos.asLong(cell[0], cell[1], cell[2]));
+            for (int y = 0; y < s.height(); y++) for (int z = 0; z < s.depth(); z++) for (int x = 0; x < s.width(); x++) {
+                if (s.charAt(x, y, z) != ' ' || used.contains(BlockPos.asLong(x, y, z))) continue;
+                BlockPos p = s.world(worldPosition, rot, x, y, z);
+                BlockState st = level.getBlockState(p);
+                if (st.is(shell)) level.setBlock(p, com.sqc.nuclearsq.multiblock.Waterlog.leftover(st), flags);
             }
         }
     }
 
     private int doorShape(int[] cell) {
+        if (pen != null) return AnimalPen.shape(cell, doorOpen, pen.kind());
         return doorOpen && machine == BigMachine.CONTAINMENT && ContainmentDoor.isDoor(cell[0], cell[1], cell[2])
                 ? ContainmentDoor.open(cell[3]) : cell[3];
     }
 
     public boolean doorOpen() { return doorOpen; }
+
+    @Nullable
+    public AnimalPenCore pen() { return pen; }
+
+    @Nullable
+    public int[] cellAt(BlockPos p) {
+        if (!formed || formedRot < 0) return null;
+        for (int[] c : machine.cells) if (structure().world(worldPosition, formedRot, c[0], c[1], c[2]).equals(p)) return c;
+        return null;
+    }
+
+    void refreshPen() {
+        if (pen == null || !formed || formedRot < 0 || level == null || level.isClientSide) return;
+        BigShellBlock shell = machine.shellBlock();
+        for (int[] cell : machine.cells) {
+            if (!AnimalPen.changes(cell)) continue;
+            BlockPos p = structure().world(worldPosition, formedRot, cell[0], cell[1], cell[2]);
+            BlockState st = level.getBlockState(p), want = com.sqc.nuclearsq.multiblock.Waterlog.at(shell.state(doorShape(cell), formedRot), level, p);
+            if (st.is(shell) && st != want) level.setBlock(p, want, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+    }
+
+    public void setGate(net.minecraft.world.entity.player.Player player, boolean open) {
+        if (pen == null || !formed || formedRot < 0 || level == null || level.isClientSide || open == doorOpen) return;
+        if (player instanceof net.minecraft.server.level.ServerPlayer rp && !access.can(rp, owner, com.sqc.nuclearsq.machine.MachineAccess.USE)) {
+            rp.displayClientMessage(Component.translatable("message.nuclearsq.access.denied"), true);
+            return;
+        }
+        AABB gate = AABB.encapsulatingFullBlocks(structure().world(worldPosition, formedRot, AnimalPen.GATE_X - 1, 0, 0), structure().world(worldPosition, formedRot, AnimalPen.GATE_X + 1, 1, 0));
+        if (!open && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, gate.deflate(0.1)).isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.nuclearsq.animal_pen.gate_blocked"), true);
+            return;
+        }
+        doorOpen = open;
+        refreshPen();
+        level.playSound(null, structure().world(worldPosition, formedRot, AnimalPen.GATE_X, 0, 0), open ? net.minecraft.sounds.SoundEvents.FENCE_GATE_OPEN : net.minecraft.sounds.SoundEvents.FENCE_GATE_CLOSE,
+                net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
 
     public boolean isDoorPos(BlockPos p) {
         if (machine != BigMachine.CONTAINMENT || !formed || formedRot < 0) return false;
@@ -893,8 +1080,13 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             for (ItemStack st : quarry.takePending()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
         }
         if (greenhouse != null) greenhouse.unlight(level);
+        if (plant != null) plant.dropAll(level, worldPosition);
+        if (rbmkPlant != null) rbmkPlant.dropAll(level, worldPosition);
         if (greenhouse != null) for (ItemStack st : greenhouse.contents()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
+        if (pen != null) for (ItemStack st : pen.contents()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
         if (exo != null) for (ItemStack st : exo.contents()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), st);
+        if (bays != null) for (int i = 0; i < com.sqc.nuclearsq.charging.ChargingBays.BAYS; i++) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), bays.items().getStackInSlot(i));
+        FlowUpgradeItem.drop(level, worldPosition, this);
         for (ItemStack part : new ItemStack[] {PartStages.stack(PartStages.MODERATORS, moderator), PartStages.stack(PartStages.COOLERS, cooler)}) {
             if (!part.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), part);
         }
@@ -1016,6 +1208,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (full && machine.showsFlow()) flowTick();
         if (full) checkStructure();
         if (full && formed && noMobs()) clearMobs();
+        if (full && formed && formedRot >= 0) clearBats();
         if (full && crafter != null && BigCrafter.usesModules(machine)) scanModules();
         if (shafts.length > 0 && (full || ticks % SHAFT_SCAN_TICKS == 0)) {
             int maxHead = maxHeadY();
@@ -1026,13 +1219,15 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             crafter.setColumn(formed ? waterColumn() : 0);
         }
         if (rack != null && level instanceof net.minecraft.server.level.ServerLevel sl) rack.tick(sl, worldPosition, formed, enabled);
-        lastMb = formed && (enabled || machine == BigMachine.CONTROL_ROD_DRIVE || machine == BigMachine.CONTAINMENT) ? work() : 0;
+        lastMb = formed && (enabled || machine == BigMachine.CONTROL_ROD_DRIVE || machine == BigMachine.CONTAINMENT || machine.isRbmk()) ? work() : 0;
         if (core != null && !formed) core.idle();
+        if (bays != null && !(formed && enabled)) bays.stop();
         if (!enabled && machine != BigMachine.CONTROL_ROD_DRIVE) powered = false;
         idle = lastMb > 0 ? 0 : Math.min(idle + 1, RUN_HOLD);
         running = formed && idle < RUN_HOLD;
         fission = machine == BigMachine.CONTROL_ROD_DRIVE && running && enabled && reactorPower() > 0;
         blocked = machine == BigMachine.BLAST_FURNACE && formed && !running && crafter != null && crafter.status() == BigCrafter.OUTPUT_FULL;
+        if (machine == BigMachine.SAWMILL && running && ticks % 10 == 0) sawHurt();
         if (formed) pushOutputs();
         if (formed && owner != null) {
             String mark = rankMark();
@@ -1048,12 +1243,20 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             FluidTank hyd = tanks.get("hydraulic_in");
             rodFault = formed && (!powered || hyd == null || hyd.getFluidAmount() < rate("hydraulic_in") * ROD_STEP_TICKS);
         }
-        boolean rodSync = false;
+        boolean rodSync = rbmk != null && rbmk.takeDirty() || rbmkViewDirty | (rbmkDesk != null && rbmk == null && rbmkDesk.takeDirty());
+        rbmkViewDirty = false;
         for (RodShaft s : shafts) rodSync |= s.update(level, rodBase(s), formed, stroke());
+        ItemStack product = crafter != null && machine.showsProduct() ? crafter.product() : ItemStack.EMPTY;
+        if ((machine == BigMachine.ORE_WASHER || machine == BigMachine.SAWMILL) && product.isEmpty()) product = shown;
+        boolean productSync = !ItemStack.isSameItemSameComponents(product, shown);
+        if (productSync) shown = product.copyWithCount(1);
+        boolean solderSync = machine == BigMachine.SOLDER_MACHINE && crafter != null
+                && solder.update(level.getGameTime(), crafter.progress(), crafter.maxProgress(), crafter.workSpeed(), crafter.status() == BigCrafter.OK);
         if (formed != wasFormed || formedRot != wasRot || running != wasRunning || blocked != wasBlocked || rodFault != wasFault || vesselDry != wasDry || rod != wasRod || rodHeads() != wasHeads || rodSync
                 || (core != null && core.hot() != wasHot) || fission != wasFission || chargeLevel() != wasCharge
                 || (machine == BigMachine.PARTICLE_ASSEMBLER && crafter != null && crafter.particleSyncDue())
-                || (rack != null && ticks % 5 == 0 && rack.syncDue() != null) || (exo != null && exo.takeDirty()) || (quarry != null && quarry.takeDirty()) || (greenhouse != null && greenhouse.takeDirty())) {
+                || solderSync
+                || (rack != null && ticks % 5 == 0 && rack.syncDue() != null) || (exo != null && exo.takeDirty()) || (bays != null && bays.takeDirty()) || (quarry != null && quarry.takeDirty()) || (greenhouse != null && greenhouse.takeDirty()) || (pen != null && pen.takeDirty()) || productSync) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
         sentCharge = chargeLevel();
@@ -1098,6 +1301,12 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                 if (n > 0 && ticks % 8 == 0 && level instanceof net.minecraft.server.level.ServerLevel sl) plume(sl, Math.min(1.0, n / (double) Math.max(1, in.rate())));
                 yield n;
             }
+            case VENT_STACK -> {
+                int n = vented;
+                vented = 0;
+                if (n > 0 && ticks % 4 == 0 && level instanceof net.minecraft.server.level.ServerLevel sl) plume(sl, Math.min(1.0, n / (double) VENT_FULL_PLUME));
+                yield n;
+            }
             case RELIEF_TANK -> reliefTank();
             case HIGH_PRESSURE_INJECTION -> {
                 checkLowPressure();
@@ -1125,10 +1334,12 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             case EMERGENCY_COOLING -> {
                 checkLowPressure();
                 powered = emergencyActive() && usePower();
-                if (powered && (manual || triggered()) && boronStock > 0 && ticks % 40 == 0) {
+                FluidTank boric = tanks.get("boric_in");
+                if (powered && (manual || triggered()) && (boronStock > 0 || boric != null && boric.getFluidAmount() >= BORON_DOSE_MB) && ticks % 40 == 0) {
                     BigMachineBlockEntity r = reactor(q -> true);
                     if (r != null && r.core != null && r.core.chem().dose()) {
-                        boronStock--;
+                        if (boronStock > 0) boronStock--;
+                        else boric.drain(BORON_DOSE_MB, IFluidHandler.FluidAction.EXECUTE);
                         setChanged();
                     }
                 }
@@ -1136,8 +1347,9 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                         rate("primary_out"), rate("water_in"), null, null) : 0;
             }
             case CONTAINMENT -> containment();
-            case HEAVY_ASSEMBLER, REACTOR_ASSEMBLER, COMPUTE_ASSEMBLER, REPROCESSING_PLANT, ORE_MILL, ENRICHMENT_CENTRIFUGE, COAL_GENERATOR, SPENT_FUEL_RACK, SPENT_FUEL_RACK_LARGE,
-                 PARTICLE_ASSEMBLER, SMALL_PARTS_ASSEMBLER, MICRO_ASSEMBLER, CLEAN_ROOM, EQUIPMENT_ASSEMBLER, WEAPONS_PROCESSING, LEACHING_PLANT, UF6_CONVERTER, PELLET_FACTORY, FOUNDRY, SLAG_CRUSHER, ACID_PLANT, BORIC_ACID_PLANT, ION_EXCHANGER, HEAVY_WATER_PLANT, POLYMER_PLANT, VITRIFICATION_PLANT, CHEMICAL_LAB, PLATE_MILL, HAMMER_MILL, KILN, BLAST_FURNACE, CNC_MILL, SOLDER_MACHINE, COMPOSTER -> {
+            case HEAVY_ASSEMBLER, REACTOR_ASSEMBLER, COMPUTE_ASSEMBLER, REPROCESSING_PLANT, ORE_MILL, ENRICHMENT_CENTRIFUGE, ISOTOPE_CENTRIFUGE, COAL_GENERATOR, SPENT_FUEL_RACK, SPENT_FUEL_RACK_LARGE,
+                 PARTICLE_ASSEMBLER, SMALL_PARTS_ASSEMBLER, MICRO_ASSEMBLER, CLEAN_ROOM, EQUIPMENT_ASSEMBLER, WEAPONS_PROCESSING, LEACHING_PLANT, UF6_CONVERTER, PELLET_FACTORY, FOUNDRY, SLAG_CRUSHER, ACID_PLANT, BORIC_ACID_PLANT, ION_EXCHANGER, HEAVY_WATER_PLANT, POLYMER_PLANT, VITRIFICATION_PLANT, CHEMICAL_LAB, PLATE_MILL, HAMMER_MILL, KILN, BLAST_FURNACE, CNC_MILL, SOLDER_MACHINE, COMPOSTER, AMMONIA_PLANT, CHLOR_ALKALI, CHLORINATOR, ORE_SYNTHESIZER, CONCRETE_MIXER, ORE_WASHER, SAWMILL -> {
+                int gas = !formed || !enabled ? 0 : machine == BigMachine.AMMONIA_PLANT ? ammoniaGases() : machine == BigMachine.CHLORINATOR ? chlorinatorGases() : 0;
                 if (crafter != null && formed && ProductionTier.handles(machine) && --tierSync <= 0) {
                     tierSync = 40;
                     crafter.setTier(ProductionTier.stageOf(level, this));
@@ -1148,12 +1360,16 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                     BigMachineBlockEntity r = runs > 0 ? reactor(q -> true) : null;
                     if (r != null && r.core != null) for (int i = 0; i < runs; i++) r.core.chem().exchange();
                 }
-                powered = crafter != null && crafter.status() != BigCrafter.NO_POWER;
-                yield n;
+                powered = crafter != null && crafter.status() != BigCrafter.NO_POWER || gas > 0;
+                yield n + gas;
             }
             case EXO_STATION -> {
                 powered = true;
                 yield exo.tick() ? 1 : 0;
+            }
+            case CHARGING_STATION -> {
+                powered = bays.tick();
+                yield bays.rate();
             }
             case MAIN_COOLANT_PUMP, HIGH_PRESSURE_PUMP -> pump();
             case SOLAR_FIELD -> {
@@ -1185,6 +1401,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             case STEAM_PURIFIER -> purifier();
             case CONDENSER -> condenser();
             case INTAKE_PUMP -> intake();
+            case GROUNDWATER_PUMP -> groundwaterPump();
             case WATER_TREATMENT -> {
                 mergeBigInlets();
                 spreadFeedwater();
@@ -1197,7 +1414,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             }
             case FEEDWATER_PUMP -> feedwaterPump();
             case WASTE_REPOSITORY -> repository();
-            case BATTERY_SMALL, BATTERY_MEDIUM, BATTERY_LARGE -> {
+            case BATTERY_SMALL, BATTERY_MEDIUM, BATTERY_LARGE, BATTERY_HUGE -> {
                 powered = true;
                 yield batteryFlow;
             }
@@ -1221,22 +1438,66 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             }
             case FUSION_REACTOR -> fusionTick();
             case DEUTERIUM_SEPARATOR -> separator();
-            case ELECTROLYZER -> electrolysis();
+            case ELECTROLYZER, LARGE_ELECTROLYZER -> electrolysis();
+            case AIR_SEPARATION -> airSeparation();
+            case CHILLER -> powered("water_in", "chilled_out") ? convert("water_in", rate("chilled_out"), "chilled_out", ModFluids.CHILLED_WATER.source.get(), 1, 1, null, null) : 0;
             case OIL_DERRICK -> derrick();
             case QUARRY -> {
                 int q = quarry == null ? 0 : quarry.tick(level, formed, enabled);
                 powered = quarry == null || !"no_power".equals(quarry.state());
                 yield q;
             }
+            case FUEL_ASSEMBLY_PLANT, FUEL_DISASSEMBLY_PLANT -> {
+                int n = plant == null || shafts.length == 0 ? 0 : plant.tick(level, rodBase(shafts[0]), shafts[0], this, energy, enabled);
+                powered = plant != null && plant.status() != RodPlant.NO_POWER;
+                yield n;
+            }
             case GREENHOUSE_SMALL, GREENHOUSE_LARGE, GREENHOUSE_MINI -> {
                 int n = greenhouse == null ? 0 : greenhouse.tick(level, formed, enabled);
                 powered = greenhouse != null && !"no_power".equals(greenhouse.state());
                 yield n;
             }
+            case ANIMAL_PEN -> {
+                int n = pen == null ? 0 : pen.tick(level, formed, enabled);
+                powered = pen != null && !"no_power".equals(pen.state());
+                yield n;
+            }
             case DISTILLATION_COLUMN -> distill();
+            case STEAM_REFORMER -> steamReformer();
+            case RBMK, RBMK_MEDIUM, RBMK_LARGE -> {
+                powered = true;
+                if (rbmkDesk != null && formed && rbmk != null && level.getGameTime() - rbmkWatched <= 40) rbmkDesk.tick(this, this);
+                yield rbmk == null || !(level instanceof net.minecraft.server.level.ServerLevel sl) ? 0
+                        : rbmk.tick(sl, this::rbmkCell, tanks, Math.max(1, machine.extra("fe_per_channel")), ventStack());
+            }
+            case RBMK_ASSEMBLY_PLANT, RBMK_DISASSEMBLY_PLANT, RBMK_POOL, RBMK_POOL_MEDIUM, RBMK_POOL_LARGE -> {
+                int n = rbmkPlant == null ? 0 : rbmkPlant.tick(level, this, energy, enabled, tanks);
+                powered = rbmkPlant != null && rbmkPlant.status() != RbmkPlant.NO_POWER;
+                if (machine.isRbmkPool() && ticks % 20 == 0 && level != null) {
+                    byte[] v = rbmkPlant.poolView();
+                    if (!java.util.Arrays.equals(v, poolView)) {
+                        poolView = v;
+                        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+                    }
+                }
+                yield n;
+            }
+            case RBMK_CORE_MAP_PANEL, RBMK_ROD_DESK, RBMK_MAIN_DESK, RBMK_GAUGE_PANEL, RBMK_RECORDER_PANEL, RBMK_ALARM_PANEL, RBMK_PUMP_DESK, RBMK_AUX_DESK, RBMK_SCREEN_DESK, RBMK_MONITOR_1, RBMK_MONITOR_2 -> {
+                powered = true;
+                if (ticks % 20 == 0) rbmkConsoleScan();
+                RbmkDesk hd = rbmkPanelDesk();
+                int v = hd == null ? -1 : hd.version();
+                if (v != rbmkDeskSeen) {
+                    rbmkDeskSeen = v;
+                    rbmkViewDirty = true;
+                }
+                yield rbmkLink != null ? 1 : 0;
+            }
             case CRACKER -> cracker();
             case FUEL_CELL -> fuelCell();
             case GAS_GENERATOR -> gasGenerator();
+            case EMERGENCY_DIESEL -> emergencyDiesel();
+            case HYDROTREATER -> hydrotreater();
             case STORAGE_TANK_SMALL, STORAGE_TANK_LARGE, STORAGE_TANK_HUGE -> {
                 powered = true;
                 yield 0;
@@ -1293,13 +1554,14 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     private int distill() {
-        FluidTank in = tanks.get("crude_in"), na = tanks.get("naphtha_out"), di = tanks.get("diesel_out"), ta = tanks.get("tar_out");
+        FluidTank in = tanks.get("crude_in"), na = tanks.get("naphtha_out"), di = tanks.get("diesel_out"), ta = tanks.get("tar_out"), ga = tanks.get("gas_out");
         int n = machine.extra("crude_mb_t"), a = n * machine.extra("naphtha_pm") / 1000, b = n * machine.extra("diesel_pm") / 1000, c = n * machine.extra("tar_pm") / 1000;
+        int g = ga == null ? 0 : n * machine.extra("gas_pm") / 1000;
         boolean sulfur = sulfurAcc + n >= machine.extra("crude_per_sulfur");
         ItemStack s = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "sulfur_dust_sqc")));
         if (in == null || na == null || di == null || ta == null || items == null || in.getFluidAmount() < n || na.getSpace() < a || di.getSpace() < b
-                || ta.getSpace() < c || sulfur && !net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items, s, true).isEmpty()) {
+                || ta.getSpace() < c || ga != null && ga.getSpace() < g || sulfur && !net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items, s, true).isEmpty()) {
             powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
             return 0;
         }
@@ -1309,6 +1571,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         na.fill(new FluidStack(ModFluids.NAPHTHA.source.get(), a), IFluidHandler.FluidAction.EXECUTE);
         di.fill(new FluidStack(ModFluids.DIESEL.source.get(), b), IFluidHandler.FluidAction.EXECUTE);
         ta.fill(new FluidStack(ModFluids.TAR.source.get(), c), IFluidHandler.FluidAction.EXECUTE);
+        if (g > 0) ga.fill(new FluidStack(ModFluids.NATURAL_GAS.source.get(), g), IFluidHandler.FluidAction.EXECUTE);
         sulfurAcc += n;
         if (sulfur) {
             net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items, s, false);
@@ -1318,14 +1581,18 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     private int cracker() {
-        int n = machine.extra("naphtha_mb_t");
-        FluidTank in = tanks.get("naphtha_in"), out = tanks.get("ethylene_out");
-        if (in == null || out == null || in.getFluidAmount() < n || out.getSpace() < n * machine.extra("ethylene_pm") / 1000) {
+        int n = machine.extra("naphtha_mb_t"), h2n = machine.extra("h2_mb_t");
+        FluidTank in = tanks.get("naphtha_in"), out = tanks.get("ethylene_out"), h2 = tanks.get("hydrogen_in");
+        boolean boost = h2 != null && h2n > 0 && h2.getFluidAmount() >= h2n;
+        int pm = machine.extra(boost ? "ethylene_h2_pm" : "ethylene_pm");
+        if (in == null || out == null || in.getFluidAmount() < n || out.getSpace() < n * pm / 1000) {
             powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
             return 0;
         }
         powered = usePower();
-        return powered ? convert("naphtha_in", n, "ethylene_out", ModFluids.ETHYLENE.source.get(), machine.extra("ethylene_pm"), 1000, null, null) : 0;
+        int done = powered ? convert("naphtha_in", n, "ethylene_out", ModFluids.ETHYLENE.source.get(), pm, 1000, null, null) : 0;
+        if (done > 0 && boost) h2.drain(h2n, IFluidHandler.FluidAction.EXECUTE);
+        return done;
     }
 
     private int separator() {
@@ -1376,26 +1643,223 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         return mb;
     }
 
-    private int electrolysis() {
-        FluidTank water = tanks.get("water_in"), h2 = tanks.get("hydrogen_out"), o2 = tanks.get("oxygen_out");
-        if (water == null || h2 == null || o2 == null) return 0;
-        int h2Cmb = Math.max(1, machine.extra("h2_cmb_t"));
-        int need = Math.max(1, (h2Cmb + 99) / 100);
-        if (water.getFluidAmount() < need || h2.getSpace() < 4 || o2.getSpace() < 2) {
+    private int dieselMode = 1, dieselOn = -1, dieselOff = -1, dieselRamp, dieselBat = -1;
+    private boolean dieselRun;
+
+    public int dieselMode() { return dieselMode; }
+    public int dieselOn() { return dieselOn < 0 ? machine.extra("auto_on_pct") : dieselOn; }
+    public int dieselOff() { return dieselOff < 0 ? machine.extra("auto_off_pct") : dieselOff; }
+
+    public int dieselRampPct() {
+        return 100 * dieselRamp / Math.max(1, machine.extra("ramp_t"));
+    }
+
+    public void setDiesel(int which, int v) {
+        if (machine != BigMachine.EMERGENCY_DIESEL) return;
+        int on = dieselOn(), off = dieselOff();
+        switch (which) {
+            case 0 -> dieselMode = Mth.clamp(v, 0, 2);
+            case 1 -> {
+                on = Mth.clamp(v, 0, 95);
+                if (off <= on) off = on + 5;
+            }
+            case 2 -> {
+                off = Mth.clamp(v, 5, 100);
+                if (on >= off) on = off - 5;
+            }
+            default -> { return; }
+        }
+        dieselOn = on;
+        dieselOff = off;
+        setChanged();
+    }
+
+    private int batteryPct() {
+        BigMachine.Port p = machine.port("energy_out");
+        BlockPos pos = p == null ? null : portPos(p);
+        if (pos == null) return -1;
+        long e = 0, max = 0;
+        for (Direction dir : Direction.values()) {
+            BlockPos n = pos.relative(dir);
+            BlockEntity nb = level.getBlockEntity(n);
+            IEnergyStorage s = null;
+            if (nb instanceof BigPortBlockEntity pb) {
+                BigMachineBlockEntity c = pb.findController();
+                if (c != null && c != this && c.battery() != null) s = c.battery().store();
+            } else if (nb instanceof com.sqc.nuclearsq.transport.ConduitBlockEntity c && c.toBattery()) {
+                s = c.target();
+            }
+            if (s == null || s.getMaxEnergyStored() <= 0) continue;
+            e += s.getEnergyStored();
+            max += s.getMaxEnergyStored();
+        }
+        return max <= 0 ? -1 : (int) (e * 100 / max);
+    }
+
+    private int emergencyDiesel() {
+        FluidTank fuel = tanks.get("diesel_in");
+        powered = true;
+        if (energy == null) return 0;
+        energy.setStored(0);
+        if (ticks % 20 == 0) dieselBat = batteryPct();
+        if (dieselMode == 0) dieselRun = false;
+        else if (dieselMode == 2) dieselRun = true;
+        else if (dieselBat < 0) dieselRun = false;
+        else if (dieselBat < dieselOn()) dieselRun = true;
+        else if (dieselBat >= dieselOff()) dieselRun = false;
+        boolean refined = fuel != null && fuel.getFluid().is(ModFluids.REFINED_DIESEL.source.get());
+        int mb = machine.extra(refined ? "refined_mb_t" : "raw_mb_t"), ramp = Math.max(1, machine.extra("ramp_t"));
+        if (!dieselRun || fuel == null || fuel.getFluidAmount() < mb) {
+            dieselRamp = Math.max(0, dieselRamp - 2);
+            return 0;
+        }
+        fuel.drain(mb, IFluidHandler.FluidAction.EXECUTE);
+        if (dieselRamp < ramp) dieselRamp++;
+        energy.add((int) ((long) machine.extra("fe_per_tick") * dieselRamp / ramp));
+        return mb;
+    }
+
+    private String dieselState() {
+        FluidTank fuel = tanks.get("diesel_in");
+        boolean refined = fuel != null && fuel.getFluid().is(ModFluids.REFINED_DIESEL.source.get());
+        if (dieselMode == 0) return "off";
+        if (dieselMode == 1 && dieselBat < 0) return "no_battery";
+        if (!dieselRun) return "standby";
+        if (fuel == null || fuel.getFluidAmount() < machine.extra(refined ? "refined_mb_t" : "raw_mb_t")) return "no_fuel";
+        return dieselRamp < machine.extra("ramp_t") ? "starting" : "running";
+    }
+
+    private int hydrotreater() {
+        FluidTank in = tanks.get("diesel_in"), h2 = tanks.get("hydrogen_in"), out = tanks.get("refined_diesel_out");
+        int n = machine.extra("diesel_mb_t"), h = machine.extra("h2_mb_t"), o = machine.extra("refined_mb_t");
+        boolean sulfur = sulfurAcc + n >= machine.extra("diesel_per_sulfur");
+        ItemStack s = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.sqc.nuclearsq.NuclearSQ.MODID, "sulfur_dust_sqc")));
+        if (in == null || h2 == null || out == null || items == null || in.getFluidAmount() < n || h2.getFluidAmount() < h || out.getSpace() < o
+                || sulfur && !net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items, s, true).isEmpty()) {
             powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
             return 0;
         }
         powered = usePower();
         if (!powered) return 0;
-        water.drain(need, IFluidHandler.FluidAction.EXECUTE);
+        in.drain(n, IFluidHandler.FluidAction.EXECUTE);
+        h2.drain(h, IFluidHandler.FluidAction.EXECUTE);
+        out.fill(new FluidStack(ModFluids.REFINED_DIESEL.source.get(), o), IFluidHandler.FluidAction.EXECUTE);
+        sulfurAcc += n;
+        if (sulfur) {
+            net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items, s, false);
+            sulfurAcc -= machine.extra("diesel_per_sulfur");
+        }
+        return o;
+    }
+
+    private int electrolysis() {
+        FluidTank water = tanks.get("water_in"), h2 = tanks.get("hydrogen_out"), o2 = tanks.get("oxygen_out");
+        if (water == null || h2 == null || o2 == null) return 0;
+        int h2Cmb = Math.max(1, machine.extra("h2_cmb_t"));
+        int need = Math.max(1, (h2Cmb + 99) / 100);
+        if (water.getFluidAmount() < need || h2.getSpace() < Math.max(4, need + 1) || o2.getSpace() < Math.max(2, need / 2 + 1)) {
+            powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
+            return 0;
+        }
+        powered = usePower();
+        if (!powered) return 0;
         elecAcc += h2Cmb;
         int mb = elecAcc / 100;
         if (mb > 0) {
+            water.drain(mb, IFluidHandler.FluidAction.EXECUTE);
             h2.fill(new FluidStack(ModFluids.HYDROGEN.source.get(), mb), IFluidHandler.FluidAction.EXECUTE);
-            o2.fill(new FluidStack(ModFluids.OXYGEN.source.get(), Math.max(1, mb / 2)), IFluidHandler.FluidAction.EXECUTE);
+            o2Acc += mb;
+            if (o2Acc >= 2) o2.fill(new FluidStack(ModFluids.OXYGEN.source.get(), o2Acc / 2), IFluidHandler.FluidAction.EXECUTE);
+            o2Acc %= 2;
             elecAcc -= mb * 100;
         }
         return need;
+    }
+
+    private int steamReformer() {
+        FluidTank gas = tanks.get("gas_in"), steam = tanks.get("steam_in"), h2 = tanks.get("hydrogen_out");
+        if (gas == null || steam == null || h2 == null) return 0;
+        int g = machine.extra("gas_mb_t"), s = machine.extra("steam_mb_t"), h = machine.extra("h2_mb_t");
+        if (gas.getFluidAmount() < g || steam.getFluidAmount() < s || h2.getSpace() < h) {
+            powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
+            return 0;
+        }
+        powered = usePower();
+        if (!powered) return 0;
+        gas.drain(g, IFluidHandler.FluidAction.EXECUTE);
+        steam.drain(s, IFluidHandler.FluidAction.EXECUTE);
+        h2.fill(new FluidStack(ModFluids.HYDROGEN.source.get(), h), IFluidHandler.FluidAction.EXECUTE);
+        return h;
+    }
+
+    private int airSeparation() {
+        FluidTank n2 = tanks.get("nitrogen_out"), o2 = tanks.get("oxygen_out"), ar = tanks.get("argon_out");
+        if (n2 == null || o2 == null || ar == null) return 0;
+        int n = machine.extra("n2_mb"), o = machine.extra("o2_mb"), a = machine.extra("ar_mb");
+        if (n2.getSpace() < n && o2.getSpace() < o && ar.getSpace() < a) {
+            powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
+            return 0;
+        }
+        powered = usePower();
+        if (!powered) return 0;
+        if (++airAcc >= Math.max(1, machine.extra("cycle_t"))) {
+            airAcc = 0;
+            if (n > 0) n2.fill(new FluidStack(ModFluids.NITROGEN.source.get(), n), IFluidHandler.FluidAction.EXECUTE);
+            if (o > 0) o2.fill(new FluidStack(ModFluids.OXYGEN.source.get(), o), IFluidHandler.FluidAction.EXECUTE);
+            if (a > 0) ar.fill(new FluidStack(ModFluids.ARGON.source.get(), a), IFluidHandler.FluidAction.EXECUTE);
+        }
+        return 1;
+    }
+
+    private int chlorinatorGases() {
+        FluidTank cl = tanks.get("chlorine_in"), h2 = tanks.get("hydrogen_in"), hcl = tanks.get("hcl_out"), eth = tanks.get("ethylene_in");
+        if (cl == null || h2 == null || hcl == null || eth == null || energy == null || crafter == null) return 0;
+        int hc = machine.extra("hcl_cl2"), hh = machine.extra("hcl_h2"), ho = machine.extra("hcl_out");
+        int pe = machine.extra("pvc_ethylene"), pc = machine.extra("pvc_cl2"), pn = machine.extra("pvc_items");
+        ItemStack pvc = new ItemStack(com.sqc.nuclearsq.registry.ResourceRegistry.ITEM_MAP.get("pvc_sqc").get(), pn);
+        boolean acid = h2.getFluidAmount() >= hh && cl.getFluidAmount() >= hc && hcl.getSpace() >= ho;
+        boolean poly = eth.getFluidAmount() >= pe && cl.getFluidAmount() >= pc && pn > 0 && crafter.outputFits(pvc);
+        if (!acid && !poly || !usePower()) return 0;
+        int cycle = Math.max(1, machine.extra("cycle_t"));
+        if (acid && ++hclAcc >= cycle) {
+            hclAcc = 0;
+            h2.drain(hh, IFluidHandler.FluidAction.EXECUTE);
+            cl.drain(hc, IFluidHandler.FluidAction.EXECUTE);
+            hcl.fill(new FluidStack(ModFluids.HYDROCHLORIC_ACID.source.get(), ho), IFluidHandler.FluidAction.EXECUTE);
+        }
+        if (poly && cl.getFluidAmount() >= pc && ++pvcAcc >= cycle) {
+            pvcAcc = 0;
+            eth.drain(pe, IFluidHandler.FluidAction.EXECUTE);
+            cl.drain(pc, IFluidHandler.FluidAction.EXECUTE);
+            crafter.addOutput(pvc);
+        }
+        return 1;
+    }
+
+    private int ammoniaGases() {
+        FluidTank h2 = tanks.get("hydrogen_in"), n2 = tanks.get("nitrogen_in"), nh3 = tanks.get("ammonia_out"),
+                o2 = tanks.get("oxygen_in"), hno3 = tanks.get("nitric_out");
+        if (h2 == null || n2 == null || nh3 == null || o2 == null || hno3 == null || energy == null) return 0;
+        int sh = machine.extra("synth_h2"), sn = machine.extra("synth_n2"), sa = machine.extra("synth_nh3");
+        int oa = machine.extra("ostwald_nh3"), oo = machine.extra("ostwald_o2"), on = machine.extra("ostwald_hno3");
+        boolean synth = h2.getFluidAmount() >= sh && n2.getFluidAmount() >= sn && nh3.getSpace() >= sa;
+        boolean ostwald = nh3.getFluidAmount() >= oa && o2.getFluidAmount() >= oo && hno3.getSpace() >= on;
+        if (!synth && !ostwald || !usePower()) return 0;
+        int cycle = Math.max(1, machine.extra("cycle_t"));
+        if (synth && ++synthAcc >= cycle) {
+            synthAcc = 0;
+            h2.drain(sh, IFluidHandler.FluidAction.EXECUTE);
+            n2.drain(sn, IFluidHandler.FluidAction.EXECUTE);
+            nh3.fill(new FluidStack(ModFluids.AMMONIA.source.get(), sa), IFluidHandler.FluidAction.EXECUTE);
+        }
+        if (ostwald && ++ostwaldAcc >= cycle) {
+            ostwaldAcc = 0;
+            nh3.drain(oa, IFluidHandler.FluidAction.EXECUTE);
+            o2.drain(oo, IFluidHandler.FluidAction.EXECUTE);
+            hno3.fill(new FluidStack(ModFluids.NITRIC_ACID.source.get(), on), IFluidHandler.FluidAction.EXECUTE);
+        }
+        return 1;
     }
 
     @Nullable
@@ -1463,12 +1927,43 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     private int rate(String port) {
         BigMachine.Port p = machine.port(port);
-        return p == null ? 0 : p.rate();
+        return p == null ? 0 : rate(p);
+    }
+
+    private int rate(BigMachine.Port p) { return p.rate() << flow; }
+
+    private int use() { return machine.energy.use() << flow; }
+
+    private int flow;
+
+    @Override
+    public int flow() { return flow; }
+
+    @Override
+    public boolean takesFlow() { return machine.takesFlow(); }
+
+    @Override
+    public boolean mayUpgrade(net.minecraft.server.level.ServerPlayer player) {
+        return access.can(player, owner, com.sqc.nuclearsq.machine.MachineAccess.USE);
+    }
+
+    @Override
+    public void setFlow(int n) {
+        if (!takesFlow()) return;
+        flow = Mth.clamp(n, 0, FlowUpgradeItem.MAX);
+        for (BigMachine.Port p : machine.ports) {
+            FluidTank t = tanks.get(p.name());
+            if (t == null) continue;
+            t.setCapacity(p.tank() << flow);
+            if (t.getFluidAmount() > t.getCapacity()) t.setFluid(t.getFluid().copyWithAmount(t.getCapacity()));
+        }
+        if (energy != null) energy.resize(machine.energy.capacity() << flow, machine.energy.maxReceive() << flow);
+        setChanged();
     }
 
     private boolean usePower() {
         if (energy == null) return true;
-        int use = machine.energy.use();
+        int use = use();
         if (energy.getEnergyStored() < use) return false;
         energy.drain(use);
         return true;
@@ -1478,7 +1973,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         FluidTank tin = tanks.get(in), t1 = tanks.get(out1), t2 = out2 == null ? null : tanks.get(out2);
         if (tin == null || t1 == null || b <= 0) return 0;
         int n = Math.min(max, tin.getFluidAmount());
-        if (a > 0) n = Math.min(n, (t1.getSpace() * b) / a);
+        if (a > 0) n = (int) Math.min(n, (long) t1.getSpace() * b / a);
         while (n > 0 && t2 != null && n - n * a / b > t2.getSpace()) n--;
         if (n <= 0) return 0;
         int o1 = n * a / b, o2 = n - o1;
@@ -1555,6 +2050,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             BlockPos n = pos.relative(d);
             if (!level.isLoaded(n)) continue;
             BlockEntity be = level.getBlockEntity(n);
+            if (p.kind() == BigPortKind.BIG_WATER) {
+                if (be instanceof com.sqc.nuclearsq.transport.BigPipeBlockEntity b && b.getBlockState().getValue(com.sqc.nuclearsq.transport.BigPipeBlock.AXIS) == d.getAxis()
+                        || be instanceof BigPortBlockEntity o && o.kind() == BigPortKind.BIG_WATER && o.findController() != null && o.findController() != this) return LINK_OK;
+                continue;
+            }
             if (be instanceof BigPortBlockEntity || be instanceof BigMachineBlockEntity) continue;
             if (be instanceof com.sqc.nuclearsq.transport.ConduitBlockEntity c && c.side(d.getOpposite()) == com.sqc.nuclearsq.transport.ConduitSide.NONE) continue;
             if (p.kind() == BigPortKind.ENERGY ? level.getCapability(Capabilities.EnergyStorage.BLOCK, n, d.getOpposite()) != null
@@ -1642,9 +2142,34 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         return false;
     }
 
+    private AABB modelBox(double x0, double y0, double z0, double x1, double y1, double z1) {
+        BlockPos o = structure().world(worldPosition, formedRot, machine.ax, machine.ay, machine.az);
+        double cx = o.getX() + 0.5, cz = o.getZ() + 0.5;
+        return switch (formedRot & 3) {
+            case 1 -> new AABB(cx - z0 / 16, o.getY() + y0 / 16, cz + x0 / 16, cx - z1 / 16, o.getY() + y1 / 16, cz + x1 / 16);
+            case 2 -> new AABB(cx - x0 / 16, o.getY() + y0 / 16, cz - z0 / 16, cx - x1 / 16, o.getY() + y1 / 16, cz - z1 / 16);
+            case 3 -> new AABB(cx + z0 / 16, o.getY() + y0 / 16, cz - x0 / 16, cx + z1 / 16, o.getY() + y1 / 16, cz - x1 / 16);
+            default -> new AABB(cx + x0 / 16, o.getY() + y0 / 16, cz + z0 / 16, cx + x1 / 16, o.getY() + y1 / 16, cz + z1 / 16);
+        };
+    }
+
+    public AABB sawBox() {
+        return modelBox(-14.75, 2, 6, 10.5, 44, 36);
+    }
+
+    private void sawHurt() {
+        for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sawBox()))
+            e.hurt(com.sqc.nuclearsq.registry.ModDamageTypes.sawmill(level), 4f);
+    }
+
     private void clearMobs() {
         for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, machineBox(),
                 e -> holds(e.position()) && !e.isPersistenceRequired() && !e.requiresCustomPersistence() && e.removeWhenFarAway(1024))) m.discard();
+    }
+
+    private void clearBats() {
+        for (net.minecraft.world.entity.ambient.Bat b : level.getEntitiesOfClass(net.minecraft.world.entity.ambient.Bat.class, machineBox().inflate(8),
+                e -> !e.isPersistenceRequired() && !e.requiresCustomPersistence())) b.discard();
     }
 
     public net.minecraft.world.phys.Vec3 coreCenter() {
@@ -1658,10 +2183,6 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     public int reactorPower() {
         return core == null || !formed || vesselDry ? 0 : core.power();
-    }
-
-    public void addCooling(float amount) {
-        if (core != null && formed) core.addCooling(amount);
     }
 
     public void scram() {
@@ -1717,18 +2238,63 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         boolean pre = feed.getFluid().is(ModFluids.PREHEATED_FEEDWATER.source.get());
         int num = Math.round(STEAM_PER_PRIMARY * 200 * (pre ? 1f + PREHEAT_BONUS : 1f)), acc = (int) preheatAcc;
         int prim = Math.min(Math.min(rate("primary_hot_in"), hot.getFluidAmount()), cold.getSpace());
-        int s = Math.min((prim * num + acc) / 200, Math.min(feed.getFluidAmount(), Math.min(steam.getSpace(), rate("wet_steam_out"))));
+        BigMachineBlockEntity stack = steam.getSpace() < rate("wet_steam_out") ? ventStack() : null;
+        int s = Math.min((prim * num + acc) / 200, Math.min(feed.getFluidAmount(), Math.min(steam.getSpace() + (stack == null ? 0 : stack.ventSpace()), rate("wet_steam_out"))));
         if (s <= 0) return 0;
         int used = Math.min(prim, Math.max(0, (s * 200 - acc + num - 1) / num));
         preheatAcc = Math.max(0, Math.min(199, acc + used * num - s * 200));
         FluidStack out = new FluidStack((tubeLeak ? ModFluids.CONTAMINATED_STEAM : ModFluids.WET_STEAM).source.get(), s);
-        if (steam.fill(out, IFluidHandler.FluidAction.SIMULATE) < s) return 0;
+        if (steam.fill(out, IFluidHandler.FluidAction.SIMULATE) < Math.min(s, steam.getSpace())) return 0;
         hot.drain(used, IFluidHandler.FluidAction.EXECUTE);
         cold.fill(new FluidStack(ModFluids.PRIMARY_WATER.source.get(), used), IFluidHandler.FluidAction.EXECUTE);
         feed.drain(s, IFluidHandler.FluidAction.EXECUTE);
-        steam.fill(out, IFluidHandler.FluidAction.EXECUTE);
+        int rest = s - steam.fill(out, IFluidHandler.FluidAction.EXECUTE);
+        if (rest > 0) stack.vent(rest);
         if (ticks % 20 == 0) wearTick();
         return s;
+    }
+
+    public static final int VENT_SCAN_TICKS = 40;
+    private static final int VENT_FULL_PLUME = 16_000;
+    private int vented;
+    private long ventScan = -VENT_SCAN_TICKS;
+    @Nullable
+    private BigMachineBlockEntity ventStack;
+
+    public int ventSpace() {
+        if (machine != BigMachine.VENT_STACK || !formed || !enabled) return 0;
+        int cap = 0;
+        for (BigMachine.Port p : machine.ports) if (p.kind() == BigPortKind.WET_STEAM) cap += p.rate();
+        return Math.max(0, cap - vented);
+    }
+
+    public int vent(int mb) {
+        int n = Math.min(mb, ventSpace());
+        vented += n;
+        return n;
+    }
+
+    @Nullable
+    public BigMachineBlockEntity ventStack() {
+        if (level == null) return null;
+        long now = level.getGameTime();
+        if (now < ventScan || now - ventScan >= VENT_SCAN_TICKS || ventStack != null && ventStack.isRemoved()) {
+            ventScan = now;
+            ventStack = PrimaryPipes.ventStack(level, this);
+        }
+        return ventStack;
+    }
+
+    private int bands = -1;
+
+    public int bands() { return bands; }
+
+    public void previewBands(@Nullable net.minecraft.world.item.DyeColor color) { bands = color == null ? -1 : color.getId(); }
+
+    public void setBands(@Nullable net.minecraft.world.item.DyeColor color) {
+        previewBands(color);
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
     private boolean tubeLeak;
@@ -1830,7 +2396,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private boolean powered(String in, String out) {
         FluidTank tin = tanks.get(in), tout = tanks.get(out);
         if (tin == null || tout == null || tin.isEmpty() || tout.getSpace() <= 0) {
-            powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
+            powered = energy == null || energy.getEnergyStored() >= use();
             return false;
         }
         powered = usePower();
@@ -1844,7 +2410,9 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     public boolean residueFull() {
-        return machine == BigMachine.STEAM_PURIFIER && residue() >= machine.extra("residue_max");
+        if (machine != BigMachine.STEAM_PURIFIER) return false;
+        FluidTank w = tanks.get("wastewater_out");
+        return residue() >= machine.extra("residue_max") || w != null && w.getSpace() <= rate("steam_in") * machine.extra("waste_per_1000") / 1000;
     }
 
     private int purifier() {
@@ -1856,6 +2424,12 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         }
         if (!residueFull() && powered("steam_in", "steam_out")) {
             n = convert("steam_in", rate("steam_in"), "steam_out", ModFluids.STEAM.source.get(), 1, 1, null, null);
+            FluidTank w = tanks.get("wastewater_out");
+            wasteAcc += n * machine.extra("waste_per_1000");
+            if (w != null && wasteAcc >= 1000) {
+                w.fill(new FluidStack(ModFluids.WASTEWATER.source.get(), wasteAcc / 1000), IFluidHandler.FluidAction.EXECUTE);
+                wasteAcc %= 1000;
+            }
             int every = Math.max(1, machine.extra("residue_every_mb"));
             residueAcc += n;
             while (residueAcc >= every && items != null && !residueFull()) {
@@ -1951,10 +2525,28 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         signalOut = Math.round(15f * pressure / 100f);
         setSignal("pressure_signal", signalOut);
         if (r != null) r.reportPressure(pressure);
+        coreBoron = r != null && r.core != null ? r.core.chem().boron() : -1;
+        FluidTank boric = tanks.get("boric_in");
+        if (ticks % 40 == 0 && r != null && r.core != null && boric != null && boric.getFluidAmount() >= BORON_DOSE_MB
+                && r.core.chem().boron() < boronTarget && r.core.chem().dose()) {
+            boric.drain(BORON_DOSE_MB, IFluidHandler.FluidAction.EXECUTE);
+            coreBoron = r.core.chem().boron();
+            r.setChanged();
+            setChanged();
+        }
         return Math.max(vented, filled ? 1 : 0);
     }
 
     public float pressure() { return pressure; }
+
+    public int boronTarget() { return boronTarget; }
+
+    public int coreBoron() { return coreBoron; }
+
+    public void setBoronTarget(int v) {
+        boronTarget = Mth.clamp(v, 0, CoreChemistry.BORON_MAX);
+        setChanged();
+    }
 
     public void setPressure(float p) { pressure = Math.max(0, Math.min(100, p)); }
     public boolean venting() { return venting; }
@@ -1974,10 +2566,6 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     private static final int[][] INTAKE_FEET = {{2, 0, 1}, {3, 0, 1}, {2, 0, 2}, {3, 0, 2}, {5, 0, 1}, {6, 0, 1}, {5, 0, 2}, {6, 0, 2}};
     private boolean intakeWet;
 
-    public boolean intakeWet() {
-        return intakeWet;
-    }
-
     private int intake() {
         if (ticks % 20 == 1 || level.getGameTime() < 40) {
             boolean wet = formedRot >= 0;
@@ -1994,7 +2582,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             if (t != null && p.out() && t.getSpace() > 0) space = true;
         }
         if (!intakeWet || !space) {
-            powered = energy == null || energy.getEnergyStored() >= machine.energy.use();
+            powered = energy == null || energy.getEnergyStored() >= use();
             return 0;
         }
         powered = usePower();
@@ -2002,10 +2590,23 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         int n = 0;
         for (BigMachine.Port p : machine.ports) {
             FluidTank t = tanks.get(p.name());
-            if (t != null && p.out()) n += t.fill(new FluidStack(Fluids.WATER, Math.min(p.rate(), t.getSpace())), IFluidHandler.FluidAction.EXECUTE);
+            if (t != null && p.out()) n += t.fill(new FluidStack(Fluids.WATER, Math.min(rate(p), t.getSpace())), IFluidHandler.FluidAction.EXECUTE);
         }
         pushToNeighbours();
         return n;
+    }
+
+    private int groundwaterPump() {
+        FluidTank[] out = tanks.values().stream().filter(t -> t.getSpace() > 0).sorted(java.util.Comparator.comparingInt(FluidTank::getSpace)).toArray(FluidTank[]::new);
+        if (out.length == 0) {
+            powered = energy.getEnergyStored() >= use();
+            return 0;
+        }
+        powered = usePower();
+        if (!powered) return 0;
+        int rate = rate("water_out_s"), left = rate;
+        for (int i = 0; i < out.length; i++) left -= out[i].fill(new FluidStack(Fluids.WATER, left / (out.length - i)), IFluidHandler.FluidAction.EXECUTE);
+        return rate - left;
     }
 
     private void pushToNeighbours() {
@@ -2018,8 +2619,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                 BigMachineBlockEntity c = pe.findController();
                 IFluidHandler h = c == null || c == this ? null : c.fluidsAt(pe.portName());
                 if (h == null) continue;
-                FluidStack offer = t.drain(Math.min(p.rate(), t.getFluidAmount()), IFluidHandler.FluidAction.SIMULATE);
-                t.drain(h.fill(offer, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                FluidStack offer = t.drain(Math.min(rate(p), t.getFluidAmount()), IFluidHandler.FluidAction.SIMULATE);
+                int n = h.fill(offer, IFluidHandler.FluidAction.EXECUTE);
+                t.drain(n, IFluidHandler.FluidAction.EXECUTE);
+                moved(p.name(), n);
             }
         }
     }
@@ -2087,10 +2690,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             core.configure(machine.extra("meltdown_ticks"), machine.extra("heat_rise_pct"));
             int missing = Math.round(vesselMissing / PartStages.moderatorPower(moderator));
             float insertion = vesselWant / (max * PartStages.moderatorPower(moderator));
-            core.chem().tick(sl, coreCenter(), ticks, insertion, 1f + (CoreChemistry.MOX_XENON - 1f) * moxShare);
+            core.chem().tick(sl, coreCenter(), ticks, insertion, fuelXenon);
             float norm = Math.min(1f, max * PartStages.moderatorPower(moderator) / Math.max(1f, vesselWant));
             if (core.tick(sl, coreCenter(), ticks, insertion, Math.round(vesselMb * norm), Math.round(missing * norm),
-                    PartStages.moderatorHeat(moderator) * (1f + (CoreChemistry.MOX_HEAT - 1f) * moxShare), PartStages.coolerCooling(cooler))) {
+                    PartStages.moderatorHeat(moderator) * fuelHeat, PartStages.coolerCooling(cooler))) {
                 com.sqc.nuclearsq.explosion.NuclearExplosion.detonate(sl, coreCenter());
                 return 0;
             }
@@ -2118,7 +2721,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         FluidTank in = tanks.get("primary_cold_in"), out = tanks.get("primary_hot_out");
         if (in == null || out == null) return;
         float perRod = machine.extra("vessel_flow_mb_t") / (float) shafts.length;
-        float want = 0f, moxAcc = 0f, moxN = 0f;
+        float want = 0f, heatAcc = 0f, xeAcc = 0f, weight = 0f;
         float[] depth = new float[shafts.length];
         for (int i = 0; i < shafts.length; i++) {
             RodShaft s = shafts[i];
@@ -2126,12 +2729,16 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             if (s.headY() < 0 || travel <= 0 || s.shown() <= 0f) continue;
             float fuel = rodOutput(s);
             if (fuel <= 0) continue;
-            depth[i] = Math.min(1f, s.shown() / travel);
+            float[] mix = rodMix(s);
+            float d = Math.min(1f, s.shown() / travel);
+            depth[i] = d + com.sqc.nuclearsq.reactor.FuelSort.WEAK_CONTROL * mix[2] * (1f - d);
             want += perRod * depth[i] * fuel / (4f * FuelRodBlockEntity.UNIT);
-            moxAcc += rodMoxShare(s) * depth[i];
-            moxN += depth[i];
+            heatAcc += mix[0] * depth[i];
+            xeAcc += mix[1] * depth[i];
+            weight += depth[i];
         }
-        moxShare = moxN > 0f ? moxAcc / moxN : 0f;
+        fuelHeat = weight > 0f ? heatAcc / weight : 1f;
+        fuelXenon = weight > 0f ? xeAcc / weight : 1f;
         float power = PartStages.moderatorPower(moderator);
         want *= power;
         float geometry = 1f;
@@ -2190,40 +2797,46 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         for (int i = 1; i <= com.sqc.nuclearsq.reactor.FuelRodHeadBlock.ROD_BLOCKS; i++) {
             BlockPos p = base.above(s.headY() - i);
             if (level.getBlockEntity(p) instanceof FuelRodBlockEntity f) {
-                float mox = f.isMox() ? CoreChemistry.MOX_POWER : 1f;
-                sum += f.getRemaining() * com.sqc.nuclearsq.reactor.FuelRodBlock.output(level.getBlockState(p)) * mox;
+                com.sqc.nuclearsq.reactor.FuelSort sort = f.sort();
+                if (sort.needsHeavyWater() && moderator != PartStages.MODERATORS.size()) continue;
+                sum += f.getRemaining() * com.sqc.nuclearsq.reactor.FuelRodBlock.output(level.getBlockState(p)) * sort.power;
             }
         }
         return sum;
     }
 
-    private float rodMoxShare(RodShaft s) {
-        int total = 0, mox = 0;
+    private float[] rodMix(RodShaft s) {
+        float total = 0f, heat = 0f, xe = 0f, weak = 0f;
         BlockPos base = rodBase(s);
         for (int i = 1; i <= com.sqc.nuclearsq.reactor.FuelRodHeadBlock.ROD_BLOCKS; i++) {
             if (level.getBlockEntity(base.above(s.headY() - i)) instanceof FuelRodBlockEntity f && f.getRemaining() > 0) {
-                total += f.getRemaining();
-                if (f.isMox()) mox += f.getRemaining();
+                com.sqc.nuclearsq.reactor.FuelSort sort = f.sort();
+                float r = f.getRemaining();
+                total += r;
+                heat += sort.heat * r;
+                xe += sort.xenon * r;
+                if (sort.weakControl()) weak += r;
             }
         }
-        return total == 0 ? 0f : mox / (float) total;
+        return total <= 0f ? new float[] {1f, 1f, 0f} : new float[] {heat / total, xe / total, weak / total};
     }
 
     private void burnRod(RodShaft s) {
         BlockPos base = rodBase(s);
         for (int i = 1; i <= com.sqc.nuclearsq.reactor.FuelRodHeadBlock.ROD_BLOCKS; i++) {
-            if (level.getBlockEntity(base.above(s.headY() - i)) instanceof FuelRodBlockEntity f && f.burnOne()) return;
+            if (level.getBlockEntity(base.above(s.headY() - i)) instanceof FuelRodBlockEntity f
+                    && !(f.sort().needsHeavyWater() && moderator != PartStages.MODERATORS.size()) && f.burnOne()) return;
         }
     }
 
-    private float moxShare;
+    private float fuelHeat = 1f, fuelXenon = 1f;
 
-    public float moxShare() { return moxShare; }
+    public float fuelHeat() { return fuelHeat; }
 
     private int moderator, cooler;
 
-    private int boronStock;
-    public static final int BORON_STOCK_MAX = 8;
+    private int boronStock, boronTarget, coreBoron = -1;
+    public static final int BORON_STOCK_MAX = 8, BORON_DOSE_MB = 100;
 
     public void stockBoron(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
@@ -2279,6 +2892,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     public boolean removePart(Player player) {
+        if (flow > 0) return FlowUpgradeItem.remove(player, this);
         if (machine != BigMachine.CONTROL_ROD_DRIVE || moderator == 0 && cooler == 0) return false;
         ItemStack back;
         if (moderator > 0) {
@@ -2377,13 +2991,16 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             rp.displayClientMessage(Component.translatable("message.nuclearsq.access.denied"), true);
             return;
         }
-        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp) || machine.isCoolingTower()) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp) || machine.isTower()) {
             sendStatus(player);
             return;
         }
         if (!formed) sendStatus(player);
         if (machine == BigMachine.CONTROL_DESK) {
             if (formed) com.sqc.nuclearsq.data.DataConsoleMenu.open(sp, worldPosition);
+        } else if (machine.isRbmkModule()) {
+        } else if (machine.isRbmk()) {
+            if (formed) RbmkMenu.open(sp, this);
         } else if (machine == BigMachine.CONTROL_ROD_DRIVE) openTerminal(sp);
         else if (machine == BigMachine.WASTE_REPOSITORY) {
             openMachineTerminal(sp);
@@ -2396,10 +3013,18 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                         getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
             }
         }
+        else if (bays != null) {
+            if (!formed) return;
+            if (bays.insert(sp.getMainHandItem())) level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+            else com.sqc.nuclearsq.charging.ChargingStationMenu.open(sp, this);
+        }
         else if (quarry != null) sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new com.sqc.nuclearsq.quarry.QuarryMenu(id, inv, worldPosition, quarry.chips(), items, quarry.stock(), quarryData()),
                 getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
         else if (greenhouse != null) sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new com.sqc.nuclearsq.greenhouse.GreenhouseMenu(id, inv, worldPosition,
-                greenhouse.seeds(), greenhouse.fertilizer(), greenhouse.output(), greenhouseData()), getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
+                greenhouse.seeds(), greenhouse.fertilizer(), greenhouse.output(), greenhouse.moduleSlot(), greenhouseData()), getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
+        else if (pen != null) sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new com.sqc.nuclearsq.animalpen.AnimalPenMenu(id, inv, worldPosition, pen.feed(), pen.output(), penData()),
+                getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(worldPosition));
+        else if (rbmkPlant != null && !machine.isRbmkPool()) openRbmkPlant(sp);
         else if (rack != null) openRack(sp);
         else if (assembler != null) openAssembler(sp);
         else if (BigCrafter.handles(machine)) {
@@ -2418,11 +3043,6 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     @Override
     public void openMonitor(net.minecraft.server.level.ServerPlayer player) { use(player); }
-
-    public void consoleOnly(net.minecraft.world.entity.player.Player player) {
-        if (!formed) sendStatus(player);
-        else player.displayClientMessage(Component.translatable("message.nuclearsq.rod.console_only"), true);
-    }
 
     public void openTerminal(net.minecraft.server.level.ServerPlayer sp) {
         DeviceMenu.open(sp, worldPosition, DeviceMenu.ROD_DRIVE, terminalData(), Component.translatable("gui.nuclearsq.device.rod.title"));
@@ -2502,14 +3122,22 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
+        if (level != null && !level.isClientSide) MACHINES.add(this);
         if (machine == BigMachine.CONTROL_ROD_DRIVE && level != null) (level.isClientSide ? CLIENT_DRIVES : DRIVES).add(this);
         if (machine.isSpentFuelRack() && level != null) (level.isClientSide ? CLIENT_RACKS : RACKS).add(this);
         if (shafts.length > 0 && level != null && !level.isClientSide) BAYS.add(this);
         if (machine == BigMachine.CONTAINMENT && level != null) (level.isClientSide ? CLIENT_HULLS : HULLS).add(this);
+        RbmkSites.add(this);
         if (noMobs() && level != null && !level.isClientSide) NO_MOBS.add(this);
         if (legacyBuffer && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyBuffer.add(sl, worldPosition);
         if (legacyPump && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyPump.add(sl, worldPosition);
+        if (legacyAssembler && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyAssembler.add(sl, worldPosition);
+        if (legacyFoundry && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyFoundry.add(sl, worldPosition);
         if (legacyRods && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyRods.add(sl, worldPosition);
+        if (legacyPorts && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyPorts.add(sl, worldPosition);
+        if (legacyRodPlants && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyRodPlants.add(sl, worldPosition);
+        if (legacyPortMoves && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyPortMoves.add(sl, worldPosition);
+        if (legacyWind && level instanceof net.minecraft.server.level.ServerLevel sl) com.sqc.nuclearsq.kit.LegacyWind.add(sl, worldPosition);
     }
 
     @Override
@@ -2522,6 +3150,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Override
     public void setRemoved() {
         if (machine.chunkBaked() && level != null && level.isClientSide) com.sqc.nuclearsq.machine.big.client.ChunkMachines.forget(worldPosition);
+        MACHINES.remove(this);
         DRIVES.remove(this);
         BAYS.remove(this);
         CLIENT_DRIVES.remove(this);
@@ -2547,6 +3176,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     public void onChunkUnloaded() {
         unloading = true;
         if (assembler != null && level != null && !level.isClientSide) assembler.unbind(level);
+        MACHINES.remove(this);
         DRIVES.remove(this);
         BAYS.remove(this);
         CLIENT_DRIVES.remove(this);
@@ -2567,6 +3197,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     public void clientTick() {
         for (RodShaft s : shafts) s.clientTick(stroke());
+        if (plant != null && shafts.length > 0) {
+            prevHatch = hatch;
+            hatch = plant.hatchOpen(shafts[0]) ? Math.min(1f, hatch + 0.1f) : Math.max(0f, hatch - 0.1f);
+        }
         if (quarry != null) quarry.clientTick();
         if (greenhouse != null && running && formedRot >= 0 && level != null) GreenhouseCore.drip(level, this);
         if (machine == BigMachine.PARTICLE_ASSEMBLER) {
@@ -2575,13 +3209,58 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         }
     }
 
+    private final SolderClock solder = new SolderClock();
+
+    public SolderClock solder() { return solder; }
+
     @Nullable private ParticleAssemblerFx particleFx;
 
     @Nullable public ParticleAssemblerFx particleFx() { return particleFx; }
 
+    public ItemStack shown() { return shown; }
+
     @Nullable public QuarryCore quarry() { return quarry; }
 
     @Nullable public GreenhouseCore greenhouse() { return greenhouse; }
+    @Nullable public RodPlant plant() { return plant; }
+    public float hatch(float partialTick) { return Mth.lerp(partialTick, prevHatch, hatch); }
+
+    public void pullRod() {
+        if (plant == null || shafts.length == 0 || level == null || !formed) return;
+        if (plant.pull(shafts[0], level, rodBase(shafts[0]))) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    private ContainerData penData() {
+        return new ContainerData() {
+            @Override
+            public int get(int i) {
+                int fe = energy.getEnergyStored(), max = energy.getMaxEnergyStored(), done = (int) Math.min(Integer.MAX_VALUE, pen.slaughtered());
+                return switch (i) {
+                    case 0 -> formed ? java.util.Arrays.asList(STATES).indexOf(stateKey()) : -1;
+                    case 1 -> pen.kind() == null ? 0 : pen.kind().ordinal() + 1;
+                    case 2 -> pen.adults();
+                    case 3 -> pen.babies();
+                    case 4 -> pen.others();
+                    case 5 -> fe >>> 16;
+                    case 6 -> fe & 0xFFFF;
+                    case 7 -> max >>> 16;
+                    case 8 -> max & 0xFFFF;
+                    case 9 -> machine.energy == null ? 0 : machine.energy.use();
+                    case 10 -> pen.maxAdults();
+                    case 11 -> done >>> 16;
+                    case 12 -> done & 0xFFFF;
+                    case 13 -> (enabled ? 1 : 0) + (doorOpen ? 2 : 0);
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int i, int v) { }
+
+            @Override
+            public int getCount() { return com.sqc.nuclearsq.animalpen.AnimalPenMenu.DATA; }
+        };
+    }
 
     private ContainerData greenhouseData() {
         return new ContainerData() {
@@ -2608,9 +3287,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                     case 13 -> done >>> 16;
                     case 14 -> done & 0xFFFF;
                     case 15 -> enabled ? 1 : 0;
-                    case 16 -> Math.min(32767, machine.energy == null ? 0 : machine.energy.use());
+                    case 16 -> Math.min(32767, (machine.energy == null ? 0 : machine.energy.use()) + g.moduleUse());
                     case 17 -> Math.min(32767, machine.extra("water_mb_t"));
                     case 18 -> g.hint();
+                    case 19 -> g.modules();
                     default -> 0;
                 };
             }
@@ -2670,11 +3350,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     private void plume(net.minecraft.server.level.ServerLevel sl, double load) {
         BlockPos top = structure().world(worldPosition, Math.max(formedRot, 0), machine.w / 2, machine.h - 1, machine.d / 2);
-        boolean xl = machine == BigMachine.COOLING_TOWER_XL;
-        int count = (int) Math.round((xl ? 2.0 : 1.0) * (0.6 + 1.4 * load));
+        boolean xl = machine == BigMachine.COOLING_TOWER_XL, stack = machine == BigMachine.VENT_STACK;
+        int count = (int) Math.round((xl || stack ? 2.0 : 1.0) * (0.6 + 1.4 * load));
         for (int i = Math.max(1, count); i > 0; i--) {
-            double a = sl.random.nextDouble() * Math.PI * 2, d = Math.sqrt(sl.random.nextDouble()) * machine.w * 0.22;
-            double rise = (xl ? 0.34 : 0.17) * (0.85 + 0.3 * sl.random.nextDouble());
+            double a = sl.random.nextDouble() * Math.PI * 2, d = Math.sqrt(sl.random.nextDouble()) * machine.w * (stack ? 0.17 : 0.22);
+            double rise = (xl || stack ? 0.34 : 0.17) * (0.85 + 0.3 * sl.random.nextDouble());
             DriveCore.far(sl, com.sqc.nuclearsq.registry.ModParticles.COOLING_STEAM.get(),
                     top.getX() + 0.5 + Math.cos(a) * d, top.getY() + 1.0, top.getZ() + 0.5 + Math.sin(a) * d,
                     Math.cos(a) * 0.012 + 0.03, rise, Math.sin(a) * 0.012 + 0.012);
@@ -2735,7 +3415,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             if (t == null || t.isEmpty()) continue;
             BlockPos pos = portPos(p);
             if (pos == null) continue;
-            int left = machine == BigMachine.CONTAINMENT || machine == BigMachine.CONTROL_ROD_DRIVE ? Integer.MAX_VALUE : p.rate();
+            int left = machine == BigMachine.CONTAINMENT || machine == BigMachine.CONTROL_ROD_DRIVE ? Integer.MAX_VALUE : rate(p);
             for (Direction dir : Direction.values()) {
                 if (left <= 0 || t.isEmpty()) break;
                 BlockPos n = pos.relative(dir);
@@ -2777,14 +3457,15 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         BlockPos pos = portPos(p);
         if (pos == null) return;
         int left = machine == BigMachine.CONTAINMENT ? Integer.MAX_VALUE : p.rate();
+        int keep = machine == BigMachine.CONTAINMENT ? use() * HULL_RESERVE_TICKS : 0;
         for (Direction dir : Direction.values()) {
-            if (left <= 0 || src.getEnergyStored() <= 0) break;
+            if (left <= 0 || src.getEnergyStored() <= keep) break;
             BlockPos n = pos.relative(dir);
             BlockEntity nb = level.getBlockEntity(n);
             if (nb instanceof BigMachineBlockEntity || nb instanceof BigPortBlockEntity pb && pb.findController() == this) continue;
             IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, n, dir.getOpposite());
             if (target == null || target == src || !target.canReceive()) continue;
-            int took = target.receiveEnergy(Math.min(left, src.getEnergyStored()), false);
+            int took = target.receiveEnergy(Math.min(left, src.getEnergyStored() - keep), false);
             if (took > 0) {
                 src.drain(took);
                 left -= took;
@@ -2892,6 +3573,14 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         });
     }
 
+    public void openRbmkPlant(net.minecraft.server.level.ServerPlayer sp) {
+        sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new RbmkPlantMenu(id, inv, worldPosition, machine,
+                rbmkPlant.input(), rbmkPlant.output(), RbmkPlantMenu.data(this), true), Component.translatable(getBlockState().getBlock().getDescriptionId())), buf -> {
+            buf.writeBlockPos(worldPosition);
+            buf.writeVarInt(machine.ordinal());
+        });
+    }
+
     public void openMachineTerminal(net.minecraft.server.level.ServerPlayer sp) {
         if (battery != null) {
             DeviceMenu.open(sp, worldPosition, DeviceMenu.BIG_BATTERY, battery.menuData(machine),
@@ -2911,6 +3600,9 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                 if (substation != null && i >= FUSION_DATA && i < FUSION_DATA + 6) {
                     int v = i < FUSION_DATA + 2 ? substation.inRate() : i < FUSION_DATA + 4 ? substation.outRate() : substation.lineInRate();
                     return (i - FUSION_DATA) % 2 == 0 ? DeviceMenu.lo(v) : DeviceMenu.hi(v);
+                }
+                if (machine == BigMachine.EMERGENCY_DIESEL && i >= FUSION_DATA && i < FUSION_DATA + 2) {
+                    return i == FUSION_DATA ? dieselBat + 1 : dieselRampPct();
                 }
                 if (fusion != null && i >= FUSION_EXTRA) {
                     return switch (i - FUSION_EXTRA) {
@@ -2947,7 +3639,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                     case 6 -> powered ? 1 : 0;
                     case 7 -> signalIn;
                     case 8 -> signalOut;
-                    case 9 -> hasWear() ? (tubeLeak() ? 1 : 0) : fusion != null ? fusion.burnSetting() : manual ? 1 : 0;
+                    case 9 -> rbmkPlant != null ? rbmkPlant.status() : plant != null ? plant.status() : hasWear() ? (tubeLeak() ? 1 : 0) : fusion != null ? fusion.burnSetting() : machine == BigMachine.PRESSURIZER ? boronTarget : machine == BigMachine.EMERGENCY_DIESEL ? dieselMode : manual ? 1 : 0;
                     case 10 -> matched;
                     case 11 -> total;
                     case 12 -> machine.ordinal();
@@ -2956,10 +3648,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
                         if (items != null) for (int s = 0; s < items.getSlots(); s++) if (!items.getStackInSlot(s).isEmpty()) used++;
                         yield used;
                     }
-                    case 14 -> hasWear() ? wearPercent() : fusion != null ? fusion.wearPercent() : level != null && triggered() ? 1 : 0;
-                    case FUSION_DATA -> fusion == null ? 0 : DeviceMenu.lo(fusion.lastNet());
-                    case FUSION_DATA + 1 -> fusion == null ? 0 : DeviceMenu.hi(fusion.lastNet());
-                    case FUSION_DATA + 2 -> fusion == null ? 0 : Math.min(100, 100 * fusion.wallHeat() / Math.max(1, machine.extra("wall_heat_max")));
+                    case 14 -> rbmkPlant != null ? (machine.isRbmkPool() ? rbmkPlant.maxCoolSeconds() : rbmkPlant.progressPercent()) : plant != null ? plant.progressPercent() : hasWear() ? wearPercent() : fusion != null ? fusion.wearPercent() : machine == BigMachine.PRESSURIZER ? coreBoron + 1 : machine == BigMachine.EMERGENCY_DIESEL ? dieselOn() * 128 + dieselOff() : level != null && triggered() ? 1 : 0;
+                    case FUSION_DATA -> DeviceMenu.lo(fusion == null ? lastMb : fusion.lastNet());
+                    case FUSION_DATA + 1 -> DeviceMenu.hi(fusion == null ? lastMb : fusion.lastNet());
+                    case FUSION_DATA + 2 -> fusion == null ? flow : Math.min(100, 100 * fusion.wallHeat() / Math.max(1, machine.extra("wall_heat_max")));
                     case FUSION_DATA + 3 -> fusion == null ? 0 : fusion.ignitionPercent();
                     case FUSION_DATA + 4 -> fusion == null ? 0 : fusion.burnNow();
                     case FUSION_DATA + 5 -> fusion != null && fusion.ddMode() && fusion.burning() ? 1 : 0;
@@ -3020,7 +3712,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     public String stateKey() {
+        if (rbmk != null) return rbmk.stateKey();
+        if (machine.isRbmkModule()) return rbmkLink != null ? "running" : "unconnected";
         if (!enabled && machine != BigMachine.CONTROL_ROD_DRIVE) return "off";
+        if (machine == BigMachine.EMERGENCY_DIESEL) return dieselState();
         if (fusion != null) {
             String r = fusion.state();
             return !r.isEmpty() ? r : fusion.phase() == FusionCore.HEATING ? "heating" : fusion.burning() ? "plasma" : "idle";
@@ -3042,9 +3737,45 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (machine == BigMachine.SOLAR_FIELD && !running) return "no_sun";
         if (machine.isWind() && !running) return "no_wind";
         if (quarry != null && !"running".equals(quarry.state()) && !"no_power".equals(quarry.state())) return quarry.state();
+        if (plant != null && plantState() != null) return plantState();
+        if (rbmkPlant != null && rbmkPlantState() != null) return rbmkPlantState();
         if (greenhouse != null && ("no_water".equals(greenhouse.state()) || "output_full".equals(greenhouse.state()))) return greenhouse.state();
+        if (pen != null && !"running".equals(pen.state())) return pen.state();
         if (!running && missingLink()) return "unconnected";
         return running ? "running" : "idle";
+    }
+
+    @Nullable
+    private String rbmkPlantState() {
+        return switch (rbmkPlant.status()) {
+            case RbmkPlant.NO_PART -> "no_part";
+            case RbmkPlant.NO_FUEL -> "no_fuel";
+            case RbmkPlant.PICKUP -> "rbmk_pickup";
+            case RbmkPlant.OUTPUT_FULL -> "output_full";
+            case RbmkPlant.HOT -> "rbmk_hot";
+            case RbmkPlant.NO_INSERT -> "rbmk_no_insert";
+            case RbmkPlant.MISPLACED -> "rbmk_misplaced";
+            case RbmkPlant.NO_WATER -> "no_water";
+            case RbmkPlant.COOLING -> "rbmk_cooling";
+            case RbmkPlant.COOLED -> "rbmk_cooled";
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private String plantState() {
+        return switch (plant.status()) {
+            case RodPlant.NO_HULLS -> "no_hulls";
+            case RodPlant.NO_DOCKER -> "no_docker";
+            case RodPlant.NO_FUEL -> "no_fuel";
+            case RodPlant.BLOCKED -> plant.making() ? "rod_pickup" : "rod_misplaced";
+            case RodPlant.OUTPUT_FULL -> "output_full";
+            case RodPlant.HOT -> "rod_hot";
+            case RodPlant.READY -> "rod_ready";
+            case RodPlant.NO_ROD -> "no_rod";
+            case RodPlant.LIFTING -> "rod_moving";
+            default -> null;
+        };
     }
 
     public Component portLine(BigMachine.Port p) {
@@ -3061,13 +3792,13 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         FluidTank t = tanks.get(p.name());
         if (t != null) {
             Component fluid = t.isEmpty() ? Component.translatable(k + "empty") : t.getFluid().getHoverName();
-            Component line = Component.translatable(k + "fluid", name, t.getFluidAmount(), t.getCapacity(), fluid, p.rate());
+            Component line = Component.translatable(k + "fluid", name, t.getFluidAmount(), t.getCapacity(), fluid, rate(p));
             return machine == BigMachine.INTAKE_PUMP && formed && !intakeWet ? line.copy().append(Component.translatable(k + "dry")) : line;
         }
         return switch (p.kind()) {
             case ENERGY -> energy == null ? name : machine == BigMachine.CONTAINMENT ? Component.translatable(k + "energy_pass", name, energy.getEnergyStored(), energy.getMaxEnergyStored(), lastOut) : isGenerator() ? Component.translatable(k + "energy_gen", name, lastOut, generatorPeak())
                     : Component.translatable(k + "energy", name, energy.getEnergyStored(),
-                    energy.getMaxEnergyStored(), machine.energy.use());
+                    energy.getMaxEnergyStored(), use());
             case SIGNAL -> Component.translatable(k + "signal", name, p.in() ? signalIn : signalOut,
                     machine == BigMachine.CONTROL_ROD_DRIVE ? Component.translatable(k + "rods", rod, ROD_MAX) : Component.empty());
             case ITEM -> {
@@ -3083,12 +3814,20 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (exo != null) exo.save(tag, registries);
+        if (bays != null) tag.put("bays", bays.save(registries));
         tag.putInt("hiddenRot", hiddenRot);
+        if (bands >= 0) tag.putInt("bands", bands);
+        if (flow > 0) tag.putInt("flow", flow);
         tag.putInt("rod", rod);
         tag.putInt("rodTarget", target);
         tag.putBoolean("terminalMode", terminalMode);
         tag.putInt("channel", channel);
         tag.putBoolean("enabled", enabled);
+        if (machine == BigMachine.EMERGENCY_DIESEL) {
+            tag.putInt("diesel_mode", dieselMode);
+            tag.putInt("diesel_on", dieselOn());
+            tag.putInt("diesel_off", dieselOff());
+        }
         tag.putBoolean("manual", manual);
         if (machine == BigMachine.STEAM_GENERATOR) {
             tag.putBoolean("tube_leak", tubeLeak);
@@ -3112,7 +3851,14 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         tag.put("tanks", tk);
         if (machine.isStorageTank()) tag.putBoolean("tank2", true);
         if (machine == BigMachine.MAIN_COOLANT_PUMP) tag.putBoolean("pump2", true);
+        if (com.sqc.nuclearsq.kit.LegacyAssembler.handles(machine)) tag.putBoolean("asm2", true);
+        if (machine == BigMachine.FOUNDRY) tag.putBoolean("foundry3", true);
+        if (com.sqc.nuclearsq.kit.LegacyPorts.handles(machine)) tag.putBoolean("ports3", true);
+        if (com.sqc.nuclearsq.kit.LegacyPortMoves.handles(machine)) tag.putBoolean("ports4", true);
+        if (machine.isWind() && !legacyWind) tag.putBoolean("windGap", true);
+        tag.putBoolean("shell5", true);
         if (machine == BigMachine.CONTROL_ROD_DRIVE) tag.putBoolean("rods2", true);
+        if (machine == BigMachine.CONTROL_ROD_DRIVE) tag.putBoolean("rods3", true);
         if (energy != null) tag.putInt("fe", energy.getEnergyStored());
         if (items != null && assembler == null) tag.put("items", items.serializeNBT(registries));
         if (crafter != null) tag.put("crafter", crafter.save(registries));
@@ -3125,20 +3871,30 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (assembler != null) tag.put("assembler", assembler.save(registries));
         if (disposed > 0) tag.putLong("disposed", disposed);
         if (residueAcc > 0) tag.putInt("residueAcc", residueAcc);
+        if (wasteAcc > 0) tag.putInt("wasteAcc", wasteAcc);
         tag.putInt("cherenkov", cherenkov);
         if (machine == BigMachine.CONTAINMENT) {
             tag.putBoolean("doorOpen", doorOpen);
             tag.putBoolean("doorPowered", doorPowered);
         }
         if (core != null) core.save(tag);
+        if (rbmk != null) rbmk.save(tag);
+        if (rbmkDesk != null) tag.put("rbmk_desk", rbmkDesk.save());
         if (quarry != null) quarry.save(tag, registries);
         if (greenhouse != null) greenhouse.save(tag, registries);
+        if (pen != null) {
+            pen.save(tag, registries);
+            tag.putBoolean("gateOpen", doorOpen);
+        }
+        if (plant != null) tag.put("rod_plant", plant.save(registries));
+        if (rbmkPlant != null) tag.put("rbmk_plant", rbmkPlant.save(registries));
         if (substation != null) {
             CompoundTag st = new CompoundTag();
             substation.save(st);
             tag.put("substation", st);
         }
         if (machine == BigMachine.EMERGENCY_COOLING) tag.putInt("boron_stock", boronStock);
+        if (machine == BigMachine.PRESSURIZER) tag.putInt("boron_target", boronTarget);
         if (machine == BigMachine.CONTROL_ROD_DRIVE) {
             tag.putInt("moderator", moderator);
             tag.putInt("cooler", cooler);
@@ -3154,12 +3910,14 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("bands")) bands = tag.getInt("bands");
         if (tag.contains("geo")) {
             CompoundTag g = tag.getCompound("geo");
             boolean wasFormed = formed;
             int wasRot = formedRot;
             formed = g.getBoolean("formed");
             formedRot = g.getInt("rot");
+            if (g.contains("bands")) bands = g.getInt("bands");
             if (machine.chunkBaked() && level != null && level.isClientSide && (wasFormed != formed || wasRot != formedRot)) {
                 com.sqc.nuclearsq.machine.big.client.ChunkMachines.forget(worldPosition);
             }
@@ -3176,15 +3934,34 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
             charge = g.getInt("charge");
             if (rack != null) rack.readCodes(g.getIntArray("rack"));
             if (crafter != null && g.contains("particle")) crafter.readParticleSync(g.getCompound("particle"), registries);
+            if (g.contains("solder")) solder.load(g.getCompound("solder"));
             if (substation != null) substation.loadLinks(g.getCompound("grid"));
             if (exo != null) exo.readPieceSync(g.get("exo"), registries);
+            if (bays != null) bays.load(g.getCompound("bays"), registries);
             if (quarry != null) quarry.readSync(g.getCompound("quarry"));
+            if (pen != null) pen.readSync(g.getCompound("pen"), registries);
+            shown = g.contains("shown") ? ItemStack.parseOptional(registries, g.getCompound("shown")) : ItemStack.EMPTY;
+            rbmkView = g.getByteArray("rbmkv");
+            rbmkSink = g.getLongArray("rbmks");
+            rbmkJump = g.contains("rbmkj") ? g.getLong("rbmkj") : -1;
+            rbmkFuel = g.getByteArray("rbmkf");
+            poolView = g.getByteArray("rbmkp");
+            if (rbmkPlant != null && g.contains("rbmka")) rbmkPlant.readAnim(g.getCompound("rbmka"));
+            rbmkDeskView = g.contains("rbmkd") ? new RbmkDesk.View(g.getCompound("rbmkd")) : null;
             return;
         }
         if (exo != null) exo.load(tag, registries);
+        if (bays != null && tag.contains("bays")) bays.load(tag.getCompound("bays"), registries);
         legacyBuffer = machine == BigMachine.STORAGE_TANK_SMALL && !tag.contains("tank2");
         legacyPump = machine == BigMachine.MAIN_COOLANT_PUMP && !tag.contains("pump2");
+        legacyPorts = com.sqc.nuclearsq.kit.LegacyPorts.handles(machine) && !tag.contains("ports3");
+        legacyAssembler = com.sqc.nuclearsq.kit.LegacyAssembler.handles(machine) && !tag.contains("asm2");
+        legacyFoundry = machine == BigMachine.FOUNDRY && tag.contains("asm2") && !tag.contains("foundry3");
         legacyRods = machine == BigMachine.CONTROL_ROD_DRIVE && !tag.contains("rods2");
+        legacyRodPlants = machine == BigMachine.CONTROL_ROD_DRIVE && !tag.contains("rods3");
+        legacyPortMoves = com.sqc.nuclearsq.kit.LegacyPortMoves.handles(machine) && !tag.contains("ports4");
+        legacyWind = machine.isWind() && !tag.contains("windGap");
+        shellClean = !tag.contains("shell5");
         hiddenRot = tag.contains("hiddenRot") ? tag.getInt("hiddenRot") : -1;
         reassert = hiddenRot >= 0;
         doorOpen = tag.getBoolean("doorOpen");
@@ -3194,6 +3971,11 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         terminalMode = tag.getBoolean("terminalMode");
         channel = tag.getInt("channel");
         enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
+        if (tag.contains("diesel_mode")) {
+            dieselMode = Mth.clamp(tag.getInt("diesel_mode"), 0, 2);
+            dieselOn = Mth.clamp(tag.getInt("diesel_on"), 0, 95);
+            dieselOff = Mth.clamp(tag.getInt("diesel_off"), dieselOn + 5, 100);
+        }
         manual = tag.getBoolean("manual");
         if (fusion != null) fusion.load(tag);
         sepAcc = tag.getInt("sepAcc");
@@ -3204,6 +3986,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (breeder != null) breeder.load(tag.getCompound("breeder"));
         for (int i = 0; i < shafts.length; i++) shafts[i].load(tag.getCompound("shaft" + i));
         for (int i = 0; i < released.length; i++) released[i] = tag.getBoolean("released" + i);
+        setFlow(tag.getInt("flow"));
         CompoundTag tk = tag.getCompound("tanks");
         tanks.forEach((n, t) -> {
             t.readFromNBT(registries, tk.getCompound(n));
@@ -3230,13 +4013,23 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (assembler != null) assembler.load(tag.getCompound("assembler"), registries);
         disposed = tag.getLong("disposed");
         residueAcc = tag.getInt("residueAcc");
+        wasteAcc = tag.getInt("wasteAcc");
         cherenkov = tag.contains("cherenkov") ? net.minecraft.util.Mth.clamp(tag.getInt("cherenkov"), 0, com.sqc.nuclearsq.reactor.Cherenkov.MAX)
                 : com.sqc.nuclearsq.reactor.Cherenkov.DEFAULT;
         if (core != null) core.load(tag);
+        if (rbmk != null) rbmk.load(tag);
+        if (rbmkDesk != null) rbmkDesk.load(tag.getCompound("rbmk_desk"));
         if (quarry != null) quarry.load(tag, registries);
         if (greenhouse != null) greenhouse.load(tag, registries);
+        if (pen != null) {
+            pen.load(tag, registries);
+            if (tag.contains("gateOpen")) doorOpen = tag.getBoolean("gateOpen");
+        }
+        if (plant != null) plant.load(tag.getCompound("rod_plant"), registries);
+        if (rbmkPlant != null) rbmkPlant.load(tag.getCompound("rbmk_plant"), registries);
         if (substation != null) substation.load(tag.getCompound("substation"));
         boronStock = Mth.clamp(tag.getInt("boron_stock"), 0, BORON_STOCK_MAX);
+        boronTarget = Mth.clamp(tag.getInt("boron_target"), 0, CoreChemistry.BORON_MAX);
         moderator = Mth.clamp(tag.getInt("moderator"), 0, PartStages.MODERATORS.size());
         cooler = Mth.clamp(tag.getInt("cooler"), 0, PartStages.COOLERS.size());
         if (tag.contains("vesselTemp")) vesselTemp = tag.getFloat("vesselTemp");
@@ -3250,6 +4043,7 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         CompoundTag tag = new CompoundTag(), g = new CompoundTag();
         g.putBoolean("formed", formed);
         g.putInt("rot", formedRot);
+        if (machine == BigMachine.VENT_STACK) g.putInt("bands", bands);
         g.putBoolean("running", running);
         g.putBoolean("fission", fission);
         g.putBoolean("blocked", blocked);
@@ -3263,13 +4057,30 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
         if (battery != null || machine.isStorageTank()) g.putInt("charge", chargeLevel());
         if (rack != null) g.putIntArray("rack", rack.codes());
         if (machine == BigMachine.PARTICLE_ASSEMBLER && crafter != null) g.put("particle", crafter.particleSync(registries));
+        if (solder.synced()) g.put("solder", solder.save());
         if (substation != null) {
             CompoundTag grid = new CompoundTag();
             substation.saveLinks(grid);
             g.put("grid", grid);
         }
         if (exo != null) g.put("exo", exo.pieceSync(registries));
+        if (bays != null) g.put("bays", bays.save(registries));
         if (quarry != null) g.put("quarry", quarry.syncTag());
+        if (pen != null) g.put("pen", pen.syncTag(registries));
+        if (!shown.isEmpty()) g.put("shown", shown.save(registries));
+        if (rbmk != null) {
+            g.putByteArray("rbmkv", rbmk.view());
+            g.putLongArray("rbmks", rbmk.sinkEnds());
+            if (rbmk.jumping() > 0 && level != null) g.putLong("rbmkj", level.getGameTime() - rbmk.jumping());
+            g.putByteArray("rbmkf", rbmk.fuelView());
+        }
+        else if (machine.isRbmkModule()) {
+            g.putByteArray("rbmkv", rbmkView);
+            RbmkDesk pd = rbmkPanelDesk();
+            if (pd != null) g.put("rbmkd", pd.syncTag());
+        }
+        if (rbmkPlant != null && machine.isRbmkPool()) g.putByteArray("rbmkp", rbmkPlant.poolView());
+        if (rbmkPlant != null && !machine.isRbmkPool()) g.put("rbmka", rbmkPlant.animTag());
         tag.put("geo", g);
         return tag;
     }
@@ -3281,9 +4092,10 @@ public class BigMachineBlockEntity extends BlockEntity implements GeoBlockEntity
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 10,
-                state -> state.setAndContinue(running ? RUNNING : blocked ? BLOCKED : IDLE)));
-        if (machine == BigMachine.CONTAINMENT) {
+        AnimationController.AnimationStateHandler<BigMachineBlockEntity> main = state -> state.setAndContinue(running ? RUNNING : blocked ? BLOCKED : IDLE);
+        controllers.add(machine == BigMachine.SOLDER_MACHINE && level != null && level.isClientSide
+                ? new com.sqc.nuclearsq.machine.big.client.SolderController(this, main) : new AnimationController<>(this, "main", 10, main));
+        if (machine == BigMachine.CONTAINMENT || machine == BigMachine.ANIMAL_PEN) {
             controllers.add(new AnimationController<>(this, "door", 0, state -> {
                 boolean open = doorOpen;
                 if (doorShown == null) state.getController().setAnimation(open ? DOOR_OPENED : DOOR_CLOSED);

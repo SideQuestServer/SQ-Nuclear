@@ -26,7 +26,7 @@ public final class SableCompat {
     private static Boolean sableLoaded;
 
     public static boolean isOnSubLevel(Level level, BlockPos pos) {
-        if (broken) return false;
+        if (broken || level == null) return false;
         try {
             return SableCompanion.INSTANCE.getContaining(level, pos) != null;
         } catch (Throwable t) {
@@ -37,7 +37,7 @@ public final class SableCompat {
     }
 
     public static Vec3 toWorld(Level level, Vec3 pos) {
-        if (broken) return pos;
+        if (broken || level == null) return pos;
         try {
             return SableCompanion.INSTANCE.projectOutOfSubLevel(level, (Position) pos);
         } catch (Throwable t) {
@@ -50,6 +50,11 @@ public final class SableCompat {
     public static BlockPos toWorld(Level level, BlockPos pos) {
         if (!isOnSubLevel(level, pos)) return pos;
         return BlockPos.containing(toWorld(level, Vec3.atCenterOf(pos)));
+    }
+
+    public static Vec3 toShip(Level level, BlockPos ship, Vec3 pos) {
+        if (!isOnSubLevel(level, ship)) return pos;
+        return SableCompanion.INSTANCE.getContaining(level, ship).logicalPose().transformPositionInverse(pos);
     }
 
     public static double distSqr(Level level, Vec3 a, Vec3 b) {

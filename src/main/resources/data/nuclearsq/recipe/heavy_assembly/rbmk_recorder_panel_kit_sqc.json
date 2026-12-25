@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "c@c",
+    "SmS"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:rbmk_recorder_panel_controller_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:rbmk_recorder_panel_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

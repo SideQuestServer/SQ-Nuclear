@@ -58,6 +58,12 @@ final class HullCache {
         });
     }
 
+    static void clear() {
+        for (Entry e : BUFFERED) e.close();
+        BUFFERED.clear();
+        CACHE.clear();
+    }
+
     private static void upload(Entry e) {
         if (e.vbos != null) return;
         e.vbos = new IdentityHashMap<>();

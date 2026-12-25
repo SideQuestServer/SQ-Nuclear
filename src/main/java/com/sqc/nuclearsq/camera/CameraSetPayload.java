@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.camera;
 
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ public record CameraSetPayload(BlockPos pos, String name, int yaw, int pitch, in
     public static void handle(CameraSetPayload msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player p = ctx.player();
-            if (p.blockPosition().distSqr(msg.pos()) > RANGE * RANGE || !p.level().isLoaded(msg.pos())) return;
+            if (SableCompat.distSqr(p.level(), p.blockPosition(), msg.pos()) > RANGE * RANGE || !p.level().isLoaded(msg.pos())) return;
             if (p.level().getBlockEntity(msg.pos()) instanceof CameraBlockEntity be) be.apply(msg.name(), msg.yaw(), msg.pitch(), msg.fov(), msg.sweep());
         });
     }

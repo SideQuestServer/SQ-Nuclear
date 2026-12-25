@@ -5,11 +5,11 @@ public final class SteamGeneratorShapes {
 
     public static final int COUNT = 127;
 
-    public static final double[][][] BOXES = join(boxes0(), boxes1());
+    public static final double[][][] BOXES = ShapeData.join(boxes0(), boxes1());
 
     public static final boolean[] LADDER = {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
 
-    public static final int[][] CELLS = join(cells0(), cells1());
+    public static final int[][] CELLS = ShapeData.join(cells0(), cells1());
 
     public static final double[] MONITOR = {-0.0625, 2.25, 0.9375, 1.0625, 2.75, 1};
 
@@ -213,18 +213,5 @@ public final class SteamGeneratorShapes {
                 {6, 13, 2, 122}, {6, 13, 3, 83}, {6, 13, 4, 123}, {6, 14, 2, 122}, {6, 14, 3, 83}, {6, 14, 4, 123}, {6, 15, 2, 124}, {6, 15, 3, 125},
                 {6, 15, 4, 126},
         };
-    }
-
-    @SafeVarargs
-    private static <T> T[] join(T[]... parts) {
-        int n = 0;
-        for (T[] p : parts) n += p.length;
-        T[] out = java.util.Arrays.copyOf(parts[0], n);
-        int i = parts[0].length;
-        for (int k = 1; k < parts.length; k++) {
-            System.arraycopy(parts[k], 0, out, i, parts[k].length);
-            i += parts[k].length;
-        }
-        return out;
     }
 }

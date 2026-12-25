@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 
 import com.mojang.serialization.MapCodec;
 import com.sqc.nuclearsq.data.DataDevice;
+import com.sqc.nuclearsq.data.ScreenBlock;
+import com.sqc.nuclearsq.data.ScreenGrid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,9 +28,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBlock, DataDevice {
+public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBlock, DataDevice, ScreenBlock {
     public static final MapCodec<MonitorBlock> CODEC = simpleCodec(MonitorBlock::new);
     public static final int MAX_W = 12, MAX_H = 8;
     private static final VoxelShape NORTH = Block.box(0, 0, 12, 16, 16, 16);
@@ -42,16 +45,18 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
             for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) out.add(origin.relative(right, x).above(y));
             return out;
         }
-
-        public boolean contains(BlockPos p) {
-            for (BlockPos c : cells()) if (c.equals(p)) return true;
-            return false;
-        }
     }
 
+    public final boolean panel;
+
     public MonitorBlock(Properties props) {
+        this(props, true);
+    }
+
+    public MonitorBlock(Properties props, boolean panel) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.panel = panel;
+        registerDefaultState(ScreenGrid.defaults(stateDefinition.any().setValue(FACING, Direction.NORTH)));
     }
 
     @Override
@@ -61,7 +66,7 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ScreenGrid.SINGLE, ScreenGrid.RES);
     }
 
     @Override
@@ -73,6 +78,7 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        if (!panel) return Shapes.block();
         return switch (state.getValue(FACING)) {
             case SOUTH -> SOUTH;
             case WEST -> WEST;
@@ -81,28 +87,27 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
         };
     }
 
-    private static boolean same(BlockGetter level, BlockPos p, Direction facing) {
-        BlockState s = level.getBlockState(p);
-        return s.getBlock() instanceof MonitorBlock && s.getValue(FACING) == facing;
-    }
-
     @Nullable
     public static Screen screen(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof MonitorBlock)) return null;
-        Direction facing = state.getValue(FACING);
-        Direction right = facing.getCounterClockWise();
-        BlockPos o = pos;
-        for (int i = 0; i < MAX_W - 1 && same(level, o.relative(right, -1), facing); i++) o = o.relative(right, -1);
-        for (int i = 0; i < MAX_H - 1 && same(level, o.below(), facing); i++) o = o.below();
-        int w = 1, h = 1;
-        while (w < MAX_W && same(level, o.relative(right, w), facing)) w++;
-        while (h < MAX_H && same(level, o.above(h), facing)) h++;
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-                if (!same(level, o.relative(right, x).above(y), facing)) return new Screen(pos, facing, right, 1, 1);
-        Screen s = new Screen(o, facing, right, w, h);
-        return s.contains(pos) ? s : new Screen(pos, facing, right, 1, 1);
+        ScreenGrid.Layout l = ScreenGrid.find(level, pos);
+        return new Screen(l.origin(), state.getValue(FACING), l.right(), l.w(), l.h());
+    }
+
+    @Override
+    public int screenW() {
+        return MAX_W;
+    }
+
+    @Override
+    public int screenH() {
+        return MAX_H;
+    }
+
+    @Override
+    public boolean resolution() {
+        return false;
     }
 
     @Nullable

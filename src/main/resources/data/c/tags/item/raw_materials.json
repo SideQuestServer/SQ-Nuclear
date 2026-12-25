@@ -5,6 +5,14 @@
     "nuclearsq:raw_lead_sqc",
     "nuclearsq:raw_tin_sqc",
     "nuclearsq:raw_osmium_sqc",
-    "nuclearsq:raw_lithium_sqc"
+    "nuclearsq:raw_lithium_sqc",
+    "nuclearsq:raw_chromite_sqc",
+    "nuclearsq:raw_bauxite_sqc",
+    "nuclearsq:raw_nickel_sqc",
+    "nuclearsq:raw_thorium_sqc",
+    "nuclearsq:raw_tungsten_sqc",
+    "nuclearsq:raw_cobalt_sqc",
+    "nuclearsq:raw_manganese_sqc",
+    "nuclearsq:raw_silver_sqc"
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:cobblestone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:redstone",
+    "count": 1
+  },
+  "time": 200,
+  "energy_per_tick": 3840
+}

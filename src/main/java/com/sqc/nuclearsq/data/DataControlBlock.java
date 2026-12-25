@@ -2,15 +2,21 @@ package com.sqc.nuclearsq.data;
 
 import javax.annotation.Nullable;
 
+import com.sqc.nuclearsq.transport.WrenchItem;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +34,7 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
     public static final int BUTTON = 0, LEVER = 1, SLIDER = 2;
     public static final BooleanProperty ON = BooleanProperty.create("on");
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 15);
+    public static final IntegerProperty STYLE = IntegerProperty.create("style", 1, 4);
     public static final int PRESS_TICKS = 10;
     public static final double TRACK_MIN = 4, TRACK_MAX = 12;
 
@@ -35,15 +42,14 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
 
     public DataControlBlock(Properties props, int kind) {
         super(props, true, kind == SLIDER ? 2 : kind == LEVER ? 4 : 3, kind == LEVER ? 2 : 3, 0,
-                kind == SLIDER ? 14 : kind == LEVER ? 12 : 13, kind == LEVER ? 14 : 13, kind == BUTTON ? 5 : 4);
+                kind == SLIDER ? 14 : kind == LEVER ? 12 : 13, kind == LEVER ? 14 : 13, kind == LEVER ? 6 : 5);
         this.kind = kind;
-        registerDefaultState(defaultBlockState().setValue(ON, false).setValue(LEVEL, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(ON, LEVEL);
+        builder.add(LEVEL, STYLE);
     }
 
     public static int levelAt(BlockState state, BlockPos pos, double hitX, double hitZ) {
@@ -55,6 +61,18 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
             default -> dx;
         };
         return Mth.clamp((int) Math.round((lx * 16 - TRACK_MIN) / (TRACK_MAX - TRACK_MIN) * 15), 0, 15);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(stack.getItem() instanceof WrenchItem)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (!level.isClientSide && WrenchItem.mayUse(level, pos, player)) {
+            BlockState next = state.cycle(STYLE);
+            level.setBlock(pos, next, Block.UPDATE_CLIENTS);
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 1.2f);
+            player.displayClientMessage(Component.translatable("data.nuclearsq.msg.control_style", next.getValue(STYLE), 4), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -97,7 +115,7 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
 
     private void updateNeighbours(Level level, BlockPos pos, BlockState state) {
         level.updateNeighborsAt(pos, this);
-        level.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()), this);
+        level.updateNeighborsAt(pos.relative(front(state).getOpposite()), this);
     }
 
     @Override
@@ -112,6 +130,10 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!moved && !state.is(next.getBlock()) && signal(state) > 0) updateNeighbours(level, pos, state);
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    protected Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     public int signal(BlockState state) {
@@ -130,7 +152,7 @@ public class DataControlBlock extends DataPanelBlock implements EntityBlock {
 
     @Override
     protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction dir) {
-        return dir == state.getValue(FACING) ? signal(state) : 0;
+        return dir == front(state) ? signal(state) : 0;
     }
 
     @Nullable

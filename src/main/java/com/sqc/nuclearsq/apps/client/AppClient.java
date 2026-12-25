@@ -8,6 +8,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = NuclearSQ.MODID, value = Dist.CLIENT)
 public final class AppClient {
@@ -17,6 +18,11 @@ public final class AppClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(AppRegistry.LOGIN_MONITOR_BE.get(), LoginMonitorRenderer::new);
         event.registerBlockEntityRenderer(AppRegistry.AUCTION_MONITOR_BE.get(), AuctionMonitorRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(AppRegistry.PAGE_MENU.get(), PageScreen::new);
     }
 
     @SubscribeEvent

@@ -1,0 +1,127 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_heavy_sqc",
+    "terminal": "nuclearsq:block/cable_terminal_sqc",
+    "box": "nuclearsq:block/cable_box_sqc",
+    "gland": "nuclearsq:block/cable_gland_sqc",
+    "particle": "nuclearsq:block/cable_heavy_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        1,
+        2.75
+      ],
+      "to": [
+        12,
+        9,
+        4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            12,
+            7,
+            13.25,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            2.75,
+            7,
+            4,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            2.75,
+            4,
+            4,
+            12
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            12,
+            4,
+            13.25,
+            12
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        0.5,
+        2.25
+      ],
+      "to": [
+        12.75,
+        9.5,
+        2.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gland"
+        },
+        "east": {
+          "texture": "#gland"
+        },
+        "south": {
+          "texture": "#gland"
+        },
+        "west": {
+          "texture": "#gland"
+        },
+        "up": {
+          "texture": "#gland"
+        },
+        "down": {
+          "texture": "#gland"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1.25,
+        0.02
+      ],
+      "to": [
+        13.5,
+        10.25,
+        2.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box"
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "south": {
+          "texture": "#terminal"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#box"
+        },
+        "down": {
+          "texture": "#box"
+        }
+      }
+    }
+  ]
+}

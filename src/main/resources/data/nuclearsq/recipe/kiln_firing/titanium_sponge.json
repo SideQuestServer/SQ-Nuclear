@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:kiln_firing",
+  "ingredient": {
+    "item": "nuclearsq:titanium_sponge_sqc"
+  },
+  "count": 1,
+  "time": 100,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:titanium_ingot_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

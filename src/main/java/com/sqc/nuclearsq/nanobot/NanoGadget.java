@@ -15,6 +15,7 @@ import com.sqc.nuclearsq.NuclearConfig;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.storage.ItemKey;
 import com.sqc.nuclearsq.storage.StorageAccess;
+import com.sqc.nuclearsq.tool.BuildingToolItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -57,10 +58,6 @@ public final class NanoGadget {
     @Nullable
     public static Template template(ServerPlayer sp) {
         return TEMPLATES.get(sp.getUUID());
-    }
-
-    public static void forgetTemplate(ServerPlayer sp) {
-        TEMPLATES.remove(sp.getUUID());
     }
 
     public static BlockPos transform(BlockPos rel, int rot, boolean mirror) {
@@ -188,10 +185,6 @@ public final class NanoGadget {
 
         public String startBlock(BlockPos p) {
             return start.getOrDefault(p, "?");
-        }
-
-        public int dropItems() {
-            return dropItems + absorbed;
         }
 
         public int logged() {
@@ -466,8 +459,13 @@ public final class NanoGadget {
         return true;
     }
 
+    private static boolean plainContents(BlockState st, BlockPos p) {
+        return !st.hasBlockEntity() || st.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb && eb.newBlockEntity(p, st) instanceof net.minecraft.world.Container;
+    }
+
     private static boolean copyable(Level level, BlockPos p, BlockState st) {
         if (st.isAir() || st.getBlock() instanceof LiquidBlock || st.getBlock().asItem() == net.minecraft.world.item.Items.AIR) return false;
+        if (!plainContents(st, p)) return false;
         return st.getDestroySpeed(level, p) >= 0;
     }
 
@@ -485,7 +483,7 @@ public final class NanoGadget {
         List<Entry> entries = new ArrayList<>();
         for (BlockPos p : cells) {
             BlockState st = level.getBlockState(p);
-            if (copyable(level, p, st)) entries.add(new Entry(p.subtract(anchor), st));
+            if (copyable(level, p, st)) entries.add(new Entry(p.subtract(anchor), BuildingToolItem.placeable(st)));
         }
         if (entries.isEmpty()) {
             sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_copy_empty"), true);
@@ -494,7 +492,7 @@ public final class NanoGadget {
         TEMPLATES.put(sp.getUUID(), new Template(entries));
         setData(canister, d.withPoints(Optional.empty(), Optional.empty()));
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new GadgetTemplatePayload(entries.stream().map(Entry::rel).toList()));
-        NuclearSQ.LOGGER.info("[nanobots] Gadget kopiert: {} Bloecke, Anker {}", entries.size(), anchor);
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget kopiert: {} Bloecke, Anker {}", entries.size(), anchor);
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_copied", entries.size(), anchor.getX(), anchor.getY(), anchor.getZ()), true);
         return true;
     }
@@ -518,7 +516,7 @@ public final class NanoGadget {
             }
             BlockState want = transform(e.state(), ps.rot(), ps.mirror());
             BlockState cur = level.getBlockState(pos);
-            if (cur == want) continue;
+            if (cur == want || !plainContents(want, pos)) continue;
             if (!ps.replace() && !(cur.isAir() || cur.canBeReplaced())) continue;
             cells.add(pos);
             states.put(pos, want);
@@ -548,7 +546,7 @@ public final class NanoGadget {
     private static void start(ServerPlayer sp, ItemStack canister, Order o, boolean clearRedo) {
         ORDERS.put(sp.getUUID(), o);
         remember(sp, o, clearRedo);
-        NuclearSQ.LOGGER.info("[nanobots] Gadget {}: {} Bloecke, Material {}, Quelle {}, Verlauf {}", o.task, o.total, o.material, o.source, historySize(sp));
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget {}: {} Bloecke, Material {}, Quelle {}, Verlauf {}", o.task, o.total, o.material, o.source, historySize(sp));
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_started", o.total), true);
         canister.set(NanobotRegistry.TASK.get(), o.task.ordinal());
         NanoSwarm running = NanoSwarms.get(sp);
@@ -561,7 +559,7 @@ public final class NanoGadget {
 
     static void finished(ServerPlayer sp, Order o) {
         ORDERS.remove(sp.getUUID(), o);
-        NuclearSQ.LOGGER.info("[nanobots] Gadget {} fertig: {}", o.task, o.report());
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget {} fertig: {}", o.task, o.report());
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_done", o.done, o.skipped), true);
     }
 
@@ -570,12 +568,8 @@ public final class NanoGadget {
         o.retry.clear();
         o.tunnel.clear();
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_no_way_up"), true);
-        NuclearSQ.LOGGER.info("[nanobots] Gadget {}: kein Weg nach oben, Tunnel {} von {} Bloecken, Auftrag beendet", o.task, o.tunnelDone, o.tunnelAll.size());
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget {}: kein Weg nach oben, Tunnel {} von {} Bloecken, Auftrag beendet", o.task, o.tunnelDone, o.tunnelAll.size());
         finished(sp, o);
-    }
-
-    public static void drop(ServerPlayer sp) {
-        ORDERS.remove(sp.getUUID());
     }
 
     public static void clearAll() {
@@ -619,7 +613,7 @@ public final class NanoGadget {
             }
             case GADGET_REPLACE -> {
                 if (cur.getBlock() != o.from) return fail(o, cur.isAir() ? GONE : "Block ist nicht mehr der zu ersetzende (" + cur.getBlock().getDescriptionId() + ")");
-                if (!hasMaterial(sp, o, o.material, canister, creative)) return noMaterial(sp, o);
+                if (!hasMaterial(sp, o, o.material, 1, canister, creative)) return noMaterial(sp, o);
                 if (!breakBlock(sp, level, o, pos, cur, cargo, creative)) return false;
                 return place(sp, level, o, pos, level.getBlockState(pos), canister, creative);
             }
@@ -639,7 +633,7 @@ public final class NanoGadget {
         Item item = want.getBlock().asItem();
         if (!(cur.isAir() || cur.canBeReplaced())) {
             if (!o.replace) return fail(o, "Ziel nicht frei (" + cur.getBlock().getDescriptionId() + ")");
-            if (!hasMaterial(sp, o, item, canister, creative)) return noMaterial(sp, o);
+            if (!hasMaterial(sp, o, item, BuildingToolItem.cost(want), canister, creative)) return noMaterial(sp, o);
             if (!breakBlock(sp, level, o, pos, cur, cargo, creative)) return false;
             cur = level.getBlockState(pos);
         }
@@ -678,7 +672,7 @@ public final class NanoGadget {
             }
             if (items == 0) {
                 o.noDrop++;
-                NuclearSQ.LOGGER.info("[nanobots] Gadget: {} bei {} lieferte keinen Drop (Werkzeug {})", st.getBlock().getDescriptionId(), pos, tool);
+                NuclearSQ.LOGGER.debug("[nanobots] Gadget: {} bei {} lieferte keinen Drop (Werkzeug {})", st.getBlock().getDescriptionId(), pos, tool);
             }
         }
         if (exp > 0 && !creative) ExperienceOrb.award(level, Vec3.atCenterOf(pos), exp);
@@ -693,12 +687,13 @@ public final class NanoGadget {
     private static boolean placeState(ServerPlayer sp, ServerLevel level, Order o, BlockPos pos, BlockState cur, BlockState st, Item item, ItemStack canister, boolean creative) {
         if (!(cur.isAir() || cur.canBeReplaced())) return fail(o, "Ziel nicht frei (" + cur.getBlock().getDescriptionId() + ")");
         if (!st.canSurvive(level, pos)) return fail(o, "Block kann dort nicht stehen (canSurvive)");
-        if (!hasMaterial(sp, o, item, canister, creative)) return noMaterial(sp, o);
+        int cost = BuildingToolItem.cost(st);
+        if (!hasMaterial(sp, o, item, cost, canister, creative)) return noMaterial(sp, o);
         if (!creative && !NanoPower.drain(sp, 1)) return fail(o, "kein Strom (Exo-Kern)");
         BlockEvent.EntityPlaceEvent ev = new BlockEvent.EntityPlaceEvent(BlockSnapshot.create(level.dimension(), level, pos), level.getBlockState(pos.below()), sp);
         NeoForge.EVENT_BUS.post(ev);
         if (ev.isCanceled()) return fail(o, "EntityPlaceEvent abgebrochen (Schutz oder Claim)");
-        if (!creative && !take(sp, o, item, canister)) return noMaterial(sp, o);
+        if (!creative && !take(sp, o, item, cost, canister)) return noMaterial(sp, o);
         level.setBlock(pos, st, 3);
         level.playSound(null, pos, st.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8f, 1.0f);
         o.log.add(new Done(pos.immutable(), cur, st, List.of(), !creative, item, 0));
@@ -713,32 +708,24 @@ public final class NanoGadget {
         return fail(o, "Material fehlt");
     }
 
-    private static boolean hasMaterial(ServerPlayer sp, Order o, @Nullable Item item, ItemStack canister, boolean creative) {
+    private static boolean hasMaterial(ServerPlayer sp, Order o, @Nullable Item item, int n, ItemStack canister, boolean creative) {
         if (item == null) return false;
         if (creative) return true;
         if (o.source == GadgetData.PORT) {
             StorageAccess a = NanoPort.access(sp, canister);
-            return a != null && a.extract(ItemKey.of(new ItemStack(item)), 1, true) >= 1;
+            return a != null && a.extract(ItemKey.of(new ItemStack(item)), n, true) >= n;
         }
-        var inv = sp.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) return true;
-        return false;
+        return BuildingToolItem.count(sp.getInventory(), item) >= n;
     }
 
-    private static boolean take(ServerPlayer sp, Order o, Item item, ItemStack canister) {
+    private static boolean take(ServerPlayer sp, Order o, Item item, int n, ItemStack canister) {
         if (o.source == GadgetData.PORT) {
             StorageAccess a = NanoPort.access(sp, canister);
-            return a != null && a.extract(ItemKey.of(new ItemStack(item)), 1, false) >= 1;
+            return a != null && a.extract(ItemKey.of(new ItemStack(item)), n, false) >= n;
         }
-        var inv = sp.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.is(item)) {
-                s.shrink(1);
-                return true;
-            }
-        }
-        return false;
+        if (BuildingToolItem.count(sp.getInventory(), item) < n) return false;
+        BuildingToolItem.take(sp.getInventory(), item, n);
+        return true;
     }
 
     private static boolean hasAll(ServerPlayer sp, List<ItemStack> drops) {
@@ -795,7 +782,8 @@ public final class NanoGadget {
         for (int i = o.log.size() - 1; i >= 0; i--) {
             Done d = o.log.get(i);
             boolean pay = !creative && (!d.drops().isEmpty() || d.exp() > 0);
-            if (!level.isLoaded(d.pos()) || !level.mayInteract(sp, d.pos()) || level.getBlockState(d.pos()).getBlock() != d.after().getBlock()
+            if (!plainContents(d.before(), d.pos()) || !level.isLoaded(d.pos()) || !level.mayInteract(sp, d.pos()) || level.getBlockState(d.pos()).getBlock() != d.after().getBlock()
+                    || level.getBlockEntity(d.pos()) instanceof net.minecraft.world.Container c && !c.isEmpty()
                     || pay && (!hasAll(sp, d.drops()) || sp.totalExperience < d.exp())) {
                 kept++;
                 continue;
@@ -804,12 +792,13 @@ public final class NanoGadget {
                 taken += takeBack(sp, d.drops());
                 sp.giveExperiencePoints(-d.exp());
             }
+            int cost = BuildingToolItem.refund(level.getBlockState(d.pos()), true);
             level.setBlock(d.pos(), d.before(), 3);
             if (d.after().isAir()) {
                 restored++;
             } else {
                 removed++;
-                if (d.placedMaterial() && d.item() != null) refunds.merge(d.item(), 1, Integer::sum);
+                if (d.placedMaterial() && d.item() != null) refunds.merge(d.item(), cost, Integer::sum);
             }
         }
         if (!creative) {
@@ -830,7 +819,7 @@ public final class NanoGadget {
             }
         }
         rememberRedo(sp, o);
-        NuclearSQ.LOGGER.info("[nanobots] Gadget {} rueckgaengig: {} Bloecke wiederhergestellt, {} entfernt (erstattet), {} unveraendert gelassen, {} Items wieder entnommen",
+        NuclearSQ.LOGGER.debug("[nanobots] Gadget {} rueckgaengig: {} Bloecke wiederhergestellt, {} entfernt (erstattet), {} unveraendert gelassen, {} Items wieder entnommen",
                 o.task, restored, removed, kept, taken);
         sp.displayClientMessage(Component.translatable("message.nuclearsq.nanobots.gadget_undone", restored, removed, kept), true);
     }
@@ -889,7 +878,7 @@ public final class NanoGadget {
         return true;
     }
 
-    public static final int KEY_UNDO = 0, KEY_REDO = 1, KEY_SIZE = 2, KEY_SHAPE = 3, KEY_HEIGHT = 4, KEY_ROTATE = 5, KEY_MIRROR = 6, KEY_TASK = 7, KEY_TOGGLE = 8, KEY_MENU = 9;
+    public static final int KEY_UNDO = 0, KEY_REDO = 1, KEY_SIZE = 2, KEY_SHAPE = 3, KEY_HEIGHT = 4, KEY_ROTATE = 5, KEY_MIRROR = 6;
 
     public static void handleKey(ServerPlayer sp, int action, int value) {
         ItemStack can = sp.getMainHandItem().getItem() instanceof NanoCanisterItem ? sp.getMainHandItem() : sp.getOffhandItem();
@@ -897,11 +886,6 @@ public final class NanoGadget {
         switch (action) {
             case KEY_UNDO -> undo(sp, can);
             case KEY_REDO -> redo(sp, can);
-            case KEY_TASK -> {
-                if (value >= 0 && value < NanoTask.values().length) NanoCanisterItem.applyTask(sp, can, NanoTask.byOrdinal(value));
-            }
-            case KEY_TOGGLE -> NanoCanisterItem.toggle(sp, can);
-            case KEY_MENU -> NanoCanisterItem.openMenu(sp, can == sp.getMainHandItem() ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND);
             case KEY_ROTATE, KEY_MIRROR -> {
                 if (NanoCanisterItem.task(can) != NanoTask.GADGET_PASTE) return;
                 GadgetData d = data(can);

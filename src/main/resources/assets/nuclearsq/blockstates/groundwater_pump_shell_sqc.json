@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/groundwater_pump_shell_sqc"
+    }
+  }
+}

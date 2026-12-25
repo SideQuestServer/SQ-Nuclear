@@ -11,6 +11,7 @@ import com.sqc.nuclearsq.data.DataRegistry;
 import com.sqc.nuclearsq.data.DataSource;
 import com.sqc.nuclearsq.data.DataSources;
 import com.sqc.nuclearsq.explosion.bomb.NuclearBombBlockEntity;
+import com.sqc.nuclearsq.machine.CreativeConsumerBlockEntity;
 import com.sqc.nuclearsq.machine.CreativeSourceBlockEntity;
 import com.sqc.nuclearsq.radiation.DeconShowerBlockEntity;
 import com.sqc.nuclearsq.radiation.ProtectionRegistry;
@@ -94,7 +95,7 @@ public final class MachineDataTests {
     }
 
     private static boolean notAMachine(BlockEntity be) {
-        return be instanceof ConduitBlockEntity || be instanceof GridNodeBlockEntity || be instanceof CreativeSourceBlockEntity
+        return be instanceof ConduitBlockEntity || be instanceof GridNodeBlockEntity || be instanceof CreativeSourceBlockEntity || be instanceof CreativeConsumerBlockEntity
                 || be instanceof com.sqc.nuclearsq.transport.PowerGateBlockEntity || be instanceof FuelRodBlockEntity || be instanceof NuclearBombBlockEntity;
     }
 

@@ -1,12 +1,16 @@
 package com.sqc.nuclearsq.monitor;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
+import com.sqc.nuclearsq.data.ScreenBlock;
+import com.sqc.nuclearsq.data.ScreenGrid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class ImageMonitorBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class ImageMonitorBlock extends HorizontalDirectionalBlock implements EntityBlock, ScreenBlock {
     public static final MapCodec<ImageMonitorBlock> CODEC = simpleCodec(ImageMonitorBlock::new);
     public static final int MAX_SIZE = 8;
     public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
@@ -87,9 +91,16 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
         };
     }
 
+    public final boolean panel;
+
     public ImageMonitorBlock(Properties properties) {
+        this(properties, true);
+    }
+
+    public ImageMonitorBlock(Properties properties, boolean panel) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL));
+        this.panel = panel;
+        registerDefaultState(ScreenGrid.defaults(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL)));
     }
 
     @Override
@@ -99,7 +110,7 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FACE);
+        builder.add(FACING, FACE, ScreenGrid.SINGLE);
     }
 
     @Override
@@ -109,7 +120,7 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
         boolean shift = context.isSecondaryUseActive();
         if (!shift) {
             BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(clicked.getOpposite()));
-            if (against.getBlock() instanceof ImageMonitorBlock) {
+            if (against.is(this)) {
                 return defaultBlockState().setValue(FACING, against.getValue(FACING)).setValue(FACE, against.getValue(FACE));
             }
         }
@@ -130,11 +141,35 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
         AttachFace face = state.getValue(FACE);
         for (Direction d : Direction.values()) {
             BlockState other = level.getBlockState(pos.relative(d));
-            if (!(other.getBlock() instanceof ImageMonitorBlock) || other.getValue(FACE) != face) continue;
+            if (!other.is(state.getBlock()) || other.getValue(FACE) != face) continue;
             boolean inPlane = face == AttachFace.WALL ? d.getAxis() != other.getValue(FACING).getAxis() : d.getAxis().isHorizontal();
             if (inPlane) return state.setValue(FACING, other.getValue(FACING));
         }
         return state;
+    }
+
+    @Override
+    public int screenW() {
+        return MAX_SIZE;
+    }
+
+    @Override
+    public int screenH() {
+        return MAX_SIZE;
+    }
+
+    @Override
+    public boolean resolution() {
+        return false;
+    }
+
+    @Override
+    public List<BlockPos> screenCells(BlockGetter level, BlockPos pos) {
+        Screen s = screen(level, pos);
+        List<BlockPos> out = new ArrayList<>();
+        if (s == null) return out;
+        for (int i = 0; i < s.width(); i++) for (int j = 0; j < s.height(); j++) out.add(s.origin().relative(s.right(), i).relative(s.up(), j));
+        return out;
     }
 
     @Override
@@ -153,6 +188,7 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (!panel) return net.minecraft.world.phys.shapes.Shapes.block();
         return switch (state.getValue(FACE)) {
             case FLOOR -> FLOOR_SHAPE;
             case CEILING -> CEILING_SHAPE;
@@ -239,9 +275,9 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
         return d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? value : 1 - value;
     }
 
-    private static boolean same(BlockGetter level, BlockPos pos, Direction facing, AttachFace face) {
+    private static boolean same(BlockGetter level, BlockPos pos, Block block, Direction facing, AttachFace face) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof ImageMonitorBlock && state.getValue(FACING) == facing && state.getValue(FACE) == face;
+        return state.is(block) && state.getValue(FACING) == facing && state.getValue(FACE) == face && !state.getValue(ScreenGrid.SINGLE);
     }
 
     @Nullable
@@ -253,6 +289,7 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
         Direction right = right(facing, face);
         Direction up = up(facing, face);
         Screen single = new Screen(pos.immutable(), 1, 1, facing, face);
+        if (state.getValue(ScreenGrid.SINGLE)) return single;
 
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -272,7 +309,7 @@ public class ImageMonitorBlock extends HorizontalDirectionalBlock implements Ent
             if (maxA - minA >= MAX_SIZE || maxB - minB >= MAX_SIZE) return single;
             for (Direction d : steps) {
                 BlockPos n = p.relative(d);
-                if (!seen.contains(n) && same(level, n, facing, face)) {
+                if (!seen.contains(n) && same(level, n, state.getBlock(), facing, face)) {
                     seen.add(n);
                     queue.add(n);
                 }

@@ -64,7 +64,7 @@ public final class FalloutBlock extends Block {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (random.nextDouble() < Contamination.RESIDUE_CHANCE) Contamination.add(level, pos, Contamination.RESIDUE_SV_H);
+        if (RadiationWorldData.get(level).hasFallout(pos.asLong()) && random.nextDouble() < Contamination.RESIDUE_CHANCE) Contamination.add(level, pos, Contamination.RESIDUE_SV_H);
         level.removeBlock(pos, false);
     }
 }

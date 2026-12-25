@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.reactor;
 
+import com.sqc.nuclearsq.gamedata.GameData;
 import com.sqc.nuclearsq.radiation.RadiationManager;
 import com.sqc.nuclearsq.radiation.RadiationValues;
 import com.sqc.nuclearsq.registry.ModDataComponents;
@@ -10,6 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +32,11 @@ public class FuelRodBlockEntity extends BlockEntity {
     private int remaining = UNIT;
     private boolean cooled;
     private boolean unloaded;
-    private boolean mox;
+    private double cool;
+    private long coolAt = -1;
+    private FuelSort sort = FuelSort.URANIUM;
+    private float burnAcc;
+    private boolean simple;
 
     public FuelRodBlockEntity(BlockPos pos, BlockState state) {
         super(ReactorRegistry.FUEL_ROD_BE.get(), pos, state);
@@ -42,7 +48,12 @@ public class FuelRodBlockEntity extends BlockEntity {
 
     public boolean burnOne() {
         if (remaining <= 0) return false;
-        remaining--;
+        burnAcc += 1f / sort.runtime;
+        while (burnAcc >= 1f && remaining > 0) {
+            burnAcc -= 1f;
+            remaining--;
+        }
+        if (remaining <= 0) burnAcc = 0f;
         setChanged();
         syncState();
         return true;
@@ -58,13 +69,23 @@ public class FuelRodBlockEntity extends BlockEntity {
         return cooled && remaining <= 0 && !unloaded;
     }
 
-    public boolean isMox() {
-        return mox;
+    public FuelSort sort() {
+        return sort;
     }
 
-    public void setMox(boolean value) {
-        mox = value;
+    public void load(FuelSort value, boolean fromRods) {
+        sort = value;
+        simple = fromRods;
+        remaining = UNIT;
+        unloaded = false;
+        cooled = false;
+        burnAcc = 0f;
         setChanged();
+        syncState();
+    }
+
+    public boolean isSimple() {
+        return simple;
     }
 
     public boolean isUnloaded() {
@@ -80,7 +101,34 @@ public class FuelRodBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel sl)) return;
         if (Math.floorMod(sl.getGameTime() + worldPosition.asLong(), 20L) != 0) return;
         if (unloaded) return;
+        long now = sl.getGameTime();
+        boolean wet = wet(sl, worldPosition);
+        if (remaining <= 0 && !cooled) {
+            long dt = coolAt < 0 ? 20 : Math.max(0, now - coolAt);
+            cool += dt / (double) Math.max(1, GameData.cooling().part(wet ? "rod_cool_ticks_water" : "rod_cool_ticks_air", wet ? 720000 : 1728000));
+            if (cool >= 1) {
+                cool = 0;
+                cooled = true;
+            }
+            setChanged();
+        }
+        coolAt = now;
+        if (wet && shielded(sl, worldPosition)) return;
         RadiationManager.emit(sl, worldPosition, svH(remaining, isCooled()));
+    }
+
+    static boolean wet(net.minecraft.world.level.Level lv, BlockPos p) {
+        return lv.getFluidState(p).is(FluidTags.WATER);
+    }
+
+    static boolean shielded(net.minecraft.world.level.Level lv, BlockPos pos) {
+        BlockPos p = pos.above();
+        for (int i = 0; i < 16 && (lv.getBlockState(p).getBlock() instanceof FuelRodBlock || lv.getBlockState(p).getBlock() instanceof FuelRodHeadBlock); i++) p = p.above();
+        int need = Math.max(1, GameData.cooling().part("rod_shield_water_blocks", 3));
+        for (int n = 0; n < need; n++, p = p.above()) {
+            if (!wet(lv, p)) return false;
+        }
+        return true;
     }
 
     public void syncState() {
@@ -99,7 +147,11 @@ public class FuelRodBlockEntity extends BlockEntity {
         tag.putInt("unit", UNIT);
         if (cooled) tag.putBoolean("cooled", true);
         if (unloaded) tag.putBoolean("unloaded", true);
-        if (mox) tag.putBoolean("mox", true);
+        if (cool > 0) tag.putDouble("cool", cool);
+        if (coolAt >= 0) tag.putLong("cool_at", coolAt);
+        if (sort != FuelSort.URANIUM) tag.putString("sort", sort.id);
+        if (burnAcc > 0f) tag.putFloat("burn", burnAcc);
+        if (simple) tag.putBoolean("simple", true);
     }
 
     @Override
@@ -113,7 +165,11 @@ public class FuelRodBlockEntity extends BlockEntity {
         }
         cooled = tag.getBoolean("cooled");
         unloaded = tag.getBoolean("unloaded");
-        mox = tag.getBoolean("mox");
+        cool = tag.getDouble("cool");
+        coolAt = tag.contains("cool_at") ? tag.getLong("cool_at") : -1;
+        sort = tag.contains("sort") ? FuelSort.byId(tag.getString("sort")) : tag.getBoolean("mox") ? FuelSort.MOX : FuelSort.URANIUM;
+        burnAcc = tag.getFloat("burn");
+        simple = tag.getBoolean("simple");
     }
 
     @Override
@@ -121,7 +177,7 @@ public class FuelRodBlockEntity extends BlockEntity {
         super.collectImplicitComponents(components);
         if (remaining < UNIT) components.set(ModDataComponents.FUEL_CHARGE.get(), remaining);
         if (unloaded) components.set(ModDataComponents.FUEL_UNLOADED.get(), net.minecraft.util.Unit.INSTANCE);
-        if (mox) components.set(ModDataComponents.FUEL_MOX.get(), net.minecraft.util.Unit.INSTANCE);
+        if (sort != FuelSort.URANIUM) components.set(ModDataComponents.FUEL_SORT.get(), sort.id);
     }
 
     @Override
@@ -130,7 +186,7 @@ public class FuelRodBlockEntity extends BlockEntity {
         Integer charge = input.get(ModDataComponents.FUEL_CHARGE.get());
         if (charge != null) remaining = Mth.clamp(charge, 0, UNIT);
         unloaded = input.get(ModDataComponents.FUEL_UNLOADED.get()) != null;
-        mox = input.get(ModDataComponents.FUEL_MOX.get()) != null;
+        sort = FuelRodBlockItem.sort(input.get(ModDataComponents.FUEL_SORT.get()), input.get(ModDataComponents.FUEL_MOX.get()) != null);
         if (unloaded) remaining = 0;
     }
 }

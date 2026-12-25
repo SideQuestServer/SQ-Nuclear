@@ -79,23 +79,6 @@ public final class GuiKit {
         if (caption != null) g.drawCenteredString(font, caption, cx, cy + r + 5, 0xFF404040);
     }
 
-    public static void bar(GuiGraphics g, int x, int y, int w, int h, float value, int color) {
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, BORDER);
-        g.fill(x, y, x + w, y + h, 0xFF5A5A5A);
-        int fill = Math.round(h * Mth.clamp(value, 0f, 1f));
-        g.fill(x, y + h - fill, x + w, y + h, color);
-        for (int i = 1; i < 8; i++) g.fill(x, y + h * i / 8, x + (i % 4 == 0 ? w : w / 2), y + h * i / 8 + 1, 0x88000000);
-    }
-
-    public static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, BORDER);
-        g.fill(x, y, x + w, y + h, 0xFF0A0A0A);
-    }
-
-    public static void toggle(GuiGraphics g, Font font, int x, int y, int w, int h, boolean on, Component label, int onColor, boolean hover) {
-        toggle(g, font, x, y, w, h, on, label, onColor, hover, true);
-    }
-
     public static void toggle(GuiGraphics g, Font font, int x, int y, int w, int h, boolean on, Component label, int onColor, boolean hover, boolean enabled) {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, enabled ? BORDER : BORDER_OFF);
         g.fill(x, y, x + w, y + h, hover && enabled ? 0xFF4A4A4A : BG_LIGHT);
@@ -111,10 +94,6 @@ public final class GuiKit {
         Component st = on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         int sx = x + w - 4 - font.width(st);
         if (sx > x + tw + 12 + font.width(label)) g.drawString(font, st, sx, ly, enabled ? (on ? onColor : TEXT_DIM) : TEXT_OFF, enabled);
-    }
-
-    public static void multiSwitch(GuiGraphics g, Font font, int x, int y, int w, int h, int pos, Component[] labels, int[] colors, int hoverSeg) {
-        multiSwitch(g, font, x, y, w, h, pos, labels, colors, hoverSeg, true);
     }
 
     public static void multiSwitch(GuiGraphics g, Font font, int x, int y, int w, int h, int pos, Component[] labels, int[] colors, int hoverSeg, boolean enabled) {

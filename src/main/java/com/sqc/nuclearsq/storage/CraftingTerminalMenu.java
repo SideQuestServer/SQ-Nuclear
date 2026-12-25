@@ -49,6 +49,8 @@ public class CraftingTerminalMenu extends StorageTerminalMenu {
     private WifiLink.Status lost;
     @Nullable
     private StorageAccess session;
+    @Nullable
+    private Map<ItemKey, Boolean> known;
 
     public CraftingTerminalMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, buf.readBlockPos(), buf.readInt());
@@ -155,10 +157,27 @@ public class CraftingTerminalMenu extends StorageTerminalMenu {
             RecipeHolder<CraftingRecipe> holder = found.get();
             if (resultSlots.setRecipeUsed(level, sp, holder)) {
                 ItemStack assembled = holder.value().assemble(input, level.registryAccess());
-                if (assembled.isItemEnabled(level.enabledFeatures())) out = assembled;
+                if (assembled.isItemEnabled(level.enabledFeatures()) && patternKnown(assembled)) out = assembled;
             }
         }
         resultSlots.setItem(0, out);
+    }
+
+    private boolean patternKnown(ItemStack out) {
+        ItemKey key = ItemKey.of(out);
+        if (key == null) return false;
+        if (known != null && known.containsKey(key)) return known.get(key);
+        boolean ok = false;
+        for (ItemStack s : player.getInventory().items) {
+            Pattern p = PatternCardItem.pattern(s);
+            if (p != null && p.outputKey().equals(key)) {
+                ok = true;
+                break;
+            }
+        }
+        if (!ok) ok = book(StorageNet.assemblers(netLevel(), pos)).containsKey(key);
+        if (known != null) known.put(key, ok);
+        return ok;
     }
 
     private boolean canCraft() {
@@ -235,10 +254,12 @@ public class CraftingTerminalMenu extends StorageTerminalMenu {
 
     private void beginSession() {
         session = super.access();
+        known = new java.util.HashMap<>();
     }
 
     private void endSession() {
         session = null;
+        known = null;
     }
 
     private void store(ItemStack stack) {

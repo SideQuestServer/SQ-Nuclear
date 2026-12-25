@@ -1,0 +1,8 @@
+{
+  "feature": "nuclearsq:corpse",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

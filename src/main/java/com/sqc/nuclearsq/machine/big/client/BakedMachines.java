@@ -51,6 +51,7 @@ public final class BakedMachines {
         Object kind;
         long tick, used;
         Key key;
+        java.util.concurrent.CompletableFuture<Map<RenderType, Rec>> cleaned;
 
         void close() {
             for (Part p : parts) if (p.buffer() != null) p.buffer().close();
@@ -58,7 +59,7 @@ public final class BakedMachines {
         }
     }
 
-    private static final int MAX_ENTRIES = 1024, MAX_VERTICES = 2_500_000;
+    private static final int MAX_ENTRIES = 1024, MAX_VERTICES = 2_500_000, ASYNC_VERTICES = 40_000;
     private record Key(Object kind, int rot, boolean replay, int light, long variant) {}
 
     private static final java.util.HashMap<Key, Entry> CACHE = new java.util.HashMap<>();
@@ -151,7 +152,7 @@ public final class BakedMachines {
             return n.startsWith("lamp_") || n.startsWith("arm_") || n.startsWith("grip_") || n.startsWith("ball_")
                     || n.startsWith("lift_") || n.startsWith("part_") || n.startsWith("belt_roller_")
                     || n.startsWith("disk_") || n.startsWith("tier_") || n.startsWith("led_") || n.startsWith("act_")
-                    || n.startsWith("tracker_") || n.equals("flash") || n.equals("ram") || n.equals("press_flash") || n.equals("product");
+                    || n.startsWith("tracker_") || n.startsWith("hatch_leaf_") || n.startsWith("store_") || n.equals("flash") || n.equals("ram") || n.equals("press_flash") || n.equals("product");
         }
     }
 
@@ -199,7 +200,12 @@ public final class BakedMachines {
 
     public static boolean draw(Level level, BlockPos pos, int rot, Object kind, PoseStack pose, MultiBufferSource buffers, int light,
                         RenderType glow, Painter painter, boolean glowOnly, long variant) {
-        if (level == null || !active()) return false;
+        return active() && drawCached(level, pos, rot, kind, pose, buffers, light, glow, painter, glowOnly, variant);
+    }
+
+    public static boolean drawCached(Level level, BlockPos pos, int rot, Object kind, PoseStack pose, MultiBufferSource buffers, int light,
+                        RenderType glow, Painter painter, boolean glowOnly, long variant) {
+        if (level == null) return false;
         if (level != cacheLevel) {
             clear();
             cacheLevel = level;
@@ -219,6 +225,13 @@ public final class BakedMachines {
             com.sqc.nuclearsq.client.PerfProbe.cacheSize(CACHE.size());
         }
         e.used = now;
+        if (e.cleaned != null && e.cleaned.isDone()) {
+            if (!e.cleaned.isCompletedExceptionally()) {
+                e.parts.clear();
+                addParts(e, e.cleaned.join());
+            }
+            e.cleaned = null;
+        }
         if (e.failed || e.parts.isEmpty()) return false;
         boolean shadow = com.sqc.nuclearsq.compat.iris.IrisCompat.shadowPass();
         if (!shadow) view();
@@ -313,7 +326,7 @@ public final class BakedMachines {
         for (Entry x : CACHE.values()) total += x.vertices;
         if (CACHE.size() < MAX_ENTRIES && total <= MAX_VERTICES) return;
         List<Key> keys = new ArrayList<>(CACHE.keySet());
-        keys.sort((a, b) -> Long.compare(CACHE.get(a).used, CACHE.get(b).used));
+        keys.sort(java.util.Comparator.<Key>comparingInt(k -> k.replay() && CACHE.get(k).vertices > ASYNC_VERTICES ? 1 : 0).thenComparingLong(k -> CACHE.get(k).used));
         for (Key k : keys) {
             if (CACHE.size() < MAX_ENTRIES * 0.9 && total <= MAX_VERTICES * 0.9) break;
             Entry x = CACHE.remove(k);
@@ -328,15 +341,46 @@ public final class BakedMachines {
 
     private static void bakeReplay(Entry e, Painter painter, Object machine) {
         try {
-            for (Map.Entry<RenderType, Rec> en : record(painter, !raw).entrySet()) {
-                e.vertices += en.getValue().count;
-                e.parts.add(new Part(en.getKey(), null, en.getValue(), isGlow(en.getKey())));
-            }
+            Map<RenderType, Rec> recs = record(painter, false);
+            if (!raw && recs.values().stream().mapToInt(r -> r.count).sum() > ASYNC_VERTICES) {
+                Map<RenderType, Rec> copy = new IdentityHashMap<>();
+                recs.forEach((t, r) -> copy.put(t, r.copy()));
+                e.cleaned = java.util.concurrent.CompletableFuture.supplyAsync(() -> clean(copy), net.minecraft.Util.backgroundExecutor());
+            } else if (!raw) clean(recs);
+            addParts(e, recs);
         } catch (RuntimeException ex) {
             NuclearSQ.LOGGER.warn("Maschine {} nicht aufgezeichnet, zeichne wie bisher", machine, ex);
             e.close();
             e.failed = true;
         }
+    }
+
+    private static void addParts(Entry e, Map<RenderType, Rec> recs) {
+        e.vertices = 0;
+        recs.forEach((t, r) -> {
+            e.vertices += r.count;
+            e.parts.add(new Part(t, null, r, isGlow(t)));
+        });
+    }
+
+    private static Map<RenderType, Rec> clean(Map<RenderType, Rec> recs) {
+        recs.forEach((t, r) -> {
+            if (t.sortOnUpload() || isGlow(t)) return;
+            r.dropInternal();
+            r.snapNearPlanes();
+            r.dropOverlaps();
+            r.prepare();
+        });
+        recs.values().removeIf(r -> r.count == 0);
+        return recs;
+    }
+
+    public static Map<RenderType, ?> recordRaw(Painter painter) {
+        return record(painter, false);
+    }
+
+    public static void replayRaw(Map<RenderType, ?> recs, PoseStack pose, MultiBufferSource buffers) {
+        for (Map.Entry<RenderType, ?> en : recs.entrySet()) ((Rec) en.getValue()).replay(buffers.getBuffer(en.getKey()), pose.last(), false, -1, -1, 0f);
     }
 
     static Map<RenderType, Rec> record(Painter painter) {
@@ -348,19 +392,12 @@ public final class BakedMachines {
         BigMachineGlowLayer.capture = true;
         try {
             painter.paint(new PoseStack(), type -> recs.computeIfAbsent(type, t -> new Rec()));
-            for (Map.Entry<RenderType, Rec> en : recs.entrySet()) {
-                if (clean && en.getValue().count > 0 && !en.getKey().sortOnUpload() && !isGlow(en.getKey())) {
-                    en.getValue().dropInternal();
-                    en.getValue().snapNearPlanes();
-                    en.getValue().dropOverlaps();
-                }
-                if (en.getValue().count > 0) en.getValue().prepare();
-            }
         } finally {
             BigMachineGlowLayer.capture = false;
         }
         recs.values().removeIf(r -> r.count == 0);
-        return recs;
+        recs.values().forEach(Rec::prepare);
+        return clean ? clean(recs) : recs;
     }
 
     static final class Rec implements com.mojang.blaze3d.vertex.VertexConsumer {
@@ -369,6 +406,14 @@ public final class BakedMachines {
         int[] col = new int[1024];
         int count;
         private int base = -N;
+
+        Rec copy() {
+            Rec r = new Rec();
+            r.data = data.clone();
+            r.col = col.clone();
+            r.count = count;
+            return r;
+        }
 
         private void need() {
             if ((count + 1) * N > data.length) data = java.util.Arrays.copyOf(data, data.length * 2);
@@ -557,21 +602,61 @@ public final class BakedMachines {
             }
         }
 
-        private float[] prio;
+        private static final class RectGrid {
+            final float[][] rect;
+            final List<Integer> order;
+            final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<it.unimi.dsi.fastutil.ints.IntArrayList> cells = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+            final int[] mark;
+            final it.unimi.dsi.fastutil.ints.IntArrayList hits = new it.unimi.dsi.fastutil.ints.IntArrayList();
+
+            RectGrid(float[][] rect, List<Integer> order) {
+                this.rect = rect;
+                this.order = order;
+                mark = new int[order.size()];
+                java.util.Arrays.fill(mark, -1);
+            }
+
+            int[] above(int i) {
+                float[] r = rect[order.get(i)];
+                hits.clear();
+                int u1 = (int) Math.floor(r[1]), v1 = (int) Math.floor(r[3]);
+                for (int u = (int) Math.floor(r[0]); u <= u1; u++) {
+                    for (int v = (int) Math.floor(r[2]); v <= v1; v++) {
+                        var cell = cells.computeIfAbsent((long) u << 32 | v & 0xFFFFFFFFL, k -> new it.unimi.dsi.fastutil.ints.IntArrayList());
+                        for (int c = 0; c < cell.size(); c++) {
+                            int j = cell.getInt(c);
+                            if (mark[j] == i) continue;
+                            mark[j] = i;
+                            float[] l = rect[order.get(j)];
+                            if (Math.min(r[1], l[1]) - Math.max(r[0], l[0]) > Planes.EPS && Math.min(r[3], l[3]) - Math.max(r[2], l[2]) > Planes.EPS) hits.add(j);
+                        }
+                        cell.add(i);
+                    }
+                }
+                int[] out = hits.toIntArray();
+                java.util.Arrays.sort(out);
+                return out;
+            }
+        }
+
+        private float[] prio, snapped;
 
         void snapNearPlanes() {
             if (count % 4 != 0) return;
             Planes pl = new Planes(false);
             prio = pl.off.clone();
+            snapped = new float[pl.quads];
             final float tol = 0.012f, eps = Planes.EPS;
             for (List<Integer> g : pl.groups) {
                 List<Integer> order = new ArrayList<>(g);
                 order.sort((x, y) -> Float.compare(pl.off[x], pl.off[y]));
+                RectGrid grid = new RectGrid(pl.rect, order);
                 for (int i = order.size() - 1; i >= 0; i--) {
                     int lo = order.get(i);
                     float target = pl.off[lo];
-                    for (int j = order.size() - 1; j > i; j--) {
-                        int hi = order.get(j);
+                    int[] near = grid.above(i);
+                    for (int c = near.length - 1; c >= 0; c--) {
+                        int hi = order.get(near[c]);
                         float dd = pl.off[hi] - pl.off[lo];
                         if (dd <= 1e-5f || dd > tol) continue;
                         float[] r = pl.rect[lo], l = pl.rect[hi];
@@ -590,6 +675,7 @@ public final class BakedMachines {
                             data[o + k * N + 2] += n[2] * sh;
                         }
                         pl.off[lo] = target;
+                        snapped[lo] += sh;
                     }
                 }
             }
@@ -612,13 +698,15 @@ public final class BakedMachines {
                         return c != 0 ? c : Integer.compare(x, y);
                     });
                 }
-                for (int i = 0; i < use.size(); i++) {
+                RectGrid grid = new RectGrid(pl.rect, use);
+                for (int i = use.size() - 1; i >= 0; i--) {
                     int e = use.get(i);
+                    int[] near = grid.above(i);
                     List<float[]> cur = new ArrayList<>();
                     cur.add(pl.rect[e].clone());
                     boolean cut = false;
-                    for (int j = i + 1; j < use.size() && !cur.isEmpty(); j++) {
-                        float[] l = pl.rect[use.get(j)];
+                    for (int c = 0; c < near.length && !cur.isEmpty(); c++) {
+                        float[] l = pl.rect[use.get(near[c])];
                         List<float[]> next = new ArrayList<>();
                         for (float[] r : cur) {
                             float iu0 = Math.max(r[0], l[0]), iu1 = Math.min(r[1], l[1]), iv0 = Math.max(r[2], l[2]), iv1 = Math.min(r[3], l[3]);
@@ -651,6 +739,11 @@ public final class BakedMachines {
                     System.arraycopy(col, q * 4, col, nq * 4, 4);
                     count += 4;
                     if (!trim(nq, pl.basis[q], pl.rect[q], p)) { ok = false; break; }
+                    if (snapped != null && snapped.length == quads && snapped[q] != 0f) {
+                        float[] n = pl.nrm[q];
+                        for (int k = 0; k < 4; k++)
+                            for (int a = 0; a < 3; a++) data[nq * 4 * N + k * N + a] -= n[a] * snapped[q];
+                    }
                 }
                 if (ok) drop[q] = true;
                 else count = start;
@@ -771,7 +864,7 @@ public final class BakedMachines {
                 for (int i = 0, o = 0; i < count; i++, o += N) {
                     if (fr != null && i % span == 0) {
                         int b = i / span * 6;
-                        if (!fr.isVisible(new net.minecraft.world.phys.AABB(wx + boxes[b], wy + boxes[b + 1], wz + boxes[b + 2], wx + boxes[b + 3], wy + boxes[b + 4], wz + boxes[b + 5]))) {
+                        if (!((com.sqc.nuclearsq.mixin.FrustumCubeAccessor) fr).nuclearsq$cube(wx + boxes[b], wy + boxes[b + 1], wz + boxes[b + 2], wx + boxes[b + 3], wy + boxes[b + 4], wz + boxes[b + 5])) {
                             int n = Math.min(span, count - i);
                             i += n - 1;
                             o += (n - 1) * N;

@@ -78,6 +78,7 @@ public final class RadiationValues {
     public static final double SHIELD_LIGHT = 0.8;
     public static final double SHIELD_PARTIAL = 0.85;
     public static final double SHIELD_SEALED = 1e-8;
+    public static final double SHIELD_BLOCK = 0.004;
     public static final double SCATTER_FACTOR = 0.2;
     public static final int SCATTER_RANGE = 12;
     public static final int SCATTER_MAX_NODES = 16000;

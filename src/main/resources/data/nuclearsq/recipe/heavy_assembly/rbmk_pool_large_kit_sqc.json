@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "c}w}c",
+    "#{@{#",
+    "cw#mc"
+  ],
+  "key": {
+    "#": {
+      "item": "nuclearsq:radiation_concrete_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:rbmk_pool_large_controller_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    },
+    "w": {
+      "item": "nuclearsq:machine_port_water_sqc"
+    },
+    "{": {
+      "item": "nuclearsq:rbmk_pool_kit_sqc"
+    },
+    "}": {
+      "item": "nuclearsq:rbmk_pool_medium_kit_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:rbmk_pool_large_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

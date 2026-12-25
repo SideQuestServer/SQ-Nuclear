@@ -1,0 +1,60 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_heavy_sqc",
+    "particle": "nuclearsq:block/cable_heavy_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        6,
+        4
+      ],
+      "to": [
+        12,
+        14,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            7,
+            12,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            7,
+            12,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

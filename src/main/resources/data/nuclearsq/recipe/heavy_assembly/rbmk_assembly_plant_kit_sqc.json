@@ -1,0 +1,50 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "cSiSc",
+    "iZ@Z1",
+    "cAKAe",
+    "c1L1m"
+  ],
+  "key": {
+    "1": {
+      "item": "nuclearsq:stainless_steel_sheet_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:rbmk_assembly_plant_controller_sqc"
+    },
+    "A": {
+      "item": "nuclearsq:brass_bearing_sqc"
+    },
+    "K": {
+      "item": "nuclearsq:copper_coil_sqc"
+    },
+    "L": {
+      "item": "nuclearsq:lead_shielding_sqc"
+    },
+    "S": {
+      "item": "nuclearsq:steel_sheet_sqc"
+    },
+    "Z": {
+      "item": "nuclearsq:zircaloy_sheet_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "i": {
+      "item": "nuclearsq:machine_port_item_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:rbmk_assembly_plant_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

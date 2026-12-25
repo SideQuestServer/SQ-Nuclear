@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.sqc.nuclearsq.machine.DeviceMenu;
 import com.sqc.nuclearsq.power.RtgBlockEntity;
 import com.sqc.nuclearsq.power.SolarPanelBlockEntity;
 import com.sqc.nuclearsq.radiation.ContaminationMonitorBlock;
@@ -39,7 +38,10 @@ public final class SingleSources {
                 || be instanceof com.sqc.nuclearsq.door.DoorBlockEntity || be instanceof com.sqc.nuclearsq.door.AirlockBlockEntity
                 || be instanceof com.sqc.nuclearsq.crane.CraneDataPortBlockEntity
                 || be instanceof com.sqc.nuclearsq.camera.CameraBlockEntity || be instanceof com.sqc.nuclearsq.camera.MonitorBlockEntity
-                || be instanceof com.sqc.nuclearsq.portal.PortalBlockEntity || be instanceof com.sqc.nuclearsq.well.WellBlockEntity;
+                || be instanceof com.sqc.nuclearsq.portal.PortalBlockEntity
+                || be instanceof com.sqc.nuclearsq.lift.LiftDriveBlockEntity
+                || be instanceof com.sqc.nuclearsq.transport.FlowValveBlockEntity
+                || be instanceof com.sqc.nuclearsq.lift.LiftStopBlockEntity;
     }
 
     @Nullable
@@ -64,7 +66,9 @@ public final class SingleSources {
         if (be instanceof com.sqc.nuclearsq.camera.CameraBlockEntity m) return new com.sqc.nuclearsq.camera.CameraDataSource(m);
         if (be instanceof com.sqc.nuclearsq.camera.MonitorBlockEntity m) return new com.sqc.nuclearsq.camera.MonitorDataSource(m);
         if (be instanceof com.sqc.nuclearsq.portal.PortalBlockEntity m) return new com.sqc.nuclearsq.portal.PortalDataSource(m);
-        if (be instanceof com.sqc.nuclearsq.well.WellBlockEntity m) return new Well(m);
+        if (be instanceof com.sqc.nuclearsq.lift.LiftDriveBlockEntity m) return new com.sqc.nuclearsq.lift.LiftDataSource(m);
+        if (be instanceof com.sqc.nuclearsq.transport.FlowValveBlockEntity m) return new FlowValve(m);
+        if (be instanceof com.sqc.nuclearsq.lift.LiftStopBlockEntity m) return new com.sqc.nuclearsq.lift.LiftPortDataSource(m);
         return null;
     }
 
@@ -78,10 +82,6 @@ public final class SingleSources {
 
     static DataValue flag(String key, boolean on) {
         return new DataValue(key, label(key), on ? 1 : 0, 1, "");
-    }
-
-    static Component fluidName(FluidStack fs, String fallbackKey) {
-        return fs.isEmpty() ? Component.translatable(fallbackKey) : fs.getHoverName();
     }
 
     private abstract static class Base<T extends BlockEntity> implements DataSource {
@@ -156,10 +156,6 @@ public final class SingleSources {
         public void open(ServerPlayer player) {
             BlockPos p = pos();
             be.getBlockState().useWithoutItem(be.getLevel(), player, new BlockHitResult(Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false));
-        }
-
-        void openDevice(ServerPlayer player, int kind, net.minecraft.world.inventory.ContainerData data) {
-            DeviceMenu.open(player, pos(), kind, data, Component.translatable(be.getBlockState().getBlock().getDescriptionId()));
         }
     }
 
@@ -254,6 +250,69 @@ public final class SingleSources {
         }
     }
 
+    static final class FlowValve extends Base<com.sqc.nuclearsq.transport.FlowValveBlockEntity> {
+        FlowValve(com.sqc.nuclearsq.transport.FlowValveBlockEntity be) {
+            super(be);
+        }
+
+        @Override
+        public int state() {
+            return be.allowed() > 0 ? OK : OFF;
+        }
+
+        @Override
+        public Component stateText() {
+            return DataSources.stateLabel(be.allowed() <= 0 ? "valve_closed" : be.flow() > 0 ? "running" : "valve_open");
+        }
+
+        @Override
+        void collect(List<DataValue> out) {
+            net.neoforged.neoforge.fluids.FluidStack f = be.fluid();
+            int max = com.sqc.nuclearsq.transport.FlowValveBlockEntity.MAX_LIMIT;
+            out.add(new DataValue("rate", f.isEmpty() ? label("rate") : f.getHoverName(), be.flow(), Math.max(1, be.allowed()), "mB/t"));
+            out.add(new DataValue("limit", label("valve_limit"), be.limit(), max, "mB/t"));
+            out.add(new DataValue("allowed", label("valve_allowed"), be.allowed(), max, "mB/t"));
+            out.add(new DataValue("mode", label("valve_mode"), be.mode(), com.sqc.nuclearsq.transport.FlowValveBlockEntity.MODES - 1, ""));
+            out.add(new DataValue("signal", label("signal"), be.signal(), 15, ""));
+        }
+
+        @Override
+        public List<String> settable() {
+            List<String> out = new ArrayList<>(super.settable());
+            out.add("limit");
+            out.add("mode");
+            return out;
+        }
+
+        @Override
+        @Nullable
+        public Component set(String key, double value) {
+            if (key.equals("limit") || key.equals("mode")) {
+                int max = key.equals("limit") ? com.sqc.nuclearsq.transport.FlowValveBlockEntity.MAX_LIMIT : com.sqc.nuclearsq.transport.FlowValveBlockEntity.MODES - 1;
+                if (value != Math.floor(value) || value < 0 || value > max) return DataSources.outOfRange(key, 0, max);
+                if (key.equals("limit")) be.setLimit((int) value);
+                else be.setMode((int) value);
+                return null;
+            }
+            return super.set(key, value);
+        }
+
+        @Override
+        Boolean enabled() {
+            return be.enabled();
+        }
+
+        @Override
+        void setEnabled(boolean on) {
+            be.setEnabled(on);
+        }
+
+        @Override
+        public void open(ServerPlayer player) {
+            be.openTerminal(player);
+        }
+    }
+
     static final class XenonFilter extends Base<com.sqc.nuclearsq.reactor.XenonFilterBlockEntity> {
         XenonFilter(com.sqc.nuclearsq.reactor.XenonFilterBlockEntity be) {
             super(be);
@@ -265,12 +324,12 @@ public final class SingleSources {
 
         @Override
         public int state() {
-            return be.filters() > 0 && powered() ? OK : WARN;
+            return !be.enabled() ? OFF : be.filters() > 0 && powered() ? OK : WARN;
         }
 
         @Override
         public Component stateText() {
-            return DataSources.stateLabel(be.filters() == 0 ? "no_filter" : !powered() ? "no_power" : "running");
+            return DataSources.stateLabel(!be.enabled() ? "off" : be.filters() == 0 ? "no_filter" : !powered() ? "no_power" : "running");
         }
 
         @Override
@@ -283,6 +342,16 @@ public final class SingleSources {
             out.add(new DataValue("filter_cartridges", label("filter_cartridges"), be.filters(), com.sqc.nuclearsq.reactor.XenonFilterBlockEntity.SLOTS, ""));
             out.add(new DataValue("filter_left", label("filter_left"), be.leftPercent(), 100, "%"));
             out.add(new DataValue("energy", label("energy"), be.energy().getEnergyStored(), be.energy().getMaxEnergyStored(), "FE"));
+        }
+
+        @Override
+        Boolean enabled() {
+            return be.enabled();
+        }
+
+        @Override
+        void setEnabled(boolean on) {
+            be.setEnabled(on);
         }
     }
 
@@ -315,7 +384,7 @@ public final class SingleSources {
         @Override
         @Nullable
         public Component set(String key, double value) {
-            return key.equals("open") ? be.setOpen(value != 0) : super.set(key, value);
+            return key.equals("open") ? be.setOpenFromOutside(value != 0) : super.set(key, value);
         }
 
         @Override
@@ -368,6 +437,11 @@ public final class SingleSources {
     static final class RobotArm extends Base<com.sqc.nuclearsq.robotics.RobotArmBlockEntity> {
         RobotArm(com.sqc.nuclearsq.robotics.RobotArmBlockEntity be) {
             super(be);
+        }
+
+        @Override
+        public boolean production() {
+            return true;
         }
 
         @Override
@@ -434,28 +508,6 @@ public final class SingleSources {
         @Override
         void setEnabled(boolean on) {
             be.setEnabled(on);
-        }
-    }
-
-    static final class Well extends Base<com.sqc.nuclearsq.well.WellBlockEntity> {
-        Well(com.sqc.nuclearsq.well.WellBlockEntity be) {
-            super(be);
-        }
-
-        @Override
-        public int state() {
-            return be.rate() > 0 ? OK : OFF;
-        }
-
-        @Override
-        public Component stateText() {
-            return DataSources.stateLabel(be.rate() > 0 ? "running" : "idle");
-        }
-
-        @Override
-        void collect(List<DataValue> out) {
-            out.add(tank("water", Component.translatable("block.minecraft.water"), be.tank()));
-            out.add(new DataValue("rate", label("rate"), be.rate(), com.sqc.nuclearsq.well.WellBlockEntity.MB_PER_TICK, "mB/t"));
         }
     }
 

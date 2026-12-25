@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thermal"
+    }
+  ],
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "tag": "c:ores/silver"
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "thermal:silver_dust",
+        "count": 2
+      }
+    }
+  ]
+}

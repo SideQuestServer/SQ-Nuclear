@@ -79,6 +79,7 @@ public class PowerMonitorScreen extends AbstractContainerScreen<PowerMonitorMenu
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
             if (TermKit.styleClick(mx, my)) return true;
+            if (NetViewBar.click(mx, my, leftPos, topPos, imageWidth, imageHeight, 0, menu.pos)) return true;
             if (my >= rangeY() && my < rangeY() + 12 && mx >= rangeX() && mx < rangeX() + RANGE_W) {
                 slow = mx >= rangeX() + RANGE_W / 2.0;
                 return true;
@@ -106,6 +107,7 @@ public class PowerMonitorScreen extends AbstractContainerScreen<PowerMonitorMenu
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
+        NetViewBar.draw(g, font, x, y, w, h, 0, mx, my);
         TermKit.monitor(g, x - 4, y - 4, w + 8, h + 8);
         List<PowerSample> fine = menu.fine;
         PowerSample now = fine.isEmpty() ? PowerSample.ZERO : fine.get(fine.size() - 1);
@@ -240,7 +242,7 @@ public class PowerMonitorScreen extends AbstractContainerScreen<PowerMonitorMenu
             int py = gy + gh - 1 - (int) Math.round((gh - 1) * Math.min(1.0, s.prod() / (double) top));
             int cy = gy + gh - 1 - (int) Math.round((gh - 1) * Math.min(1.0, s.cons() / (double) top));
             int from = i == 0 ? px : prevPx + 1;
-            if (py < gy + gh - 1) g.fill(from, py + 1, px + 1, gy + gh, TermKit.modern() ? 0x38E8A33D : TermKit.FAINT);
+            if (py < gy + gh - 1) g.fill(from, py + 1, px + 1, gy + gh, TermKit.modern() ? TermKit.col(TermKit.AMBER) & 0xFFFFFF | 0x38000000 : TermKit.FAINT);
             if (i > 0) {
                 TermKit.line(g, prevPx, prevPy, px, py, prodColor());
                 TermKit.line(g, prevPx, prevCy, px, cy, consColor());
@@ -272,7 +274,7 @@ public class PowerMonitorScreen extends AbstractContainerScreen<PowerMonitorMenu
             PowerSample s = list.get(i);
             int px = xAt(i, n);
             int py = gy + gh - 1 - Math.round((gh - 1) * s.fill());
-            if (py < gy + gh - 1) g.fill(i == 0 ? px : prevX + 1, py + 1, px + 1, gy + gh, TermKit.modern() ? 0x3046C46A : TermKit.FAINT);
+            if (py < gy + gh - 1) g.fill(i == 0 ? px : prevX + 1, py + 1, px + 1, gy + gh, TermKit.modern() ? TermKit.col(TermKit.GREEN) & 0xFFFFFF | 0x30000000 : TermKit.FAINT);
             if (i > 0) TermKit.line(g, prevX, prevY, px, py, storeColor());
             prevX = px;
             prevY = py;

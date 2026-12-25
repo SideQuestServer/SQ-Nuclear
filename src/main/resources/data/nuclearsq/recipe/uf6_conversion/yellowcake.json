@@ -5,17 +5,17 @@
   },
   "count": 3,
   "time": 300,
-  "energy_per_tick": 2400,
-  "results": [
-    {
-      "item": {
-        "id": "nuclearsq:uf6_cylinder_sqc",
-        "count": 1
-      }
-    }
-  ],
+  "energy_per_tick": 4800,
+  "results": [],
   "aux": {
     "tag": "c:gems/fluorite"
   },
-  "aux_count": 1
+  "aux_count": 1,
+  "fluid_results": [
+    {
+      "port": "uf6_out",
+      "fluid": "nuclearsq:uf6",
+      "amount": 1000
+    }
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/chlor_alkali_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/chlor_alkali_shell_sqc"
+    }
+  }
+}

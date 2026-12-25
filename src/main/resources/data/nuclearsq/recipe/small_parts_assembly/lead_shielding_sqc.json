@@ -11,17 +11,21 @@
           "c:ingots/lead"
         ]
       },
-      "count": 61
+      "count": 24
     },
     {
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {
     "id": "nuclearsq:lead_shielding_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    61,
+    4
+  ]
 }

@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.data;
 
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,7 @@ public final class DeskClick {
         Player p = e.getEntity();
         if (e.getHand() != InteractionHand.MAIN_HAND || p.isSecondaryUseActive() || p.isSpectator()) return;
         Level level = e.getLevel();
-        Vec3 eye = p.getEyePosition(), hit = e.getHitVec().getLocation(), d = hit.subtract(eye);
+        Vec3 eye = SableCompat.toShip(e.getLevel(), e.getPos(), p.getEyePosition()), hit = e.getHitVec().getLocation(), d = hit.subtract(eye);
         if (d.lengthSqr() < 1e-6) return;
         Vec3 end = hit.add(d.normalize().scale(BEHIND));
         BigMachineBlockEntity best = null;

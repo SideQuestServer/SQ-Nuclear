@@ -1,0 +1,93 @@
+{
+  "id": "rbmk_assembly_plant",
+  "size": [
+    11,
+    4,
+    4
+  ],
+  "controller": [
+    5,
+    0,
+    0
+  ],
+  "anchor": [
+    5,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "core_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "parts_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        8,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        5,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        5,
+        1,
+        3
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_assembly_plant_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RRRRR@RRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRReRRiRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "iRRRRtRRRRR"
+    ],
+    [
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR",
+      "RRRRRRRRRRR"
+    ],
+    [
+      "           ",
+      "         R ",
+      "           ",
+      "RRRRRRRRRRR"
+    ]
+  ]
+}

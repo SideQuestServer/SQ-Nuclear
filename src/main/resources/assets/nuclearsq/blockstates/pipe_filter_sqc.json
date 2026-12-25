@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "nuclearsq:block/pipe_filter_sqc"
+    },
+    "axis=x": {
+      "model": "nuclearsq:block/pipe_filter_sqc",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "nuclearsq:block/pipe_filter_sqc",
+      "x": 90
+    }
+  }
+}

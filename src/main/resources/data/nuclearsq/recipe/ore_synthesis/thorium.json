@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:ore_synthesis",
+  "ingredient": {
+    "item": "nuclearsq:thorium_oxide_sqc"
+  },
+  "count": 1,
+  "time": 800,
+  "energy_per_tick": 12000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:raw_thorium_sqc",
+        "count": 1
+      }
+    }
+  ],
+  "aux": {
+    "item": "minecraft:cobblestone"
+  },
+  "aux_count": 1,
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 500
+    },
+    {
+      "port": "nitric_in",
+      "amount": 500
+    }
+  ]
+}

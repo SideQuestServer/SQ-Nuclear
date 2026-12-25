@@ -1,0 +1,114 @@
+{
+  "id": "emergency_diesel",
+  "size": [
+    5,
+    5,
+    9
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "diesel_in",
+      "type": "acid",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "energy_out",
+      "type": "energy",
+      "dir": "out",
+      "cell": [
+        2,
+        1,
+        8
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        4,
+        0,
+        8
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:emergency_diesel_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "aRRRt"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "RRRRR",
+      "RReRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      " RRR ",
+      "RRRRR",
+      "  R  "
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "  R  ",
+      "  R  ",
+      "  R  ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "  R  "
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "R   R",
+      "     "
+    ]
+  ]
+}

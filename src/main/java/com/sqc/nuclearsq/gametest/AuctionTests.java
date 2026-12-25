@@ -79,9 +79,9 @@ public final class AuctionTests {
         check(au.tick(Auctions.HOUR - 1).isEmpty(), "Auktion endet zu frueh");
         check(au.tick(Auctions.HOUR).size() == 1 && au.count() == 0, "Auktion endet nicht");
         check(d.account(A).balance == 196 && d.invariantHolds(), "Erloes abzueglich 2 % falsch: " + d.account(A).balance);
-        check(au.pickupsAt(C, P1).size() == 1 && au.pickupsAt(C, P2).isEmpty(), "Gewinner holt nicht am Bietmonitor ab");
+        check(au.pickupsAt(C, P1).size() == 1 && au.pickupsAt(C, P2).size() == 1, "Gewinner kann nicht an jedem Monitor abholen");
         check(au.pickupsAt(C, P1).get(0).getCount() == 3, "Stapel unvollstaendig");
-        check(au.take(C, P1, 36).size() == 1 && au.pickupsAt(C, P1).isEmpty(), "Abholen leert nicht");
+        check(au.take(C, P2, 36).size() == 1 && au.pickupsAt(C, P1).isEmpty(), "Abholen an anderem Monitor leert nicht");
         check(au.soldBy(A) == 1, "Verkauf nicht gezaehlt");
         h.succeed();
     }
@@ -108,14 +108,14 @@ public final class AuctionTests {
         fails("Zurueckziehen mit Gebot", () -> au.cancel(A, c.id, 22));
         Auctions.Auction e = au.create(A, "Anna", new ItemStack(Items.COAL, 1), 10, 0, 1, P2, 30);
         au.tick(30 + Auctions.HOUR);
-        check(au.get(e.id) == null && au.pickupsAt(A, P2).size() == 1, "Abgelaufene Auktion nicht am Einstellmonitor zurueck");
+        check(au.get(e.id) == null && au.pickupsAt(A, P2).size() == 2, "Abgelaufene Auktion nicht zum Abholen zurueck");
         for (int i = au.count(); i < Auctions.MAX_PER_PLAYER; i++) au.create(A, "Anna", new ItemStack(Items.STONE), 1, 0, 48, P1, 40);
         fails("mehr als " + Auctions.MAX_PER_PLAYER + " Auktionen", () -> au.create(A, "Anna", new ItemStack(Items.STONE), 1, 0, 48, P1, 40));
 
         EconomyData back = EconomyData.load(d.save(new net.minecraft.nbt.CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
         check(back.auctions().count() == au.count() && back.auctions().escrowTotal() == au.escrowTotal() && back.invariantHolds(),
                 "Auktionen ueberstehen Speichern nicht");
-        check(back.auctions().pickupsAt(A, P2).size() == 1 && back.auctions().pickupsAt(B, P2).size() == 1, "Abholungen ueberstehen Speichern nicht");
+        check(back.auctions().pickupsAt(A, P2).size() == 2 && back.auctions().pickupsAt(B, P1).size() == 2, "Abholungen ueberstehen Speichern nicht");
         h.succeed();
     }
 
@@ -147,6 +147,22 @@ public final class AuctionTests {
         } finally {
             AppSessions.logout(p);
         }
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "app_auction", timeoutTicks = 20)
+    public static void overflowGoesToProceeds(GameTestHelper h) {
+        EconomyData d = new EconomyData();
+        d.touch(A, "Anna");
+        d.touch(B, "Ben");
+        d.deposit(A, EconomyData.MAX_AMOUNT - 50, 0);
+        d.deposit(B, 1000, 0);
+        Auctions au = d.auctions();
+        Auctions.Auction a = au.create(A, "Anna", new ItemStack(Items.DIAMOND), 100, 0, 1, P1, 0);
+        au.bid(B, "Ben", a.id, 100, P2, 1);
+        au.tick(Auctions.HOUR);
+        check(d.account(A).balance == EconomyData.MAX_AMOUNT, "Guthaben nicht bis zur Grenze gefuellt: " + d.account(A).balance);
+        check(d.account(A).proceeds == 48 && d.invariantHolds(), "Ueberlauf nicht im Erloes: " + d.account(A).proceeds);
         h.succeed();
     }
 }

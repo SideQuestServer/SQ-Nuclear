@@ -1,17 +1,17 @@
 package com.sqc.nuclearsq.robotics.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.robotics.RobotArmBlockEntity;
 import com.sqc.nuclearsq.robotics.RobotArmMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> {
+public class RobotArmScreen extends TermScreen<RobotArmMenu> {
     private static final int W = RobotArmMenu.WIDTH, H = RobotArmMenu.HEIGHT;
     private static final int ROW_SOURCE = 66, ROW_TARGET = 77, TOGGLE_Y = 182;
     private static final int[][] BUTTONS = {
@@ -119,15 +119,5 @@ public class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> {
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.FAINT);
         }
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

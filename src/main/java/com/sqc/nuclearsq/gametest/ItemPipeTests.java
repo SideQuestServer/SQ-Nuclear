@@ -182,12 +182,11 @@ public final class ItemPipeTests {
         BigMachine.Port in = m.port("item_in"), out = m.port("item_out");
         java.util.function.BiFunction<BigMachine.Port, int[], BlockPos> at = (p, d) -> m.structure.world(ctrl, 0, p.x() + d[0], p.y() + d[1], p.z() + d[2]);
         be.items().setStackInSlot(1, new ItemStack(ReactorRegistry.ENRICHED_URANIUM.get(), 3));
-        BlockPos above = at.apply(in, new int[] {0, 1, 0}), feedPipe = at.apply(in, new int[] {0, 1, 1}), feedChest = at.apply(in, new int[] {0, 1, 2});
+        BlockPos feedPipe = at.apply(in, new int[] {0, 0, 1}), feedChest = at.apply(in, new int[] {0, 0, 2});
         ChestBlockEntity feed = chest(h, feedChest, new ItemStack(ReactorRegistry.YELLOWCAKE.get(), 8));
-        setPipe(h, above, TransportTier.BASIC);
         setPipe(h, feedPipe, TransportTier.BASIC);
         pull(h, feedPipe, feedChest);
-        BlockPos outPipe = at.apply(out, new int[] {1, 0, 0}), outChest = at.apply(out, new int[] {2, 0, 0});
+        BlockPos outPipe = at.apply(out, new int[] {0, 0, 1}), outChest = at.apply(out, new int[] {0, 0, 2});
         setPipe(h, outPipe, TransportTier.BASIC);
         ChestBlockEntity take = chest(h, outChest, ItemStack.EMPTY);
         h.runAfterDelay(200, () -> {

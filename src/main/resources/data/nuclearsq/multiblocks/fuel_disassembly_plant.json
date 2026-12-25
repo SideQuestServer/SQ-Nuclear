@@ -1,0 +1,111 @@
+{
+  "id": "fuel_disassembly_plant",
+  "size": [
+    5,
+    6,
+    5
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "scrap_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "fuel_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        4,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        2,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:fuel_disassembly_plant_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRe"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "iRRRi"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRtRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "RRRRR"
+    ]
+  ]
+}

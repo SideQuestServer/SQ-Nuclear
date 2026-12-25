@@ -8,7 +8,9 @@ import java.util.concurrent.Callable;
 
 import com.mojang.authlib.GameProfile;
 import com.sqc.nuclearsq.NuclearSQ;
-import com.sqc.nuclearsq.economy.BankTerminalBlockEntity;
+import com.sqc.nuclearsq.apps.AppRegistry;
+import com.sqc.nuclearsq.apps.AppSessions;
+import com.sqc.nuclearsq.apps.AppTerminal;
 import com.sqc.nuclearsq.economy.Coins;
 import com.sqc.nuclearsq.economy.EconomyData;
 import com.sqc.nuclearsq.economy.EconomyRegistry;
@@ -49,7 +51,7 @@ public final class BankFlowTests {
         static final BlockPos T1 = new BlockPos(3, 2, 3), M1 = new BlockPos(4, 2, 3), S = new BlockPos(8, 2, 3), MS = new BlockPos(7, 2, 3),
                 T2 = new BlockPos(3, 2, 9), M2 = new BlockPos(4, 2, 9);
 
-        static BankTerminalBlockEntity t1, t2;
+        static AppTerminal t1, t2;
         static ServerPlayer p1, p2;
         static com.sqc.nuclearsq.compat.cc.BankPeripheral c1, c2;
         static EconomyData d;
@@ -73,13 +75,13 @@ public final class BankFlowTests {
             }
         }
 
-        static <T> T confirmed(BankTerminalBlockEntity t, ServerPlayer p, Callable<T> c) throws Exception {
+        static <T> T confirmed(AppTerminal t, ServerPlayer p, Callable<T> c) throws Exception {
             try {
                 return c.call();
             } catch (dan200.computercraft.api.lua.LuaException e) {
                 if (e.getMessage() == null || !e.getMessage().contains("confirmation required")) throw e;
             }
-            check(t.confirmPending(p), "Rechtsklick bestaetigt nichts (kein Auftrag vorgemerkt)");
+            check(AppTerminal.confirm(p), "Rechtsklick bestaetigt nichts (kein Auftrag vorgemerkt)");
             return c.call();
         }
 
@@ -99,13 +101,13 @@ public final class BankFlowTests {
             return d.account(u).balance;
         }
 
-        static long coinsIn(BankTerminalBlockEntity t) {
+        static long coinsIn(AppTerminal t) {
             long sum = 0;
             for (ItemStack s : t.items()) sum += Coins.value(s);
             return sum;
         }
 
-        static long count(BankTerminalBlockEntity t, net.minecraft.world.item.Item item) {
+        static long count(AppTerminal t, net.minecraft.world.item.Item item) {
             long n = 0;
             for (ItemStack s : t.items()) if (s.is(item)) n += s.getCount();
             return n;
@@ -115,19 +117,19 @@ public final class BankFlowTests {
             ServerPlayer p = FakePlayerFactory.get(h.getLevel(), new GameProfile(id, name));
             Vec3 at = Vec3.atCenterOf(h.absolutePos(near).above());
             p.setPos(at.x, at.y, at.z);
-            BankTerminalBlockEntity.registerTestPlayer(p);
+            AppTerminal.registerTestPlayer(p);
             return p;
         }
 
         static void run(GameTestHelper helper) {
             h = helper;
-            h.setBlock(T1, EconomyRegistry.TERMINAL.get());
+            h.setBlock(T1, AppRegistry.LOGIN_BLOCK.get());
             h.setBlock(M1, EconomyRegistry.MODEM.get());
             h.setBlock(S, EconomyRegistry.SERVER.get());
             h.setBlock(MS, EconomyRegistry.MODEM.get());
-            h.setBlock(T2, EconomyRegistry.TERMINAL.get());
+            h.setBlock(T2, AppRegistry.LOGIN_BLOCK.get());
             h.setBlock(M2, EconomyRegistry.MODEM.get());
-            BankTerminalBlockEntity.clearTestPlayers();
+            AppTerminal.clearTestPlayers();
             h.runAfterDelay(3, () -> step("Aufbau", CcFlow::setup));
             h.runAfterDelay(30, () -> step("Konto und Ueberweisung", CcFlow::accounts));
             h.runAfterDelay(55, () -> step("Anforderung und Kredit", CcFlow::requestsAndLoans));
@@ -138,13 +140,20 @@ public final class BankFlowTests {
         }
 
         static void setup() throws Exception {
-            t1 = (BankTerminalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(T1));
-            t2 = (BankTerminalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(T2));
-            check(t1 != null && t2 != null, "Terminals ohne BlockEntity");
+            t1 = AppTerminal.at(h.getLevel(), h.absolutePos(T1));
+            t2 = AppTerminal.at(h.getLevel(), h.absolutePos(T2));
+            check(t1 != null && t2 != null, "App-Monitore fehlen");
             d = EconomyData.get(h.getLevel().getServer());
             p1 = player(U1, "FlowAnna", T1);
             p2 = player(U2, "FlowBen", T2);
-            check(t1.login(p1) && t2.login(p2), "Anmelden schlaegt fehl");
+            d.touch(U1, "FlowAnna");
+            d.touch(U2, "FlowBen");
+            AppSessions.login(p1);
+            AppSessions.login(p2);
+            AppTerminal.use(p1, h.getLevel(), h.absolutePos(T1));
+            AppTerminal.use(p2, h.getLevel(), h.absolutePos(T2));
+            p1.getInventory().clearContent();
+            p2.getInventory().clearContent();
             c1 = new com.sqc.nuclearsq.compat.cc.BankPeripheral(h.getLevel(), h.absolutePos(T1));
             c2 = new com.sqc.nuclearsq.compat.cc.BankPeripheral(h.getLevel(), h.absolutePos(M2));
             Map<String, Object> st = c1.status();
@@ -161,22 +170,18 @@ public final class BankFlowTests {
             long b1 = balance(U1), b2 = balance(U2);
             base1 = b1;
             base2 = b2;
-            t1.setItem(0, new ItemStack(EconomyRegistry.COIN_BAR.get(), 5));
+            p1.getInventory().setItem(0, new ItemStack(EconomyRegistry.COIN_BAR.get(), 5));
             check(c1.deposit() == 50_000, "Einzahlen liefert nicht 50000");
             check(coinsIn(t1) == 0, "Muenzen blieben im Behaelter");
             check(balance(U1) == b1 + 50_000, "Kontostand nach Einzahlen");
             try {
                 c1.withdraw(100);
-                check(false, "Auszahlen ohne Bestaetigung lief durch");
+                check(false, "Auszahlen als Muenzen lief durch");
             } catch (dan200.computercraft.api.lua.LuaException expected) {
-                check(expected.getMessage().contains("confirmation required"), "falsche Fehlermeldung: " + expected.getMessage());
+                check(expected.getMessage().contains("no longer"), "falsche Fehlermeldung: " + expected.getMessage());
             }
-            check(coinsIn(t1) == 0 && balance(U1) == b1 + 50_000, "vorgemerkte Auszahlung hat schon gebucht");
-            confirmed(t1, p1, () -> {
-                c1.withdraw(100);
-                return null;
-            });
-            check(coinsIn(t1) == 100 && balance(U1) == b1 + 49_900, "Auszahlen: Muenzen " + coinsIn(t1));
+            check(coinsIn(t1) == 0 && balance(U1) == b1 + 50_000, "gesperrte Auszahlung hat gebucht");
+            d.burn(U1, 100, 0);
             confirmed(t1, p1, () -> {
                 c1.transfer("FlowBen", 300);
                 return null;
@@ -224,8 +229,8 @@ public final class BankFlowTests {
         static void auction() throws Exception {
             ensureBen(500);
             long b1 = balance(U1), b2 = balance(U2);
-            t1.clearContent();
-            t1.setItem(0, new ItemStack(Items.IRON_INGOT, 16));
+            p1.getInventory().clearContent();
+            p1.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 16));
             Map<String, Object> inv = c1.inventory().get(0);
             check("minecraft:iron_ingot".equals(inv.get("item")), "Behaelter-Inhalt falsch: " + inv);
             int offer = confirmed(t1, p1, () -> c1.listItem(1, 200));
@@ -237,7 +242,7 @@ public final class BankFlowTests {
                 return null;
             });
             check(balance(U2) == b2 - 200, "Kaeufer nicht belastet");
-            t2.clearContent();
+            p2.getInventory().clearContent();
             Map<String, Object> got2 = confirmed(t2, p2, () -> c2.claim());
             check(((Number) got2.get("moved")).intValue() == 16 && ((Number) got2.get("waiting")).intValue() == 0, "Abholen meldet falsch: " + got2);
             check(count(t2, Items.IRON_INGOT) == 16, "Kaeufer hat die Ware nicht im Behaelter, dort liegen " + count(t2, Items.IRON_INGOT) + " Eisenbarren");
@@ -257,16 +262,17 @@ public final class BankFlowTests {
             final long price = 37;
             ensureBen(1000);
             long b1 = balance(U1), b2 = balance(U2);
-            t1.clearContent();
-            t2.clearContent();
+            p1.getInventory().clearContent();
+            p2.getInventory().clearContent();
             long stock0 = stockOf(null, c1, iron);
-            t1.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
-            t1.setItem(1, new ItemStack(Items.IRON_INGOT, 36));
-            t1.setItem(2, new ItemStack(Items.DIAMOND, 1));
-            check(c1.exchangeDeposit() == 101, "Einlagern zaehlt falsch");
+            p1.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+            p1.getInventory().setItem(1, new ItemStack(Items.IRON_INGOT, 36));
+            p1.getInventory().setItem(2, new ItemStack(Items.DIAMOND, 1));
+            check(c1.exchangeDeposit() == 100, "Einlagern zaehlt falsch");
+            check(count(t1, Items.DIAMOND) == 1, "Diamant ohne Hand eingelagert");
             check(count(t1, Items.IRON_INGOT) == 0, "Eisen blieb im Behaelter");
             check(stockOf(null, c1, iron) == stock0 + 100, "Lager zeigt nicht +100 Eisen");
-            check(c1.exchangeStock().size() >= 2, "Lager zeigt nicht Eisen und Diamant");
+            check(!c1.exchangeStock().isEmpty(), "Lager zeigt kein Eisen");
             int historyBefore = ((List<?>) c2.exchangeBook(iron).get("history")).size();
             Map<String, Object> sell = confirmed(t1, p1, () -> c1.exchangePlace("sell", iron, price, 20));
             int sellId = ((Number) sell.get("id")).intValue();
@@ -275,6 +281,8 @@ public final class BankFlowTests {
             check(((Number) buy.get("filled")).intValue() == 5 && ((Number) buy.get("remaining")).intValue() == 0, "Kauf nicht ausgefuehrt: " + buy);
             check(balance(U2) == b2 - 185, "Kaeufer zahlt nicht 185");
             check(balance(U1) == b1 + 181, "Verkaeufer bekommt nicht 185 minus 4 Gebuehr");
+            List<Long> chart = d.exchange().chart(iron, p1.server.overworld().getGameTime(), 24);
+            check(chart.size() == 24 && chart.get(23) == price, "Kursgraph zeigt nicht den letzten Kurs: " + chart);
             boolean rejected = false;
             try {
                 confirmed(t1, p1, () -> c1.exchangePlace("buy", iron, price + 2, 1));
@@ -368,7 +376,7 @@ public final class BankFlowTests {
             }
             check(rejected, "Chat ohne Anmeldung lesbar");
             check(d.invariantHolds(), "Invariante am Ende verletzt");
-            BankTerminalBlockEntity.clearTestPlayers();
+            AppTerminal.clearTestPlayers();
             h.succeed();
         }
     }

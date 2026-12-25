@@ -71,58 +71,37 @@ public final class FuelRodTierTests {
     }
 
     @GameTest(template = FLOOR, batch = "rod_tiers", timeoutTicks = 20)
-    public static void dockerMustCarryHullTier(GameTestHelper h) {
+    public static void rightClickNoLongerFormsRods(GameTestHelper h) {
         BlockPos head = new BlockPos(2, 6, 2);
-        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK_HARDENED.get(), ReactorRegistry.FUEL_ROD_HEAD.get());
-        if (click(h, head)) throw new GameTestAssertException("normaler Docker baut gehaertete Huellen zusammen");
-        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK_HARDENED.get(), ReactorRegistry.FUEL_ROD_HEAD_HARDENED.get());
-        if (!click(h, head)) throw new GameTestAssertException("gehaerteter Docker baut gehaertete Huellen nicht zusammen");
-        if (h.getBlockState(head).getValue(FuelRodHeadBlock.HULL) != 3) throw new GameTestAssertException("Modell zeigt nicht Stufe 3");
-        click(h, head);
-        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK_EXPERIMENTAL.get(), ReactorRegistry.FUEL_ROD_HEAD_HARDENED.get());
-        if (click(h, head)) throw new GameTestAssertException("gehaerteter Docker baut experimentelle Huellen zusammen");
-        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK_EXPERIMENTAL.get(), ReactorRegistry.FUEL_ROD_HEAD_EXPERIMENTAL.get());
-        if (!click(h, head)) throw new GameTestAssertException("experimenteller Docker baut experimentelle Huellen nicht zusammen");
-        click(h, head);
-        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK_REINFORCED.get(), ReactorRegistry.FUEL_ROD_HEAD.get());
-        h.setBlock(head.below(2), ReactorRegistry.FUEL_ROD_BLOCK.get());
-        if (!click(h, head)) throw new GameTestAssertException("normaler Docker baut Stufe 1 + 2 nicht mehr zusammen");
-        if (h.getBlockState(head).getValue(FuelRodHeadBlock.HULL) != 1) throw new GameTestAssertException("gemischter Stab zeigt nicht Stufe 1");
+        stack(h, head, ReactorRegistry.FUEL_ROD_BLOCK.get(), ReactorRegistry.FUEL_ROD_HEAD.get());
+        if (click(h, head)) throw new GameTestAssertException("Rechtsklick baut den Stab noch zusammen");
         h.succeed();
     }
 
     @GameTest(template = FLOOR, batch = "rod_tiers", timeoutTicks = 20)
-    public static void upgradeNeedsFullHullAndReloadFillsIt(GameTestHelper h) {
+    public static void upgradeTakesEmptyHullsAndNothingReloads(GameTestHelper h) {
         var recipes = h.getLevel().getRecipeManager();
         List<net.minecraft.world.item.Item> hulls = List.of(ReactorRegistry.FUEL_ROD_BLOCK_ITEM.get(), ReactorRegistry.FUEL_ROD_BLOCK_REINFORCED_ITEM.get(),
                 ReactorRegistry.FUEL_ROD_BLOCK_HARDENED_ITEM.get(), ReactorRegistry.FUEL_ROD_BLOCK_EXPERIMENTAL_ITEM.get());
         for (int i = 0; i < hulls.size(); i++) {
             net.minecraft.world.item.ItemStack full = new net.minecraft.world.item.ItemStack(hulls.get(i));
-            net.minecraft.world.item.ItemStack burned = full.copy();
-            burned.set(ModDataComponents.FUEL_CHARGE.get(), 300);
-            net.minecraft.world.item.ItemStack spent = full.copy();
-            spent.set(ModDataComponents.FUEL_CHARGE.get(), 0);
+            net.minecraft.world.item.ItemStack empty = full.copy();
+            empty.set(ModDataComponents.FUEL_CHARGE.get(), 0);
+            empty.set(ModDataComponents.FUEL_UNLOADED.get(), net.minecraft.util.Unit.INSTANCE);
             String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(hulls.get(i)).getPath();
-            var reload = recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "assembly/" + id + "_reload"))
-                    .orElseThrow(() -> new GameTestAssertException(id + ": kein Rezept zum Neubeladen"));
-            var need = ((com.sqc.nuclearsq.assembler.AssemblyRecipe) reload.value()).ingredients().get(0);
-            if (!need.test(burned) || !need.test(spent) || need.test(full)) throw new GameTestAssertException(id + ": Neubeladen nimmt die falschen Huellen");
-            if (reload.value().getResultItem(h.getLevel().registryAccess()).has(ModDataComponents.FUEL_CHARGE.get()))
-                throw new GameTestAssertException(id + ": neu beladene Huelle ist nicht voll");
+            if (recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "assembly/" + id + "_reload")).isPresent())
+                throw new GameTestAssertException(id + ": Neubeladen im Assembler gibt es noch");
+            var own = recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "assembly/" + id))
+                    .orElseThrow(() -> new GameTestAssertException(id + ": kein Rezept"));
+            if (!com.sqc.nuclearsq.reactor.FuelRodBlockItem.unloaded(own.value().getResultItem(h.getLevel().registryAccess())))
+                throw new GameTestAssertException(id + ": Huelle kommt nicht leer aus dem Assembler");
             if (i == hulls.size() - 1) continue;
             String next = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(hulls.get(i + 1)).getPath();
             var up = recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "assembly/" + next))
                     .orElseThrow(() -> new GameTestAssertException(next + ": kein Aufruest-Rezept"));
             var upNeed = ((com.sqc.nuclearsq.assembler.AssemblyRecipe) up.value()).ingredients().stream()
-                    .filter(n -> n.test(full)).findFirst().orElseThrow(() -> new GameTestAssertException(next + ": volle Huelle passt nicht"));
-            if (upNeed.test(burned) || upNeed.test(spent)) throw new GameTestAssertException(next + ": Aufruesten nimmt angebrannte Huellen");
-            net.minecraft.world.item.ItemStack made = up.value().getResultItem(h.getLevel().registryAccess());
-            if (!com.sqc.nuclearsq.reactor.FuelRodBlockItem.unloaded(made) || com.sqc.nuclearsq.reactor.FuelRodBlockItem.charge(made) != 0)
-                throw new GameTestAssertException(next + ": aufgeruestete Huelle kommt nicht unbeladen heraus");
-            if (com.sqc.nuclearsq.spent.SpentFuel.isSpentRod(made)) throw new GameTestAssertException(next + ": unbeladene Huelle gilt als abgebrannt");
-            if (!need.test(made) && !((com.sqc.nuclearsq.assembler.AssemblyRecipe) recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                    NuclearSQ.MODID, "assembly/" + next + "_reload")).orElseThrow().value()).ingredients().get(0).test(made))
-                throw new GameTestAssertException(next + ": unbeladene Huelle laesst sich nicht beladen");
+                    .filter(n -> n.test(empty)).findFirst().orElseThrow(() -> new GameTestAssertException(next + ": leere Huelle passt nicht"));
+            if (upNeed.test(full)) throw new GameTestAssertException(next + ": Aufruesten nimmt volle Huellen");
         }
         h.succeed();
     }

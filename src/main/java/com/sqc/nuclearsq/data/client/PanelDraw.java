@@ -1,5 +1,7 @@
 package com.sqc.nuclearsq.data.client;
 
+import com.sqc.nuclearsq.data.ScreenGrid;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -58,7 +60,8 @@ public final class PanelDraw {
     }
 
     public boolean cached(Object key, float cw, float ch) {
-        int mode = PanelTex.mode(key, pose.last().pose(), cw, ch);
+        int res = key instanceof BlockEntity be ? ScreenGrid.res(be.getBlockState()) : 0;
+        int mode = PanelTex.mode(key, pose.last().pose(), cw, ch, res);
         if (mode == PanelTex.DIRECT) return false;
         if (mode == PanelTex.QUAD || mode == PanelTex.QUAD_REC) {
             VertexConsumer vc = buffers.getBuffer(RenderType.text(PanelTex.entry(key).location()));

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    {
+      "id": "create:limestone",
+      "required": false
+    }
+  ]
+}

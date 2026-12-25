@@ -17,5 +17,5 @@ public final class ComposterShapes {
             {2, 0, 1, 0}, {2, 0, 2, 0},
     };
 
-    public static final double[] MONITOR = {1.4375, 0.6875, 0.005, 1.8125, 1, 0.0625};
+    public static final double[] MONITOR = {1.4688, 0.75, 0.0312, 1.8438, 1.0625, 0.0625};
 }

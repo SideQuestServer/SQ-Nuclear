@@ -131,4 +131,58 @@ public final class DataControlTests {
             h.succeed();
         });
     }
+
+    private static BlockState place(GameTestHelper h, ServerPlayer sp, DataControlBlock block, BlockPos on, Direction side) {
+        net.minecraft.world.phys.Vec3 hit = net.minecraft.world.phys.Vec3.atCenterOf(on).relative(side, 0.5);
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(block);
+        stack.useOn(new net.minecraft.world.item.context.UseOnContext(h.getLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND, stack,
+                new net.minecraft.world.phys.BlockHitResult(hit, side, on, false)));
+        return h.getLevel().getBlockState(on.relative(side));
+    }
+
+    @GameTest(template = FLOOR, batch = "data_controls", timeoutTicks = 60)
+    public static void leverAndButtonOnEverySide(GameTestHelper h) {
+        ServerPlayer sp = FakePlayerFactory.get(h.getLevel(), PROFILE);
+        sp.setYRot(90);
+        BlockPos on = h.absolutePos(new BlockPos(3, 6, 3));
+        for (DataControlBlock block : java.util.List.of(DataRegistry.LEVER.get(), DataRegistry.BUTTON.get())) {
+            for (Direction side : Direction.values()) {
+                h.getLevel().setBlockAndUpdate(on, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                BlockPos at = on.relative(side);
+                BlockState st = place(h, sp, block, on, side);
+                String name = block.kind + " an " + side;
+                if (!st.is(block)) throw new GameTestAssertException(name + ": nicht gesetzt, " + st);
+                Direction facing = side.getAxis().isHorizontal() ? side : Direction.WEST;
+                if (st.getValue(DataPanelBlock.FACING) != facing) throw new GameTestAssertException(name + ": facing " + st.getValue(DataPanelBlock.FACING));
+                net.minecraft.world.phys.AABB box = st.getShape(h.getLevel(), at).bounds();
+                double gap = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.min(side.getAxis()) : 1 - box.max(side.getAxis());
+                double depth = box.max(side.getAxis()) - box.min(side.getAxis());
+                if (gap != 0 || depth > 0.4) throw new GameTestAssertException(name + ": liegt nicht an, Abstand " + gap + ", Tiefe " + depth);
+                block.setState(h.getLevel(), at, st.setValue(DataControlBlock.ON, true));
+                if (h.getLevel().getDirectSignalTo(on) != 15) throw new GameTestAssertException(name + ": Block dahinter ohne Redstone");
+                h.getLevel().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "data_controls", timeoutTicks = 60)
+    public static void wrenchCyclesStyle(GameTestHelper h) {
+        ServerPlayer sp = FakePlayerFactory.get(h.getLevel(), PROFILE);
+        BlockPos at = h.absolutePos(new BlockPos(3, 6, 3));
+        net.minecraft.world.item.ItemStack wrench = new net.minecraft.world.item.ItemStack(com.sqc.nuclearsq.transport.TransportRegistry.WRENCH.get());
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false);
+        for (DataControlBlock block : java.util.List.of(DataRegistry.LEVER.get(), DataRegistry.BUTTON.get(), DataRegistry.SLIDER.get())) {
+            h.getLevel().setBlockAndUpdate(at, block.defaultBlockState());
+            BlockState first = h.getLevel().getBlockState(at);
+            for (int i = 1; i <= 4; i++) {
+                BlockState st = h.getLevel().getBlockState(at);
+                if (st.getValue(DataControlBlock.STYLE) != i) throw new GameTestAssertException(block.kind + ": Form " + st.getValue(DataControlBlock.STYLE) + " statt " + i);
+                if (block.signal(st) != 0) throw new GameTestAssertException(block.kind + ": Schraubenschluessel loest aus");
+                st.useItemOn(wrench, h.getLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            }
+            if (h.getLevel().getBlockState(at) != first) throw new GameTestAssertException(block.kind + ": nach vier Formen nicht wieder am Anfang");
+        }
+        h.succeed();
+    }
 }

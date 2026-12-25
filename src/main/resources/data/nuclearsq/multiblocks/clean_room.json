@@ -1,17 +1,17 @@
 {
   "id": "clean_room",
   "size": [
-    3,
-    3,
-    3
+    5,
+    5,
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -21,29 +21,9 @@
       "type": "energy",
       "dir": "in",
       "cell": [
-        0,
-        0,
-        1
-      ]
-    },
-    {
-      "name": "item_out",
-      "type": "item",
-      "dir": "out",
-      "cell": [
-        2,
-        0,
-        1
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
         1,
-        2,
-        1
+        0,
+        4
       ]
     },
     {
@@ -51,9 +31,29 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        3,
         0,
-        0,
-        2
+        4
       ]
     }
   ],
@@ -61,24 +61,44 @@
     "@": "nuclearsq:clean_room_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
   },
   "layers": [
     [
-      "R@R",
-      "eRi",
-      "tRR"
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "ReRiR"
     ],
     [
-      "R R",
-      "   ",
-      "R R"
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RtRRR"
     ],
     [
-      "RRR",
-      "RiR",
-      "RRR"
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRiRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ]
   ]
 }

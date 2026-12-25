@@ -9,9 +9,9 @@
     },
     {
       "ingredient": {
-        "item": "nuclearsq:steel_sheet_sqc"
+        "item": "nuclearsq:stainless_steel_sheet_sqc"
       },
-      "count": 1
+      "count": 4
     }
   ],
   "result": {

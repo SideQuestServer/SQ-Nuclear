@@ -1,0 +1,40 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:animal_pen_controller_sqc"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:wooden_fences"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:fence_gates"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:hay_block"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:animal_pen_kit_sqc",
+    "count": 1
+  },
+  "time": 200
+}

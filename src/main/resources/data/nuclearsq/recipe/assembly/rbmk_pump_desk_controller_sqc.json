@@ -1,0 +1,33 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:copper_coil_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lever"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:stone_button"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:rbmk_pump_desk_controller_sqc",
+    "count": 1
+  }
+}

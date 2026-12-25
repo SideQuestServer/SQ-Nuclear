@@ -31,10 +31,9 @@ public final class NanoMenuTextTests {
     private NanoMenuTextTests() {}
 
     private static final String FLOOR = "floor";
-    private static final String[] LANGS = {"de_de", "en_us", "ru_ru", "hu_hu", "uk_ua", "zh_cn"};
-    private static final String[] FIXED = {"tab.near", "tab.area", "step.task", "step.range", "step.go", "step.what", "step.what.pick", "step.form", "step.points", "step.ready",
-            "step.copyfirst", "range.value", "size.short", "height.tiny", "gadget.abort", "progress", "gadget.undo.long", "gadget.redo.long", "hint.sneak", "desc.title", "wheel.area", "wheel.near",
-            "wheel.window", "wheel.center", "wheel.toggle", "start", "recall", "gadget.confirm"};
+    private static final String[] LANGS = {"de_de", "en_us", "es_es", "fr_fr", "hu_hu", "pl_pl", "ru_ru", "uk_ua", "zh_cn"};
+    private static final String[] FIXED = {"tab.near", "tab.area", "step.points", "step.ready", "step.copyfirst", "step.near", "range.value", "size.short", "height.tiny", "gadget.abort", "gadget.pick",
+            "tip.pick", "tip.task", "tip.radius", "progress", "gadget.undo.long", "gadget.redo.long", "hint.sneak", "start", "recall", "gadget.confirm", "status.speed", "status.port", "port.short.0", "port.short.1"};
 
     private static JsonObject lang(String l) {
         try (InputStream in = NanoMenuTextTests.class.getResourceAsStream("/assets/" + NuclearSQ.MODID + "/lang/" + l + ".json")) {
@@ -50,7 +49,7 @@ public final class NanoMenuTextTests {
         List<String> keys = new ArrayList<>(List.of(FIXED));
         for (NanoTask t : NanoTask.values()) {
             keys.add("desc." + t.id);
-            if (!t.gadget()) keys.add("short." + t.id);
+            keys.add(t.gadget() ? "fn." + (t.ordinal() - NanoTask.autoCount()) : "short." + t.id);
         }
         List<String> missing = new ArrayList<>();
         for (String l : LANGS) {
@@ -75,12 +74,12 @@ public final class NanoMenuTextTests {
         p.getInventory().clearContent();
         for (int i = 0; i < NanoCanisterMenu.UP_SLOTS; i++) {
             Slot s = m.slots.get(i);
-            if (s.x < 162 || s.x + 16 > 316 || s.y < 122 || s.y + 16 > 150)
+            if (s.x < 178 || s.x + 16 > 316 || s.y < 174 || s.y + 16 > 198)
                 throw new GameTestAssertException("Upgrade-Slot " + i + " liegt ausserhalb des Upgrade-Rahmens: " + s.x + "," + s.y);
         }
         for (int i = NanoCanisterMenu.UP_SLOTS; i < m.slots.size(); i++) {
             Slot s = m.slots.get(i);
-            if (s.y < 166) throw new GameTestAssertException("Inventar-Slot " + i + " ragt in die Bedienung: " + s.y);
+            if (s.y < 166 || s.x + 16 > 174) throw new GameTestAssertException("Inventar-Slot " + i + " ragt in die Bedienung: " + s.y);
         }
         h.succeed();
     }

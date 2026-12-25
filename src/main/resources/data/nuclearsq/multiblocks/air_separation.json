@@ -1,0 +1,135 @@
+{
+  "id": "air_separation",
+  "size": [
+    5,
+    8,
+    5
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "argon_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        3,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "oxygen_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "nitrogen_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        4,
+        5,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:air_separation_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "eRRRR"
+    ],
+    [
+      "RRR R",
+      "RRRRR",
+      "RRRR ",
+      "RRRRR",
+      "RRRgg"
+    ],
+    [
+      "     ",
+      "RRRRR",
+      "RRRR ",
+      "RRRRR",
+      "RRtRR"
+    ],
+    [
+      "     ",
+      "RRRRR",
+      "RRRR ",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "     ",
+      "RRR R",
+      "RRR  ",
+      "RRR  ",
+      "RRRRR"
+    ],
+    [
+      "     ",
+      "RRR R",
+      "RRR R",
+      "RRR R",
+      "RRRRg"
+    ],
+    [
+      "     ",
+      "RRRRR",
+      "RRR  ",
+      "RRR  ",
+      "RRRRR"
+    ],
+    [
+      "     ",
+      "RRR R",
+      "RRR  ",
+      "RRR  ",
+      "RRRRR"
+    ]
+  ]
+}

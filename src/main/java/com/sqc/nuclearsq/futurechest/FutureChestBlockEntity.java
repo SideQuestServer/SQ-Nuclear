@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class FutureChestBlockEntity extends BlockEntity implements Container, MenuProvider {
-    public static final int BASE_SIZE = 32, MAX_UPGRADES = 2, MAX_SIZE = BASE_SIZE << MAX_UPGRADES, UPGRADE_SLOTS = 3;
+    public static final int BASE_SIZE = 27, MAX_UPGRADES = 2, MAX_SIZE = 128, UPGRADE_SLOTS = 3;
     public static final int SLOT_CAPACITY = 0, SLOT_MAGNET = 1, SLOT_SORTER = 2;
     public static final double MAGNET_RANGE = 6.0;
     public static final int THROW_TICKS = 8, UNFOLD_TICKS = 20, ANIM_TICKS = THROW_TICKS + UNFOLD_TICKS + 2;
@@ -43,6 +43,7 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
     private Vec3 from = Vec3.ZERO;
     public boolean landedSound;
     public boolean taken;
+    public int order;
 
     public FutureChestBlockEntity(BlockPos pos, BlockState st) {
         super(FutureChestRegistry.BLOCK_ENTITY.get(), pos, st);
@@ -77,6 +78,7 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
         CompoundTag up = new CompoundTag();
         ContainerHelper.saveAllItems(up, upgradeList(), regs);
         tag.put("Upgrades", up);
+        tag.putInt("order", order);
         saveAnim(tag);
     }
 
@@ -92,6 +94,7 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
             ContainerHelper.loadAllItems(tag.getCompound("Upgrades"), list, regs);
             for (int i = 0; i < UPGRADE_SLOTS; i++) upgrades.setItem(i, list.get(i));
         }
+        order = tag.getInt("order");
         animStart = tag.contains("anim_start") ? tag.getLong("anim_start") : NONE;
         from = new Vec3(tag.getDouble("fx"), tag.getDouble("fy"), tag.getDouble("fz"));
     }
@@ -155,9 +158,20 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
     }
 
     public int capacity() {
-        ItemStack st = upgrades.getItem(SLOT_CAPACITY);
-        int n = st.getItem() instanceof QuantumUpgradeItem u && u.kind == QuantumUpgradeItem.Kind.CAPACITY ? Math.min(MAX_UPGRADES, st.getCount()) : 0;
-        return BASE_SIZE << n;
+        return capacity(upgrades.getItem(SLOT_CAPACITY));
+    }
+
+    public static int capacity(ItemStack upgrade) {
+        int n = upgrade.getItem() instanceof QuantumUpgradeItem u && u.kind == QuantumUpgradeItem.Kind.CAPACITY ? Math.min(MAX_UPGRADES, upgrade.getCount()) : 0;
+        return BASE_SIZE + (BASE_SIZE * n + 1) / 2;
+    }
+
+    public static boolean accepts(ItemStack stack) {
+        return stack.getItem().canFitInsideContainerItems();
+    }
+
+    public void unpackOverflow(net.minecraft.server.level.ServerPlayer player) {
+        if (FutureChestOverflow.unpack(player, items, capacity())) setChanged();
     }
 
     public boolean isEmptyFrom(int from) {
@@ -201,7 +215,7 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot < capacity() && !(stack.getItem() instanceof FutureChestItem);
+        return slot < capacity() && accepts(stack);
     }
 
     @Override
@@ -226,13 +240,13 @@ public class FutureChestBlockEntity extends BlockEntity implements Container, Me
     @Override
     public void stopOpen(Player player) {
         if (level != null && !level.isClientSide && !player.isSpectator()) {
-            if (hasUpgrade(QuantumUpgradeItem.Kind.SORTER)) sort();
+            if (order == 0 && hasUpgrade(QuantumUpgradeItem.Kind.SORTER)) sort();
             level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1.4f);
         }
     }
 
     public ItemStack insert(ItemStack stack) {
-        if (stack.isEmpty() || stack.getItem() instanceof FutureChestItem) return stack;
+        if (stack.isEmpty() || !accepts(stack)) return stack;
         ItemStack rest = stack.copy();
         int cap = capacity();
         for (int pass = 0; pass < 2 && !rest.isEmpty(); pass++) {

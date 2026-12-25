@@ -1,0 +1,11 @@
+# SQ-Nuclear 0.99.7.1
+
+Changes since 0.99.7
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Fixes
+- Greenhouse: glass no longer frayed or patchy, with and without shaders.
+- Pickaxes: the yellow and black warning sign on the collar is centered and no longer cut off.
+- Cables: they only sit in the middle when they run in the rack between other cables or pipes, a terminal box sits at the transition, pipe corners no longer get a double foot.
+- The outline when looking at a cable or pipe shows the whole connected line, in yellow.

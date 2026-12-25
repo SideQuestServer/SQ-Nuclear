@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record CraneMonitorPayload(BlockPos pos, int action, int a, int b) implements CustomPacketPayload {
-    public static final int MOVE = 0, STOP = 1, HOOK = 2, GRAB = 3, MODE = 4, MAP = 5;
+    public static final int MOVE = 0, STOP = 1, HOOK = 2, GRAB = 3, MODE = 4, MAP = 5, LIST = 6;
     private static final double RANGE = 16;
     public static final Type<CraneMonitorPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "crane_monitor"));
     public static final StreamCodec<ByteBuf, CraneMonitorPayload> STREAM_CODEC = StreamCodec.composite(
@@ -65,6 +65,7 @@ public record CraneMonitorPayload(BlockPos pos, int action, int a, int b) implem
                 case MODE -> {
                     if (c.grid() != (msg.a() == 1)) c.command(CraneEndBlockEntity.MODE, 1);
                 }
+                case LIST -> p.displayClientMessage(c.toggleList(), true);
                 case MAP -> {
                     BlockPos m = c.getBlockPos();
                     Direction sd = c.spanDir();

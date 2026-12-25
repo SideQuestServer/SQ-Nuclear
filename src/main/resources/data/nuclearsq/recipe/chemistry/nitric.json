@@ -5,7 +5,7 @@
   },
   "count": 4,
   "time": 240,
-  "energy_per_tick": 3000,
+  "energy_per_tick": 6000,
   "results": [],
   "fluids": [
     {

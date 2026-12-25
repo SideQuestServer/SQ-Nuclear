@@ -3,11 +3,11 @@
   "size": [
     5,
     3,
-    3
+    4
   ],
   "controller": [
     2,
-    1,
+    0,
     0
   ],
   "anchor": [
@@ -21,9 +21,9 @@
       "type": "feedwater",
       "dir": "in",
       "cell": [
-        0,
         1,
-        1
+        1,
+        3
       ]
     },
     {
@@ -31,19 +31,9 @@
       "type": "feedwater",
       "dir": "out",
       "cell": [
-        4,
+        3,
         1,
-        1
-      ]
-    },
-    {
-      "name": "exhaust_in",
-      "type": "steam",
-      "dir": "in",
-      "cell": [
-        1,
-        2,
-        1
+        3
       ]
     },
     {
@@ -53,7 +43,17 @@
       "cell": [
         2,
         0,
-        1
+        3
+      ]
+    },
+    {
+      "name": "exhaust_in",
+      "type": "steam",
+      "dir": "in",
+      "cell": [
+        2,
+        2,
+        3
       ]
     },
     {
@@ -63,7 +63,7 @@
       "cell": [
         2,
         1,
-        2
+        3
       ]
     }
   ],
@@ -71,25 +71,28 @@
     "@": "nuclearsq:feedwater_heater_controller_sqc",
     "C": "nuclearsq:pressure_chamber_sqc",
     "f": "nuclearsq:machine_port_feedwater_sqc",
-    "d": "nuclearsq:machine_port_steam_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
+    "d": "nuclearsq:machine_port_steam_sqc",
     "t": "nuclearsq:machine_port_terminal_sqc"
   },
   "layers": [
     [
-      "     ",
-      "CCwCC",
-      "     "
-    ],
-    [
       "CC@CC",
-      "fCCCf",
-      "CCtCC"
+      "CCCCC",
+      "CCCCC",
+      "CCwCC"
     ],
     [
-      "     ",
-      "CdCCC",
-      "     "
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CftfC"
+    ],
+    [
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCdCC"
     ]
   ]
 }

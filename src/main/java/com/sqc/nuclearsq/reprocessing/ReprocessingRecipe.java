@@ -24,13 +24,14 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int energyPerTick, List<Result> results, Kind kind,
-                                 @Nullable Ingredient aux, int auxCount, List<FluidCost> fluids, List<FluidOut> fluidResults, int priority)
+                                 @Nullable Ingredient aux, int auxCount, List<FluidCost> fluids, List<FluidOut> fluidResults, int priority,
+                                 @Nullable Ingredient extra, int extraCount)
         implements Recipe<SingleRecipeInput> {
 
-    public static final int AUX_SLOT = 5;
+    public static final int AUX_SLOT = 5, EXTRA_SLOT = 6;
 
     public ReprocessingRecipe(Ingredient ingredient, int count, int time, int energyPerTick, List<Result> results, Kind kind) {
-        this(ingredient, count, time, energyPerTick, results, kind, null, 0, List.of(), List.of(), 0);
+        this(ingredient, count, time, energyPerTick, results, kind, null, 0, List.of(), List.of(), 0, null, 0);
     }
 
     public enum Kind {
@@ -54,7 +55,15 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
         DUST_MILLING("dust_milling"),
         KILN_FIRING("kiln_firing"),
         BLAST_SMELTING("blast_smelting"),
-        COMPOSTING("composting");
+        COMPOSTING("composting"),
+        ISOTOPE_SEPARATION("isotope_separation"),
+        AMMONIA("ammonia"),
+        CHLOR_ALKALI("chlor_alkali"),
+        CHLORINATION("chlorination"),
+        ORE_SYNTHESIS("ore_synthesis"),
+        CONCRETE_MIXING("concrete_mixing"),
+        ORE_WASHING("ore_washing"),
+        SAWING("sawing");
 
         public final String id;
 
@@ -107,9 +116,12 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
                 Codec.intRange(1, 64).optionalFieldOf("aux_count", 1).forGetter(ReprocessingRecipe::auxCount),
                 FluidCost.CODEC.listOf().optionalFieldOf("fluids", List.of()).forGetter(ReprocessingRecipe::fluids),
                 FluidOut.CODEC.listOf().optionalFieldOf("fluid_results", List.of()).forGetter(ReprocessingRecipe::fluidResults),
-                Codec.INT.optionalFieldOf("priority", 0).forGetter(ReprocessingRecipe::priority)
-        ).apply(i, (ing, count, time, fe, results, aux, auxCount, fluids, fluidOut, priority) ->
-                new ReprocessingRecipe(ing, count, time, fe, results, kind, aux.orElse(null), aux.isPresent() ? auxCount : 0, fluids, fluidOut, priority)));
+                Codec.INT.optionalFieldOf("priority", 0).forGetter(ReprocessingRecipe::priority),
+                Ingredient.CODEC_NONEMPTY.optionalFieldOf("extra").forGetter(r -> Optional.ofNullable(r.extra())),
+                Codec.intRange(1, 64).optionalFieldOf("extra_count", 1).forGetter(ReprocessingRecipe::extraCount)
+        ).apply(i, (ing, count, time, fe, results, aux, auxCount, fluids, fluidOut, priority, extra, extraCount) ->
+                new ReprocessingRecipe(ing, count, time, fe, results, kind, aux.orElse(null), aux.isPresent() ? auxCount : 0, fluids, fluidOut, priority,
+                        extra.orElse(null), extra.isPresent() ? extraCount : 0)));
     }
 
     public static StreamCodec<RegistryFriendlyByteBuf, ReprocessingRecipe> streamCodec(Kind kind) {
@@ -124,7 +136,8 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
                 List<FluidCost> fluids = FluidCost.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
                 List<FluidOut> fluidOut = FluidOut.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
                 int priority = buf.readVarInt();
-                return new ReprocessingRecipe(ing, count, time, fe, results, kind, aux, auxCount, fluids, fluidOut, priority);
+                Ingredient extra = buf.readBoolean() ? Ingredient.CONTENTS_STREAM_CODEC.decode(buf) : null;
+                return new ReprocessingRecipe(ing, count, time, fe, results, kind, aux, auxCount, fluids, fluidOut, priority, extra, buf.readVarInt());
             }
 
             @Override
@@ -140,6 +153,9 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
                 FluidCost.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, r.fluids());
                 FluidOut.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, r.fluidResults());
                 buf.writeVarInt(r.priority());
+                buf.writeBoolean(r.extra() != null);
+                if (r.extra() != null) Ingredient.CONTENTS_STREAM_CODEC.encode(buf, r.extra());
+                buf.writeVarInt(r.extraCount());
             }
         };
     }
@@ -150,6 +166,14 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
 
     public boolean acceptsAux(ItemStack stack) {
         return hasAux() && !stack.isEmpty() && aux.test(stack);
+    }
+
+    public boolean hasExtra() {
+        return extra != null && extraCount > 0;
+    }
+
+    public boolean acceptsExtra(ItemStack stack) {
+        return hasExtra() && !stack.isEmpty() && extra.test(stack);
     }
 
     public boolean accepts(ItemStack stack) {
@@ -176,6 +200,7 @@ public record ReprocessingRecipe(Ingredient ingredient, int count, int time, int
         NonNullList<Ingredient> out = NonNullList.create();
         out.add(ingredient);
         if (aux != null) out.add(aux);
+        if (extra != null) out.add(extra);
         return out;
     }
 

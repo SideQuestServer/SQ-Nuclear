@@ -3,6 +3,7 @@ package com.sqc.nuclearsq.apps;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,13 +16,21 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class AuctionMonitorBlock extends AppMonitorBlock {
     public AuctionMonitorBlock(Properties props) {
-        super(props);
+        this(props, true);
+    }
+
+    public AuctionMonitorBlock(Properties props, boolean panel) {
+        super(props, panel);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (player instanceof ServerPlayer sp) AuctionMonitor.send(sp, pos, "", false);
+        if (player instanceof ServerPlayer sp) {
+            if (!sp.isShiftKeyDown()) AppTerminal.use(sp, level, pos);
+            if (AppTerminal.confirm(sp)) sp.displayClientMessage(Component.translatable("message.nuclearsq.app_terminal.confirmed"), true);
+            else AuctionMonitor.send(sp, origin(level, pos), "", false);
+        }
         return InteractionResult.CONSUME;
     }
 

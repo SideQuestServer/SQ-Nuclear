@@ -1,0 +1,73 @@
+{
+  "id": "battery_huge",
+  "size": [
+    5,
+    3,
+    3
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "energy_out",
+      "type": "energy",
+      "dir": "out",
+      "cell": [
+        4,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        1,
+        2
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:battery_huge_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "eRRRe"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRtRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ]
+  ]
+}

@@ -213,6 +213,9 @@ public final class QuarryTests {
 
     @GameTest(template = FLOOR, batch = "quarry_3", timeoutTicks = 100)
     public static void quarryNeedsFourMarkers(GameTestHelper h) {
+        var markers = com.sqc.nuclearsq.quarry.QuarryMarkers.get(h.getLevel());
+        var box = h.getBounds();
+        for (BlockPos p : markers.all()) if (!box.contains(net.minecraft.world.phys.Vec3.atCenterOf(p))) markers.remove(p);
         BigMachineBlockEntity be = build(h, true);
         for (BlockPos p : new BlockPos[] {new BlockPos(1, 2, 5), new BlockPos(5, 2, 5), new BlockPos(1, 2, 9)}) h.setBlock(p, QuarryRegistry.MARKER.get());
         h.runAfterDelay(80, () -> {

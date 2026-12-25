@@ -100,15 +100,6 @@ public class StorageCrateBlockEntity extends BlockEntity implements Container, M
         };
     }
 
-    public int mode(int rel) {
-        return modes[rel];
-    }
-
-    public void cycle(int rel, int step) {
-        modes[rel] = Math.floorMod(modes[rel] + step, 4);
-        changedSides();
-    }
-
     public void setMode(int rel, int mode) {
         modes[rel] = Math.floorMod(mode, 4);
         changedSides();

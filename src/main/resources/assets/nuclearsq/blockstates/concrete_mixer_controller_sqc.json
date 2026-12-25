@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/concrete_mixer_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/concrete_mixer_shell_sqc"
+    }
+  }
+}

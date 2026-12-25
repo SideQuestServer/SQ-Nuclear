@@ -3,15 +3,15 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "nuclearsq:control_board_1_sqc"
+        "item": "nuclearsq:cnc_mill_controller_sqc"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "nuclearsq:reactor_casing_sqc"
       },
-      "count": 8
+      "count": 6
     },
     {
       "ingredient": {
@@ -35,19 +35,13 @@
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 8
+      "count": 4
     },
     {
       "ingredient": {
         "item": "nuclearsq:copper_coil_sqc"
       },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:diamond"
-      },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

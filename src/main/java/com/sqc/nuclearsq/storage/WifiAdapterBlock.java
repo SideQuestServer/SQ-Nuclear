@@ -84,7 +84,7 @@ public class WifiAdapterBlock extends DataPanelBlock implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof WifiAdapterBlockEntity be) {
+        if (!moved && !state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof WifiAdapterBlockEntity be) {
             int n = be.takeAntennas();
             for (int i = 1; i <= n; i++) net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     new ItemStack(WifiAdapterBlockEntity.module(i)));

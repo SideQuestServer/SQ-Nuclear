@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/charging_station_shell_sqc"
+    }
+  }
+}

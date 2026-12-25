@@ -23,7 +23,27 @@
       "cell": [
         0,
         0,
-        2
+        4
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        0,
+        4
       ]
     },
     {
@@ -33,27 +53,7 @@
       "cell": [
         4,
         0,
-        1
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        2,
-        3,
         4
-      ]
-    },
-    {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
-      "cell": [
-        0,
-        0,
-        3
       ]
     }
   ],
@@ -67,17 +67,17 @@
   "layers": [
     [
       "RR@RR",
-      "RRRRi",
-      "eRRRR",
-      "tRRRR",
-      "RRRRR"
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "eRtRi"
     ],
     [
       "R   R",
       "     ",
       "     ",
       "     ",
-      "R   R"
+      "i   R"
     ],
     [
       "R   R",
@@ -91,7 +91,7 @@
       "R   R",
       "R   R",
       "R   R",
-      "RRiRR"
+      "RRRRR"
     ]
   ]
 }

@@ -1,5 +1,7 @@
 package com.sqc.nuclearsq.transport;
 
+import javax.annotation.Nullable;
+
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import com.sqc.nuclearsq.machine.big.BigPortBlockEntity;
 import com.sqc.nuclearsq.machine.big.BigPortKind;
@@ -21,7 +23,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 public class BigPipeBlockEntity extends BlockEntity {
-    public static final int RATE = 640, CAPACITY = 2000;
+    public static final int RATE = 5120, CAPACITY = 16000;
 
     private final FluidTank tank = new FluidTank(CAPACITY, fs -> fs.is(FluidTags.WATER)) {
         @Override
@@ -29,7 +31,9 @@ public class BigPipeBlockEntity extends BlockEntity {
             setChanged();
         }
     };
-    private int recv, recvPrev, post;
+    private static final int HOLD_TICKS = 40;
+    private final long[] recvAt = {-HOLD_TICKS, -HOLD_TICKS, -HOLD_TICKS, -HOLD_TICKS, -HOLD_TICKS, -HOLD_TICKS};
+    private int post;
 
     public BigPipeBlockEntity(BlockPos pos, BlockState state) {
         super(TransportRegistry.BIG_PIPE_BE.get(), pos, state);
@@ -41,7 +45,7 @@ public class BigPipeBlockEntity extends BlockEntity {
 
     int receive(Direction from, FluidStack stack) {
         int n = tank.fill(stack, IFluidHandler.FluidAction.EXECUTE);
-        if (n > 0) recv |= 1 << from.ordinal();
+        if (n > 0) recvAt[from.ordinal()] = level.getGameTime();
         return n;
     }
 
@@ -54,7 +58,6 @@ public class BigPipeBlockEntity extends BlockEntity {
                 Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE)};
         Direction bend = BigPipeBlock.bendDir(state);
         Direction[] all = bend == null ? ends : new Direction[] {ends[0], ends[1], bend, bend.getOpposite()};
-        int blocked = recv | recvPrev;
         for (Direction d : ends) {
             if (tank.getSpace() <= 0) break;
             IFluidHandler h = portAt(worldPosition.relative(d));
@@ -62,10 +65,10 @@ public class BigPipeBlockEntity extends BlockEntity {
             FluidStack got = h.drain(Math.min(RATE, tank.getSpace()), IFluidHandler.FluidAction.EXECUTE);
             if (!got.isEmpty()) {
                 tank.fill(got, IFluidHandler.FluidAction.EXECUTE);
-                recv |= 1 << d.ordinal();
-                blocked |= 1 << d.ordinal();
+                recvAt[d.ordinal()] = level.getGameTime();
             }
         }
+        int blocked = tank.isEmpty() ? 0 : came(state, axis, quad, bend);
         for (Direction d : all) {
             if (tank.isEmpty()) break;
             if ((blocked & 1 << d.ordinal()) != 0) continue;
@@ -81,8 +84,20 @@ public class BigPipeBlockEntity extends BlockEntity {
             }
             if (moved > 0) tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
         }
-        recvPrev = recv;
-        recv = 0;
+    }
+
+    private int came(BlockState state, Direction.Axis axis, int quad, @Nullable Direction bend) {
+        BlockPos o = BigPipeBlock.origin(worldPosition, axis, quad);
+        Direction up = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        int from = bend == null ? 0 : -((state.getValue(BigPipeBlock.BEND) - 1) % 2), mask = 0;
+        for (int t = from; t <= (bend == null ? 0 : from + 1); t++) {
+            for (int q = 0; q < 4; q++) {
+                if (level.getBlockEntity(BigPipeBlock.cell(o.relative(up, t), axis, q)) instanceof BigPipeBlockEntity p) {
+                    for (int i = 0; i < 6; i++) if (level.getGameTime() - p.recvAt[i] < HOLD_TICKS) mask |= 1 << i;
+                }
+            }
+        }
+        return mask;
     }
 
     private static boolean accepts(Direction.Axis axis, int quad, Direction bend, Direction d, BlockState ps) {

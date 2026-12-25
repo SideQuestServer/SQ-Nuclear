@@ -41,17 +41,13 @@ public final class LoginMonitor {
                     msg = "offline";
                     break;
                 }
-                if (a.op() == AppPayloads.CHANGE && !AppSessions.loggedIn(sp)) {
-                    msg = "not_in";
-                    break;
-                }
                 AppAccounts.Result r = switch (a.op()) {
                     case AppPayloads.CREATE -> acc.create(sp.getUUID(), name, a.a(), a.b());
                     case AppPayloads.LOGIN -> acc.login(sp.getUUID(), name, a.a(), now);
                     default -> acc.change(sp.getUUID(), a.a(), a.b(), a.c(), now);
                 };
                 ok = r == AppAccounts.Result.OK;
-                if (ok && a.op() != AppPayloads.CHANGE) AppSessions.login(sp);
+                if (ok && a.op() != AppPayloads.CHANGE) AppSessions.login(sp, "1".equals(a.c()));
                 msg = ok ? (a.op() == AppPayloads.CREATE ? "created" : a.op() == AppPayloads.LOGIN ? "welcome" : "changed") : r.key();
             }
             case AppPayloads.LOGOUT -> {
@@ -73,7 +69,7 @@ public final class LoginMonitor {
         int wait = (int) ((acc.lockedFor(sp.getUUID(), now) + 19) / 20);
         int minutes = (int) ((AppSessions.remaining(sp) + 1199) / 1200);
         AppPayloads.State s = new AppPayloads.State(pos, sp.getGameProfile().getName(), acc.has(sp.getUUID()), AppSessions.loggedIn(sp),
-                BankNet.link(sp.level(), pos).ordinal(), msg, ok, wait, minutes);
+                BankNet.link(sp.level(), pos).ordinal(), msg, ok, wait, minutes, acc.failsLeft(sp.getUUID()), AppSessions.stays(sp));
         if (sp.connection != null) PacketDistributor.sendToPlayer(sp, s);
     }
 }

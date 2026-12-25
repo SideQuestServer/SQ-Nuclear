@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:foundry",
+  "ingredient": {
+    "tag": "c:ingots/nickel"
+  },
+  "count": 3,
+  "time": 200,
+  "energy_per_tick": 6000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:inconel_ingot_sqc",
+        "count": 4
+      }
+    }
+  ],
+  "aux": {
+    "tag": "c:ingots/chromium"
+  },
+  "aux_count": 1
+}

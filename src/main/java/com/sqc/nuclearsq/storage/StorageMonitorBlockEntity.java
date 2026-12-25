@@ -3,6 +3,7 @@ package com.sqc.nuclearsq.storage;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.sqc.nuclearsq.data.ScreenGrid;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -112,7 +113,7 @@ public class StorageMonitorBlockEntity extends BlockEntity {
 
     public void serverTick() {
         if (level == null || level.getGameTime() % PERIOD != 0) return;
-        StorageMonitorBlock.Layout l = StorageMonitorBlock.layout(level, worldPosition);
+        ScreenGrid.Layout l = StorageMonitorBlock.layout(level, worldPosition);
         List<Row> now = new ArrayList<>();
         if (l.origin().equals(worldPosition)) {
             for (BigMachineBlockEntity be : StorageNet.racks(level, l.cells())) {

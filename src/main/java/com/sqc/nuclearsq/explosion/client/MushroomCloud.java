@@ -142,8 +142,10 @@ public final class MushroomCloud {
             c.age++;
             if (c.age > START_DELAY + c.duration + HOLD + FADE) { it.remove(); continue; }
             if (c.age >= START_DELAY && c.age < START_DELAY + c.duration + HOLD) {
+                NukeDustParticle.nextSize = c.heavy ? 1.25f * (float) Math.cbrt(Math.max(1f, c.s / 1.5f)) : 1f;
                 spawn(level, c, (c.age - START_DELAY) / 20f);
                 NukeDustParticle.nextGlow = 0f;
+                NukeDustParticle.nextSize = 1f;
             }
         }
     }

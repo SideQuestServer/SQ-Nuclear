@@ -1,0 +1,42 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "ccccc",
+    "ci@ic",
+    "cKCKc",
+    "cAeAc",
+    "ccccm"
+  ],
+  "key": {
+    "@": {
+      "item": "nuclearsq:isotope_centrifuge_controller_sqc"
+    },
+    "A": {
+      "item": "nuclearsq:brass_bearing_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "K": {
+      "item": "nuclearsq:copper_coil_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "i": {
+      "item": "nuclearsq:machine_port_item_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:isotope_centrifuge_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

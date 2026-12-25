@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/hydrotreater_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/hydrotreater_shell_sqc"
+    }
+  }
+}

@@ -16,19 +16,26 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class LoginMonitorBlock extends AppMonitorBlock {
     public LoginMonitorBlock(Properties props) {
-        super(props);
+        this(props, true);
+    }
+
+    public LoginMonitorBlock(Properties props, boolean panel) {
+        super(props, panel);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp) {
-            if (sp.isShiftKeyDown()) {
+            if (!sp.isShiftKeyDown()) AppTerminal.use(sp, level, pos);
+            if (!sp.isShiftKeyDown() && AppTerminal.confirm(sp)) {
+                sp.displayClientMessage(Component.translatable("message.nuclearsq.app_terminal.confirmed"), true);
+            } else if (sp.isShiftKeyDown()) {
                 boolean was = AppSessions.loggedIn(sp);
                 AppSessions.logout(sp);
                 sp.displayClientMessage(Component.translatable(was ? "message.nuclearsq.app_login.logout" : "message.nuclearsq.app_login.not_in"), true);
             } else {
-                LoginMonitor.send(sp, pos, "", false);
+                LoginMonitor.send(sp, origin(level, pos), "", false);
             }
         }
         return InteractionResult.CONSUME;

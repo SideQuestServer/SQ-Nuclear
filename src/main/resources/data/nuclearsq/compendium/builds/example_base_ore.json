@@ -72,13 +72,13 @@
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_2",
+   "from": "sub.energy_out_0",
    "to": "blast.energy_in",
    "color": "E05050",
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_3",
+   "from": "sub.energy_out_1",
    "to": "plate.energy_in",
    "color": "E05050",
    "kind": "power"
@@ -91,13 +91,13 @@
    "item": "nuclearsq:steel_ingot_sqc"
   },
   {
-   "from": "sub.energy_out_2",
+   "from": "sub.energy_out_0",
    "to": "kiln.energy_in",
    "color": "E05050",
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_3",
+   "from": "sub.energy_out_1",
    "to": "cnc.energy_in",
    "color": "E05050",
    "kind": "power"
@@ -128,7 +128,7 @@
    "to": "blast.item_in",
    "color": "E0C060",
    "kind": "item",
-   "item": "nuclearsq:iron_dust_sqc"
+   "item": "minecraft:iron_ingot"
   },
   {
    "from": "hammer.item_out",

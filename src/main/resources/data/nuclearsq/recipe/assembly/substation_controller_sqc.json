@@ -35,7 +35,13 @@
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 8
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:silver_sheet_sqc"
+      },
+      "count": 2
     }
   ],
   "result": {

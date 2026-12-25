@@ -39,7 +39,7 @@ public final class BigCrafter {
     public static final int GRID = HeavyAssemblyRecipe.SIZE * HeavyAssemblyRecipe.SIZE, ASM_OUT = GRID, PLANT_OUTPUTS = 4;
     public static final int SMALL_GRID = 9, SMALL_OUT = SMALL_GRID;
     public static final int OK = 0, INCOMPLETE = 1, NO_INPUT = 2, NEED_MORE = 3, OUTPUT_FULL = 4, NO_POWER = 5, OFF = 6, NO_WATER = 7,
-            NO_FEED = 8, SHALLOW = 9, NO_ACID = 10, NO_AUX = 11, NO_ARM = 12;
+            NO_FEED = 8, SHALLOW = 9, NO_ACID = 10, NO_AUX = 11, NO_ARM = 12, NOT_SEALED = 13, NO_AIRLOCK = 14;
     public static final int SHAFTS = 9, MAX_SHAFTS = 36;
 
     public interface RackView {
@@ -65,6 +65,7 @@ public final class BigCrafter {
     private RackView rackView;
     private int column;
     private int progress, maxProgress, needed, energyPerTick, status = INCOMPLETE, timer;
+    private boolean oxy, oxyHalf;
     private int burn, burnTotal;
     boolean dirty = true;
     private boolean loaded;
@@ -77,10 +78,13 @@ public final class BigCrafter {
     private ItemStack pending = ItemStack.EMPTY;
     private RecipeHolder<SmeltingRecipe> smeltFrom;
     private RecipeHolder<ReprocessingRecipe> smeltAs;
-    public static final int KILN_SMELT_FE = 300, BLAST_SMELT_FE = 3600;
+    public static final int KILN_SMELT_FE = 600, BLAST_SMELT_FE = 10800, UF6_MB = 1000;
     private static final Map<net.minecraft.world.item.crafting.RecipeManager, Map<net.minecraft.world.item.Item, java.util.Optional<RecipeHolder<ReprocessingRecipe>>>> BLAST =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-    public static final float OWN_XP = 0.5f;
+    private static final Map<net.minecraft.world.item.crafting.RecipeManager, Map<net.minecraft.world.item.Item, java.util.Optional<RecipeHolder<ReprocessingRecipe>>>> SAW =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    public static final int SAW_TIME = 100, SAW_FE = 160;
+    public static final float OWN_XP = 0.5f, MODULE_BONUS = 0.125f;
     private float xp;
 
     public ItemStack takePending() {
@@ -90,6 +94,7 @@ public final class BigCrafter {
     }
     private int lastClass = -1, cycles;
     private ItemStack lastResult = ItemStack.EMPTY;
+    private ItemStack working = ItemStack.EMPTY;
     private int syncWork, syncTicks;
     private boolean syncNow;
     private float rate;
@@ -106,6 +111,23 @@ public final class BigCrafter {
     }
 
     void setRack(RackView view) { rackView = view; }
+
+    @Nullable
+    private java.util.function.IntSupplier room;
+    private boolean roomOk;
+    private int roomState = OK;
+    private long roomNext;
+
+    void setRoom(java.util.function.IntSupplier check) { room = check; }
+
+    private boolean roomReady(Level level) {
+        if (!roomOk && level.getGameTime() >= roomNext) {
+            roomState = room.getAsInt();
+            roomNext = level.getGameTime() + 40;
+            roomOk = roomState == OK;
+        }
+        return roomOk;
+    }
 
     private com.sqc.nuclearsq.module.ModuleBonus modules = com.sqc.nuclearsq.module.ModuleBonus.NONE;
     private int workAcc;
@@ -138,8 +160,10 @@ public final class BigCrafter {
         return tierPower == 100 ? e : (int) Math.min(Integer.MAX_VALUE, Math.max(1L, (long) e * tierPower / 100));
     }
 
+    int workSpeed() { return (int) ((long) modules.speedPct() * tierSpeed / 100); }
+
     private int steps() {
-        workAcc += (int) ((long) modules.speedPct() * tierSpeed / 100);
+        workAcc += workSpeed();
         int n = workAcc / 100;
         workAcc %= 100;
         return n;
@@ -152,6 +176,7 @@ public final class BigCrafter {
     }
 
     private int runs;
+    private boolean half;
     @Nullable
     private net.minecraft.resources.ResourceLocation current;
     private boolean advance;
@@ -243,7 +268,14 @@ public final class BigCrafter {
     }
 
     public int coolTicks() {
+        int chilled = machine.extra("chilled_cool_ticks");
+        if (chilled > 0 && chilled()) return chilled;
         return Math.max(1, machine.extra("cool_ticks"));
+    }
+
+    public boolean chilled() {
+        return water != null && !water.isEmpty()
+                && net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(water.getFluid().getFluid()).getPath().contains("chilled");
     }
 
     public int coolPercent(int shaft) {
@@ -293,17 +325,32 @@ public final class BigCrafter {
         else if (column < columnNeeded()) status = SHALLOW;
         else status = OK;
         if (status != OK) return 0;
-        boolean drained = false;
+        boolean drained = false, slow = false;
         for (int i = 0; i < cool.length; i++) {
             if (rackView.state(i) != RackView.HOT || !rackView.inPlace(i)) continue;
-            if (!drained) water.drain(flow(), IFluidHandler.FluidAction.EXECUTE);
+            if (!drained) {
+                water.drain(flow(), IFluidHandler.FluidAction.EXECUTE);
+                slow = !waste();
+                half = !half;
+            }
             drained = true;
+            if (slow && half) continue;
             if (++cool[i] >= done) {
                 rackView.cooled(i);
                 cool[i] = 0;
             }
         }
         return 1;
+    }
+
+    private boolean waste() {
+        FluidTank w = tanks.get("wastewater_out");
+        int n = machine.extra("waste_mb_t");
+        if (w == null || n <= 0) return true;
+        net.neoforged.neoforge.fluids.FluidStack fs = new net.neoforged.neoforge.fluids.FluidStack(com.sqc.nuclearsq.registry.ModFluids.WASTEWATER.source.get(), n);
+        if (w.fill(fs, IFluidHandler.FluidAction.SIMULATE) < n) return false;
+        w.fill(fs, IFluidHandler.FluidAction.EXECUTE);
+        return true;
     }
 
     public int waterAmount() { return water == null ? 0 : water.getFluidAmount(); }
@@ -407,7 +454,9 @@ public final class BigCrafter {
         else if (result == null) status = armBlocked ? NO_ARM : NO_INPUT;
         else if (!items.insertItem(SMALL_OUT, result.copy(), true).isEmpty()) status = OUTPUT_FULL;
         else if (energy.getEnergyStored() < fe) status = NO_POWER;
+        else if (room != null && !roomReady(level)) status = roomState;
         else status = OK;
+        if (workpiece()) working = status == OK ? one(working, result) : ItemStack.EMPTY;
         if (status != OK) {
             if (result == null || status == OUTPUT_FULL) progress = 0;
             return 0;
@@ -417,10 +466,20 @@ public final class BigCrafter {
             progress = Math.min(progress - time, time - 1);
             consume(plan.get());
             items.insertItem(SMALL_OUT, result.copy(), false);
+            if (workpiece()) lastResult = one(lastResult, result);
+            roomOk = false;
             dirty = true;
             done(level);
         }
         return 1;
+    }
+
+    private boolean workpiece() {
+        return machine == BigMachine.CNC_MILL || machine == BigMachine.SOLDER_MACHINE;
+    }
+
+    private static ItemStack one(ItemStack old, ItemStack now) {
+        return ItemStack.isSameItemSameComponents(old, now) ? old : now.copyWithCount(1);
     }
 
     private void done(Level level) {
@@ -576,6 +635,21 @@ public final class BigCrafter {
 
     public int lastClass() { return lastClass; }
     public ItemStack lastResult() { return lastResult; }
+
+    public ItemStack product() {
+        if (items == null) return ItemStack.EMPTY;
+        if (machine == BigMachine.PARTICLE_ASSEMBLER) {
+            for (int i = 0; i < ParticleClasses.OUTPUTS; i++) if (!items.getStackInSlot(i).isEmpty()) return items.getStackInSlot(i);
+            return ItemStack.EMPTY;
+        }
+        if (machine == BigMachine.ORE_WASHER || machine == BigMachine.SAWMILL) return items.getStackInSlot(0);
+        if (machine == BigMachine.HEAVY_ASSEMBLER) return items.getStackInSlot(ASM_OUT);
+        if (workpiece()) {
+            ItemStack out = items.getStackInSlot(SMALL_OUT);
+            return !out.isEmpty() ? out : !working.isEmpty() ? working : lastResult;
+        }
+        return machine.smallGrid() || machine == BigMachine.COMPONENT_ASSEMBLER ? items.getStackInSlot(SMALL_OUT) : ItemStack.EMPTY;
+    }
     public int cycles() { return cycles; }
 
     boolean particleSyncDue() {
@@ -620,13 +694,33 @@ public final class BigCrafter {
             if (h.value().accepts(stack)) return h.value();
         }
         if (!smelts(level, machine, stack)) return null;
-        RecipeHolder<ReprocessingRecipe> s = machine == BigMachine.BLAST_FURNACE ? blast(level, stack)
+        RecipeHolder<ReprocessingRecipe> s = machine == BigMachine.SAWMILL ? saw(level, stack)
+                : machine == BigMachine.BLAST_FURNACE ? blast(level, stack)
                 : level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).map(h -> asKiln(level, h)).orElse(null);
         return s == null ? null : s.value();
     }
 
     private static boolean smelts(Level level, BigMachine machine, ItemStack stack) {
-        return (machine == BigMachine.KILN || machine == BigMachine.BLAST_FURNACE) && !stack.isEmpty();
+        return (machine == BigMachine.KILN || machine == BigMachine.BLAST_FURNACE || machine == BigMachine.SAWMILL && stack.is(net.minecraft.tags.ItemTags.LOGS)) && !stack.isEmpty();
+    }
+
+    @Nullable
+    private static RecipeHolder<ReprocessingRecipe> saw(Level level, ItemStack stack) {
+        return SAW.computeIfAbsent(level.getRecipeManager(), m -> new java.util.concurrent.ConcurrentHashMap<>())
+                .computeIfAbsent(stack.getItem(), i -> java.util.Optional.ofNullable(asSaw(level, i))).orElse(null);
+    }
+
+    @Nullable
+    private static RecipeHolder<ReprocessingRecipe> asSaw(Level level, net.minecraft.world.item.Item log) {
+        ItemStack planks = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,
+                        net.minecraft.world.item.crafting.CraftingInput.of(1, 1, List.of(new ItemStack(log))), level)
+                .map(h -> h.value().getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
+        if (!planks.is(net.minecraft.tags.ItemTags.PLANKS)) return null;
+        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(log);
+        return new RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("nuclearsq", "sawing_auto/" + key.getNamespace() + "/" + key.getPath()),
+                new ReprocessingRecipe(net.minecraft.world.item.crafting.Ingredient.of(log), 1, SAW_TIME, SAW_FE,
+                        List.of(new ReprocessingRecipe.Result(planks.copyWithCount(Math.min(64, planks.getCount() * 3 / 2)), 1f),
+                                new ReprocessingRecipe.Result(new ItemStack(com.sqc.nuclearsq.registry.ResourceRegistry.ITEM_MAP.get("sawdust_sqc").get()), 1f)), ReprocessingRecipe.Kind.SAWING));
     }
 
     @Nullable
@@ -693,7 +787,7 @@ public final class BigCrafter {
             ReprocessingRecipe c = h.value();
             if (!c.accepts(in) || fromAux && c.hasAux() || blocked(h.id())) continue;
             if (first == null || c.hasAux() && !first.hasAux()) first = c;
-            if (in.getCount() >= c.count() && auxOk(c) && missingFluid(c) == null) {
+            if (in.getCount() >= c.count() && auxOk(c) && extraOk(c) && missingFluid(c) == null) {
                 if (c.priority() > best) {
                     best = c.priority();
                     ready.clear();
@@ -702,7 +796,8 @@ public final class BigCrafter {
             }
         }
         if (first == null && !fromAux && lock == null && smelts(level, machine, in)) {
-            if (machine == BigMachine.BLAST_FURNACE) smeltAs = blast(level, in);
+            if (machine == BigMachine.SAWMILL) smeltAs = saw(level, in);
+            else if (machine == BigMachine.BLAST_FURNACE) smeltAs = blast(level, in);
             else {
                 RecipeHolder<SmeltingRecipe> found = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(in), level, smeltFrom).orElse(null);
                 if (found != smeltFrom) {
@@ -728,6 +823,9 @@ public final class BigCrafter {
         if (machine == BigMachine.LEACHING_PLANT) recycleOwnInput(level);
         ItemStack in = items.getStackInSlot(0);
         int src = 0;
+        FluidTank uf6 = machine == BigMachine.ENRICHMENT_CENTRIFUGE ? tanks.get("uf6_in") : null;
+        boolean gas = in.isEmpty() && uf6 != null && uf6.getFluidAmount() >= UF6_MB;
+        if (gas) in = new ItemStack(com.sqc.nuclearsq.registry.ReactorRegistry.UF6_CYLINDER.get());
         if (in.isEmpty() && machine.hasAuxSlot() && items.getSlots() > ReprocessingRecipe.AUX_SLOT) {
             in = items.getStackInSlot(ReprocessingRecipe.AUX_SLOT);
             src = ReprocessingRecipe.AUX_SLOT;
@@ -737,6 +835,9 @@ public final class BigCrafter {
             double sv = machine == BigMachine.REPROCESSING_PLANT || machine == BigMachine.WEAPONS_PROCESSING ? in.getCount() * com.sqc.nuclearsq.radiation.RadiationValues.RESIDUE_SV_H : 0;
             if (sv > 0 && level instanceof ServerLevel sl) RadiationManager.emit(sl, pos, sv);
         }
+        FluidTank o2 = machine == BigMachine.BLAST_FURNACE ? tanks.get("oxygen_in") : null;
+        int o2n = machine.extra("o2_mb_t");
+        oxy = o2 != null && o2n > 0 && o2.getFluidAmount() >= o2n;
         ReprocessingRecipe r = pickReprocessing(level, in, src == ReprocessingRecipe.AUX_SLOT);
         needed = r == null ? 0 : r.count();
         maxProgress = r == null ? 0 : r.time();
@@ -747,7 +848,10 @@ public final class BigCrafter {
         else if (in.getCount() < r.count()) status = NEED_MORE;
         else if (!auxOk(r)) {
             status = NO_AUX;
-            needed = r.auxCount();
+            needed = auxNeed(r);
+        } else if (!extraOk(r)) {
+            status = NO_AUX;
+            needed = r.extraCount();
         } else if (missingFluid(r) != null) status = missingFluid(r).contains("water") || missingFluid(r).contains("primary") ? NO_WATER : NO_ACID;
         else if (!fits(r) || !fluidFits(r)) status = OUTPUT_FULL;
         else if (energy.getEnergyStored() < energyPerTick) status = NO_POWER;
@@ -757,23 +861,34 @@ public final class BigCrafter {
             return 0;
         }
         energy.drain(energyPerTick);
-        if ((progress += steps()) >= r.time()) {
+        int step = steps();
+        if (oxy) {
+            o2.drain(o2n, IFluidHandler.FluidAction.EXECUTE);
+            if (oxyHalf = !oxyHalf) step += steps();
+        }
+        if ((progress += step) >= r.time()) {
             progress = 0;
             advance = true;
-            items.extractItem(src, r.count(), false);
-            if (r.hasAux()) items.extractItem(ReprocessingRecipe.AUX_SLOT, r.auxCount(), false);
+            if (gas) uf6.drain(UF6_MB * r.count(), IFluidHandler.FluidAction.EXECUTE);
+            else items.extractItem(src, r.count(), false);
+            if (r.hasAux()) items.extractItem(ReprocessingRecipe.AUX_SLOT, auxNeed(r), false);
+            if (r.hasExtra()) items.extractItem(ReprocessingRecipe.EXTRA_SLOT, r.extraCount(), false);
             for (ReprocessingRecipe.FluidCost c : r.fluids()) {
                 FluidTank tank = tanks.get(c.port());
                 if (tank != null) tank.drain(c.amount(), IFluidHandler.FluidAction.EXECUTE);
             }
             for (ReprocessingRecipe.Result res : r.results()) {
-                float ch = machine == BigMachine.ORE_MILL && res.chance() == 0.05f || machine == BigMachine.HAMMER_MILL && res.chance() < 1f ? Math.min(1f, res.chance() * (1 << modules.activeOverclocks())) : res.chance();
+                float ch = res.chance();
                 if (ch >= 1f || level.random.nextFloat() < ch) {
                     if (givesXp(machine)) xp += xpFor(level, res.stack()) * res.stack().getCount();
-                    insertOutputs(items, res.stack().copy());
+                    ItemStack out = res.stack().copy();
+                    if (argonBonus(out)) out.grow(1);
+                    insertOutputs(items, out);
                 }
             }
-            runs++;
+            if ((machine == BigMachine.ORE_MILL || machine == BigMachine.HAMMER_MILL) && !r.results().isEmpty()
+                    && level.random.nextFloat() < MODULE_BONUS * modules.activeOverclocks()) insertOutputs(items, r.results().get(0).stack().copyWithCount(1));
+            if (machine != BigMachine.ION_EXCHANGER || r.fluids().stream().anyMatch(c -> c.port().equals("primary_in"))) runs++;
             for (ReprocessingRecipe.FluidOut o : r.fluidResults()) {
                 FluidTank tank = tanks.get(o.port());
                 net.minecraft.world.level.material.Fluid f = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(o.fluid());
@@ -781,6 +896,18 @@ public final class BigCrafter {
             }
         }
         return 1;
+    }
+
+    public static final java.util.Set<String> ARGON_PRODUCTS = java.util.Set.of("titanium_alloy_ingot_sqc", "inconel_ingot_sqc");
+
+    private boolean argonBonus(ItemStack out) {
+        if (machine != BigMachine.FOUNDRY) return false;
+        FluidTank ar = tanks.get("argon_in");
+        int need = machine.extra("argon_mb");
+        if (ar == null || need <= 0 || ar.getFluidAmount() < need) return false;
+        if (!ARGON_PRODUCTS.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(out.getItem()).getPath())) return false;
+        ar.drain(need, IFluidHandler.FluidAction.EXECUTE);
+        return true;
     }
 
     public static boolean givesXp(BigMachine m) {
@@ -827,7 +954,18 @@ public final class BigCrafter {
         if (!r.hasAux()) return true;
         if (items.getSlots() <= ReprocessingRecipe.AUX_SLOT) return false;
         ItemStack aux = items.getStackInSlot(ReprocessingRecipe.AUX_SLOT);
-        return r.acceptsAux(aux) && aux.getCount() >= r.auxCount();
+        return r.acceptsAux(aux) && aux.getCount() >= auxNeed(r);
+    }
+
+    private boolean extraOk(ReprocessingRecipe r) {
+        if (!r.hasExtra()) return true;
+        if (items.getSlots() <= ReprocessingRecipe.EXTRA_SLOT) return false;
+        ItemStack extra = items.getStackInSlot(ReprocessingRecipe.EXTRA_SLOT);
+        return r.acceptsExtra(extra) && extra.getCount() >= r.extraCount();
+    }
+
+    private int auxNeed(ReprocessingRecipe r) {
+        return oxy ? (r.auxCount() + 1) / 2 : r.auxCount();
     }
 
     @Nullable
@@ -855,6 +993,11 @@ public final class BigCrafter {
         return i < n.size() ? tanks.get(n.get(i)).getCapacity() : 0;
     }
 
+    public static boolean findExtra(@Nullable Level level, BigMachine machine, ItemStack stack) {
+        return level != null && machine.hasExtraSlot() && level.getRecipeManager().getAllRecipesFor(machine.recipeKind().type()).stream()
+                .anyMatch(h -> h.value().acceptsExtra(stack));
+    }
+
     public static boolean findAux(@Nullable Level level, BigMachine machine, ItemStack stack) {
         if (level == null || stack.isEmpty() || machine.recipeKind() == null || !machine.hasAuxSlot()) return false;
         for (RecipeHolder<ReprocessingRecipe> h : level.getRecipeManager().getAllRecipesFor(machine.recipeKind().type())) {
@@ -870,6 +1013,16 @@ public final class BigCrafter {
             if (!insertOutputs(copy, res.stack().copy()).isEmpty()) return false;
         }
         return true;
+    }
+
+    public boolean outputFits(ItemStack stack) {
+        ItemStack s = stack.copy();
+        for (int i = 1; i <= PLANT_OUTPUTS && i < items.getSlots() && !s.isEmpty(); i++) s = items.insertItem(i, s, true);
+        return s.isEmpty();
+    }
+
+    public void addOutput(ItemStack stack) {
+        insertOutputs(items, stack.copy());
     }
 
     private static ItemStack insertOutputs(ItemStackHandler h, ItemStack stack) {
@@ -921,6 +1074,7 @@ public final class BigCrafter {
                 if (gen) return (slot == 0 || slot >= 4 && slot < 4 + items.getStackInSlot(3).getCount()) && isFuel(stack);
                 boolean aux = auxFor(level, machine, items.getStackInSlot(0), stack);
                 if (slot == ReprocessingRecipe.AUX_SLOT) return aux;
+                if (slot == ReprocessingRecipe.EXTRA_SLOT) return findExtra(level, machine, stack);
                 return slot == 0 && findReprocessing(level, machine, stack) != null && !aux;
             }
         };

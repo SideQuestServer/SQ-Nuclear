@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class CameraModels {
     static final float NEAR = 0.05f;
+    static final int STATIC = 1, DYNAMIC = 2;
     private static final int MAX_ENTITIES = 96;
     private static ByteBufferBuilder bytes;
     private static MultiBufferSource.BufferSource buffers;
@@ -61,11 +62,23 @@ final class CameraModels {
 
     private final List<BlockEntity> machines = new ArrayList<>();
     private long scannedAt;
+    private int version;
+
+    long signature() {
+        long h = version;
+        for (BlockEntity be : machines) {
+            if (!(be instanceof BigMachineBlockEntity bm)) continue;
+            h = h * 31 + bm.cherenkov();
+            for (com.sqc.nuclearsq.machine.big.RodShaft s : bm.shafts()) h = h * 31 + Float.floatToIntBits(s.open()) * 17L + Float.floatToIntBits(s.shown());
+        }
+        return h;
+    }
 
     private void scan(ClientLevel level, VoxelVolume volume, Vec3 eye, float far) {
         long now = System.nanoTime();
         if (now - scannedAt < 1_000_000_000L) return;
         scannedAt = now;
+        List<BlockEntity> old = new ArrayList<>(machines);
         machines.clear();
         var dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         int reach = (int) Math.ceil(far) + 16;
@@ -85,6 +98,7 @@ final class CameraModels {
                     if (wanted && near(box, eye, far)) machines.add(be);
                 }
             }
+        if (!old.equals(machines)) version++;
     }
 
     private static boolean near(AABB box, Vec3 eye, float far) {
@@ -95,8 +109,9 @@ final class CameraModels {
     }
 
     void draw(ClientLevel level, VoxelVolume volume, ModelMeshes meshes, float partial, Vec3 eye, Vec3 fwd, Vec3 up, float tanHalf, float aspect, float far,
-              float[] fog) {
+              float[] fog, int pass) {
         scan(level, volume, eye, far);
+        boolean statics = (pass & STATIC) != 0, dynamics = (pass & DYNAMIC) != 0;
         Minecraft mc = Minecraft.getInstance();
         if (buffers == null) {
             bytes = new ByteBufferBuilder(1 << 20);
@@ -130,13 +145,14 @@ final class CameraModels {
         PoseStack pose = new PoseStack();
         EntityRenderDispatcher entities = mc.getEntityRenderDispatcher();
         try {
-            meshes.draw(eye, mv, projection, frustum);
+            if (statics) meshes.draw(eye, mv, projection, frustum);
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
             RenderSystem.depthMask(true);
             RenderSystem.enableCull();
             for (BlockEntity be : machines) {
                 if (be.isRemoved() || be instanceof BigMachineBlockEntity bm && bm.formedRot() < 0) continue;
+                if (!dynamics && !(be instanceof BigMachineBlockEntity)) continue;
                 BlockPos p = be.getBlockPos();
                 BlockEntityRenderer<BlockEntity> r = mc.getBlockEntityRenderDispatcher().getRenderer(be);
                 if (r == null) continue;
@@ -145,7 +161,7 @@ final class CameraModels {
                 pose.pushPose();
                 pose.translate(p.getX() - eye.x, p.getY() - eye.y, p.getZ() - eye.z);
                 try {
-                    if (be instanceof BigMachineBlockEntity bm && (Object) r instanceof BigMachineRenderer big) big.renderOffscreen(bm, partial, pose, buffers);
+                    if (be instanceof BigMachineBlockEntity bm && (Object) r instanceof BigMachineRenderer big) big.renderOffscreen(bm, partial, pose, buffers, statics, dynamics);
                     else r.render(be, partial, pose, buffers, LevelRenderer.getLightColor(level, p), OverlayTexture.NO_OVERLAY);
                 } catch (RuntimeException ex) {
                     scannedAt = 0;
@@ -153,7 +169,7 @@ final class CameraModels {
                     pose.popPose();
                 }
             }
-            for (CraneEndBlockEntity crane : CraneEndBlockEntity.clientCranes(level)) {
+            if (dynamics) for (CraneEndBlockEntity crane : CraneEndBlockEntity.clientCranes(level)) {
                 AABB box = CRANE.getRenderBoundingBox(crane);
                 if (!near(box, eye, far) || !frustum.isVisible(box)) continue;
                 BlockPos p = crane.getBlockPos();
@@ -167,7 +183,7 @@ final class CameraModels {
                     pose.popPose();
                 }
             }
-            if (entities.camera != null) {
+            if (dynamics && entities.camera != null) {
                 BlockPos o = volume.origin;
                 AABB area = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + VoxelVolume.SX, o.getY() + VoxelVolume.SY, o.getZ() + VoxelVolume.SZ);
                 entities.overrideCameraOrientation(new Quaternionf().rotationYXZ((float) (Math.PI - Math.atan2(-fwd.x, fwd.z)), (float) Math.asin(fwd.y), 0f));
@@ -202,12 +218,5 @@ final class CameraModels {
             RenderSystem.setShaderFogColor(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
             RenderSystem.setShaderFogShape(fogShape);
         }
-    }
-
-    static void close() {
-        if (bytes != null) bytes.close();
-        ModelMeshes.close();
-        bytes = null;
-        buffers = null;
     }
 }

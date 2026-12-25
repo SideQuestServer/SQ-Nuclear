@@ -38,8 +38,11 @@ public final class CompendiumPageTests {
         }
     }
 
+    static final Set<String> LEGACY = Set.of("data_gauge_sqc", "data_bar_sqc", "data_display_sqc", "data_multi_sqc",
+            "data_logbook_sqc", "storage_monitor_sqc", "auction_monitor_sqc");
+
     static boolean exempt(String path) {
-        return path.startsWith("header_") || path.equals("spacer_sqc") || path.startsWith("geiger_counter_needle_")
+        return LEGACY.contains(path) || path.startsWith("header_") || path.equals("spacer_sqc") || path.startsWith("geiger_counter_needle_")
                 || path.matches("exo_core_sqc_\\d+");
     }
 

@@ -156,7 +156,7 @@ public class PowerMastBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!level.isClientSide && state.getValue(part()) == 0 && !newState.is(this)
+        if (!moved && !level.isClientSide && state.getValue(part()) == 0 && !newState.is(this)
                 && level.getBlockEntity(pos) instanceof GridNodeBlockEntity n) {
             int wires = n.unlinkAll();
             if (wires > 0) Block.popResource(level, pos, new ItemStack(GridRegistry.WIRE.get(), wires));

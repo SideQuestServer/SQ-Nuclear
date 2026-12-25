@@ -3,6 +3,7 @@ package com.sqc.nuclearsq.power;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 
 public final class SolarMath {
     private SolarMath() {}
@@ -49,6 +50,8 @@ public final class SolarMath {
 
     public static float factor(Level level, BlockPos sky, boolean tracked) {
         if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling() || !level.canSeeSky(sky)) return 0f;
-        return (tracked ? trackedDaylight(level) : daylight(level)) * weather(level) * height(sky.getY());
+        BlockPos at = SableCompat.toWorld(level, sky);
+        if (at != sky && !level.canSeeSky(at)) return 0f;
+        return (tracked ? trackedDaylight(level) : daylight(level)) * weather(level) * height(at.getY());
     }
 }

@@ -16,7 +16,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import com.sqc.nuclearsq.conveyor.ItemLiftBlock;
 import com.sqc.nuclearsq.kit.MachineKits;
+import com.sqc.nuclearsq.radiation.LeadGlassBlock;
 
 public class WrenchItem extends Item {
     public static boolean outline = true;
@@ -42,7 +44,7 @@ public class WrenchItem extends Item {
     @Override
     public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
         Block b = level.getBlockState(pos).getBlock();
-        return b instanceof ConduitBlock || b instanceof PowerGateBlock;
+        return b instanceof ConduitBlock || b instanceof PowerGateBlock || b instanceof PowerSplitterBlock || b instanceof FlowValveBlock || b instanceof LeadGlassBlock || b instanceof ItemLiftBlock;
     }
 
     public static boolean mayUse(Level level, BlockPos pos, Player player) {

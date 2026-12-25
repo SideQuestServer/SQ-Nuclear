@@ -93,6 +93,19 @@ public final class GreenhouseTests {
         });
     }
 
+    @GameTest(template = FLOOR, batch = "greenhouse_modules", timeoutTicks = 100)
+    public static void growthModulesStackToFourAndCostPower(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h);
+        GreenhouseCore g = be.greenhouse();
+        ItemStack mod = new ItemStack(com.sqc.nuclearsq.greenhouse.GreenhouseRegistry.GROWTH_MODULE.get(), 6);
+        if (!g.moduleSlot().insertItem(0, new ItemStack(Items.WHEAT_SEEDS), true).is(Items.WHEAT_SEEDS)) throw new GameTestAssertException("Modul-Feld nimmt Samen");
+        ItemStack rest = g.moduleSlot().insertItem(0, mod, false);
+        if (g.modules() != 4 || rest.getCount() != 2) throw new GameTestAssertException("Module: " + g.modules() + ", Rest " + rest.getCount());
+        if (g.moduleUse() != 4800) throw new GameTestAssertException("Mehrverbrauch " + g.moduleUse() + " statt 4800 FE/t");
+        if (be.machine().energy.maxReceive() < be.machine().energy.use() * 2 + g.moduleUse()) throw new GameTestAssertException("Strom-Anschluss zu klein fuer 4 Module");
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "greenhouse_night", timeoutTicks = 200)
     public static void nightGrowsLikeNormalPlants(GameTestHelper h) {
         h.getLevel().setDayTime(18000L);
@@ -327,6 +340,156 @@ public final class GreenhouseTests {
         });
         h.runAfterDelay(200, () -> {
             if (be.energy().getEnergyStored() >= max) throw new GameTestAssertException("mit Pflanze kein Strom verbraucht");
+            h.succeed();
+        });
+    }
+    private static void flowerBed(GameTestHelper h, BlockPos mother) {
+        clear(h, mother.below(), Blocks.FARMLAND, 3);
+        for (Direction d : Direction.Plane.HORIZONTAL) clear(h, mother.relative(d).below(), Blocks.FARMLAND, 3);
+    }
+
+    private static boolean bloomed(GameTestHelper h, BlockPos mother, net.minecraft.world.level.block.Block b) {
+        for (Direction d : Direction.Plane.HORIZONTAL) if (h.getLevel().getBlockState(mother.relative(d)).is(b)) return true;
+        return false;
+    }
+
+    private static void fastTicks(GameTestHelper h, int speed) {
+        h.getLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(speed, h.getLevel().getServer());
+    }
+
+    private static BlockPos bed(GameTestHelper h, BigMachineBlockEntity be, int cx, int cz, int r, net.minecraft.world.level.block.Block soil) {
+        for (int x = cx - r; x <= cx + r; x++) for (int z = cz - r; z <= cz + r; z++) clear(h, cell(be, x, -1, z), soil, 3);
+        return cell(be, cx, 0, cz);
+    }
+
+    private static int count(GameTestHelper h, BigMachineBlockEntity be, int cx, int cz, int r, net.minecraft.world.level.block.Block b) {
+        int n = 0;
+        for (int x = cx - r; x <= cx + r; x++) for (int z = cz - r; z <= cz + r; z++) if (h.getLevel().getBlockState(cell(be, x, 0, z)).is(b)) n++;
+        return n;
+    }
+
+    private static int out(GreenhouseCore g, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < g.output().getSlots(); i++) if (g.output().getStackInSlot(i).is(item)) n += g.output().getStackInSlot(i).getCount();
+        return n;
+    }
+
+    @GameTest(template = FLOOR, batch = "greenhouse_flowers", timeoutTicks = 1200)
+    public static void flowersSpreadWithoutAuto(GameTestHelper h) {
+        h.getLevel().setDayTime(1000L);
+        BigMachineBlockEntity be = build(h);
+        supply(h, be);
+        BlockPos[] spot = new BlockPos[2];
+        h.runAfterDelay(25, () -> {
+            if (be.formedRot() < 0) throw new GameTestAssertException("Haus nicht geformt");
+            spot[0] = bed(h, be, 3, 3, 2, Blocks.FARMLAND);
+            spot[1] = cell(be, 7, 0, 9);
+            flowerBed(h, spot[1]);
+            h.getLevel().setBlockAndUpdate(spot[0], Blocks.DANDELION.defaultBlockState());
+            net.minecraft.world.level.block.DoublePlantBlock.placeAt(h.getLevel(), Blocks.PEONY.defaultBlockState(), spot[1], 3);
+            fastTicks(h, 300);
+        });
+        h.succeedWhen(() -> {
+            if (spot[0] == null) throw new GameTestAssertException("noch nicht bereit");
+            int n = count(h, be, 3, 3, 2, Blocks.DANDELION);
+            if (n < GreenhouseCore.SPREAD_MAX) throw new GameTestAssertException("erst " + n + " Loewenzahn");
+            if (!bloomed(h, spot[1], Blocks.PEONY)) throw new GameTestAssertException("keine neue Pfingstrose");
+            if (out(be.greenhouse(), Items.DANDELION) > 0) throw new GameTestAssertException("geerntet obwohl Automatik aus");
+            fastTicks(h, 3);
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "greenhouse_flowers_auto", timeoutTicks = 1200)
+    public static void flowersGetThinnedToOne(GameTestHelper h) {
+        h.getLevel().setDayTime(1000L);
+        BigMachineBlockEntity be = build(h);
+        GreenhouseCore g = be.greenhouse();
+        supply(h, be);
+        BlockPos[] spot = new BlockPos[1];
+        h.runAfterDelay(25, () -> {
+            if (be.formedRot() < 0) throw new GameTestAssertException("Haus nicht geformt");
+            spot[0] = bed(h, be, 5, 6, 2, Blocks.FARMLAND);
+            h.getLevel().setBlockAndUpdate(spot[0], Blocks.POPPY.defaultBlockState());
+            if (!GreenhouseCore.plantable(new ItemStack(Items.POPPY)) || !GreenhouseCore.plantable(new ItemStack(Items.PEONY))) throw new GameTestAssertException("Blumen nicht als Saat erkannt");
+            g.seeds().insertItem(0, new ItemStack(Items.POPPY, 1), false);
+            g.setAuto(true);
+            if (!g.auto()) throw new GameTestAssertException("Automatik nicht an");
+            fastTicks(h, 300);
+        });
+        h.succeedWhen(() -> {
+            if (spot[0] == null) throw new GameTestAssertException("noch nicht bereit");
+            int poppy = out(g, Items.POPPY);
+            if (poppy < GreenhouseCore.SPREAD_MAX - 1) throw new GameTestAssertException("erst " + poppy + " Mohn in der Ernte");
+            if (count(h, be, 5, 6, 2, Blocks.POPPY) < 1) throw new GameTestAssertException("keine Blume stehen gelassen");
+            fastTicks(h, 3);
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "greenhouse_sand_mushroom", timeoutTicks = 1200)
+    public static void cactusSugarCaneAndMushroomsGrow(GameTestHelper h) {
+        h.getLevel().setDayTime(1000L);
+        BigMachineBlockEntity be = build(h);
+        GreenhouseCore g = be.greenhouse();
+        supply(h, be);
+        BlockPos[] spot = new BlockPos[3];
+        h.runAfterDelay(25, () -> {
+            if (be.formedRot() < 0) throw new GameTestAssertException("Haus nicht geformt");
+            spot[0] = cell(be, 3, 0, 3);
+            for (BlockPos q : new BlockPos[] {cell(be, 3, -2, 3), cell(be, 4, -2, 3), cell(be, 7, -2, 3)})
+                h.getLevel().setBlockAndUpdate(q, Blocks.STONE.defaultBlockState());
+            clear(h, spot[0].below(), Blocks.SAND, 3);
+            clear(h, cell(be, 4, -1, 3), Blocks.WATER, 3);
+            spot[1] = cell(be, 7, 0, 3);
+            clear(h, spot[1].below(), Blocks.SAND, 3);
+            for (Direction d : Direction.Plane.HORIZONTAL) clear(h, spot[1].relative(d).below(), Blocks.STONE, 3);
+            spot[2] = bed(h, be, 6, 9, 1, Blocks.PODZOL);
+            for (net.minecraft.world.item.Item i : new net.minecraft.world.item.Item[] {Items.CACTUS, Items.SUGAR_CANE, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM})
+                if (!GreenhouseCore.plantable(new ItemStack(i))) throw new GameTestAssertException(i + " nicht als Saat erkannt");
+            g.seeds().insertItem(0, new ItemStack(Items.SUGAR_CANE, 4), false);
+            g.seeds().insertItem(1, new ItemStack(Items.CACTUS, 4), false);
+            g.seeds().insertItem(2, new ItemStack(Items.BROWN_MUSHROOM, 4), false);
+            g.setAuto(true);
+            if (!g.auto()) throw new GameTestAssertException("Automatik nicht an");
+            fastTicks(h, 300);
+        });
+        h.succeedWhen(() -> {
+            if (spot[0] == null) throw new GameTestAssertException("noch nicht bereit");
+            if (!h.getLevel().getBlockState(spot[0]).is(Blocks.SUGAR_CANE)) throw new GameTestAssertException("kein Zuckerrohr auf Sand am Wasser");
+            if (!h.getLevel().getBlockState(spot[1]).is(Blocks.CACTUS)) throw new GameTestAssertException("kein Kaktus auf Sand");
+            if (out(g, Items.SUGAR_CANE) < 1) throw new GameTestAssertException("kein Zuckerrohr geerntet");
+            if (out(g, Items.CACTUS) < 1) throw new GameTestAssertException("kein Kaktus geerntet");
+            if (out(g, Items.BROWN_MUSHROOM) < GreenhouseCore.SPREAD_MAX - 1) throw new GameTestAssertException("erst " + out(g, Items.BROWN_MUSHROOM) + " Pilze geerntet");
+            if (count(h, be, 6, 9, 6, Blocks.BROWN_MUSHROOM) < 1) throw new GameTestAssertException("kein Pilz stehen gelassen");
+            fastTicks(h, 3);
+        });
+    }
+
+    private static net.minecraft.world.item.Item click(GameTestHelper h, BlockPos at, net.minecraft.world.item.Item held) {
+        net.minecraft.world.entity.player.Player p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        net.minecraft.world.InteractionHand hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        p.setItemInHand(hand, new ItemStack(held));
+        h.getLevel().getBlockState(at).useItemOn(p.getItemInHand(hand), h.getLevel(), p, hand,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false));
+        return p.getItemInHand(hand).getItem();
+    }
+
+    @GameTest(template = FLOOR, batch = "greenhouse_bucket", timeoutTicks = 100)
+    public static void waterBucketFillsByHand(GameTestHelper h) {
+        BigMachineBlockEntity be = build(h, BigMachine.GREENHOUSE_MINI);
+        h.runAfterDelay(20, () -> {
+            var tank = be.tank("water_in");
+            BlockPos ctrl = be.getBlockPos();
+            BlockPos port = be.machine().structure.world(ctrl, be.formedRot(), 1, 0, 4);
+            tank.setFluid(FluidStack.EMPTY);
+            for (BlockPos at : new BlockPos[] {ctrl, port}) {
+                int before = tank.getFluidAmount();
+                if (click(h, at, Items.WATER_BUCKET) != Items.BUCKET || tank.getFluidAmount() != before + 1000) throw new GameTestAssertException("Eimer fuellt nicht: " + tank.getFluidAmount());
+                if (click(h, at, Items.BUCKET) != Items.BUCKET || click(h, at, Items.LAVA_BUCKET) != Items.LAVA_BUCKET
+                        || tank.getFluidAmount() != before + 1000) throw new GameTestAssertException("Falscher Eimer aendert den Tank: " + tank.getFluidAmount());
+            }
+            int almost = tank.getCapacity() - 500;
+            tank.setFluid(new FluidStack(Fluids.WATER, almost));
+            if (click(h, ctrl, Items.WATER_BUCKET) != Items.WATER_BUCKET || tank.getFluidAmount() != almost) throw new GameTestAssertException("Voller Tank nimmt Eimer: " + tank.getFluidAmount());
             h.succeed();
         });
     }

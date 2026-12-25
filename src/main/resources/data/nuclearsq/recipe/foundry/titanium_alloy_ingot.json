@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:foundry",
+  "ingredient": {
+    "tag": "c:ingots/titanium"
+  },
+  "count": 4,
+  "time": 200,
+  "energy_per_tick": 6000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:titanium_alloy_ingot_sqc",
+        "count": 4
+      }
+    }
+  ],
+  "aux": {
+    "tag": "c:ingots/aluminum"
+  },
+  "aux_count": 1
+}

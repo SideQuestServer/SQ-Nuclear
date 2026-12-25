@@ -1,0 +1,99 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_busbar_sqc",
+    "sleeve": "nuclearsq:block/cable_busbar_sleeve_sqc",
+    "particle": "nuclearsq:block/cable_busbar_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        1.05,
+        0.5,
+        14.5
+      ],
+      "to": [
+        15.5,
+        15.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sleeve",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

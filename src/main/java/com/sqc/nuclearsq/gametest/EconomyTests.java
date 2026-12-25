@@ -334,11 +334,12 @@ public final class EconomyTests {
     @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 20)
     public static void confirmationNeedsLoggedInUser(GameTestHelper h) {
         BlockPos rel = new BlockPos(3, 2, 3);
-        h.setBlock(rel, com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get());
-        var t = (com.sqc.nuclearsq.economy.BankTerminalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.setBlock(rel, com.sqc.nuclearsq.apps.AppRegistry.LOGIN_BLOCK.get());
+        var t = com.sqc.nuclearsq.apps.AppTerminal.at(h.getLevel(), h.absolutePos(rel));
+        check(t != null, "kein App-Monitor");
         fails("Bestaetigung ohne Nutzer", () -> t.requireConfirmation("transfer|bob|1", net.minecraft.network.chat.Component.literal("x")));
         var a = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(A, "FakeAlice"));
-        check(!t.confirmPending(a), "Rechtsklick eines Nicht-Angemeldeten bestaetigt");
+        check(!com.sqc.nuclearsq.apps.AppTerminal.confirm(a), "Rechtsklick eines Nicht-Angemeldeten bestaetigt");
         h.succeed();
     }
 
@@ -356,9 +357,9 @@ public final class EconomyTests {
     @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 40)
     public static void noUserNoAction(GameTestHelper h) {
         BlockPos rel = new BlockPos(3, 2, 3);
-        h.setBlock(rel, com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get());
-        var t = (com.sqc.nuclearsq.economy.BankTerminalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
-        check(t != null, "kein Terminal");
+        h.setBlock(rel, com.sqc.nuclearsq.apps.AppRegistry.LOGIN_BLOCK.get());
+        var t = com.sqc.nuclearsq.apps.AppTerminal.at(h.getLevel(), h.absolutePos(rel));
+        check(t != null, "kein App-Monitor");
         fails("Einzahlen ohne Anmeldung", t::deposit);
         fails("Auszahlen ohne Anmeldung", () -> t.withdraw(10));
         fails("Einstellen ohne Anmeldung", () -> t.listSlot(1, 10));
@@ -367,24 +368,29 @@ public final class EconomyTests {
     }
 
     @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 40)
-    public static void containerBelongsToItsOwner(GameTestHelper h) {
+    public static void oldTerminalDropsItsItems(GameTestHelper h) {
         BlockPos rel = new BlockPos(3, 2, 3);
-        h.setBlock(rel, com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get());
-        var t = (com.sqc.nuclearsq.economy.BankTerminalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
-        var a = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(A, "FakeAlice"));
-        var b = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(B, "FakeBob"));
-        check(t.login(a), "Alice kann sich nicht anmelden");
-        t.setItem(0, new ItemStack(com.sqc.nuclearsq.economy.EconomyRegistry.COIN_BAR.get(), 5));
-        check(!t.login(b), "Bob meldet sich bei fremdem Behaelter an");
-        t.clearContent();
-        check(t.login(b), "Bob kann sich bei leerem Behaelter nicht anmelden");
-        h.succeed();
+        h.setBlock(rel, com.sqc.nuclearsq.apps.AppRegistry.LOGIN_BLOCK.get());
+        BlockPos abs = h.absolutePos(rel);
+        var be = (com.sqc.nuclearsq.apps.LoginMonitorBlockEntity) h.getLevel().getBlockEntity(abs);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(18, ItemStack.EMPTY);
+        items.set(3, new ItemStack(Items.DIAMOND, 7));
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, h.getLevel().registryAccess());
+        be.loadWithComponents(tag, h.getLevel().registryAccess());
+        h.runAfterDelay(3, () -> {
+            int n = 0;
+            for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(abs).inflate(3)))
+                if (e.getItem().is(Items.DIAMOND)) n += e.getItem().getCount();
+            check(n == 7, "Items aus altem Terminal nicht abgeworfen: " + n);
+            h.succeed();
+        });
     }
 
     @GameTest(template = FLOOR, batch = "economy_link_diagnosis", timeoutTicks = 60)
     public static void linkDiagnosisSaysWhatIsMissing(GameTestHelper h) {
         BlockPos term = new BlockPos(3, 2, 3), modemT = new BlockPos(4, 2, 3), modemS = new BlockPos(7, 2, 3), server = new BlockPos(8, 2, 3);
-        h.setBlock(term, com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get());
+        h.setBlock(term, com.sqc.nuclearsq.apps.AppRegistry.LOGIN_BLOCK.get());
         h.runAfterDelay(2, () -> {
             check(com.sqc.nuclearsq.economy.BankNet.link(h.getLevel(), h.absolutePos(term)) == com.sqc.nuclearsq.economy.BankNet.Link.NO_SERVER,
                     "ohne Server nicht NO_SERVER");
@@ -410,7 +416,7 @@ public final class EconomyTests {
     @GameTest(template = FLOOR, batch = "economy_link_basic", timeoutTicks = 40)
     public static void terminalNeedsServerLink(GameTestHelper h) {
         BlockPos term = new BlockPos(3, 2, 3), server = new BlockPos(6, 2, 3), modemT = new BlockPos(4, 2, 3), modemS = new BlockPos(5, 2, 3);
-        h.setBlock(term, com.sqc.nuclearsq.economy.EconomyRegistry.TERMINAL.get());
+        h.setBlock(term, com.sqc.nuclearsq.apps.AppRegistry.LOGIN_BLOCK.get());
         h.setBlock(server, com.sqc.nuclearsq.economy.EconomyRegistry.SERVER.get());
         h.runAfterDelay(2, () -> {
             check(!com.sqc.nuclearsq.economy.BankNet.online(h.getLevel(), h.absolutePos(term)), "ohne Modem online");
@@ -422,5 +428,69 @@ public final class EconomyTests {
                 h.succeed();
             });
         });
+    }
+
+    @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 20)
+    public static void offersHavePlayerLimit(GameTestHelper h) {
+        EconomyData d = new EconomyData();
+        d.touch(A, "Alice");
+        d.touch(B, "Bob");
+        for (int i = 0; i < 100; i++) d.listOffer(A, new ItemStack(Items.STICK), 1, 1);
+        check(d.offersOf(A).size() == 100, "Angebote fehlen: " + d.offersOf(A).size());
+        fails("Angebot ueber Spielergrenze", () -> d.listOffer(A, new ItemStack(Items.STICK), 1, 1));
+        d.listOffer(B, new ItemStack(Items.STICK), 1, 1);
+        check(d.offersOf(A).size() == 100 && d.offersOf(B).size() == 1, "Grenze gilt nicht je Spieler");
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 20)
+    public static void jobBoardHoldsRewardAndPaysOnDelivery(GameTestHelper h) {
+        EconomyData d = fresh();
+        var job = d.jobs().create(A, "minecraft:iron_ingot", 20, 300, 1);
+        check(d.account(A).balance == 700, "Belohnung nicht zurueckgelegt");
+        invariant(d, "nach dem Einstellen");
+        fails("Auftrag ohne Geld", () -> d.jobs().create(B, "minecraft:iron_ingot", 1, 10_000, 1));
+        fails("unbekanntes Item", () -> d.jobs().create(A, "minecraft:nichts_da", 1, 10, 1));
+        fails("Muenzen als Auftrag", () -> d.jobs().create(A, "nuclearsq:coin_sqc", 1, 10, 1));
+        var bob = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(B, "Bob"));
+        bob.getInventory().clearContent();
+        bob.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 12));
+        fails("zu wenig geliefert", () -> d.jobs().deliver(B, bob.getInventory(), job.id, 2));
+        fails("eigenen Auftrag liefern", () -> d.jobs().deliver(A, bob.getInventory(), job.id, 2));
+        bob.getInventory().setItem(1, new ItemStack(Items.IRON_INGOT, 12));
+        d.jobs().deliver(B, bob.getInventory(), job.id, 2);
+        long left = 0;
+        for (ItemStack st : bob.getInventory().items) if (st.is(Items.IRON_INGOT)) left += st.getCount();
+        check(left == 4, "falsche Menge genommen: " + left + " uebrig");
+        check(d.account(B).balance == 800, "Belohnung nicht ausgezahlt");
+        long got = 0;
+        for (ItemStack st : d.pickup(A)) if (st.is(Items.IRON_INGOT)) got += st.getCount();
+        check(got == 20, "Auftraggeber bekommt " + got + " statt 20");
+        check(d.traded(A) == 300 && d.traded(B) == 300, "Handel nicht gezaehlt");
+        check(d.jobs().list().isEmpty(), "Auftrag nicht erledigt");
+        var j2 = d.jobs().create(A, "minecraft:stone", 1, 50, 3);
+        fails("fremden Auftrag zurueckziehen", () -> d.jobs().cancel(B, j2.id, 4));
+        d.jobs().cancel(A, j2.id, 4);
+        check(d.account(A).balance == 700, "Rueckzug zahlt nicht zurueck");
+        d.jobs().create(A, "minecraft:stone", 1, 50, 5);
+        d.prune(5 + com.sqc.nuclearsq.economy.Jobs.LIFE + 1);
+        check(d.jobs().list().isEmpty() && d.account(A).balance == 700, "abgelaufener Auftrag nicht erstattet");
+        invariant(d, "nach den Auftraegen");
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "economy", timeoutTicks = 20)
+    public static void postCostsFeeAndArrives(GameTestHelper h) {
+        EconomyData d = fresh();
+        d.post(A, "bob", new ItemStack(Items.DIAMOND, 5), 1);
+        check(d.account(A).balance == 1000 - EconomyData.POST_FEE, "Porto falsch");
+        check(d.pickup(B).size() == 1 && d.pickup(B).get(0).getCount() == 5, "Paket nicht angekommen");
+        fails("an sich selbst", () -> d.post(A, "Alice", new ItemStack(Items.DIAMOND, 1), 2));
+        fails("unbekannter Empfaenger", () -> d.post(A, "Niemand", new ItemStack(Items.DIAMOND, 1), 2));
+        fails("Muenzen per Post", () -> d.post(A, "Bob", new ItemStack(com.sqc.nuclearsq.economy.EconomyRegistry.COIN.get(), 1), 2));
+        d.touch(C, "Carl");
+        fails("Porto ohne Geld", () -> d.post(C, "Bob", new ItemStack(Items.DIAMOND, 1), 2));
+        invariant(d, "nach der Post");
+        h.succeed();
     }
 }

@@ -18,9 +18,17 @@ public final class JeiBridge {
     }
 
     public static boolean showRecipe(ItemStack stack) {
+        return show(stack, RecipeIngredientRole.OUTPUT);
+    }
+
+    public static boolean showUses(ItemStack stack) {
+        return show(stack, RecipeIngredientRole.INPUT);
+    }
+
+    private static boolean show(ItemStack stack, RecipeIngredientRole role) {
         IJeiRuntime r = runtime;
         if (r == null) return false;
-        r.getRecipesGui().show(r.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
+        r.getRecipesGui().show(r.getJeiHelpers().getFocusFactory().createFocus(role, VanillaTypes.ITEM_STACK, stack));
         return true;
     }
 }

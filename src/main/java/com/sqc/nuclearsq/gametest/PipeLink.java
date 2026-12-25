@@ -34,7 +34,7 @@ final class PipeLink {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         for (Direction d : Direction.values()) {
             BlockPos n = from.relative(d);
-            if (free(level, n) && n.getY() >= from.getY() - 1 && prev.putIfAbsent(n, n) == null) queue.add(n);
+            if (free(level, n) && n.getY() >= from.getY() - 1 && !otherPort(level, n, from, to) && prev.putIfAbsent(n, n) == null) queue.add(n);
         }
         BlockPos end = null;
         while (!queue.isEmpty() && prev.size() < MAX) {
@@ -45,12 +45,13 @@ final class PipeLink {
             }
             for (Direction d : Direction.values()) {
                 BlockPos n = p.relative(d);
-                if (n.getY() < Math.min(from.getY(), to == null ? from.getY() : to.getY()) - 1 || !free(level, n) || prev.containsKey(n)) continue;
+                if (n.getY() < Math.min(from.getY(), to == null ? from.getY() : to.getY()) - 1 || !free(level, n) || prev.containsKey(n) || otherPort(level, n, from, to)) continue;
                 prev.put(n, p);
                 queue.add(n);
             }
         }
-        if (end == null) throw new GameTestAssertException("Kein Rohrweg von " + portA + " nach " + portB);
+        if (end == null) throw new GameTestAssertException("Kein Rohrweg von " + portA + " " + from + " nach " + portB + " " + to
+                + " (" + prev.size() + " Felder abgesucht)");
         java.util.List<BlockPos> path = new java.util.ArrayList<>();
         for (BlockPos p = end; ; p = prev.get(p)) {
             path.add(p);
@@ -61,12 +62,20 @@ final class PipeLink {
         return path.size();
     }
 
+    private static boolean otherPort(Level level, BlockPos p, BlockPos from, BlockPos to) {
+        for (Direction d : Direction.values()) {
+            BlockPos q = p.relative(d);
+            if (!q.equals(from) && !q.equals(to) && level.getBlockState(q).getBlock() instanceof com.sqc.nuclearsq.machine.big.BigPortBlock) return true;
+        }
+        return false;
+    }
+
     private static boolean pipeNear(Level level, BlockPos p) {
         for (Direction d : Direction.values()) if (level.getBlockState(p.relative(d)).getBlock() instanceof ConduitBlock) return true;
         return false;
     }
 
     private static boolean free(Level level, BlockPos p) {
-        return level.isLoaded(p) && level.getBlockState(p).isAir();
+        return level.isLoaded(p) && (level.getBlockState(p).isAir() || level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.BARRIER));
     }
 }

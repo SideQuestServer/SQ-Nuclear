@@ -136,6 +136,38 @@ public final class UraniumChainTests {
         });
     }
 
+    @GameTest(template = FLOOR, batch = "uranium_chain", timeoutTicks = 400)
+    public static void leachingGetsMetalsFromTailings(GameTestHelper h) {
+        BigMachineBlockEntity be = leaching(h, 1000, 1000);
+        if (!be.itemsAt("item_in").insertItem(0, new ItemStack(item("tailings_sqc"), 16), false).isEmpty()) throw new GameTestAssertException("Abraum passt nicht hinein");
+        h.runAfterDelay(260, () -> {
+            formed(be);
+            int lead = count(be, item("lead_nugget_sqc")), lithium = count(be, item("lithium_nugget_sqc")), nickel = count(be, item("nickel_dust_sqc"));
+            if (lead != 5 || lithium < 2 || lithium > 3 || nickel > 1) throw new GameTestAssertException("Blei " + lead + ", Lithium " + lithium + ", Nickel " + nickel + " (Zustand " + be.crafter().status() + ")");
+            if (be.tank("acid_in").getFluidAmount() != 900 || be.tank("water_in").getFluidAmount() != 800) throw new GameTestAssertException("Tankinhalt falsch");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "uranium_chain", timeoutTicks = 900)
+    public static void leachingTakesGraniteDust(GameTestHelper h) {
+        BigMachineBlockEntity be = leaching(h, 1000, 1000);
+        if (!be.itemsAt("item_in").insertItem(0, new ItemStack(item("granite_dust_sqc"), 16), false).isEmpty()) throw new GameTestAssertException("Granitmehl passt nicht hinein");
+        h.runAfterDelay(740, () -> {
+            formed(be);
+            if (!be.items().getStackInSlot(0).isEmpty() || count(be, ReactorRegistry.URANIUM_OXIDE.get()) > 1) throw new GameTestAssertException("Eingang " + be.items().getStackInSlot(0) + " (Zustand " + be.crafter().status() + ")");
+            if (be.tank("acid_in").getFluidAmount() != 750 || be.tank("water_in").getFluidAmount() != 500) throw new GameTestAssertException("Tankinhalt falsch");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "uranium_chain_data", timeoutTicks = 20)
+    public static void graniteIsMilledToDust(GameTestHelper h) {
+        ReprocessingRecipe r = BigCrafter.findReprocessing(h.getLevel(), BigMachine.HAMMER_MILL, new ItemStack(net.minecraft.world.item.Items.GRANITE));
+        if (r == null || r.results().size() != 1 || !r.results().get(0).stack().is(item("granite_dust_sqc")) || r.results().get(0).chance() < 1f) throw new GameTestAssertException("Granit gibt kein Granitmehl");
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "uranium_chain", timeoutTicks = 500)
     public static void uf6ConvertsOxide(GameTestHelper h) {
         BigMachineBlockEntity be = build(h, BigMachine.UF6_CONVERTER);
@@ -146,7 +178,7 @@ public final class UraniumChainTests {
         if (!in.insertItem(0, new ItemStack(ReactorRegistry.URANIUM_OXIDE.get(), 2), false).isEmpty()) throw new GameTestAssertException("Uranoxid passt nicht hinein");
         h.runAfterDelay(380, () -> {
             formed(be);
-            if (count(be, ReactorRegistry.UF6_CYLINDER.get()) != 1) throw new GameTestAssertException("Erwartet 1 UF6-Zylinder, Zustand " + be.crafter().status());
+            if (be.tank("uf6_out").getFluidAmount() != 1000 || !be.tank("uf6_out").getFluid().is(com.sqc.nuclearsq.registry.ModFluids.UF6.source.get())) throw new GameTestAssertException("Erwartet 1000 mB UF6, ist " + be.tank("uf6_out").getFluid() + " (Zustand " + be.crafter().status() + ")");
             if (!be.items().getStackInSlot(0).isEmpty() || !be.items().getStackInSlot(5).isEmpty()) {
                 throw new GameTestAssertException("Eingang " + be.items().getStackInSlot(0) + ", Fluorit " + be.items().getStackInSlot(5));
             }
@@ -193,13 +225,13 @@ public final class UraniumChainTests {
                 }
                 case UF6_CONVERSION -> {
                     uf6++;
-                    if ((!r.hasAux() && r.fluids().isEmpty()) || r.results().stream().noneMatch(x -> x.stack().is(ReactorRegistry.UF6_CYLINDER.get()))) throw new GameTestAssertException("UF6-Rezept falsch: " + holder.id());
+                    if ((!r.hasAux() && r.fluids().isEmpty()) || r.fluidResults().stream().noneMatch(o -> o.port().equals("uf6_out") && o.amount() == 1000)) throw new GameTestAssertException("UF6-Rezept falsch: " + holder.id());
                 }
                 case ENRICHMENT -> {
                     oldCentrifuge |= r.ingredient().test(new ItemStack(ReactorRegistry.YELLOWCAKE.get())) && !r.hasAux();
                     newCentrifuge |= r.ingredient().test(new ItemStack(ReactorRegistry.UF6_CYLINDER.get()));
                 }
-                case ORE_MILLING -> mill |= r.results().stream().anyMatch(x -> x.stack().is(ReactorRegistry.YELLOWCAKE.get()));
+                case DUST_MILLING -> mill |= r.results().stream().anyMatch(x -> x.stack().is(ReactorRegistry.YELLOWCAKE.get()));
                 default -> { }
             }
         }
@@ -207,7 +239,7 @@ public final class UraniumChainTests {
         if (uf6 < 2) throw new GameTestAssertException("UF6-Rezepte: " + uf6);
         if (!oldCentrifuge) throw new GameTestAssertException("Altes Yellowcake-Rezept der Zentrifuge fehlt");
         if (!newCentrifuge) throw new GameTestAssertException("UF6-Rezept der Zentrifuge fehlt");
-        if (!mill) throw new GameTestAssertException("Erzmuehle liefert kein Yellowcake mehr");
+        if (!mill) throw new GameTestAssertException("Hammermuehle liefert kein Yellowcake");
         for (String id : new String[] {"leaching_plant_kit_sqc", "uf6_converter_kit_sqc", "leaching_plant_controller_sqc", "uf6_converter_controller_sqc",
                 "machine_port_acid_sqc", "sulfuric_acid_bucket_sqc", "uranium_sludge_sqc", "uf6_cylinder_sqc"}) item(id);
         h.succeed();

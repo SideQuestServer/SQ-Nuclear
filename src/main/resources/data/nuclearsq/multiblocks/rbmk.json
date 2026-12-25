@@ -1,0 +1,489 @@
+{
+  "id": "rbmk",
+  "size": [
+    21,
+    10,
+    19
+  ],
+  "controller": [
+    10,
+    0,
+    0
+  ],
+  "anchor": [
+    10,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        10,
+        6,
+        0
+      ]
+    },
+    {
+      "name": "feedwater_in",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        6
+      ]
+    },
+    {
+      "name": "wet_steam_out",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "feedwater_in_2",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        7
+      ]
+    },
+    {
+      "name": "wet_steam_out_2",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        7
+      ]
+    },
+    {
+      "name": "feedwater_in_3",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        8
+      ]
+    },
+    {
+      "name": "wet_steam_out_3",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        8
+      ]
+    },
+    {
+      "name": "feedwater_in_4",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        9
+      ]
+    },
+    {
+      "name": "wet_steam_out_4",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        9
+      ]
+    },
+    {
+      "name": "feedwater_in_5",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        10
+      ]
+    },
+    {
+      "name": "wet_steam_out_5",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        10
+      ]
+    },
+    {
+      "name": "feedwater_in_6",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        0,
+        3,
+        11
+      ]
+    },
+    {
+      "name": "wet_steam_out_6",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        0,
+        5,
+        11
+      ]
+    },
+    {
+      "name": "feedwater_in_7",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        6
+      ]
+    },
+    {
+      "name": "wet_steam_out_7",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "feedwater_in_8",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        7
+      ]
+    },
+    {
+      "name": "wet_steam_out_8",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        7
+      ]
+    },
+    {
+      "name": "feedwater_in_9",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        8
+      ]
+    },
+    {
+      "name": "wet_steam_out_9",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        8
+      ]
+    },
+    {
+      "name": "feedwater_in_10",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        9
+      ]
+    },
+    {
+      "name": "wet_steam_out_10",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        9
+      ]
+    },
+    {
+      "name": "feedwater_in_11",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        10
+      ]
+    },
+    {
+      "name": "wet_steam_out_11",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        10
+      ]
+    },
+    {
+      "name": "feedwater_in_12",
+      "type": "feedwater",
+      "dir": "in",
+      "cell": [
+        20,
+        3,
+        11
+      ]
+    },
+    {
+      "name": "wet_steam_out_12",
+      "type": "wet_steam",
+      "dir": "out",
+      "cell": [
+        20,
+        5,
+        11
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:rbmk_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "f": "nuclearsq:machine_port_feedwater_sqc",
+    "n": "nuclearsq:machine_port_wet_steam_sqc"
+  },
+  "layers": [
+    [
+      "          @          ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "fRR               RRf",
+      "fRR               RRf",
+      "fRRRRRRRRRRRRRRRRRRRf",
+      "fRRRRRRRRRRRRRRRRRRRf",
+      "fRRRRRRRRRRRRRRRRRRRf",
+      "fRR               RRf",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "nRR               RRn",
+      "nRR               RRn",
+      "nRR               RRn",
+      "nRR               RRn",
+      "nRR               RRn",
+      "nRR               RRn",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "          t          ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                  R  ",
+      "                  R  ",
+      "                  R  ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                  R  ",
+      "                  R  ",
+      "                  R  ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                  R  ",
+      "                  R  ",
+      "                  R  ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     ",
+      "                     "
+    ],
+    [
+      "                     ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "  RRRRRRRRRRRRRRRRR  ",
+      "                     "
+    ]
+  ]
+}

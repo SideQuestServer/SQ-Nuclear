@@ -23,6 +23,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -151,6 +152,22 @@ public class SolarCollectorBlock extends Block implements EntityBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("block.nuclearsq.solar_collector_sqc.tip", SolarCollectorBlockEntity.peakPerTick())
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    private static int turned(int part, Rotation rot) {
+        int x = dx(part), z = dz(part);
+        return switch (rot) {
+            case CLOCKWISE_90 -> 1 - z + 2 * x;
+            case CLOCKWISE_180 -> 3 - part;
+            case COUNTERCLOCKWISE_90 -> z + 2 * (1 - x);
+            default -> part;
+        };
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        int p = state.getValue(PART);
+        return p == SINGLE ? state : state.setValue(PART, turned(p, rot)).setValue(PORT, turned(state.getValue(PORT), rot));
     }
 
     @Nullable

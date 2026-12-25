@@ -1,0 +1,78 @@
+# SQ-Nuclear 0.99.8
+
+Änderungen seit 0.99.7.1
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Wichtig für alte Welten
+- Pumpen, Dampferzeuger und die anderen Kreislauf-Maschinen verbinden sich jetzt über Rohre mit dem Reaktor statt über eine Reichweite. Prüfe bei bestehenden Anlagen, ob alle Maschinen per Rohr am Reaktor hängen, sonst kommt dort kein Wasser an.
+- Fällt ein Bauteil weg oder bekommt es ein neues Rezept, steht an seiner Stelle eine Kiste mit dem neuen Bauteil bzw. den Zutaten.
+- Small Battery speichert nur noch 500.000 FE. Akkus mit mehr Inhalt werden auf 500.000 FE gekappt.
+
+## Reaktor und Rohre
+- Pumpen, Druckhalter, Notkühlung, Einspeisung, Ionentauscher und Dampferzeuger finden den Reaktor nur noch über verbundene Rohre, die Reichweite entfällt. Grund: Alle Reaktoren verhielten sich gleich und es fehlte Abwechslung.
+- Stärkere Stäbe und Moderatoren brauchen mehr Pumpen, Dampferzeuger, Speisewasser- und Entnahmepumpen.
+- Die Obergrenze am Antrieb-Port entfällt, nur die Rohrstufe begrenzt den Durchfluss.
+- Jeder Anschluss zeigt "nicht angeschlossen" oder den Durchfluss in mB/t.
+- Rohrleck beim Dampferzeuger mit Dampfstrahl und Zischen.
+- Neuer Rohrfilter für Item-Rohre.
+- Rechtsklick am Brennstabantrieb und an seinem Terminal-Port öffnet sein Fenster wieder.
+- Die Balken an den Ports zeigen jetzt den Durchfluss, auch an Entnahme- und Speisewasserpumpe.
+- Mit dem Wrench auf ein Rohr schauen zeigt Inhalt, Richtung und Menge. Die Richtung zeigt ein gelber Kompass-Pfeil, bei senkrechtem Fluss nach oben oder unten.
+- Kabel und Rohre rutschen nur bei gleicher Linie in die Mitte, nicht mehr beim Kreuzen.
+- Der Leitungs-Umriss erscheint nur noch mit Strg + Wrench.
+- Der Leitungs-Umriss friert bei sehr langen Leitungen nicht mehr ein.
+
+## Steinbruch
+- Ports links und rechts.
+- Beim Auffüllen baut der Steinbruch das Gelände Schicht für Schicht von unten wieder auf, genau wie vorher: Erde als Erde, der Rest als Bruchstein, Höhlen bleiben frei. Das Material lieferst du selbst über den eigenen Füllmaterial-Eingang.
+- Tempo-Module wirken auch bei der Fahrt des Bohrers.
+- Auffüllen ist ein freiwilliger Knopf nach dem fertigen Lauf und geht doppelt so schnell wie der Abbau.
+- Neue Kompendium-Bilder.
+
+## Monitore und FPS
+- Monitore schneller und schärfer, mit Bliss sichtbar, Schrift auch mit ImmediatelyFast.
+- Kamera reicht bis 128 Blöcke.
+- Kamerabilder werden auf alle Kameras verteilt und zeigen nur Maschinen im Kamerabereich, das bringt mehr FPS.
+- FPS-Raster und Chunk-Backen auch mit Shader, ohne Flackern und Lücken.
+- Kleine Maschinen werden genauso gebacken wie große.
+- Maschinen außerhalb des Blickfelds kosten keine Rechenzeit mehr.
+- Schwarze Maschinen ohne Shader behoben.
+- Containment-Hülle und Brennstabantrieb werfen mit Sodium und Shader Schatten, die Sonne scheint nicht mehr durch die Wand.
+- Kühltürme werden mit Shader nicht mehr gebacken, dadurch entsteht kein Loch mehr in der Wand.
+- Glas von Maschinen und Gewächshäusern wird einmal aufgezeichnet statt in jedem Bild neu berechnet, das bringt mehr FPS.
+- Sicherheitshüllen und die Klammern der Brennstab-Schächte werden ebenfalls aufgezeichnet, das bringt mehr FPS.
+- Flimmern an Akkus, Pumpen und Dampferzeugern behoben.
+
+## Kompendium
+- Texte an die Rohr-Kopplung angepasst: Kreislauf-Maschinen hängen über Rohre am Reaktor, nicht mehr am nächsten Brennstabantrieb.
+- Falsche Größen korrigiert, unter anderem Bohrturm, Hohe Kolonne, Hochofen und Wasseraufbereitung.
+- Steinbruch-Seiten passen zu den Ports im Spiel.
+- Masten und Anschlüsse ergänzt, Wrench-Anzeige, Strg-Umriss und Kabel-Kreuzung beschrieben.
+
+## Storage-Terminal
+- Solange Shift gehalten wird, bleiben die Einträge an ihrem Platz, die Liste springt beim Herausnehmen nicht mehr.
+- Linksklick nimmt 1 Item, Rechtsklick einen halben Stapel.
+
+## Hochspannungsmasten
+- Der große Mast ist schlanker, der senkrechte Stab auf dem Ausleger ist weg.
+- Ein abgebauter Mast fällt als Item heraus, die Seile fallen daneben.
+
+## Gewächshaus
+- Fenster ohne überlappende Texte, Ernte-Knopf mit vollem Text.
+- Ohne Pflanzen kein Stromverbrauch.
+
+## Rezepte
+- Small Battery ist im Kleinteil-Assembler baubar: 2 Kupferspulen, 2 Stahlbleche, 1 Datenkabel, 2 Redstone-Blöcke.
+- Small Battery speichert nur noch 500.000 FE, die Lade- und Entladerate bleibt gleich.
+- Shielding: Abschirm-Einlage aus 1 Bleibarren + 1 Stahlblech ergibt 8 Stück, Deko-Abschirmblöcke aus 1 Grundblock ergeben 4 Stück.
+- Osmium-Wärmeplatte günstiger: 12 Osmium + 5 Stahlbleche (vorher 30 + 8).
+- Bleiblock im Hochofen braucht nur noch 9 Bleibarren (vorher 34).
+
+## Items
+- Yellowcake ist essbar. Er macht kaum satt und verstrahlt dich stark (+2,0 Sv und volle Körperverseuchung). Der Tooltip warnt davor.
+- Die Werkzeugbank droppt beim Abbau nur noch einmal (vorher zwei Stück).
+
+## Sprachen
+- Neue Übersetzungen: Spanisch, Französisch und Polnisch, inklusive des ganzen Kompendiums.
+- SQ-Nuclear gibt es jetzt in 9 Sprachen: Englisch, Deutsch, Russisch, Ukrainisch, vereinfachtes Chinesisch, Ungarisch, Spanisch, Französisch und Polnisch.

@@ -41,6 +41,11 @@ public class RodShaft {
     public float open() { return open; }
     public boolean locked() { return locked; }
 
+    void raise(float from) {
+        shown = prevShown = from;
+        settle = SETTLE_TICKS;
+    }
+
     boolean setLocked(boolean value) {
         boolean v = value && headY >= 0;
         if (v == locked) return false;

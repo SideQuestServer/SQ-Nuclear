@@ -1,5 +1,258 @@
 # Changelog
 
+## 0.99.9
+
+Changes since 0.99.8
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+### Important for old worlds
+- Many machines have a new model and their ports are now at the back. Old machines that are already built are taken down when the world loads. The kit is in a chest next to them, together with the whole contents of the machine, in several chests if needed. Fluids in rebuilt machines are lost. Simply place them again.
+- An old Bank Terminal is in the chest as an App Monitor block, a bank panel as a Login Monitor. The account balance stays.
+- Power use of almost all machines doubled, ten large plants tripled. The power ports take in enough, even with all modules. One coal generator is no longer enough at the start.
+- Old dial, bar, digit and multi displays turn themselves into the new Value Monitor or Control Room Monitor.
+- If an old pipe filter is still in the side of a pipe, it is in a chest next to it with all its entries.
+- Gas generators no longer take diesel, only ethylene or natural gas. Diesel left in the tank still burns off.
+- Old wind turbines that stand too close together are placed once as a kit in a chest at the spot of the controller. The larger one stays.
+
+### New
+
+#### RBMK reactor
+- New reactor type RBMK in three sizes: small (137 channels), medium (497) and large (1,877).
+- Inserts as real columns: graphite, fuel channel, control rod, emergency rod, measuring channel. New material boron carbide.
+- Its own simulation with neutron flux, xenon, steam voids and the rod tip effect at AZ-5. When it overheats, channels crack, the rods jump, then a steam explosion follows and the lid is thrown off. With water it can still be saved after the first cracks.
+- Control room made of 9 single modules plus 2 monitors (core map, desks, instruments, recorders, alarm panel, pumps). Almost all switches, levers and lamps on the desk really work.
+- RBMK assembly, RBMK disassembly and spent fuel pools in three sizes (25, 81 and 289 slots).
+- The crane places inserts in the reactor and the pool. With the job list it works through marked channels on its own. The crane map shows channels and pool slots in color, plus how full the fuel channels are. Damaged channels blink.
+- Book "RBMK Operating Procedures" with a checklist to tick off.
+- Shift-click on the core map marks a whole rod group.
+- Compendium: the reactor section is now split into PWR, RBMK and fusion, with its own RBMK pages.
+
+#### Fuel
+- New machines Fuel Rod Assembly Plant and Fuel Rod Disassembly Plant.
+- 7 kinds of fuel: natural uranium, reprocessed uranium, uranium, uranium with boron, thorium, HALEU and MOX. Thorium ore is new.
+- Spent fuel remembers its kind, reprocessing returns reprocessed uranium oxide.
+- Bomb cores are separate from reactor fuel.
+- New Isotope Centrifuge for lithium-6 and boron-10, up to 4 in a row.
+- New cooling times for fuel rods: 24 h in air, 10 h in water, 2 h in the Spent Fuel Rack, 30 minutes with chilled water. 3 blocks of water shield the radiation.
+- New Chiller supplies chilled water for the Spent Fuel Racks.
+
+#### Chemistry and fluids
+- New fluids: boric acid solution, radioactive wastewater, UF6 gas, nitrogen, argon, ammonia, natural gas and chilled water.
+- Large Electrolyzer (7x5x7).
+- Air Separation Unit, Ammonia Plant, Steam Reformer, Chlor-Alkali Electrolysis and Chlorinator (titanium via chlorine, hydrochloric acid, PVC).
+- Blast Furnace 50 % faster with oxygen, titanium with hydrogen gives more ingots, Cracker with hydrogen gives more ethylene.
+- The Distillation Column also gives natural gas.
+- The Hydrotreater turns raw diesel and hydrogen into Desulfurized Diesel.
+- The Emergency Diesel (16,000 FE/t) starts on its own when needed, thresholds adjustable.
+- New Groundwater Pump (3x3, 4 blocks high) pumps 10,000 mB of water per second to 3 ports, using power.
+- Every fluid has its own port color.
+- Fluid pipes show the color of their contents, empty ones are gray.
+
+#### Metals and ores
+- New metals: bronze, aluminum, stainless steel, titanium, nickel, chromium, Inconel, titanium alloy, boron steel, tungsten, cobalt, manganese and silver, each as an ingot, most also as a sheet.
+- New ores: bauxite, chromite, rutile, nickel, tungsten, cobalt, manganese, silver, thorium and rock salt. They do not spawn if another mod already provides the ore.
+- The new metals are now also used in existing recipes, for example conductor wire, reinforced pipe, condenser, pressurizer, Cooling Tower XL and first-wall tile.
+- New Ore Synthesizer (3x3x3) makes ore renewable: 1 dust and 1 cobblestone become 1 raw metal with water, acid and power.
+- New Dense Glass.
+- Make redstone in the Small Parts Assembler: 1 quartz + 1 cobblestone.
+- New Ore Washer (5x3x3) washes gravel, sand, red sand and soul sand with water. This gives tailings and heavy mineral sand, with some iron, copper, gold, tin, quartz, redstone, clay, rutile and zircon.
+- Leaching gets lead, lithium and nickel out of tailings. The Hammer Mill grinds granite into granite dust, and leaching turns it into uranium oxide.
+- New Concrete Mixer: 4 sand, 4 gravel, 1 cement and water make 8 concrete, with dye in any color.
+- The Hammer Mill grinds cobblestone into gravel, gravel into sand and cement clinker into cement. The Kiln burns cement clinker from limestone and clay.
+
+#### Monitors
+- All screens are now called monitor and can be connected into large screens. Wrench + right click separates or connects, Ctrl + right click sets the resolution.
+- Every monitor comes as a full block and as a wall panel.
+- The Network Monitor combines power, log and storage, the App Monitor combines bank, auction and more.
+- The Value Monitor replaces the dial, bar and digit displays.
+- The Control Room Monitor can show "All plants" or "One plant" with four values.
+- New monitors: Alarm Board, Trend Recorder, Core Map, Radiation Map and Flow Diagram.
+
+#### Bank and auction
+- New bank app in the App Monitor with account, transfers, requests, loans and account statement.
+- The App Monitor now has 8 views: bank, exchange, auction, mail, jobs, chat, ranking and games.
+- Exchange with price history, order book and its own storage. Mail sends items to other players, with jobs you pay others to deliver.
+- Games: Sword PvP, bow duel and Spleef in a separate arena, with a queue. Your inventory stays safe and comes back afterwards.
+- The Bank Terminal is gone, everything runs through the App Monitor. The Bank Server is now called Terminal Server.
+- Money only exists as an account balance. Withdrawing coins no longer works, old coins can still be deposited.
+- Bank buyback: the bank buys 32 items, for at most 1,000 coins per player and game day. The price drops with large amounts and recovers again.
+- New login with remaining attempts, "Stay logged in" and password change.
+- Auction with search, filters and item pictures. A bid in the last 2 minutes extends it by 2 minutes.
+- Goods you won can be collected at any Auction Monitor.
+- Fixed price offers expire after 7 game days, the goods are then ready to collect. Overdue loans are collected.
+- Block list for items that must not be traded, and the command /nuclearsq bank for OPs.
+
+#### Zombies and weapons
+- 23 kinds of irradiated zombies in contaminated areas, elsewhere rarely at night. Each kind hunts differently, for example Crawler, Clicker, Thrower, Whistler, Leaper and Colossus.
+- Arms, legs and head can be shot and cut off. Without a leg a zombie keeps crawling.
+- Many more zombies at night, at most 12 at once near a player. They do not push out normal monsters. How often they appear, health and damage are in the server config.
+- Zombie difficulty in the server config: EASY, NORMAL, HARD and NIGHTMARE, plus separate factors for health, speed and damage.
+- When a zombie sees a player, it calls others. Zombies roam in groups. Hordes can be turned off or weakened in the server config, range and group size are adjustable.
+- Corpses in the world to search: zombies, survivors and dead in hazmat suits.
+- Handmade weapons at the toolbench from handle, head, binding and extra, without any power. 8 heads from wooden club to chain flail.
+- Every click is one hit, followed by a short pause depending on the speed of the weapon. The bar on the icon shows it.
+- Every weapon has its own effect on hit, for example bleeding, slowing, stunning or piercing armor, plus a right click ability such as heavy blow, spear throw, shockwave or parry.
+- The spear is really thrown and anyone can pick it up. The next one moves up from the inventory, a number on the icon shows how many are left. Enemies with at most 40 % health take double damage, against players at most 17.5.
+- Handmade weapons can be repaired in the crafting grid with the material of their binding.
+- No weapon hit kills a player with full health in one blow.
+
+#### Mobs
+- New models and animations for all Minecraft mobs: monsters, animals, water mobs, Nether and End, villagers and illagers. Can be turned off in the settings of the Tab menu under SQ Mob Models.
+- Monsters have 4 looks each, cow, pig, sheep, chicken and wolf 20 each. Babies inherit the kind of their parents.
+- Villagers and zombie villagers show their profession, wear clothes that match their biome and a badge for their level.
+- Spiders and bees are half as big, endermen and ghasts are bigger.
+- Slimes and magma cubes get their own kind depending on the biome, for example moss in the jungle or gold in the crimson forest. When they split, the small ones keep the kind of the big one.
+- Creepers are rarer. Their explosion leaves a crater, and zombies climb out of it afterwards. Claims and mobGriefing are respected.
+
+#### Conveyor belt and sorting
+- Conveyor belt with curves and slopes, without power, in three tiers: normal 2, fast 4 and express 8 items per second. Items lie on the belt one by one. Players and mobs ride along.
+- The Item Lift in the same three tiers carries items from the belt straight up or down. The wrench rotates it, sneak + right click switches the direction.
+- The Item Extractor takes items out of chests or picks them up, with 8 filter slots and up to 32 items per second. In front of a belt it places items as fast as the belt runs.
+- The Vacuum Hopper pulls in items above it, with 5 filter slots.
+- Holding Alt with a conveyor belt, Item Lift or machine kit in hand opens a placement wheel for direction, rotation and anchor.
+
+#### Gates and doors
+- New code panel for wall, floor and ceiling: PIN with 4 to 8 digits, the right code gives redstone for 1 to 120 seconds. After 3 wrong codes it is locked for 30 seconds. A door with a code panel only opens through its code panels, the code can only be changed after entering the current one.
+- Gate control with a new button "Redstone only": the gate then no longer opens with a right click.
+- Gates in 11 colours and patterns, for example rusty, camouflage, signal red or concrete. Alt + right click cycles through them.
+
+#### Building and tools
+- New Building Tool: build in many shapes (area, pillar, wall, stairs, grid, circle, disc, sphere and more), copy and paste up to 100 blocks per side, rotate, mirror, anchor and undo. Menu on key V, range 64 blocks. It has its own battery with 1,000,000 FE, every block costs 100 FE. With FTB Chunks it only builds in your own claim in survival.
+- Building Tool: erase, replace and fill with the same shapes, plus cube, cylinder and line, hollow or solid.
+- Building Tool: 5 memory slots for copies, redo, placing water and lava, building with animation.
+- Machine kits show the machine half transparent while building. Alt keeps the preview in place, the mouse wheel rotates it, you can build up to 32 blocks away.
+- Elevator on a vertical rail like the crane: power rail, one port rail per floor, cabin floor and terminal. Speed 1 to 20 blocks per second, call it by right click, redstone or data button.
+- Three new vault doors: round vault door, high security vault door and armoured sliding door. The old vault door has been reworked.
+- The pipe filter is now its own block between two item pipes.
+- Two new power cable tiers: heavy power cable and Power Busbar.
+- New Power Splitter: each side input, output or off, with an adjustable limit.
+- Charging Station as a machine (2x2x2), charges battery powered tools and devices.
+- Flow valve between fluid pipes or on a machine: flow only in the direction of the arrow, 0 to 16,000 mB/t, with redstone and data port.
+- Flow upgrade for the extraction pump, large water treatment, steam separator and turbine: up to 4 pieces, each doubles throughput, tanks and power use.
+
+#### Other
+- Greenhouse: flowers multiply like melons. New Growth Upgrade up to 4 pieces.
+- Greenhouse: auto harvest now also plants and harvests cactus, sugar cane and mushrooms.
+- New Animal Pen (10x3x9) for cows, sheep, pigs or chickens: with power it feeds the animals and lets them have young. Once there are 10 adults, every further one is slaughtered, animals with a name tag or lead are spared. Eggs go into the output.
+- New Sawmill: 1 log gives 6 planks and 1 sawdust, 1 bamboo block 3 planks, 1 plank 3 sticks. Wood from other mods works too. Walking in at the back hurts.
+- From 4 sawdust the Plate Mill makes 1 paper and the Small Parts Assembler 1 wood briquette for fuel. The Composter takes sawdust too.
+- The calculator shows all raw materials in total and which machines you already have.
+- Search bar in the recipe window of the machines.
+- Command /nuclearsq radiation clear <radius> for OPs and server option radiationEnabled.
+- Own sounds for new machines, sirens and alarms.
+- Huge battery as the fourth battery tier.
+- New Tab menu with tickets, statistics, rankings, player count and a 3D world map, plus the pages Info and Settings. Info shows the changelog and information about the mod, a dot on the button shows new messages. The changelog has buttons to the CurseForge page and to the Discord. The Tab menu can be turned off with the client setting tabMenu.
+- Larger inventory, can be turned off in the skin selection or in the settings of the Tab menu under SQ Inventory.
+- Performance mode Low, Mid and High in the settings of the Tab menu. With Mid and Low, lights, moving parts, screens, greenhouses and mob models are simplified at a shorter distance. Machines stay visible.
+- Skins for the windows, for example Pink, Sci-Fi and Signal, in the machine windows and in the App Monitor. They can be turned off with the client setting skins.
+- Real starry sky with 8,404 stars, the Milky Way, shooting stars and a real moon, can be turned off with realStars. With Bliss the nights change between clear, a few clouds and cloudy.
+- Pictures and GIFs from links in chat appear when you hover over them.
+- If the chat is blocked, there is a button to reconnect.
+- Own swing animations for pickaxe, axe and sword. The handmade weapons are balanced for PvP.
+- Creative consumers for power and fluid, as the counterpart to the creative sources.
+- Commands for OPs: /nuclearsq zombies clear, horde and spawn, and /nuclearsq radiation info.
+
+### Changed
+
+#### New look
+- Almost all machines have new models in the new style: Coal Generator, Ingot Press, Hammer Mill, Plate Mill, furnaces and workshop, chemistry, uranium chain, reactor loop, Clean Room, Quantum Computer, Fuel Cell, Gas Generator, turbine, cooling towers, Substation, wind turbines, solar field, Composter, Waste Repository, batteries and all assemblers.
+- The Distillation Column is twice as big, with walkways and a ladder.
+- Exo Suit 3.1 with a new look, a glowing core and new inventory pictures, also on armor stands.
+- Second look for the Exo Suit: Scrap, with gas mask, tire, stop sign and saw blade. Switch it with the Look button in the Exo Station.
+- The Exo Suit has its own animations for standing, walking, running, sneaking and jumping. It has its own animation when walking sideways, and when flying the body leans forward. Both hands hold the weapon.
+- 26 new item pictures: hard drives, SSD, NVMe, chips, control boards, circuits, Wi-Fi antennas and more.
+- Radiation shielding blocks with new textures, each with and without a shielding insert.
+- The Item Port is now a full block. The network pipe adapter has new textures.
+- Greenhouse glass looks like one large pane, without a grid.
+- Cooling towers have real water in the basin.
+- Steam Turbine with a new control panel at the front and coloured ports.
+- RTG and Grid Isolator in the new style, the RTG glows with a pulse.
+- Pocket batteries are now 3D models, their cells glow in the dark.
+- Lead glass connects into one pane and has 6 shapes, the wrench cycles through them.
+- Well with a new 2x2 model and real water. It fills buckets with a right click, water for pipes comes from the new Groundwater Pump.
+- Bank Modem with a new model.
+- Floodlights glow weaker with shaders and without a rim.
+- Atomic bomb and Tsar: the red sky blends smoothly into the horizon, the smoke is bigger and finer. A visible blast wave rolls towards you, the bang arrives later depending on the distance.
+- Inventory pictures of monitors, Castor and large pipe fit the slot.
+
+#### Controls
+- Storage Crate and Quantum Crate: buttons to sort by name or value, store everything and take everything out.
+- Data Terminal: turn machines on and off directly in each row, production filter with "All on" and "All off".
+- Data lever and data button also go on floors and ceilings. Lever, button and slider come in 4 shapes, the wrench cycles through them.
+- Guided start: switch between PWR and RBMK at the top, both paths run separately.
+- Compendium: home page with tiles for PWR, RBMK and fusion, the search jumps to the match, machine pictures can be clicked, the profile lists all ports, tabs only when the text does not fit.
+- Creative fluid source: right click opens a choice of all fluids with search.
+- The jetpack flies more smoothly and no longer drifts on without a direction key.
+- Nanobots find their way better and climb straight up. Right click opens a single window, the quick wheel is gone.
+- Robo dog and robo cat lie and sit down more naturally and move out of your view while you build.
+- The toy ball is a real ball, it bounces and rolls out.
+- The Survey Drone flies smoothly, tilts in the direction of flight and has its own flight sound.
+- Swords and axes, also from other mods, no longer charge up. Every hit does full damage, followed by a short pause.
+- Knockback depends on the weapon and the size of attacker and target.
+- Doors and gates: while opening and closing, the collision follows the door leaf. When closing, the gate stops as long as someone is in the way.
+- The soldering animation lasts as long as the crafting.
+- Greenhouses can be filled with a water bucket by right click, on the controller or on a port.
+
+#### Values and recipes
+- Power use x2, ten large plants x3, electrolysis stays the same.
+- Reactors deliver much more power: 1 mB of steam gives 730 FE in the turbine instead of 256, superheated 1,095 FE instead of 384. Nine tier 1 fuel rods reach about 210,000 FE/t.
+- The large battery handles 393,216 FE/t per port instead of 131,072.
+- The Quarry needs more power.
+- The crane needs more power, the load stays hanging when the storage is empty.
+- Cheaper: Lead Shielding, Osmium Heat Plate, Obsidian Composite Plate, Control Board II and III, Atomic Hull Plate. Hardcore keeps the old values.
+- Zirconium ingot from 2 dust instead of 8. Glass Seal from 1 Dense Glass + 8 clay instead of 30 glass + 8 clay.
+- Leaching plant and acid plant: the controller needs 3 instead of 8 Zircaloy sheets. Hardcore keeps the old values.
+- Radiation Shielding Concrete is cheaper: 1 gray concrete + 1 calcite gives 4 pieces.
+- Storage Crate cheaper: 2 iron ingots, 1 Basic Circuit and 2 chests.
+- The hardened power cable needs PVC instead of rubber.
+- Iron, copper and gold ingots can no longer be ground to dust.
+- Poor ore gives 1 nugget instead of 3 when smelted.
+- In 18 machines the controller is now an ingredient of the kit recipe.
+- The Survey Drone flies up to 300 blocks instead of 48.
+- The blast wave of bombs and reactor explosions travels 100 instead of 160 blocks per second.
+- Gates and hatches in the floor open in the direction you look. Gates lying flat have a frame on all four sides, when open they can be climbed with a ladder below.
+- Gates can only be walked through once they are fully open.
+- Guide and advancements: the Kiln now comes earlier, the Large Server Rack comes later.
+- The Ore Mill is now called Ingot Press: 1 ore + 1 coke = 2 ingots.
+- The Hammer Mill always grinds 1 into 2 dust. Speed modules each give a 12.5 % chance of one extra piece.
+- The Foundry is now larger, 7x5x5 instead of 5x3x4. With argon every casting of titanium alloy and Inconel gives one more ingot.
+- The Crafting Terminal only builds with a matching pattern (pattern card in the inventory or in the network).
+- Command /nuclearsq testbuild for OPs: now 3 PWR and 3 RBMK, clustermachine is gone.
+- Hard drives hold less: from 4 to 64 full chests (6,912 to 110,592 items) and 16 to 63 kinds.
+- The Quantum Crate has 27 slots, 41 and 54 with space upgrades. Chests of any kind no longer fit inside.
+- Large pipes move 5,120 instead of 640 mB/t per port.
+- Wind turbines need distance from each other.
+- /nuclearsq radiation clear also removes the radiation of corium, reactor debris and contaminated items on the ground.
+
+#### Performance
+- Greenhouses draw much faster.
+- Camera monitors need less performance, a camera that stands still remembers its picture.
+- Doors, Spent Fuel Racks and idle machines are recorded instead of being redrawn every frame.
+- Bats are removed at built machines.
+- The glow pictures of the machines need less graphics memory.
+- Monitors more than 32 blocks away only show a simple picture.
+- Idle armor stands with an Exo Suit are only prepared once.
+
+### Fixed
+- Bright slits at machine edges.
+- Blotchy textures from a distance.
+- Cable bend next to a camouflaged Conduit Frame.
+- Joined greenhouses show the right struts on both sides.
+- The Main Coolant Pump was listed twice in the advancement tree, the high-pressure pump now has its own name.
+- Not all tanks were visible in the machine window and in the terminal.
+- The recipe list in the assembler closed everything instead of going back to the machine window.
+- Device commands only within range, auction with at most 100 open entries per player.
+- The manual on Steam Dryer and Steam Separator now matches the game.
+- The cooling tower no longer glows at night.
+- Water ran back at the upper bend of large pipes.
+- Crash while drawing joined greenhouses.
+- "Format error" in item infos.
+- After reloading, the last batteries on a cable line sometimes got no power.
+- Sable ships: small blocks no longer drop twice when a ship is assembled, saved positions and rotations move along.
+- The reactor containment sometimes reported "no power" although enough arrived.
+- Several ways to duplicate items are closed.
+
 ## 0.99.8
 
 Changes since 0.99.7.1

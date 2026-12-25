@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_trapdoor"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:lift_floor_sqc",
+    "count": 4
+  }
+}

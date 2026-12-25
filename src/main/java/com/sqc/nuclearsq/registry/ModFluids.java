@@ -118,6 +118,7 @@ public final class ModFluids {
     public static final Entry SULFURIC_ACID = liquid("sulfuric_acid", 0xFFB4E63A, 300, 1830);
     public static final Entry HYDROFLUORIC_ACID = sealed("hydrofluoric_acid", 0xFFC8F0E0, 293, 1150);
     public static final Entry HEAVY_WATER = sealed("heavy_water", 0xFF9CC4E4, 293, 1105);
+    public static final Entry CHILLED_WATER = sealed("chilled_water", 0xFF8FD8F0, 278, 1000);
     public static final Entry LYE = sealed("lye", 0xFFE8E4C0, 293, 1220);
     public static final Entry NITRIC_ACID = sealed("nitric_acid", 0xFFE8B040, 293, 1510);
     public static final Entry CRUDE_OIL = sealed("crude_oil", 0xFF14101A, 300, 900);
@@ -126,6 +127,21 @@ public final class ModFluids {
     public static final Entry TAR = sealed("tar", 0xFF1E1812, 330, 1100);
     public static final Entry ETHYLENE = gas("ethylene", 0xCCD8E8F0, 293, -20);
     public static final Entry HLW = sealed("hlw", 0xFF7CFF5A, 350, 1450);
+    public static final Entry BORIC_ACID = sealed("boric_acid", 0xFFF2C4D8, 293, 1050);
+    public static final Entry WASTEWATER = sealed("wastewater", 0xFF7E7558, 300, 1020);
+    public static final Entry UF6 = gas("uf6", 0xCCC8288C, 340, -40);
+    public static final Entry NITROGEN = gas("nitrogen", 0xCC9FB4D8, 293, -20);
+    public static final Entry ARGON = gas("argon", 0xCCE86CFF, 293, -20);
+    public static final Entry AMMONIA = gas("ammonia", 0xCC2FD94A, 293, -20);
+    public static final Entry NATURAL_GAS = gas("natural_gas", 0xCCFF9A5C, 293, -20);
+    public static final Entry CHLORINE = gas("chlorine", 0xCCDCEF3C, 293, -20);
+    public static final Entry HYDROCHLORIC_ACID = sealed("hydrochloric_acid", 0xFFFF7AD9, 293, 1180);
+    public static final Entry REFINED_DIESEL = sealed("refined_diesel", 0xFFF2DC6A, 293, 820);
+
+    public static int color(Fluid f) {
+        for (Entry e : ALL) if (e.source.get() == f || e.flowing.get() == f) return e.color;
+        return 0;
+    }
 
     public static boolean isHotPrimary(net.neoforged.neoforge.fluids.FluidStack fs) {
         return !fs.isEmpty() && fs.is(HOT_PRIMARY_WATER.source.get());

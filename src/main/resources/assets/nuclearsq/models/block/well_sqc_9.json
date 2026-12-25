@@ -1,0 +1,439 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "nuclearsq:block/well_sqc_stone",
+    "cap": "nuclearsq:block/well_sqc_cap",
+    "log": "nuclearsq:block/well_sqc_log",
+    "beam": "nuclearsq:block/well_sqc_beam",
+    "end": "nuclearsq:block/well_sqc_end",
+    "shingle": "nuclearsq:block/well_sqc_shingle",
+    "shingle_b": "nuclearsq:block/well_sqc_shingle_b",
+    "rope": "nuclearsq:block/well_sqc_rope",
+    "iron": "nuclearsq:block/well_sqc_iron",
+    "particle": "nuclearsq:block/well_sqc_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        10.5,
+        0.0,
+        14.5
+      ],
+      "to": [
+        13.5,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            5,
+            5.5,
+            16
+          ],
+          "texture": "#log"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1.5,
+            16
+          ],
+          "texture": "#log"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            5,
+            16,
+            16
+          ],
+          "texture": "#log"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            14.5,
+            13.5,
+            16
+          ],
+          "texture": "#end"
+        }
+      }
+    },
+    {
+      "from": [
+        11.0,
+        1.0,
+        7.0
+      ],
+      "to": [
+        13.0,
+        3.0,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            13,
+            5.0,
+            15
+          ],
+          "texture": "#end"
+        },
+        "south": {
+          "uv": [
+            11.0,
+            13,
+            13.0,
+            15
+          ],
+          "texture": "#end"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            13,
+            9,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "west": {
+          "uv": [
+            7,
+            13,
+            14.5,
+            15
+          ],
+          "texture": "#beam"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            7,
+            13.0,
+            14.5
+          ],
+          "texture": "#beam"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            1.5,
+            13.0,
+            9
+          ],
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8.0,
+        14.75
+      ],
+      "to": [
+        15.5,
+        10.5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            5.5,
+            16,
+            8
+          ],
+          "texture": "#beam"
+        },
+        "east": {
+          "uv": [
+            0,
+            5.5,
+            1.25,
+            8
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            0,
+            14.75,
+            15.5,
+            16
+          ],
+          "texture": "#beam"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            15.5,
+            1.25
+          ],
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        13.0,
+        9.5
+      ],
+      "to": [
+        16.0,
+        14.5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0,
+            6.5,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          0.0,
+          14.5,
+          16.0
+        ]
+      }
+    },
+    {
+      "from": [
+        0.0,
+        12.3,
+        4.0
+      ],
+      "to": [
+        16.0,
+        13.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle_b"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle_b"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            0,
+            12.0,
+            1.5
+          ],
+          "texture": "#shingle_b"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle_b"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle_b"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          0.0,
+          14.5,
+          16.0
+        ]
+      }
+    },
+    {
+      "from": [
+        0.0,
+        11.6,
+        -1.5
+      ],
+      "to": [
+        16.0,
+        13.1,
+        5.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            1.5
+          ],
+          "texture": "#shingle"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            6.5
+          ],
+          "texture": "#shingle"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          0.0,
+          14.5,
+          16.0
+        ]
+      }
+    },
+    {
+      "from": [
+        0.0,
+        13.2,
+        14.8
+      ],
+      "to": [
+        16.0,
+        15.6,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.4,
+            16,
+            2.8
+          ],
+          "texture": "#beam"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.4,
+            1.2,
+            2.8
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            0,
+            14.8,
+            16,
+            16
+          ],
+          "texture": "#beam"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.2
+          ],
+          "texture": "#beam"
+        }
+      }
+    }
+  ]
+}

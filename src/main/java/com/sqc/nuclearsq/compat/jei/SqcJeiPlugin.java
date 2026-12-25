@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.compat.jei;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import javax.annotation.Nullable;
 
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.assembler.HeavyAssemblyRecipe;
+import com.sqc.nuclearsq.hub.client.HubClient;
 import com.sqc.nuclearsq.machine.big.BigCrafter;
 import com.sqc.nuclearsq.machine.big.BigCrafterMenu;
 import com.sqc.nuclearsq.machine.big.BigMachine;
@@ -29,17 +31,20 @@ import com.sqc.nuclearsq.storage.StorageRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.gui.handlers.IGlobalGuiHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -162,6 +167,16 @@ public class SqcJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         JeiBridge.set(null);
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration reg) {
+        reg.addGlobalGuiHandler(new IGlobalGuiHandler() {
+            @Override
+            public Collection<Rect2i> getGuiExtraAreas() {
+                return HubClient.area();
+            }
+        });
     }
 
     @Override

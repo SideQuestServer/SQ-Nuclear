@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:ore_washing",
+  "ingredient": {
+    "item": "nuclearsq:heavy_mineral_sand_sqc"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:tailings_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:rutile_dust_sqc",
+        "count": 1
+      },
+      "chance": 0.03
+    },
+    {
+      "item": {
+        "id": "nuclearsq:zircon_sqc",
+        "count": 1
+      },
+      "chance": 0.02
+    }
+  ],
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 125
+    }
+  ]
+}

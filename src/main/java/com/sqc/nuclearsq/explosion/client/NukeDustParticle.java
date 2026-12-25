@@ -31,10 +31,13 @@ public class NukeDustParticle extends TextureSheetParticle {
     public static void resetLive() { live = 0; }
 
     static float nextGlow = 0f;
+    static float nextSize = 1f;
+    static boolean nextGust = false;
 
     private final float baseSize;
     private final float spin;
     private final float maxAlpha;
+    private final float fadeIn;
     private final float glow;
     private final float dr, dg, db;
 
@@ -43,15 +46,16 @@ public class NukeDustParticle extends TextureSheetParticle {
         this.xd = vx + (random.nextDouble() - 0.5) * 0.01;
         this.yd = vy + (random.nextDouble() - 0.5) * 0.01;
         this.zd = vz + (random.nextDouble() - 0.5) * 0.01;
-        this.lifetime = surge ? 90 + random.nextInt(70) : 120 + random.nextInt(110);
-        this.baseSize = surge ? 17f + random.nextFloat() * 10f : 7.5f + random.nextFloat() * 4.5f;
+        this.lifetime = nextGust ? 22 + random.nextInt(18) : surge ? 90 + random.nextInt(70) : 120 + random.nextInt(110);
+        this.fadeIn = nextGust ? 3f : 10f;
+        this.baseSize = (surge ? 17f + random.nextFloat() * 10f : 7.5f + random.nextFloat() * 4.5f) * nextSize;
         this.quadSize = baseSize;
-        float g = surge ? 0.28f + random.nextFloat() * 0.10f : 0.09f + random.nextFloat() * 0.10f;
+        float g = nextGust ? 0.50f + random.nextFloat() * 0.12f : surge ? 0.28f + random.nextFloat() * 0.10f : 0.09f + random.nextFloat() * 0.10f;
         this.dr = g + (surge ? 0.07f : 0.02f);
         this.dg = g + (surge ? 0.03f : 0f);
         this.db = g - (surge ? 0.03f : 0.01f);
         this.glow = surge ? 0f : nextGlow * (0.6f + 0.4f * random.nextFloat());
-        this.maxAlpha = surge ? 0.82f : 0.88f;
+        this.maxAlpha = nextGust ? 0.45f : surge ? 0.82f : 0.88f;
         tint();
         this.alpha = 0f;
         this.friction = 0.97f;
@@ -79,7 +83,7 @@ public class NukeDustParticle extends TextureSheetParticle {
         xd *= friction; yd *= friction; zd *= friction;
         float p = age / (float) lifetime;
         quadSize = baseSize * (1f + 0.9f * p);
-        alpha = Math.min(1f, age / 10f) * maxAlpha * (p < 0.65f ? 1f : (1f - p) / 0.35f);
+        alpha = Math.min(1f, age / fadeIn) * maxAlpha * (p < 0.65f ? 1f : (1f - p) / 0.35f);
         roll += spin;
         tint();
     }

@@ -43,7 +43,7 @@
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_2",
+   "from": "sub.energy_out_0",
    "to": "desk.energy_in",
    "color": "E05050",
    "kind": "power"

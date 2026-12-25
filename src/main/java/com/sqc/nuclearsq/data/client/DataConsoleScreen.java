@@ -6,6 +6,7 @@ import java.util.Locale;
 
 import org.lwjgl.glfw.GLFW;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.data.DataConsoleMenu;
 import com.sqc.nuclearsq.data.DataPayloads;
 import com.sqc.nuclearsq.machine.client.TermKit;
@@ -13,14 +14,13 @@ import com.sqc.nuclearsq.machine.client.TermKit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class DataConsoleScreen extends AbstractContainerScreen<DataConsoleMenu> {
+public class DataConsoleScreen extends TermScreen<DataConsoleMenu> {
     private static final int MAX_LINES = 300, LINE_H = 10;
     private static final List<Component> OUTPUT = new ArrayList<>();
     private static final List<String> HISTORY = new ArrayList<>();
@@ -142,15 +142,5 @@ public class DataConsoleScreen extends AbstractContainerScreen<DataConsoleMenu> 
         TermKit.rule(g, x + 8, y + h - 22, w - 16, TermKit.FAINT);
         TermKit.prompt(g, font, x + 8, y + h - 18, Component.literal(">"), TermKit.GREEN);
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        TermKit.renderTip(g, font, mx, my);
     }
 }

@@ -69,6 +69,9 @@ public final class CatalogRegistry {
     public static final DeferredItem<net.minecraft.world.item.BoneMealItem> COMPOST =
             ITEMS.register("compost_sqc", () -> new net.minecraft.world.item.BoneMealItem(new Item.Properties()));
 
+    public static final DeferredItem<net.minecraft.world.item.BoneMealItem> AMMONIA_FERTILIZER =
+            ITEMS.register("ammonia_fertilizer_sqc", () -> new net.minecraft.world.item.BoneMealItem(new Item.Properties()));
+
     private static boolean partialModel(String id) {
         return id.startsWith("pump_") || id.startsWith("fuel_rod_") || id.startsWith("translator_") || id.startsWith("moderator_");
     }

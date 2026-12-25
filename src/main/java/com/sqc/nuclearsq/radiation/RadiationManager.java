@@ -68,11 +68,6 @@ public final class RadiationManager {
         com.sqc.nuclearsq.explosion.BlastJobs.add(lv, new com.sqc.nuclearsq.explosion.FalloutScatterJob(c, inner, range, count));
     }
 
-    public static boolean falloutPending() {
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && com.sqc.nuclearsq.explosion.BlastJobs.pending(server, com.sqc.nuclearsq.explosion.FalloutScatterJob.class);
-    }
-
     public static void addFallout(ServerLevel lv, BlockPos pos) {
         RadiationWorldData.get(lv).addFallout(pos.asLong());
     }
@@ -91,7 +86,7 @@ public final class RadiationManager {
             for (var en : data.emitters.long2ObjectEntrySet()) {
                 if (lv.random.nextDouble() < RadiationValues.SOURCE_DEPOSIT_CHANCE) depositAround(lv, BlockPos.of(en.getLongKey()), en.getValue().svH());
             }
-            boolean any = data.hasSources() || lv.players().stream().anyMatch(p -> carried(p) > 0);
+            boolean any = data.hasSources() || lv.players().stream().anyMatch(p -> carried(p) > 0) || com.sqc.nuclearsq.undead.UndeadPowers.radiant(lv);
             if (any) {
                 for (LivingEntity e : candidates(lv, data)) {
                     if (!e.isAlive()) continue;
@@ -235,7 +230,7 @@ public final class RadiationManager {
 
     private static void tickEntity(ServerLevel lv, LivingEntity e, long now) {
         Vec3 ep = e.position().add(0, e.getBbHeight() * 0.5, 0);
-        double outside = rateAt(lv, ep);
+        double outside = rateAt(lv, ep) + com.sqc.nuclearsq.undead.UndeadPowers.radiance(lv, ep);
         double shield = HazmatArmorItem.shielding(e);
         if (shield > 0) HazmatArmorItem.wear(e, outside);
         if (e instanceof Player p) {
@@ -282,6 +277,7 @@ public final class RadiationManager {
     }
 
     public static void leak(ServerLevel lv, BlockPos pos, double svH) {
+        if (!com.sqc.nuclearsq.NuclearConfig.radiationEnabled()) return;
         pos = com.sqc.nuclearsq.compat.sable.SableCompat.toWorld(lv, pos);
         emit(lv, pos, svH);
         Contamination.depositNear(lv, pos, RadiationValues.LEAK_DEPOSIT_RANGE, RadiationValues.LEAK_DEPOSIT_SV_H);
@@ -297,7 +293,7 @@ public final class RadiationManager {
     }
 
     public static boolean immune(LivingEntity e) {
-        return e instanceof Player p && (p.isCreative() || p.isSpectator());
+        return !com.sqc.nuclearsq.NuclearConfig.radiationEnabled() || e instanceof com.sqc.nuclearsq.undead.UndeadEntity || e instanceof Player p && (p.isCreative() || p.isSpectator());
     }
 
     public static void breatheLeak(Player p) {
@@ -328,6 +324,7 @@ public final class RadiationManager {
     }
 
     public static double carried(Player p) {
+        if (!com.sqc.nuclearsq.NuclearConfig.radiationEnabled()) return 0;
         var residue = CatalogRegistry.ITEM_MAP.get("filter_residue_sqc");
         int n = residue == null ? 0 : p.getInventory().countItem(residue.get());
         return n * RESIDUE_CARRY_SV_H + com.sqc.nuclearsq.spent.SpentFuel.carried(p) + ItemContamination.carried(p)
@@ -375,27 +372,29 @@ public final class RadiationManager {
     }
 
     public static double rateAt(ServerLevel lv, Vec3 ep) {
+        if (!com.sqc.nuclearsq.NuclearConfig.radiationEnabled()) return 0;
+        Vec3 at = com.sqc.nuclearsq.compat.sable.SableCompat.toWorld(lv, ep);
         RadiationWorldData data = RadiationWorldData.get(lv);
-        double machines = Contamination.rateAt(lv, ep);
+        double machines = Contamination.rateAt(lv, at);
         for (var en : data.emitters.long2ObjectEntrySet()) {
-            double d2 = dist2(en.getLongKey(), ep);
+            double d2 = dist2(en.getLongKey(), at);
             if (d2 > EMITTER_REACH * EMITTER_REACH) continue;
-            machines += sourceRate(lv, BlockPos.of(en.getLongKey()), en.getValue().svH(), ep);
+            machines += sourceRate(lv, BlockPos.of(en.getLongKey()), en.getValue().svH(), at);
         }
         long now = lv.getGameTime();
         double rate = 0;
         for (RadiationWorldData.Core k : data.cores) {
-            double d2 = k.pos().distanceToSqr(ep);
+            double d2 = k.pos().distanceToSqr(at);
             if (d2 > REACH2) continue;
             double s = k.rateAt(now);
-            rate += shielded(lv, BlockPos.containing(k.pos()), s, s / Math.max(d2, 1.0), Shielding.factor(lv, k.pos(), ep), ep);
+            rate += shielded(lv, BlockPos.containing(k.pos()), s, s / Math.max(d2, 1.0), Shielding.factor(lv, k.pos(), at), at);
         }
         double[] sum = {0};
-        data.fallout.forNear(ep, REACH, l -> {
-            double d2 = dist2(l, ep);
+        data.fallout.forNear(at, REACH, l -> {
+            double d2 = dist2(l, at);
             if (d2 <= REACH2) sum[0] += FALLOUT_SV_H / Math.max(d2, 1.0);
         });
-        if (sum[0] > 0 && !lv.canSeeSky(BlockPos.containing(ep))) sum[0] *= RadiationValues.FALLOUT_ROOF_FACTOR;
+        if (sum[0] > 0 && !lv.canSeeSky(BlockPos.containing(at))) sum[0] *= RadiationValues.FALLOUT_ROOF_FACTOR;
         return rate + machines + sum[0];
     }
 
@@ -420,18 +419,54 @@ public final class RadiationManager {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    public static double nearestFallout(ServerLevel lv, Vec3 ep) {
-        double[] best = {-1};
-        RadiationWorldData.get(lv).fallout.forNear(ep, REACH, l -> {
-            double d2 = dist2(l, ep);
-            if (d2 <= REACH2 && (best[0] < 0 || d2 < best[0] * best[0])) best[0] = Math.sqrt(d2);
-        });
-        return best[0];
-    }
-
     public static String fmtRate(double svH) {
         if (svH * 1000.0 >= 1.0) return String.format(Locale.ROOT, "%.2f mSv/h", svH * 1000.0);
         return String.format(Locale.ROOT, "%.2f \u00B5Sv/h", svH * 1e6);
+    }
+
+    public static int[] clear(ServerLevel lv, Vec3 c, int r) {
+        RadiationWorldData data = RadiationWorldData.get(lv);
+        double r2 = (double) r * r;
+        java.util.List<Long> spots = new java.util.ArrayList<>();
+        data.zones.forNear(c, r, l -> { if (Vec3.atCenterOf(BlockPos.of(l)).distanceToSqr(c) <= r2) spots.add(l); });
+        for (long l : spots) data.zones.put(l, 0f);
+        java.util.List<Long> fall = new java.util.ArrayList<>();
+        data.fallout.forNear(c, r, l -> { if (Vec3.atCenterOf(BlockPos.of(l)).distanceToSqr(c) <= r2) fall.add(l); });
+        var block = CatalogRegistry.FALLOUT.get();
+        for (long l : fall) {
+            BlockPos p = BlockPos.of(l);
+            if (lv.isLoaded(p) && lv.getBlockState(p).is(block)) lv.removeBlock(p, false);
+            data.removeFallout(l);
+        }
+        data.emitters.keySet().removeIf((long l) -> Vec3.atCenterOf(BlockPos.of(l)).distanceToSqr(c) <= r2);
+        int wrecks = 0;
+        for (int x = Mth.floor(c.x - r) >> 4; x <= Mth.floor(c.x + r) >> 4; x++) for (int z = Mth.floor(c.z - r) >> 4; z <= Mth.floor(c.z + r) >> 4; z++) {
+            var chunk = lv.getChunkSource().getChunkNow(x, z);
+            if (chunk == null) continue;
+            for (var be : chunk.getBlockEntities().values()) {
+                if (!(be instanceof com.sqc.nuclearsq.explosion.wreck.WreckBlockEntity w) || w.sv() <= 0 || Vec3.atCenterOf(w.getBlockPos()).distanceToSqr(c) > r2) continue;
+                w.setSv(0);
+                wrecks++;
+            }
+        }
+        int cores = data.cores.size();
+        data.cores.removeIf(k -> k.pos().distanceToSqr(c) <= r2);
+        cores -= data.cores.size();
+        data.setDirty();
+        for (var ie : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(BlockPos.containing(c)).inflate(r))) {
+            if (ie.position().distanceToSqr(c) <= r2) ItemContamination.set(ie.getItem(), 0);
+        }
+        int living = 0;
+        for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(c)).inflate(r))) {
+            if (e.position().distanceToSqr(c) > r2) continue;
+            reduceDose(e, Double.MAX_VALUE);
+            if (e instanceof Player p) {
+                Contamination.setBody(p, 0);
+                ItemContamination.washInventory(p, 0);
+            }
+            living++;
+        }
+        return new int[] {spots.size() + fall.size() + cores + wrecks, living};
     }
 
     public static void forgetFallout(ServerLevel lv, BlockPos pos) {

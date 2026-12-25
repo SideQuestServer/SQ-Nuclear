@@ -31,7 +31,7 @@ public final class AuctionMonitor {
     private AuctionMonitor() {}
 
     private static final java.util.Set<String> ERRORS = java.util.Set.of("empty", "price", "buyout", "hours", "full", "limit", "gone", "own",
-            "low", "money", "not_own", "has_bids", "nothing");
+            "low", "money", "not_own", "has_bids", "nothing", "blocked");
 
     public static boolean inReach(ServerPlayer sp, BlockPos pos) {
         return sp.level().isLoaded(pos) && sp.level().getBlockState(pos).getBlock() instanceof AuctionMonitorBlock
@@ -53,7 +53,9 @@ public final class AuctionMonitor {
         if (!inReach(sp, pos)) return "far";
         String msg = "";
         boolean ok = false;
-        if (a.op() != AuctionPayloads.OPEN) {
+        if (a.op() == AuctionPayloads.LOGOUT) {
+            AppSessions.logout(sp);
+        } else if (a.op() != AuctionPayloads.OPEN) {
             if (!BankNet.online(sp.level(), pos)) msg = "offline";
             else if (!AppSessions.use(sp)) msg = "not_in";
             else {
@@ -144,7 +146,7 @@ public final class AuctionMonitor {
         List<AuctionPayloads.Entry> entries = new ArrayList<>();
         for (Auctions.Auction a : au.list()) {
             entries.add(new AuctionPayloads.Entry(a.id, a.stack, d.name(a.seller), a.bidder == null ? a.start : a.bid, a.minBid(), a.buyout, a.bids,
-                    Math.max(0, a.end - now), a.seller.equals(me), me.equals(a.bidder)));
+                    Math.max(0, a.end - now), a.seller.equals(me), me.equals(a.bidder), a.extended));
         }
         EconomyData.Account acc = null;
         try {
@@ -152,7 +154,7 @@ public final class AuctionMonitor {
         } catch (BankException ignored) {
         }
         PacketDistributor.sendToPlayer(sp, new AuctionPayloads.State(pos, AppSessions.loggedIn(sp), BankNet.link(sp.level(), pos).ordinal(),
-                acc == null ? 0 : acc.balance, entries, au.pickupsAt(me, at), au.pickupsElsewhere(me, at), msg, ok));
+                acc == null ? 0 : acc.balance, entries, au.pickupsAt(me, at), 0, msg, ok));
     }
 
     @SubscribeEvent

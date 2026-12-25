@@ -37,10 +37,6 @@ public class DriveItem extends Item {
         return StorageValues.drive(valuesId);
     }
 
-    public static int tierOf(ItemStack stack) {
-        return stack.getItem() instanceof DriveItem d ? d.tier : 0;
-    }
-
     public static UUID id(ItemStack stack) {
         UUID id = stack.get(ModDataComponents.DRIVE_ID.get());
         if (id == null) {
@@ -58,6 +54,7 @@ public class DriveItem extends Item {
         int types = f == null ? 0 : f.types();
         lines.add(Component.translatable("tooltip.nuclearsq.drive.items", StorageFormat.count(used), StorageFormat.count(d.items()))
                 .withStyle(ChatFormatting.GRAY));
+        if (used > d.items()) lines.add(Component.translatable("tooltip.nuclearsq.drive.overfull").withStyle(ChatFormatting.RED));
         lines.add(Component.translatable("tooltip.nuclearsq.drive.types", types, d.types()).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.nuclearsq.drive.power", d.fePerTick()).withStyle(ChatFormatting.DARK_GRAY));
     }

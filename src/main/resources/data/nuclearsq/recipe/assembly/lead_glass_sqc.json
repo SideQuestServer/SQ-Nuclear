@@ -5,17 +5,21 @@
       "ingredient": {
         "item": "minecraft:glass"
       },
-      "count": 30
+      "count": 1
     },
     {
       "ingredient": {
         "tag": "c:ingots/lead"
       },
-      "count": 4
+      "count": 1
     }
   ],
   "result": {
     "id": "nuclearsq:lead_glass_sqc",
-    "count": 8
-  }
+    "count": 4
+  },
+  "hardcore_counts": [
+    15,
+    2
+  ]
 }

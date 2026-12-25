@@ -9,17 +9,21 @@
           "nuclearsq:refined_obsidian_ingot_sqc"
         ]
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 8
+      "count": 4
     }
   ],
   "result": {
     "id": "nuclearsq:obsidian_composite_plate_sqc",
     "count": 1
-  }
+  },
+  "hardcore_counts": [
+    4,
+    8
+  ]
 }

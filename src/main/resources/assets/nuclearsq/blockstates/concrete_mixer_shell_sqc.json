@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/concrete_mixer_shell_sqc"
+    }
+  }
+}

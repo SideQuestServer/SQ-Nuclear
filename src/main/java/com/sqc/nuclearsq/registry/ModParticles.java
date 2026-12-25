@@ -33,6 +33,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_STEAM =
             PARTICLES.register("blast_steam", () -> new SimpleParticleType(true));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CRATER_SMOKE =
+            PARTICLES.register("crater_smoke", () -> new SimpleParticleType(true));
+
     public static void register(IEventBus modBus) {
         PARTICLES.register(modBus);
     }

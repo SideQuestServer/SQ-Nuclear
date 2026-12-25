@@ -71,6 +71,7 @@ public final class Contamination {
     }
 
     public static void add(ServerLevel lv, BlockPos pos, float svH) {
+        if (!com.sqc.nuclearsq.NuclearConfig.radiationEnabled()) return;
         Zones z = zones(lv);
         z.put(pos.asLong(), z.get(pos) + svH);
         z.setDirty();
@@ -165,8 +166,8 @@ public final class Contamination {
 
     private static boolean fallout(ServerLevel lv, Player p) {
         BlockPos f = p.blockPosition();
-        var block = com.sqc.nuclearsq.registry.CatalogRegistry.FALLOUT.get();
-        return lv.getBlockState(f).is(block) || lv.getBlockState(f.below()).is(block);
+        RadiationWorldData data = RadiationWorldData.get(lv);
+        return data.hasFallout(f.asLong()) || data.hasFallout(f.below().asLong());
     }
 
     public static final double SPRAY_KEEP = 0.25;

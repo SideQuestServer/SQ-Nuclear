@@ -52,7 +52,9 @@ public final class PlantOverview {
             new Node("dryer", "steam_dryer_controller_sqc", "big_dryer", Group.STEAM, 6, 1),
             new Node("drive", "control_rod_drive_controller_sqc", "rod_drive", Group.CORE, 3, 2),
             new Node("rack", "spent_fuel_rack_controller_sqc", "rod_spent", Group.CYCLE, 3, 5),
+            new Node("rod_strip", "fuel_disassembly_plant_controller_sqc", "rod_plants", Group.CYCLE, 4, 6),
             new Node("rack_6x6", "spent_fuel_rack_large_controller_sqc", "rod_spent_large", Group.CYCLE, 4, 5),
+            new Node("chiller", "chiller_controller_sqc", "rod_chiller", Group.CYCLE, 5, 5),
             new Node("shower", "decon_shower_sqc", "prot_shower", Group.CYCLE, 3, 6),
             new Node("castor", "castor_large_sqc", "rod_castor", Group.CYCLE, 2, 5),
             new Node("reprocessing", "reprocessing_plant_controller_sqc", "reprocessing_plant", Group.CYCLE, 3, 3),
@@ -115,6 +117,8 @@ public final class PlantOverview {
         edge("rack", "shower", false);
         edge("rack", "castor", false);
         edge("rack", "rack_6x6", false);
+        edge("rack_6x6", "chiller", false);
+        edge("rack", "rod_strip", false);
         edge("purifier", "reprocessing", false);
         edge("reprocessing", "rod", false);
         edge("castor", "repository", false);

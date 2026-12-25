@@ -517,7 +517,7 @@
             {
               "type": "projecte:item",
               "id": "nuclearsq:zircaloy_sheet_sqc",
-              "amount": 8
+              "amount": 3
             },
             {
               "type": "projecte:item",
@@ -725,42 +725,6 @@
           "ingredients": [
             {
               "type": "projecte:item",
-              "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 4
-            },
-            {
-              "type": "projecte:item",
-              "id": "minecraft:glass_pane",
-              "amount": 8
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:data_cable_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:control_board_1_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "minecraft:chest",
-              "amount": 4
-            },
-            {
-              "type": "projecte:item",
-              "id": "minecraft:gold_ingot",
-              "amount": 4
-            }
-          ],
-          "output": {
-            "type": "projecte:item",
-            "id": "nuclearsq:bank_terminal_sqc"
-          }
-        },
-        {
-          "ingredients": [
-            {
-              "type": "projecte:item",
               "id": "nuclearsq:control_board_2_sqc",
               "amount": 2
             },
@@ -787,6 +751,43 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:battery_large_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:battery_large_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_3_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 32
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:battery_huge_controller_sqc"
           }
         },
         {
@@ -824,6 +825,94 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:battery_medium_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:fake",
+              "description": "alt_17",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:gold_ingot",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:charging_station_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:charging_station_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:chest"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:charging_station_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:fake",
+              "description": "alt_17",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:pump_basic_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:groundwater_pump_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:groundwater_pump_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 12
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:pipe_basic_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:groundwater_pump_kit_sqc"
           }
         },
         {
@@ -949,7 +1038,7 @@
             },
             {
               "type": "projecte:item",
-              "id": "nuclearsq:rubber_sqc",
+              "id": "nuclearsq:pvc_sqc",
               "amount": 8
             }
           ],
@@ -1996,6 +2085,52 @@
           "ingredients": [
             {
               "type": "projecte:item",
+              "id": "nuclearsq:electrolyzer_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_3_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 61
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_3_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:large_electrolyzer_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
               "id": "nuclearsq:control_board_1_sqc",
               "amount": 2
             },
@@ -2952,7 +3087,19 @@
             {
               "type": "projecte:item",
               "id": "minecraft:glass",
-              "amount": 30
+              "amount": 9
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:dense_glass_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:dense_glass_sqc"
             },
             {
               "type": "projecte:item",
@@ -3623,7 +3770,7 @@
             {
               "type": "projecte:item",
               "id": "nuclearsq:zircaloy_sheet_sqc",
-              "amount": 8
+              "amount": 3
             },
             {
               "type": "projecte:item",
@@ -3664,12 +3811,12 @@
             {
               "type": "projecte:fake",
               "description": "alt_7",
-              "amount": 61
+              "amount": 24
             },
             {
               "type": "projecte:item",
               "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 4
+              "amount": 2
             }
           ],
           "output": {
@@ -3702,6 +3849,73 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:lift_door_panel_sqc"
+          },
+          "count": 4
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_block"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:gold_ingot"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:round_vault_door_panel_sqc"
+          },
+          "count": 4
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_block"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:secure_vault_door_panel_sqc"
+          },
+          "count": 4
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_block"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:chain",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:bunker_door_panel_sqc"
           },
           "count": 4
         },
@@ -4340,12 +4554,12 @@
             {
               "type": "projecte:fake",
               "description": "alt_8",
-              "amount": 4
+              "amount": 2
             },
             {
               "type": "projecte:item",
               "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 8
+              "amount": 4
             }
           ],
           "output": {
@@ -4441,12 +4655,12 @@
             {
               "type": "projecte:fake",
               "description": "alt_9",
-              "amount": 12
+              "amount": 6
             },
             {
               "type": "projecte:item",
               "id": "nuclearsq:steel_sheet_sqc",
-              "amount": 5
+              "amount": 3
             }
           ],
           "output": {
@@ -5568,8 +5782,8 @@
               "id": "nuclearsq:coolant_bucket_sqc"
             },
             {
-              "type": "projecte:fake",
-              "description": "alt_10",
+              "type": "projecte:item",
+              "id": "nuclearsq:salt_sqc",
               "amount": 15
             },
             {
@@ -6858,7 +7072,7 @@
             {
               "type": "projecte:item",
               "id": "nuclearsq:zirconium_dust_sqc",
-              "amount": 8
+              "amount": 2
             }
           ],
           "output": {
@@ -10441,7 +10655,7 @@
             {
               "type": "projecte:fake",
               "description": "alt_13",
-              "amount": 4
+              "amount": 2
             },
             {
               "type": "projecte:item",
@@ -10643,6 +10857,56 @@
           "ingredients": [
             {
               "type": "projecte:item",
+              "id": "nuclearsq:battery_huge_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_3_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 5
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:battery_huge_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
               "id": "nuclearsq:battery_medium_controller_sqc"
             },
             {
@@ -10709,6 +10973,71 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:battery_small_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:copper_ingot",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:aluminum_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:fan_module_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:basic_circuit_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:chiller_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_1_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glowstone",
+              "amount": 15
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bone_block",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:aluminum_sheet_sqc",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:growth_module_sqc"
           }
         },
         {
@@ -11089,7 +11418,7 @@
             },
             {
               "type": "projecte:item",
-              "id": "nuclearsq:data_display_sqc",
+              "id": "nuclearsq:data_value_panel_sqc",
               "amount": 2
             },
             {
@@ -11507,6 +11836,68 @@
           "ingredients": [
             {
               "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:large_electrolyzer_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_3_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:large_electrolyzer_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
               "id": "nuclearsq:machine_port_primary_sqc"
             },
             {
@@ -11789,46 +12180,6 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:storage_tank_small_kit_sqc"
-          }
-        },
-        {
-          "ingredients": [
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:foundry_controller_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "minecraft:iron_ingot",
-              "amount": 8
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:copper_coil_sqc",
-              "amount": 2
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:reactor_casing_sqc",
-              "amount": 5
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:machine_port_energy_sqc"
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:machine_port_item_sqc",
-              "amount": 2
-            },
-            {
-              "type": "projecte:item",
-              "id": "nuclearsq:machine_port_terminal_sqc"
-            }
-          ],
-          "output": {
-            "type": "projecte:item",
-            "id": "nuclearsq:foundry_kit_sqc"
           }
         },
         {
@@ -14797,7 +15148,7 @@
             {
               "type": "projecte:fake",
               "description": "alt_11",
-              "amount": 4
+              "amount": 2
             },
             {
               "type": "projecte:item",
@@ -14814,7 +15165,7 @@
             {
               "type": "projecte:fake",
               "description": "alt_12",
-              "amount": 4
+              "amount": 2
             },
             {
               "type": "projecte:item",
@@ -15322,7 +15673,362 @@
           ],
           "output": {
             "type": "projecte:item",
-            "id": "nuclearsq:data_gauge_sqc"
+            "id": "nuclearsq:data_value_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_value_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:data_value_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_power_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:data_power_block_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:login_monitor_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:app_monitor_block_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:camera_monitor_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:camera_monitor_block_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:crane_monitor_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:crane_monitor_block_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone_lamp",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:alarm_board_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:alarm_board_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:alarm_board_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:clock"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:trend_recorder_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:trend_recorder_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:trend_recorder_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:map"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:core_map_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:core_map_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:core_map_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:geiger_counter_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:radiation_map_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_map_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:radiation_map_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:oak_sign"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:text_display_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:text_display_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:text_display_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:glass_pane",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:comparator"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:flow_diagram_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:flow_diagram_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:flow_diagram_panel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:image_monitor_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:image_monitor_block_sqc"
           }
         },
         {
@@ -15740,6 +16446,310 @@
           "output": {
             "type": "projecte:item",
             "id": "nuclearsq:hammer_mill_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 12
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:ore_synthesizer_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bucket",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:concrete_mixer_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:concrete_mixer_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:concrete_mixer_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:hopper",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:ore_washer_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:ore_washer_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:ore_washer_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:copper_ingot",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:chest"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:animal_pen_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:animal_pen_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:oak_fence",
+              "amount": 16
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:oak_fence_gate",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:hay_block",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:animal_pen_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "tag": "nuclearsq:limestone",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:clay_ball"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:cement_clinker_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:cement_clinker_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:cement_sqc"
           }
         },
         {
@@ -18018,6 +19028,2207 @@
             "type": "projecte:item",
             "id": "nuclearsq:greenhouse_small_kit_sqc"
           }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone_lamp",
+              "amount": 6
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_alarm_panel_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:lever",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:comparator",
+              "amount": 3
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_aux_desk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_3_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:redstone_lamp",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_core_map_panel_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:clock",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_gauge_panel_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:stone_button",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:red_dye"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_main_desk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:lever",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:stone_button",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pump_desk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:paper",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_recorder_panel_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:lever",
+              "amount": 6
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_rod_desk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_screen_desk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_graphite_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_carbide_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "tag": "c:ingots/aluminum",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_1_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_control_rod_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 32
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 24
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_graphite_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:zircaloy_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_fuel_channel_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:moderator_carbon_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_graphite_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_graphite_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_carbide_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "tag": "c:ingots/aluminum",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_scram_rod_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_graphite_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:zircaloy_sheet_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "tag": "c:ingots/silver"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_sensor_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_alarm_panel_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_alarm_panel_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_aux_desk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_aux_desk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_core_map_panel_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_core_map_panel_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_gauge_panel_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_gauge_panel_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_main_desk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_main_desk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pump_desk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pump_desk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_recorder_panel_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_recorder_panel_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_rod_desk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_rod_desk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_screen_desk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_screen_desk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_monitor_2_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_monitor_2_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_monitor_1_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_monitor_1_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:comparator"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_monitor_2_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_plate_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_2_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_monitor_1_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_feedwater_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_wet_steam_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:borax_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:coke_sqc",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:boron_carbide_sqc"
+          },
+          "count": 4
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:sticky_piston",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_assembly_plant_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:sticky_piston"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_disassembly_plant_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 32
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 12
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_steel_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_assembly_plant_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:zircaloy_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_assembly_plant_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_disassembly_plant_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:zircaloy_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_disassembly_plant_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:packed_ice",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:air_separation_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 15
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:hdpe_seal_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:ammonia_plant_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 5
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:air_separation_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:air_separation_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:ammonia_plant_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:ammonia_plant_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 15
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bricks",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:steam_reformer_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 5
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_steam_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steam_reformer_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:steam_reformer_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 61
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 23
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:aluminum_ingot_sqc",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:hydrotreater_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:hydrotreater_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:hydrotreater_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 20
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 8
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:bronze_ingot_sqc",
+              "amount": 23
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:piston",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:emergency_diesel_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:brass_bearing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:emergency_diesel_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:emergency_diesel_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rutile_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:coke_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:titanium_sponge_sqc"
+          },
+          "count": 2
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 15
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:hdpe_seal_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:chlor_alkali_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chlor_alkali_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:chlor_alkali_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 30
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 15
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:bricks",
+              "amount": 15
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:chlorinator_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 5
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:titanium_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chlorinator_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_acid_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:nickel_ingot_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:chlorinator_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 5
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:iron_ingot",
+              "amount": 7
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:foundry_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_gas_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:foundry_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "minecraft:book",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:zircaloy_sheet_sqc"
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_protocols_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 32
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 24
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_3_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_medium_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_medium_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_kit_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_feedwater_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_wet_steam_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_medium_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_steel_sheet_sqc",
+              "amount": 16
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_3_sqc",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_large_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_large_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_medium_kit_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_kit_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_feedwater_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_wet_steam_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_large_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 24
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_steel_sheet_sqc",
+              "amount": 12
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_2_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:glass_seal_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_medium_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_kit_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_medium_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_medium_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 64
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:stainless_steel_sheet_sqc",
+              "amount": 48
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:boron_steel_sheet_sqc",
+              "amount": 24
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:chip_3_sqc",
+              "amount": 4
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:lead_shielding_sqc",
+              "amount": 8
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_large_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_water_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:radiation_concrete_sqc",
+              "amount": 3
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_kit_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_large_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:rbmk_pool_medium_kit_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:rbmk_pool_large_kit_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:control_board_1_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:data_cable_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "minecraft:stonecutter",
+              "amount": 4
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:sawmill_controller_sqc"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:sawmill_controller_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:reactor_casing_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_energy_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_item_sqc",
+              "amount": 2
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:machine_port_terminal_sqc"
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:steel_sheet_sqc",
+              "amount": 6
+            },
+            {
+              "type": "projecte:item",
+              "id": "nuclearsq:copper_coil_sqc",
+              "amount": 2
+            }
+          ],
+          "output": {
+            "type": "projecte:item",
+            "id": "nuclearsq:sawmill_kit_sqc"
+          }
         }
       ]
     }
@@ -18028,6 +21239,11 @@
         "type": "projecte:item",
         "id": "nuclearsq:borax_sqc",
         "emc_value": 128
+      },
+      {
+        "type": "projecte:item",
+        "id": "nuclearsq:pvc_sqc",
+        "emc_value": 64
       },
       {
         "type": "projecte:item",
@@ -18113,6 +21329,11 @@
         "type": "projecte:item",
         "id": "nuclearsq:zircon_sqc",
         "emc_value": 512
+      },
+      {
+        "type": "projecte:item",
+        "id": "nuclearsq:salt_sqc",
+        "emc_value": 64
       }
     ]
   }

@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "nuclearsq:optional",
+        "items": [
+          "mekanism:basic_control_circuit",
+          "nuclearsq:basic_circuit_sqc"
+        ]
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:glass_plate_sqc"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:building_tool_sqc",
+    "count": 1
+  }
+}

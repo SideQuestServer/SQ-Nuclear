@@ -35,16 +35,27 @@
         0,
         0
       ]
+    },
+    {
+      "name": "wastewater_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        4,
+        0,
+        0
+      ]
     }
   ],
   "legend": {
     "@": "nuclearsq:spent_fuel_rack_large_controller_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc"
   },
   "layers": [
     [
-      " w@t  ",
+      " w@ta ",
       "      ",
       "      ",
       "      ",

@@ -46,18 +46,17 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.energy.EnergyStorage;
 
 public class CraneEndBlockEntity extends BlockEntity {
-    public static final int MIN_SPAN = 3, MAX_SPAN = 64, MAX_DEPTH = 48, STEP_TICKS = 4, FE_PER_TICK = 120, STEP_COST = FE_PER_TICK * STEP_TICKS;
-    public static final int BUFFER = 50000, RANGE = 128, ROD_CELLS = FuelRodHeadBlock.ROD_BLOCKS + 1;
+    public static final int MIN_SPAN = 3, MAX_SPAN = 64, MAX_DEPTH = 48, STEP_TICKS = 4, FE_PER_TICK = 3000, LOAD_FE = 6000, HOLD_FE = 400, STEP_COST = FE_PER_TICK * STEP_TICKS;
+    public static final int BUFFER = 500000, RANGE = 128, ROD_CELLS = FuelRodHeadBlock.ROD_BLOCKS + 1;
     public static final int BRIDGE = 0, TROLLEY = 1, HOOK = 2, GRAB = 3, MODE = 4;
     public static final int AUTO_GRAB = 1, AUTO_DROP = 2, AUTO_UP = 3;
     public static final float SPEED = 0.1f;
-    public static final String[] PROBLEMS = {"", "power", "blocked", "end", "no_load", "clamped", "no_rail", "no_target", "no_seat"};
     static boolean MOVING;
     private static final Map<UUID, GlobalPos> SERVER = new HashMap<>(), CLIENT = new HashMap<>();
 
     private static final class CraneEnergy extends EnergyStorage {
         CraneEnergy() {
-            super(BUFFER, 4000, 0);
+            super(BUFFER, 8000, 0);
         }
 
         void consume(int fe) {
@@ -82,6 +81,10 @@ public class CraneEndBlockEntity extends BlockEntity {
     private String problem = "";
     private int targetT = -1, targetD = -1, targetB = Integer.MIN_VALUE;
     private int auto, autoD, autoHome;
+    private boolean list;
+    private int listDepth;
+    @Nullable
+    private BlockPos listGoal, lowerAt;
     private boolean helpers, checked;
     private ItemStack head = ItemStack.EMPTY;
     private final List<BlockState> load = new ArrayList<>();
@@ -108,14 +111,6 @@ public class CraneEndBlockEntity extends BlockEntity {
         return stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof FuelRodHeadBlock;
     }
 
-    public boolean mountHead(ItemStack stack) {
-        if (!head.isEmpty() || !isHead(stack)) return false;
-        head = stack.copyWithCount(1);
-        if ("no_docker".equals(problem)) problem = "";
-        sync();
-        return true;
-    }
-
     public ItemStack takeHead() {
         if (head.isEmpty() || !load.isEmpty()) return ItemStack.EMPTY;
         ItemStack out = head;
@@ -128,12 +123,196 @@ public class CraneEndBlockEntity extends BlockEntity {
         return !load.isEmpty();
     }
 
+    private int moveCost() {
+        return holding() ? LOAD_FE : FE_PER_TICK;
+    }
+
     public int auto() {
         return auto;
     }
 
+    public boolean listing() {
+        return list;
+    }
+
+    public Component toggleList() {
+        if (list) {
+            stopList();
+            return Component.translatable("message.nuclearsq.crane.list_off");
+        }
+        if (level == null || !formed || !master || auto != 0) return Component.translatable("message.nuclearsq.crane.list_busy");
+        int n = 0;
+        for (BigMachineBlockEntity b : sites()) if (b.machine().isRbmk() && b.rbmk() != null) n += b.rbmkDesk().marked().cardinality();
+        if (n == 0) return Component.translatable("message.nuclearsq.crane.list_none");
+        list = true;
+        listDepth = depth;
+        listGoal = null;
+        problem = "";
+        moveAxis = -1;
+        sync();
+        return Component.translatable("message.nuclearsq.crane.list_on", n);
+    }
+
+    private void stopList() {
+        list = false;
+        listGoal = null;
+        sync();
+    }
+
+    private int[] area() {
+        Direction rd = railDir();
+        BlockPos a = worldPosition.below(), b = a.relative(spanDir(), span);
+        int up = 0, down = 0;
+        while (up < 256 && railAt(a.relative(rd, up + 1), rd.getAxis()) && railAt(b.relative(rd, up + 1), rd.getAxis())) up++;
+        while (down < 256 && railAt(a.relative(rd, -down - 1), rd.getAxis()) && railAt(b.relative(rd, -down - 1), rd.getAxis())) down++;
+        int at = bridgePos(), sg = rd.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1;
+        int e1 = at + sg * up, e2 = at - sg * down;
+        BlockPos p = worldPosition.relative(spanDir(), span);
+        if (rd.getAxis() == Direction.Axis.X)
+            return new int[] {Math.min(e1, e2), Math.min(worldPosition.getZ(), p.getZ()), Math.max(e1, e2), Math.max(worldPosition.getZ(), p.getZ())};
+        return new int[] {Math.min(worldPosition.getX(), p.getX()), Math.min(e1, e2), Math.max(worldPosition.getX(), p.getX()), Math.max(e1, e2)};
+    }
+
+    private boolean railAt(BlockPos p, Direction.Axis axis) {
+        if (level == null || !level.isLoaded(p)) return false;
+        BlockState st = level.getBlockState(p);
+        return st.getBlock() instanceof CraneRailBlock && st.getValue(CraneRailBlock.AXIS) == axis;
+    }
+
+    private List<BigMachineBlockEntity> sites() {
+        int[] a = area();
+        return level == null ? List.of() : com.sqc.nuclearsq.machine.big.RbmkSites.in(level, a[0], a[1], a[2], a[3]);
+    }
+
+    private int trolleyAt(BlockPos p) {
+        Direction sd = spanDir();
+        return (p.getX() - worldPosition.getX()) * sd.getStepX() + (p.getZ() - worldPosition.getZ()) * sd.getStepZ();
+    }
+
+    private boolean reach(BlockPos p, int[] a) {
+        int t = trolleyAt(p);
+        return t >= 1 && t <= span - 1 && p.getX() >= a[0] && p.getX() <= a[2] && p.getZ() >= a[1] && p.getZ() <= a[3];
+    }
+
+    private void goTo(BlockPos p) {
+        targetB = railDir().getAxis() == Direction.Axis.X ? p.getX() : p.getZ();
+        targetT = trolleyAt(p);
+        setChanged();
+    }
+
+    @Nullable
+    private com.sqc.nuclearsq.machine.big.RbmkInsert heldInsert() {
+        if (load.isEmpty() || rodLoad || !com.sqc.nuclearsq.machine.big.RbmkInsertBlock.column(load)) return null;
+        return loadTags.isEmpty() || !loadTags.get(0).contains("insert") ? com.sqc.nuclearsq.machine.big.RbmkInsert.fresh(load.get(0).getValue(com.sqc.nuclearsq.machine.big.RbmkInsertBlock.KIND))
+                : com.sqc.nuclearsq.machine.big.RbmkInsert.load(loadTags.get(0).getCompound("insert"));
+    }
+
+    @Nullable
+    private BlockPos nearest(List<BlockPos> ps) {
+        BlockPos h = hookPos(), best = null;
+        long bd = Long.MAX_VALUE;
+        for (BlockPos p : ps) {
+            long dx = p.getX() - h.getX(), dz = p.getZ() - h.getZ(), d = dx * dx + dz * dz;
+            if (d < bd) {
+                bd = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private record Jobs(List<BlockPos> spent, List<BlockPos> empty, List<BlockPos> pool, List<BlockPos> fresh, boolean plant) {}
+
+    private Jobs jobs() {
+        Jobs j = new Jobs(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), false);
+        if (level == null) return j;
+        int[] a = area();
+        long now = level.getGameTime();
+        boolean plant = false;
+        for (BigMachineBlockEntity b : com.sqc.nuclearsq.machine.big.RbmkSites.in(level, a[0], a[1], a[2], a[3])) {
+            if (b.machine().isRbmk()) {
+                com.sqc.nuclearsq.machine.big.RbmkCore c = b.rbmk();
+                if (c == null || c.started()) continue;
+                java.util.BitSet m = b.rbmkDesk().marked();
+                for (int i = m.nextSetBit(0); i >= 0 && i < c.N; i = m.nextSetBit(i + 1)) {
+                    BlockPos cell = b.rbmkCell(i);
+                    if (!reach(cell, a) || c.sinking(i, now)) continue;
+                    com.sqc.nuclearsq.machine.big.RbmkInsert ins = c.peek(i);
+                    if (ins != null && (ins.spent() || ins.broken())) j.spent().add(cell);
+                    else if (ins == null && !com.sqc.nuclearsq.machine.big.RbmkInsertBlock.column(level, cell.above(com.sqc.nuclearsq.machine.big.RbmkInsert.CELLS))) j.empty().add(cell);
+                }
+            } else if (b.machine().isRbmkPool()) {
+                for (int i = 0; i < com.sqc.nuclearsq.machine.big.RbmkSites.count(b); i++) {
+                    BlockPos cell = com.sqc.nuclearsq.machine.big.RbmkSites.cell(b, i);
+                    if (reach(cell, a) && !com.sqc.nuclearsq.machine.big.RbmkSites.full(level, b, i)) j.pool().add(cell);
+                }
+            } else if (b.machine() == com.sqc.nuclearsq.machine.big.BigMachine.RBMK_ASSEMBLY_PLANT) {
+                BlockPos sp = com.sqc.nuclearsq.machine.big.RbmkPlant.spot(b);
+                if (!reach(sp, a)) continue;
+                plant = true;
+                if (com.sqc.nuclearsq.machine.big.RbmkSites.full(level, b, 0)) j.fresh().add(sp);
+            }
+        }
+        return new Jobs(j.spent(), j.empty(), j.pool(), j.fresh(), plant);
+    }
+
+    private void listStep() {
+        if (level == null || auto != 0 || moveAxis >= 0 || targetT >= 0 || targetD >= 0 || targetB != Integer.MIN_VALUE || off[BRIDGE] != 0 || off[TROLLEY] != 0 || off[HOOK] != 0) return;
+        if (!problem.isEmpty() && !"power".equals(problem)) {
+            stopList();
+            return;
+        }
+        if (lowerAt != null) {
+            com.sqc.nuclearsq.machine.big.RbmkDock.lower(level, lowerAt);
+            lowerAt = null;
+            setChanged();
+        }
+        if (depth != listDepth) {
+            targetD = listDepth;
+            return;
+        }
+        BlockPos h = hookPos();
+        if (listGoal != null && h.getX() == listGoal.getX() && h.getZ() == listGoal.getZ()) {
+            BlockPos g = listGoal;
+            listGoal = null;
+            boolean fill = holding() && heldInsert() != null && com.sqc.nuclearsq.machine.big.RbmkShell.find(level, g) != null;
+            center();
+            if (!startAuto()) {
+                setProblem("no_target");
+                stopList();
+                return;
+            }
+            if (!problem.isEmpty()) {
+                stopList();
+                return;
+            }
+            if (fill) lowerAt = g.above(com.sqc.nuclearsq.machine.big.RbmkInsert.CELLS);
+            return;
+        }
+        Jobs j = jobs();
+        BlockPos next;
+        if (holding()) {
+            com.sqc.nuclearsq.machine.big.RbmkInsert ins = heldInsert();
+            if (ins == null) next = null;
+            else next = nearest(ins.spent() || ins.broken() ? j.pool() : j.empty());
+        } else if (!j.spent().isEmpty() && !j.pool().isEmpty()) {
+            next = nearest(j.spent());
+        } else if (!j.empty().isEmpty() && !j.fresh().isEmpty()) {
+            next = nearest(j.fresh());
+        } else if (!j.empty().isEmpty() && j.plant()) {
+            return;
+        } else next = null;
+        if (next == null) {
+            stopList();
+            return;
+        }
+        listGoal = next;
+        goTo(next);
+    }
+
     public void setTarget(int axis, int v) {
         if (auto != 0) return;
+        if (list) stopList();
         if (axis == TROLLEY) targetT = Math.max(1, Math.min(span - 1, v));
         else if (axis == HOOK) targetD = Math.max(0, Math.min(MAX_DEPTH, v));
         else if (axis == BRIDGE) targetB = v;
@@ -239,10 +418,6 @@ public class CraneEndBlockEntity extends BlockEntity {
 
     public int depth() {
         return depth;
-    }
-
-    public Direction.Axis spanAxis() {
-        return spanAxis;
     }
 
     public List<BlockState> load() {
@@ -501,6 +676,7 @@ public class CraneEndBlockEntity extends BlockEntity {
 
     public void command(int axis, int dir) {
         if (level == null || !formed || !master || auto != 0) return;
+        if (list && (axis == GRAB || axis >= BRIDGE && axis <= HOOK && dir != 0)) stopList();
         if (axis == GRAB) {
             if (cooldown == 0) {
                 center();
@@ -557,6 +733,7 @@ public class CraneEndBlockEntity extends BlockEntity {
         }
         if (!helpers || !checked) placeHelpers();
         if (auto != 0) autoStep();
+        if (list) listStep();
         int axis = moveAxis, dir = moveDir;
         boolean snap = false;
         if (axis < 0) {
@@ -582,11 +759,12 @@ public class CraneEndBlockEntity extends BlockEntity {
             if (axis < 0) {
                 targetT = targetD = -1;
                 targetB = Integer.MIN_VALUE;
+                if (holding()) energy.consume(HOLD_FE);
                 halt();
                 return;
             }
         }
-        if (energy.getEnergyStored() < FE_PER_TICK) {
+        if (energy.getEnergyStored() < moveCost()) {
             setProblem("power");
             halt();
             return;
@@ -601,28 +779,34 @@ public class CraneEndBlockEntity extends BlockEntity {
     private boolean rodTop(BlockPos p) {
         if (level == null) return false;
         BlockState s = level.getBlockState(p);
-        return s.getBlock() instanceof FuelRodHeadBlock ? rods(p.below()) : s.getBlock() instanceof FuelRodBlock && rods(p);
+        return s.getBlock() instanceof FuelRodHeadBlock && s.getValue(ReactorProps.ROD_FORMED) && rods(p.below());
     }
 
     private boolean startAuto() {
         if (level == null) return false;
         BlockPos h = hookPos();
         int n = load.size(), k = 0;
-        if (n > 0 && !rodLoad) return false;
+        boolean insert = n > 0 && !rodLoad;
+        if (insert && !com.sqc.nuclearsq.machine.big.RbmkInsertBlock.column(load)) return false;
         while (depth + k < MAX_DEPTH && free(h.below(n + 1 + k))) k++;
         if (k == 0) return false;
         BlockPos hit = h.below(n + 1 + k);
-        if (n == 0) {
+        String dock = n == 0 || insert ? dockAt(hit, n == 0) : null;
+        if (dock != null) {
+            if (!dock.isEmpty()) {
+                setProblem(dock);
+                return true;
+            }
+        } else if (insert) {
+            setProblem("no_target");
+            return true;
+        } else if (n == 0) {
             BlockState s = level.getBlockState(hit);
             if (s.getBlock() instanceof FuelRodHeadBlock && (s.getValue(ReactorProps.DRIVEN) || BigMachineBlockEntity.rodClamped(level, hit))) {
                 setProblem("clamped");
                 return true;
             }
             if (!rodTop(hit)) return false;
-            if (s.getBlock() instanceof FuelRodBlock && head.isEmpty()) {
-                setProblem("no_docker");
-                return true;
-            }
         } else {
             int top = h.getY() - 1;
             int[] seat = BigMachineBlockEntity.rodSeat(level, h.getX(), h.getZ(), top);
@@ -649,6 +833,24 @@ public class CraneEndBlockEntity extends BlockEntity {
         problem = "";
         sync();
         return true;
+    }
+
+    @Nullable
+    private String dockAt(BlockPos hit, boolean take) {
+        if (level == null) return null;
+        com.sqc.nuclearsq.machine.big.RbmkShell.Hit ch = com.sqc.nuclearsq.machine.big.RbmkShell.find(level, hit);
+        if (ch != null) {
+            if (ch.hull().rbmk().started()) return "rbmk_running";
+            boolean full = ch.hull().rbmk().type(ch.index()) != com.sqc.nuclearsq.machine.big.RbmkCore.EMPTY;
+            return full == take ? "" : take ? null : "slot_full";
+        }
+        com.sqc.nuclearsq.machine.big.RbmkPlant.PoolHit p = com.sqc.nuclearsq.machine.big.RbmkPlant.findPool(level, hit);
+        if (p != null) {
+            boolean full = p.be().rbmkPlant().slot(p.index()) != null;
+            return full == take ? "" : take ? null : "slot_full";
+        }
+        if (take) return com.sqc.nuclearsq.machine.big.RbmkInsertBlock.column(level, hit) ? "" : null;
+        return com.sqc.nuclearsq.machine.big.RbmkSites.stripAt(level, hit.above()) != null ? "" : null;
     }
 
     private void autoStep() {
@@ -722,7 +924,7 @@ public class CraneEndBlockEntity extends BlockEntity {
         boolean changed = !stop && !problem.isEmpty() || velAxis != (stop ? -1 : axis) || velDir != dir;
         if (!stop) problem = "";
         lastDir[axis] = dir;
-        energy.consume(FE_PER_TICK);
+        energy.consume(moveCost());
         velAxis = stop ? -1 : axis;
         velDir = dir;
         float moved = n - o;
@@ -811,6 +1013,7 @@ public class CraneEndBlockEntity extends BlockEntity {
         if (s.getBlock() instanceof CraneEndBlock || s.getBlock() instanceof CraneRailBlock || s.getBlock() instanceof CraneBridgeBlock) return false;
         if (s.getBlock() instanceof FuelRodBlock || s.getBlock() instanceof FuelRodHeadBlock)
             return !s.getValue(ReactorProps.ROD_FORMED) && !s.getValue(ReactorProps.DRIVEN);
+        if (s.getBlock() instanceof com.sqc.nuclearsq.machine.big.RbmkInsertBlock) return false;
         return true;
     }
 
@@ -818,6 +1021,18 @@ public class CraneEndBlockEntity extends BlockEntity {
         if (level == null) return;
         BlockPos h = hookPos();
         if (!load.isEmpty()) {
+            String docked = com.sqc.nuclearsq.machine.big.RbmkDock.give(level, h.below(1 + load.size()), load, loadTags);
+            if (docked != null) {
+                if (!docked.isEmpty()) {
+                    setProblem(docked);
+                    return;
+                }
+                rodLoad = false;
+                problem = "";
+                level.playSound(null, h, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6f, 0.8f);
+                sync();
+                return;
+            }
             for (int i = 0; i < load.size(); i++) if (!free(h.below(1 + i))) {
                 setProblem("blocked");
                 return;
@@ -833,30 +1048,29 @@ public class CraneEndBlockEntity extends BlockEntity {
         }
         BlockPos t = h.below();
         BlockState s = level.getBlockState(t);
-        if (s.getBlock() instanceof FuelRodHeadBlock hb && rods(t.below())) {
+        String docked = com.sqc.nuclearsq.machine.big.RbmkDock.take(level, t, load, loadTags);
+        if (docked != null) {
+            if (!docked.isEmpty()) {
+                setProblem(docked);
+                return;
+            }
+            rodLoad = false;
+        } else if (s.getBlock() instanceof com.sqc.nuclearsq.machine.big.RbmkInsertBlock) {
+            if (!com.sqc.nuclearsq.machine.big.RbmkInsertBlock.column(level, t)) {
+                setProblem("not_insert");
+                return;
+            }
+            take(t, com.sqc.nuclearsq.machine.big.RbmkInsert.CELLS, false);
+        } else if (s.getBlock() instanceof FuelRodHeadBlock && rods(t.below())) {
             if (s.getValue(ReactorProps.DRIVEN) || BigMachineBlockEntity.rodClamped(level, t)) {
                 setProblem("clamped");
                 return;
             }
-            if (!s.getValue(ReactorProps.ROD_FORMED) && strongest(t.below()) > hb.maxHull()) {
-                setProblem("rod_weak");
+            if (!s.getValue(ReactorProps.ROD_FORMED)) {
+                setProblem("rod_unformed");
                 return;
             }
             take(t, ROD_CELLS, true);
-            dockLoad();
-        } else if (s.getBlock() instanceof FuelRodBlock && rods(t)) {
-            if (head.isEmpty() || !(((BlockItem) head.getItem()).getBlock() instanceof FuelRodHeadBlock hb)) {
-                setProblem("no_docker");
-                return;
-            }
-            if (strongest(t) > hb.maxHull()) {
-                setProblem("rod_weak");
-                return;
-            }
-            take(t, FuelRodHeadBlock.ROD_BLOCKS, true);
-            load.add(0, hb.defaultBlockState());
-            loadTags.add(0, new CompoundTag());
-            head = ItemStack.EMPTY;
             dockLoad();
         } else if (canLift(s, t)) {
             take(t, 1, false);
@@ -876,12 +1090,6 @@ public class CraneEndBlockEntity extends BlockEntity {
             if (!(st.getBlock() instanceof FuelRodBlock) || st.getValue(ReactorProps.DRIVEN)) return false;
         }
         return true;
-    }
-
-    private int strongest(BlockPos top) {
-        int max = 0;
-        if (level != null) for (int i = 0; i < FuelRodHeadBlock.ROD_BLOCKS; i++) max = Math.max(max, FuelRodBlock.tier(level.getBlockState(top.below(i))));
-        return max;
     }
 
     private void dockLoad() {
@@ -960,6 +1168,10 @@ public class CraneEndBlockEntity extends BlockEntity {
         tag.putInt("auto", auto);
         tag.putInt("auto_d", autoD);
         tag.putInt("auto_home", autoHome);
+        tag.putBoolean("list", list);
+        tag.putInt("list_depth", listDepth);
+        if (listGoal != null) tag.putLong("list_goal", listGoal.asLong());
+        if (lowerAt != null) tag.putLong("lower_at", lowerAt.asLong());
         if (!head.isEmpty()) tag.put("head", head.save(reg));
     }
 
@@ -1001,6 +1213,10 @@ public class CraneEndBlockEntity extends BlockEntity {
         auto = tag.getInt("auto");
         autoD = tag.getInt("auto_d");
         autoHome = tag.getInt("auto_home");
+        list = tag.getBoolean("list");
+        listDepth = tag.getInt("list_depth");
+        listGoal = tag.contains("list_goal") ? BlockPos.of(tag.getLong("list_goal")) : null;
+        lowerAt = tag.contains("lower_at") ? BlockPos.of(tag.getLong("lower_at")) : null;
         head = tag.contains("head") ? ItemStack.parseOptional(reg, tag.getCompound("head")) : ItemStack.EMPTY;
         register();
     }

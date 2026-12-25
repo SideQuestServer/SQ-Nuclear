@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "tag": "c:raw_materials/aluminum"
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "immersiveengineering:dust_aluminum",
+        "count": 2
+      }
+    }
+  ]
+}

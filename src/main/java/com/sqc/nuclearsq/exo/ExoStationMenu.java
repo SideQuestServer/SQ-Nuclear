@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.exo;
 
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -89,6 +90,21 @@ public class ExoStationMenu extends AbstractContainerMenu {
 
     public int data32(int hi) {
         return (data.get(hi) & 0xFFFF) << 16 | (data.get(hi + 1) & 0xFFFF);
+    }
+
+    public List<ItemStack> dressed(Player player) {
+        ItemStack in = slots.get(PIECE).getItem();
+        return in.isEmpty() ? player.getInventory().armor.reversed().stream().filter(ExoRegistry::isPiece).toList() : List.of(in);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        List<ItemStack> pieces = dressed(player);
+        if (id != 0 || pieces.isEmpty()) return false;
+        Boolean scrap = ExoRegistry.isScrap(pieces.getFirst()) ? null : true;
+        pieces.forEach(s -> s.set(ExoRegistry.SCRAP.get(), scrap));
+        slots.get(PIECE).setChanged();
+        return true;
     }
 
     @Override

@@ -22,7 +22,7 @@ public class FutureChestItem extends BlockItem {
         long used = stack.getOrDefault(FutureChestRegistry.CONTENTS.get(), ItemContainerContents.EMPTY).nonEmptyStream().count();
         int cap = FutureChestBlockEntity.BASE_SIZE;
         for (ItemStack up : stack.getOrDefault(FutureChestRegistry.UPGRADES.get(), ItemContainerContents.EMPTY).nonEmptyItems()) {
-            if (up.getItem() instanceof QuantumUpgradeItem u && u.kind == QuantumUpgradeItem.Kind.CAPACITY) cap = FutureChestBlockEntity.BASE_SIZE << Math.min(FutureChestBlockEntity.MAX_UPGRADES, up.getCount());
+            if (up.getItem() instanceof QuantumUpgradeItem u && u.kind == QuantumUpgradeItem.Kind.CAPACITY) cap = FutureChestBlockEntity.capacity(up);
             else if (up.getItem() instanceof QuantumUpgradeItem u) tip.add(Component.translatable(up.getItem().getDescriptionId()).withStyle(ChatFormatting.DARK_AQUA));
         }
         tip.add(Component.translatable("tooltip.nuclearsq.future_chest.filled", used, cap)

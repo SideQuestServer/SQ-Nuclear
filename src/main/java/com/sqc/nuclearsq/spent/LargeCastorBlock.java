@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -101,7 +102,7 @@ public class LargeCastorBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!level.isClientSide && !newState.is(this)) {
+        if (!moved && !level.isClientSide && !newState.is(this)) {
             BlockPos m = master(pos, state);
             if (state.getValue(PART) == 0) {
                 for (int p = 1; p < PARTS; p++) {
@@ -114,6 +115,17 @@ public class LargeCastorBlock extends Block implements EntityBlock {
             }
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        int p = state.getValue(PART), x = dx(p), y = dy(p), z = dz(p);
+        return state.setValue(PART, switch (rot) {
+            case CLOCKWISE_90 -> part(1 - z, y, x);
+            case CLOCKWISE_180 -> part(1 - x, y, 1 - z);
+            case COUNTERCLOCKWISE_90 -> part(z, y, 1 - x);
+            default -> p;
+        });
     }
 
     @Override

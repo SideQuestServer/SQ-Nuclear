@@ -1,18 +1,18 @@
 package com.sqc.nuclearsq.transport.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.DeviceMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.network.DeviceControlPayload;
 import com.sqc.nuclearsq.transport.PowerGateBlockEntity;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class PowerGateScreen extends AbstractContainerScreen<DeviceMenu> {
+public class PowerGateScreen extends TermScreen<DeviceMenu> {
     private static final int W = 256, H = 176, N = 5;
     private static final int KNOB_X = 10, KNOB_Y = 130, KNOB_W = 44, KNOB_H = 14, KNOB_GAP = 4;
     private static final String[] KEYS = {"rate", "charge_lo", "charge_hi", "release_lo", "release_hi"};
@@ -99,15 +99,5 @@ public class PowerGateScreen extends AbstractContainerScreen<DeviceMenu> {
         }
         TermKit.prompt(g, font, x + 8, y + 156, t("hint"), TermKit.DIM);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if (!TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

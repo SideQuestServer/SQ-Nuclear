@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:sawing",
+  "ingredient": {
+    "tag": "minecraft:planks"
+  },
+  "count": 1,
+  "time": 100,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stick",
+        "count": 3
+      }
+    }
+  ]
+}

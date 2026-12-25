@@ -1,0 +1,32 @@
+{
+  "type": "nuclearsq:boric_acid",
+  "ingredient": {
+    "type": "neoforge:components",
+    "items": "nuclearsq:boron_10_sqc",
+    "components": {
+      "nuclearsq:isotope_purity": 4
+    },
+    "strict": false
+  },
+  "count": 1,
+  "time": 320,
+  "energy_per_tick": 3000,
+  "results": [],
+  "fluids": [
+    {
+      "port": "acid_in",
+      "amount": 500
+    },
+    {
+      "port": "water_in",
+      "amount": 400
+    }
+  ],
+  "fluid_results": [
+    {
+      "port": "boric_out",
+      "fluid": "nuclearsq:boric_acid",
+      "amount": 1600
+    }
+  ]
+}

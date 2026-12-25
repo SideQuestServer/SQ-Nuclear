@@ -5,7 +5,7 @@
   },
   "count": 2,
   "time": 120,
-  "energy_per_tick": 1800,
+  "energy_per_tick": 3600,
   "results": [
     {
       "item": {

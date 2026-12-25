@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import com.sqc.nuclearsq.apps.AppTerminal;
 import com.sqc.nuclearsq.economy.BankException;
-import com.sqc.nuclearsq.economy.BankTerminalBlockEntity;
 import com.sqc.nuclearsq.economy.ChatData;
 import com.sqc.nuclearsq.economy.Coins;
 import com.sqc.nuclearsq.economy.EconomyData;
@@ -51,12 +51,14 @@ public class BankPeripheral implements IPeripheral {
         return level.getBlockEntity(pos);
     }
 
-    private BankTerminalBlockEntity terminal() throws LuaException {
-        if (level.getBlockEntity(pos) instanceof BankTerminalBlockEntity t) return t;
+    private AppTerminal terminal() throws LuaException {
+        AppTerminal t = AppTerminal.at(level, pos);
+        if (t != null) return t;
         for (Direction d : Direction.values()) {
-            if (level.getBlockEntity(pos.relative(d)) instanceof BankTerminalBlockEntity t) return t;
+            t = AppTerminal.at(level, pos.relative(d));
+            if (t != null) return t;
         }
-        throw new LuaException("no bank terminal next to this modem");
+        throw new LuaException("no app monitor next to this modem");
     }
 
     private <T> T run(Supplier<T> f) throws LuaException {
@@ -75,22 +77,22 @@ public class BankPeripheral implements IPeripheral {
         if (amount < 1) throw new BankException("amount must be at least 1");
     }
 
-    private static long now(BankTerminalBlockEntity t) {
+    private static long now(AppTerminal t) {
         return t.getLevel().getGameTime();
     }
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> status() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         Map<String, Object> m = new HashMap<>();
-        com.sqc.nuclearsq.economy.BankNet.Link link = com.sqc.nuclearsq.economy.BankNet.link(t.getLevel(), t.getBlockPos());
+        com.sqc.nuclearsq.economy.BankNet.Link link = t.link();
         boolean online = link == com.sqc.nuclearsq.economy.BankNet.Link.ONLINE;
         ServerPlayer p = t.currentUser();
         m.put("online", online);
         m.put("link", link.id());
         m.put("loggedIn", p != null);
         m.put("feePercent", EconomyData.FEE_PERCENT);
-        m.put("slots", BankTerminalBlockEntity.SLOTS);
+        m.put("slots", AppTerminal.SLOTS);
         if (p != null) {
             m.put("user", EconomyData.clean(p.getGameProfile().getName(), 32));
             if (online) {
@@ -108,7 +110,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final long balance() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> t.data().account(t.requireUser().getUUID()).balance);
     }
 
@@ -119,7 +121,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<String> accounts(IArguments args) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         String prefix = args.optString(0, "");
         return run(() -> {
             t.requireUser();
@@ -129,7 +131,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final int chatSend(IArguments args) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         String to = args.optString(0, "");
         String text = args.getString(1);
         return run(() -> {
@@ -148,7 +150,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> chatFetch(IArguments args) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         int after = args.optInt(0, 0);
         long shift = t.getLevel().getDayTime() - t.getLevel().getGameTime();
         return run(() -> {
@@ -178,10 +180,10 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> inventory() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(t::requireUser);
         List<Map<String, Object>> out = new ArrayList<>();
-        for (int i = 0; i < BankTerminalBlockEntity.SLOTS; i++) {
+        for (int i = 0; i < AppTerminal.SLOTS; i++) {
             ItemStack s = t.items().get(i);
             if (s.isEmpty()) continue;
             Map<String, Object> m = new HashMap<>();
@@ -197,16 +199,14 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final long deposit() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(t::deposit);
     }
 
     @LuaFunction(mainThread = true)
     public final void withdraw(long amount) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
-            positive(amount);
-            t.requireConfirmation("withdraw|" + amount, act("withdraw", amount));
             t.withdraw(amount);
             return null;
         });
@@ -214,7 +214,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void transfer(String name, long amount) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             positive(amount);
             t.requireUser();
@@ -227,14 +227,14 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final int requestMoney(String name, long amount, Optional<String> noteArg) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         String note = noteArg.orElse("");
         return run(() -> t.data().requestMoney(t.requireUser().getUUID(), name, amount, note, now(t)).id);
     }
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> requests() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -258,7 +258,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void answerRequest(int id, boolean accept) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             EconomyData d = t.data();
             UUID me = t.requireUser().getUUID();
@@ -273,7 +273,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void cancelRequest(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             t.data().cancelRequest(t.requireUser().getUUID(), id, now(t));
             return null;
@@ -282,7 +282,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final int offerLoan(String name, long amount, int interest, int days) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             positive(amount);
             t.requireUser();
@@ -294,7 +294,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> loans() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -323,7 +323,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void answerLoan(int id, boolean accept) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             EconomyData d = t.data();
             UUID me = t.requireUser().getUUID();
@@ -338,7 +338,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void cancelLoan(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             t.data().cancelLoan(t.requireUser().getUUID(), id, now(t));
             return null;
@@ -347,7 +347,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void repayLoan(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             EconomyData d = t.data();
             UUID me = t.requireUser().getUUID();
@@ -375,11 +375,11 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final int listItem(int slot, long price) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             positive(price);
             t.requireUser();
-            if (slot >= 1 && slot <= BankTerminalBlockEntity.SLOTS && !t.items().get(slot - 1).isEmpty()) {
+            if (slot >= 1 && slot <= AppTerminal.SLOTS && !t.items().get(slot - 1).isEmpty()) {
                 ItemStack s = t.items().get(slot - 1);
                 t.requireConfirmation("list|" + slot + "|" + price + "|" + BuiltInRegistries.ITEM.getKey(s.getItem()) + "|" + s.getCount(),
                         act("list", s.getCount(), EconomyData.clean(s.getHoverName().getString(), 40), price));
@@ -390,7 +390,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> search(IArguments args) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         String q = args.optString(0, "");
         int page = Math.max(1, args.optInt(1, 1));
         int size = Math.max(1, Math.min(50, args.optInt(2, 10)));
@@ -413,7 +413,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> myOffers() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -425,7 +425,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void buy(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             EconomyData d = t.data();
             UUID me = t.requireUser().getUUID();
@@ -441,7 +441,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void cancelOffer(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             t.data().cancelOffer(t.requireUser().getUUID(), id, now(t));
             return null;
@@ -450,7 +450,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> pending() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -471,12 +471,12 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> claim() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             int waiting = 0;
             for (ItemStack s : t.data().pickup(t.requireUser().getUUID())) waiting += s.getCount();
             if (waiting > 0) t.requireConfirmation("claim|" + waiting, act("claim", waiting));
-            BankTerminalBlockEntity.Claimed c = t.claim();
+            AppTerminal.Claimed c = t.claim();
             Map<String, Object> m = new HashMap<>();
             m.put("money", c.money());
             m.put("moved", c.moved());
@@ -518,7 +518,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> exchangeGoods() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -530,7 +530,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> exchangeTicker() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             EconomyData d = t.tickerData();
             List<Map<String, Object>> out = new ArrayList<>();
@@ -555,7 +555,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> exchangeBook(String item) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -572,7 +572,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> exchangeOrders() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             List<Map<String, Object>> out = new ArrayList<>();
@@ -593,7 +593,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> exchangeStock() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             UUID me = t.requireUser().getUUID();
             EconomyData d = t.data();
@@ -613,13 +613,13 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final long exchangeDeposit() throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(t::exchangeDeposit);
     }
 
     @LuaFunction(mainThread = true)
     public final void exchangeWithdraw(String item, long qty) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             if (!Exchange.isGood(item)) throw new BankException("unknown good '" + EconomyData.clean(item, 40) + "'");
             t.requireConfirmation("xwithdraw|" + item + "|" + qty, act("xwithdraw", qty, goodName(item)));
@@ -630,7 +630,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> exchangePlace(String sideName, String item, long price, long qty) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         return run(() -> {
             Exchange.Side side = Exchange.Side.parse(sideName);
             if (side == null) throw new BankException("side must be buy or sell");
@@ -650,7 +650,7 @@ public class BankPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final void exchangeCancel(int id) throws LuaException {
-        BankTerminalBlockEntity t = terminal();
+        AppTerminal t = terminal();
         run(() -> {
             t.data().exchange().cancel(t.requireUser().getUUID(), id, now(t));
             return null;

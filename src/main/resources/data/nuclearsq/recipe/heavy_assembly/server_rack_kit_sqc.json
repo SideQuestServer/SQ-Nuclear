@@ -3,7 +3,7 @@
   "pattern": [
     "SSSS ",
     "VVVV ",
-    "??C==",
+    "??@==",
     "==cc "
   ],
   "key": {
@@ -13,8 +13,8 @@
     "?": {
       "item": "nuclearsq:server_rack_small_kit_sqc"
     },
-    "C": {
-      "item": "nuclearsq:control_board_2_sqc"
+    "@": {
+      "item": "nuclearsq:server_rack_controller_sqc"
     },
     "S": {
       "item": "nuclearsq:steel_sheet_sqc"
@@ -31,5 +31,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

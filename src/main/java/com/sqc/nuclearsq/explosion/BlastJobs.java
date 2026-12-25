@@ -1,7 +1,6 @@
 package com.sqc.nuclearsq.explosion;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +42,8 @@ public final class BlastJobs extends SavedData {
             AshFall.Job.TYPE,
             FalloutScatterJob.TYPE,
             DebrisFlightJob.TYPE,
-            SteamVentJob.TYPE);
+            SteamVentJob.TYPE,
+            LidFlightJob.TYPE);
     private static final Map<String, BlastJob.Type<?>> BY_ID = new LinkedHashMap<>();
     static {
         for (BlastJob.Type<?> t : TYPES) BY_ID.put(t.id(), t);
@@ -131,18 +131,8 @@ public final class BlastJobs extends SavedData {
         return false;
     }
 
-    static <T extends BlastJob> List<T> jobs(ServerLevel level, Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (BlastJob j : get(level).jobs) if (type.isInstance(j)) out.add(type.cast(j));
-        return out;
-    }
-
     public int size() {
         return jobs.size();
-    }
-
-    public List<BlastJob> jobs() {
-        return Collections.unmodifiableList(jobs);
     }
 
     public static BlastJobs load(CompoundTag tag, HolderLookup.Provider registries) {

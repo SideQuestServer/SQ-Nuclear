@@ -3,6 +3,31 @@ package com.sqc.nuclearsq.machine.big;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.sqc.nuclearsq.machine.shapes.AnimalPenShapes;
+import com.sqc.nuclearsq.machine.shapes.BatteryHugeShapes;
+import com.sqc.nuclearsq.machine.shapes.ChillerShapes;
+import com.sqc.nuclearsq.machine.shapes.LargeElectrolyzerShapes;
+import com.sqc.nuclearsq.machine.shapes.FuelAssemblyPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.FuelDisassemblyPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkAssemblyPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkDisassemblyPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkPoolShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkPoolMediumShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkPoolLargeShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkCoreMapPanelShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkRodDeskShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkMainDeskShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkGaugePanelShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkRecorderPanelShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkAlarmPanelShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkPumpDeskShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkAuxDeskShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkScreenDeskShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkMonitor1Shapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkMonitor2Shapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkMediumShapes;
+import com.sqc.nuclearsq.machine.shapes.RbmkLargeShapes;
 import com.sqc.nuclearsq.machine.shapes.BatteryLargeShapes;
 import com.sqc.nuclearsq.machine.shapes.PatternRackShapes;
 import com.sqc.nuclearsq.machine.shapes.StorageTankLargeShapes;
@@ -14,6 +39,8 @@ import com.sqc.nuclearsq.machine.shapes.GreenhouseSmallShapes;
 import com.sqc.nuclearsq.machine.shapes.AcidPlantShapes;
 import com.sqc.nuclearsq.machine.shapes.BoricAcidPlantShapes;
 import com.sqc.nuclearsq.machine.shapes.HeavyWaterPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.ChargingStationShapes;
+import com.sqc.nuclearsq.machine.shapes.GroundwaterPumpShapes;
 import com.sqc.nuclearsq.machine.shapes.ChemicalLabShapes;
 import com.sqc.nuclearsq.machine.shapes.ComputeClusterShapes;
 import com.sqc.nuclearsq.machine.shapes.PolymerPlantShapes;
@@ -57,6 +84,19 @@ import com.sqc.nuclearsq.machine.shapes.SteamGeneratorShapes;
 import com.sqc.nuclearsq.machine.shapes.EmergencyCoolingShapes;
 import com.sqc.nuclearsq.machine.shapes.FastBreederShapes;
 import com.sqc.nuclearsq.machine.shapes.EnrichmentCentrifugeShapes;
+import com.sqc.nuclearsq.machine.shapes.IsotopeCentrifugeShapes;
+import com.sqc.nuclearsq.machine.shapes.AirSeparationShapes;
+import com.sqc.nuclearsq.machine.shapes.AmmoniaPlantShapes;
+import com.sqc.nuclearsq.machine.shapes.ChlorAlkaliShapes;
+import com.sqc.nuclearsq.machine.shapes.ChlorinatorShapes;
+import com.sqc.nuclearsq.machine.shapes.ConcreteMixerShapes;
+import com.sqc.nuclearsq.machine.shapes.OreSynthesizerShapes;
+import com.sqc.nuclearsq.machine.shapes.OreWasherShapes;
+import com.sqc.nuclearsq.machine.shapes.SawmillShapes;
+import com.sqc.nuclearsq.machine.shapes.VentStackShapes;
+import com.sqc.nuclearsq.machine.shapes.SteamReformerShapes;
+import com.sqc.nuclearsq.machine.shapes.HydrotreaterShapes;
+import com.sqc.nuclearsq.machine.shapes.EmergencyDieselShapes;
 import com.sqc.nuclearsq.machine.shapes.HeavyAssemblerShapes;
 import com.sqc.nuclearsq.machine.shapes.HighPressurePumpShapes;
 import com.sqc.nuclearsq.machine.shapes.IntakePumpShapes;
@@ -238,7 +278,61 @@ public enum BigMachine {
             GreenhouseMiniShapes.MONITOR),
     COMPOSTER("composter", ComposterShapes.BOXES, ComposterShapes.CELLS, ComposterShapes.LADDER, ComposterShapes.MONITOR),
     SPENT_FUEL_RACK_LARGE("spent_fuel_rack_large", SpentFuelRackLargeShapes.BOXES, SpentFuelRackLargeShapes.CELLS,
-            SpentFuelRackLargeShapes.LADDER, SpentFuelRackLargeShapes.MONITOR);
+            SpentFuelRackLargeShapes.LADDER, SpentFuelRackLargeShapes.MONITOR),
+    BATTERY_HUGE("battery_huge", BatteryHugeShapes.BOXES, BatteryHugeShapes.CELLS, BatteryHugeShapes.LADDER,
+            BatteryHugeShapes.MONITOR),
+    CHILLER("chiller", ChillerShapes.BOXES, ChillerShapes.CELLS, ChillerShapes.LADDER, ChillerShapes.MONITOR),
+    ISOTOPE_CENTRIFUGE("isotope_centrifuge", IsotopeCentrifugeShapes.BOXES, IsotopeCentrifugeShapes.CELLS,
+            IsotopeCentrifugeShapes.LADDER, IsotopeCentrifugeShapes.MONITOR),
+    LARGE_ELECTROLYZER("large_electrolyzer", LargeElectrolyzerShapes.BOXES, LargeElectrolyzerShapes.CELLS, LargeElectrolyzerShapes.LADDER,
+            LargeElectrolyzerShapes.MONITOR),
+    FUEL_ASSEMBLY_PLANT("fuel_assembly_plant", FuelAssemblyPlantShapes.BOXES, FuelAssemblyPlantShapes.CELLS, FuelAssemblyPlantShapes.LADDER,
+            FuelAssemblyPlantShapes.MONITOR),
+    FUEL_DISASSEMBLY_PLANT("fuel_disassembly_plant", FuelDisassemblyPlantShapes.BOXES, FuelDisassemblyPlantShapes.CELLS, FuelDisassemblyPlantShapes.LADDER,
+            FuelDisassemblyPlantShapes.MONITOR),
+    RBMK("rbmk", RbmkShapes.BOXES, RbmkShapes.CELLS, RbmkShapes.LADDER, RbmkShapes.MONITOR),
+    RBMK_ASSEMBLY_PLANT("rbmk_assembly_plant", RbmkAssemblyPlantShapes.BOXES, RbmkAssemblyPlantShapes.CELLS, RbmkAssemblyPlantShapes.LADDER, RbmkAssemblyPlantShapes.MONITOR),
+    RBMK_DISASSEMBLY_PLANT("rbmk_disassembly_plant", RbmkDisassemblyPlantShapes.BOXES, RbmkDisassemblyPlantShapes.CELLS, RbmkDisassemblyPlantShapes.LADDER,
+            RbmkDisassemblyPlantShapes.MONITOR),
+    RBMK_POOL("rbmk_pool", RbmkPoolShapes.BOXES, RbmkPoolShapes.CELLS, RbmkPoolShapes.LADDER, RbmkPoolShapes.MONITOR),
+    RBMK_CORE_MAP_PANEL("rbmk_core_map_panel", RbmkCoreMapPanelShapes.BOXES, RbmkCoreMapPanelShapes.CELLS, RbmkCoreMapPanelShapes.LADDER, RbmkCoreMapPanelShapes.MONITOR),
+    RBMK_ROD_DESK("rbmk_rod_desk", RbmkRodDeskShapes.BOXES, RbmkRodDeskShapes.CELLS, RbmkRodDeskShapes.LADDER, RbmkRodDeskShapes.MONITOR),
+    RBMK_MAIN_DESK("rbmk_main_desk", RbmkMainDeskShapes.BOXES, RbmkMainDeskShapes.CELLS, RbmkMainDeskShapes.LADDER, RbmkMainDeskShapes.MONITOR),
+    RBMK_GAUGE_PANEL("rbmk_gauge_panel", RbmkGaugePanelShapes.BOXES, RbmkGaugePanelShapes.CELLS, RbmkGaugePanelShapes.LADDER, RbmkGaugePanelShapes.MONITOR),
+    RBMK_RECORDER_PANEL("rbmk_recorder_panel", RbmkRecorderPanelShapes.BOXES, RbmkRecorderPanelShapes.CELLS, RbmkRecorderPanelShapes.LADDER, RbmkRecorderPanelShapes.MONITOR),
+    RBMK_ALARM_PANEL("rbmk_alarm_panel", RbmkAlarmPanelShapes.BOXES, RbmkAlarmPanelShapes.CELLS, RbmkAlarmPanelShapes.LADDER, RbmkAlarmPanelShapes.MONITOR),
+    RBMK_PUMP_DESK("rbmk_pump_desk", RbmkPumpDeskShapes.BOXES, RbmkPumpDeskShapes.CELLS, RbmkPumpDeskShapes.LADDER, RbmkPumpDeskShapes.MONITOR),
+    RBMK_AUX_DESK("rbmk_aux_desk", RbmkAuxDeskShapes.BOXES, RbmkAuxDeskShapes.CELLS, RbmkAuxDeskShapes.LADDER, RbmkAuxDeskShapes.MONITOR),
+    RBMK_SCREEN_DESK("rbmk_screen_desk", RbmkScreenDeskShapes.BOXES, RbmkScreenDeskShapes.CELLS, RbmkScreenDeskShapes.LADDER, RbmkScreenDeskShapes.MONITOR),
+    AIR_SEPARATION("air_separation", AirSeparationShapes.BOXES, AirSeparationShapes.CELLS, AirSeparationShapes.LADDER, AirSeparationShapes.MONITOR),
+    AMMONIA_PLANT("ammonia_plant", AmmoniaPlantShapes.BOXES, AmmoniaPlantShapes.CELLS, AmmoniaPlantShapes.LADDER, AmmoniaPlantShapes.MONITOR),
+    RBMK_MONITOR_1("rbmk_monitor_1", RbmkMonitor1Shapes.BOXES, RbmkMonitor1Shapes.CELLS, RbmkMonitor1Shapes.LADDER, RbmkMonitor1Shapes.MONITOR),
+    RBMK_MONITOR_2("rbmk_monitor_2", RbmkMonitor2Shapes.BOXES, RbmkMonitor2Shapes.CELLS, RbmkMonitor2Shapes.LADDER, RbmkMonitor2Shapes.MONITOR),
+    STEAM_REFORMER("steam_reformer", SteamReformerShapes.BOXES, SteamReformerShapes.CELLS, SteamReformerShapes.LADDER, SteamReformerShapes.MONITOR),
+    CHLOR_ALKALI("chlor_alkali", ChlorAlkaliShapes.BOXES, ChlorAlkaliShapes.CELLS, ChlorAlkaliShapes.LADDER, ChlorAlkaliShapes.MONITOR),
+    CHLORINATOR("chlorinator", ChlorinatorShapes.BOXES, ChlorinatorShapes.CELLS, ChlorinatorShapes.LADDER, ChlorinatorShapes.MONITOR),
+    RBMK_MEDIUM("rbmk_medium", RbmkMediumShapes.BOXES, RbmkMediumShapes.CELLS, RbmkMediumShapes.LADDER, RbmkMediumShapes.MONITOR),
+    RBMK_LARGE("rbmk_large", RbmkLargeShapes.BOXES, RbmkLargeShapes.CELLS, RbmkLargeShapes.LADDER, RbmkLargeShapes.MONITOR),
+    HYDROTREATER("hydrotreater", HydrotreaterShapes.BOXES, HydrotreaterShapes.CELLS, HydrotreaterShapes.LADDER, HydrotreaterShapes.MONITOR),
+    EMERGENCY_DIESEL("emergency_diesel", EmergencyDieselShapes.BOXES, EmergencyDieselShapes.CELLS, EmergencyDieselShapes.LADDER, EmergencyDieselShapes.MONITOR),
+    RBMK_POOL_MEDIUM("rbmk_pool_medium", RbmkPoolMediumShapes.BOXES, RbmkPoolMediumShapes.CELLS, RbmkPoolMediumShapes.LADDER, RbmkPoolMediumShapes.MONITOR),
+    RBMK_POOL_LARGE("rbmk_pool_large", RbmkPoolLargeShapes.BOXES, RbmkPoolLargeShapes.CELLS, RbmkPoolLargeShapes.LADDER, RbmkPoolLargeShapes.MONITOR),
+    ORE_SYNTHESIZER("ore_synthesizer", OreSynthesizerShapes.BOXES, OreSynthesizerShapes.CELLS, OreSynthesizerShapes.LADDER, OreSynthesizerShapes.MONITOR),
+    VENT_STACK("vent_stack", VentStackShapes.BOXES, VentStackShapes.CELLS, VentStackShapes.LADDER, VentStackShapes.MONITOR),
+    CHARGING_STATION("charging_station", ChargingStationShapes.BOXES, ChargingStationShapes.CELLS, ChargingStationShapes.LADDER, ChargingStationShapes.MONITOR),
+    CONCRETE_MIXER("concrete_mixer", ConcreteMixerShapes.BOXES, ConcreteMixerShapes.CELLS, ConcreteMixerShapes.LADDER, ConcreteMixerShapes.MONITOR),
+    GROUNDWATER_PUMP("groundwater_pump", GroundwaterPumpShapes.BOXES, GroundwaterPumpShapes.CELLS, GroundwaterPumpShapes.LADDER, GroundwaterPumpShapes.MONITOR),
+    ORE_WASHER("ore_washer", OreWasherShapes.BOXES, OreWasherShapes.CELLS, OreWasherShapes.LADDER, OreWasherShapes.MONITOR),
+    ANIMAL_PEN("animal_pen", AnimalPen.BOXES, AnimalPenShapes.CELLS, AnimalPenShapes.LADDER, AnimalPenShapes.MONITOR),
+    SAWMILL("sawmill", SawmillShapes.BOXES, SawmillShapes.CELLS, SawmillShapes.LADDER, SawmillShapes.MONITOR);
+
+    public boolean isRbmk() {
+        return this == RBMK || this == RBMK_MEDIUM || this == RBMK_LARGE;
+    }
+
+    public boolean isRbmkPool() {
+        return this == RBMK_POOL || this == RBMK_POOL_MEDIUM || this == RBMK_POOL_LARGE;
+    }
 
     public boolean isWind() {
         return this == WIND_TURBINE_SMALL || this == WIND_TURBINE_MEDIUM || this == WIND_TURBINE_LARGE;
@@ -251,6 +345,10 @@ public enum BigMachine {
 
     public boolean isStorageTank() {
         return this == STORAGE_TANK_SMALL || this == STORAGE_TANK_LARGE || this == STORAGE_TANK_HUGE;
+    }
+
+    public boolean isWalkIn() {
+        return isGreenhouse() || this == ANIMAL_PEN;
     }
 
     public boolean isGreenhouse() {
@@ -277,6 +375,10 @@ public enum BigMachine {
         return this == SPENT_FUEL_RACK || this == SPENT_FUEL_RACK_LARGE;
     }
 
+    public boolean isRodPlant() {
+        return this == FUEL_ASSEMBLY_PLANT || this == FUEL_DISASSEMBLY_PLANT;
+    }
+
     public int rackSide() {
         return this == SPENT_FUEL_RACK ? 3 : this == SPENT_FUEL_RACK_LARGE ? 6 : 0;
     }
@@ -285,8 +387,14 @@ public enum BigMachine {
         return rackSide() * rackSide();
     }
 
+    public boolean takesFlow() { return this == WATER_TREATMENT || this == INTAKE_PUMP || this == STEAM_SEPARATOR; }
+
     public boolean isCoolingTower() {
         return this == COOLING_TOWER_LARGE || this == COOLING_TOWER_XL;
+    }
+
+    public boolean isTower() {
+        return isCoolingTower() || this == VENT_STACK;
     }
 
     public BigShellBlock shellBlock() {
@@ -314,9 +422,31 @@ public enum BigMachine {
     private volatile Map<String, Integer> extra;
     private final List<Port> layoutPorts;
 
+    public boolean showsProduct() {
+        return this == PARTICLE_ASSEMBLER || this == ORE_WASHER || this == SAWMILL || productSpot() != null;
+    }
+
+    @Nullable
+    public float[] productSpot() {
+        return switch (this) {
+            case REACTOR_ASSEMBLER, COMPUTE_ASSEMBLER -> new float[] {0f, 16f, 16f, 8f};
+            case HEAVY_ASSEMBLER, COMPONENT_ASSEMBLER -> new float[] {0f, 16f, 28f, 12f};
+            case MICRO_ASSEMBLER -> new float[] {10f, 14f, 8f, 6f};
+            case EQUIPMENT_ASSEMBLER -> new float[] {18f, 13.1f, 8f, 6f};
+            case CNC_MILL -> new float[] {5f, 20f, 14f, 6f};
+            case SOLDER_MACHINE -> new float[] {0f, 12f, 11f, 5f};
+            default -> null;
+        };
+    }
+
+    public boolean isRbmkModule() {
+        return RbmkModuleLayouts.of(this) != null;
+    }
+
     public boolean chunkBaked() {
-        return this != CONTROL_ROD_DRIVE && !isSpentFuelRack() && this != PARTICLE_ASSEMBLER && this != CONTROL_DESK
-                && this != CONTAINMENT && this != EXO_STATION && this != QUARRY && !isGreenhouse();
+        return this != CONTROL_ROD_DRIVE && !isSpentFuelRack() && this != CONTROL_DESK
+                && this != CONTAINMENT && this != EXO_STATION && this != CHARGING_STATION && this != QUARRY && !isWalkIn() && this != RBMK_GAUGE_PANEL
+                && this != RBMK_MEDIUM && this != RBMK_LARGE && this != RBMK_POOL_LARGE;
     }
 
     BigMachine(String id, double[][][] boxes, int[][] cells, boolean[] ladder, @Nullable double[] monitor) {
@@ -394,6 +524,7 @@ public enum BigMachine {
             case REPROCESSING_PLANT -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.REPROCESSING;
             case ORE_MILL -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.ORE_MILLING;
             case ENRICHMENT_CENTRIFUGE -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.ENRICHMENT;
+            case ISOTOPE_CENTRIFUGE -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.ISOTOPE_SEPARATION;
             case WEAPONS_PROCESSING -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.WEAPONS_PROCESSING;
             case LEACHING_PLANT -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.LEACHING;
             case UF6_CONVERTER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.UF6_CONVERSION;
@@ -412,20 +543,31 @@ public enum BigMachine {
             case KILN -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.KILN_FIRING;
             case BLAST_FURNACE -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.BLAST_SMELTING;
             case COMPOSTER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.COMPOSTING;
+            case AMMONIA_PLANT -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.AMMONIA;
+            case CHLOR_ALKALI -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.CHLOR_ALKALI;
+            case CHLORINATOR -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.CHLORINATION;
+            case ORE_SYNTHESIZER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.ORE_SYNTHESIS;
+            case CONCRETE_MIXER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.CONCRETE_MIXING;
+            case ORE_WASHER -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.ORE_WASHING;
+            case SAWMILL -> com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.Kind.SAWING;
             default -> null;
         };
     }
 
     public boolean hasFluidRows() {
-        return this == LEACHING_PLANT || this == ACID_PLANT || this == UF6_CONVERTER || this == BORIC_ACID_PLANT || this == ION_EXCHANGER || this == HEAVY_WATER_PLANT || this == POLYMER_PLANT || this == VITRIFICATION_PLANT || this == CHEMICAL_LAB;
+        return this == LEACHING_PLANT || this == ACID_PLANT || this == UF6_CONVERTER || this == BORIC_ACID_PLANT || this == ION_EXCHANGER || this == HEAVY_WATER_PLANT || this == POLYMER_PLANT || this == VITRIFICATION_PLANT || this == CHEMICAL_LAB || this == AMMONIA_PLANT || this == CHLOR_ALKALI || this == CHLORINATOR || this == ORE_SYNTHESIZER || this == CONCRETE_MIXER || this == ORE_WASHER;
     }
 
     public boolean showsTank(Port p) {
-        return p.kind().isFluid() && (p.in() || this == ACID_PLANT || this == ION_EXCHANGER || this == HEAVY_WATER_PLANT || this == POLYMER_PLANT || this == VITRIFICATION_PLANT || this == CHEMICAL_LAB);
+        return p.kind().isFluid() && (p.in() || this == UF6_CONVERTER || this == BORIC_ACID_PLANT || this == ACID_PLANT || this == ION_EXCHANGER || this == HEAVY_WATER_PLANT || this == POLYMER_PLANT || this == VITRIFICATION_PLANT || this == CHEMICAL_LAB || this == AMMONIA_PLANT || this == AIR_SEPARATION || this == STEAM_REFORMER || this == CHLOR_ALKALI || this == CHLORINATOR || this == HYDROTREATER || this == ORE_SYNTHESIZER || this == CONCRETE_MIXER || this == ORE_WASHER);
+    }
+
+    public boolean hasExtraSlot() {
+        return this == CONCRETE_MIXER;
     }
 
     public boolean hasAuxSlot() {
-        return this == UF6_CONVERTER || this == PELLET_FACTORY || this == FOUNDRY || this == POLYMER_PLANT || this == PLATE_MILL || this == KILN || this == BLAST_FURNACE;
+        return this == UF6_CONVERTER || this == PELLET_FACTORY || this == FOUNDRY || this == POLYMER_PLANT || this == PLATE_MILL || this == KILN || this == BLAST_FURNACE || this == ORE_MILL || this == CHLORINATOR || this == ORE_SYNTHESIZER || this == CONCRETE_MIXER;
     }
 
     public String controllerId() {

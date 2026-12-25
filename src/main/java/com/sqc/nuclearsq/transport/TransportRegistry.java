@@ -64,13 +64,23 @@ public final class TransportRegistry {
             BLOCK_ENTITIES.register("big_pipe", () -> BlockEntityType.Builder.of(BigPipeBlockEntity::new, BIG_PIPE.get()).build(null));
 
     public static final DeferredBlock<PowerGateBlock> POWER_GATE =
-            BLOCKS.register("power_gate_sqc", () -> new PowerGateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 8.0f).sound(SoundType.METAL)));
+            BLOCKS.register("power_gate_sqc", () -> new PowerGateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 8.0f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredItem<BlockItem> POWER_GATE_ITEM = ITEMS.registerSimpleBlockItem(POWER_GATE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerGateBlockEntity>> POWER_GATE_BE =
             BLOCK_ENTITIES.register("power_gate", () -> BlockEntityType.Builder.of(PowerGateBlockEntity::new, POWER_GATE.get()).build(null));
 
     static {
         BLOCK_ITEMS.add(POWER_GATE_ITEM);
+    }
+
+    public static final DeferredBlock<PowerSplitterBlock> POWER_SPLITTER =
+            BLOCKS.register("power_splitter_sqc", () -> new PowerSplitterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 8.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> POWER_SPLITTER_ITEM = ITEMS.registerSimpleBlockItem(POWER_SPLITTER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerSplitterBlockEntity>> POWER_SPLITTER_BE =
+            BLOCK_ENTITIES.register("power_splitter", () -> BlockEntityType.Builder.of(PowerSplitterBlockEntity::new, POWER_SPLITTER.get()).build(null));
+
+    static {
+        BLOCK_ITEMS.add(POWER_SPLITTER_ITEM);
     }
 
     public static final DeferredBlock<ConduitFrameBlock> CONDUIT_FRAME =
@@ -81,8 +91,22 @@ public final class TransportRegistry {
         BLOCK_ITEMS.add(CONDUIT_FRAME_ITEM);
     }
 
+    public static final DeferredBlock<FlowValveBlock> FLOW_VALVE =
+            BLOCKS.register("flow_valve_sqc", () -> new FlowValveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 8.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> FLOW_VALVE_ITEM = ITEMS.registerSimpleBlockItem(FLOW_VALVE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlowValveBlockEntity>> FLOW_VALVE_BE =
+            BLOCK_ENTITIES.register("flow_valve", () -> BlockEntityType.Builder.of(FlowValveBlockEntity::new, FLOW_VALVE.get()).build(null));
+
+    static {
+        BLOCK_ITEMS.add(FLOW_VALVE_ITEM);
+    }
+
+    public static final DeferredBlock<PipeFilterBlock> PIPE_FILTER_BLOCK =
+            BLOCKS.register("pipe_filter_sqc", () -> new PipeFilterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f, 6.0f).sound(SoundType.METAL).noOcclusion().noLootTable()));
     public static final DeferredItem<PipeFilterItem> PIPE_FILTER =
-            ITEMS.register("pipe_filter_sqc", () -> new PipeFilterItem(new Item.Properties().stacksTo(16)));
+            ITEMS.register("pipe_filter_sqc", () -> new PipeFilterItem(PIPE_FILTER_BLOCK.get(), new Item.Properties().stacksTo(16)));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeFilterBlockEntity>> PIPE_FILTER_BE =
+            BLOCK_ENTITIES.register("pipe_filter", () -> BlockEntityType.Builder.of(PipeFilterBlockEntity::new, PIPE_FILTER_BLOCK.get()).build(null));
     public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, NuclearSQ.MODID);
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<PipeFilterMenu>> PIPE_FILTER_MENU =
@@ -152,6 +176,9 @@ public final class TransportRegistry {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CONDUIT_BE.get(), ConduitBlockEntity::fluidSide);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONDUIT_BE.get(), ConduitBlockEntity::energySide);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CONDUIT_BE.get(), ConduitBlockEntity::itemSide);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PIPE_FILTER_BE.get(), PipeFilterBlockEntity::side);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, POWER_GATE_BE.get(), PowerGateBlockEntity::energySide);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, POWER_SPLITTER_BE.get(), PowerSplitterBlockEntity::energySide);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FLOW_VALVE_BE.get(), FlowValveBlockEntity::fluidSide);
     }
 }

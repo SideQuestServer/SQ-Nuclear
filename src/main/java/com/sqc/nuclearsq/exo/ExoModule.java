@@ -114,5 +114,7 @@ public class ExoModule extends Item implements ExoModuleItem {
         lines.add(Component.translatable("tooltip.nuclearsq.exo_module." + kind.id, value).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.nuclearsq.exo_module.piece." + kind.piece.getName()).withStyle(ChatFormatting.DARK_GRAY));
         if (kind != Kind.BATTERY) lines.add(Component.translatable("tooltip.nuclearsq.exo_module.cost", COST_PER_LEVEL * level).withStyle(ChatFormatting.DARK_GRAY));
+        if (kind == Kind.JETPACK) lines.add(Component.translatable("tooltip.nuclearsq.jetpack_speed", ExoJetpack.speeds(level)).withStyle(ChatFormatting.GRAY));
+        if (kind == Kind.JETPACK) lines.add(Component.translatable("tooltip.nuclearsq.jetpack_settings", Component.keybind("key.nuclearsq.jetpack_settings")).withStyle(ChatFormatting.AQUA));
     }
 }

@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "item": "create:asurine"
+  },
+  "count": 10,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "create:crushed_raw_zinc",
+        "count": 3
+      }
+    },
+    {
+      "item": {
+        "id": "create:zinc_nugget",
+        "count": 3
+      }
+    }
+  ]
+}

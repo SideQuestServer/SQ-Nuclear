@@ -5,15 +5,8 @@
   },
   "count": 1,
   "time": 160,
-  "energy_per_tick": 1500,
-  "results": [
-    {
-      "item": {
-        "id": "nuclearsq:boric_acid_sqc",
-        "count": 4
-      }
-    }
-  ],
+  "energy_per_tick": 3000,
+  "results": [],
   "fluids": [
     {
       "port": "acid_in",
@@ -22,6 +15,13 @@
     {
       "port": "water_in",
       "amount": 200
+    }
+  ],
+  "fluid_results": [
+    {
+      "port": "boric_out",
+      "fluid": "nuclearsq:boric_acid",
+      "amount": 400
     }
   ]
 }

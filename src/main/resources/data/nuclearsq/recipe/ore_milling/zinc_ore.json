@@ -11,20 +11,17 @@
   },
   "count": 1,
   "time": 200,
-  "energy_per_tick": 120,
+  "energy_per_tick": 240,
   "results": [
     {
       "item": {
-        "id": "create:crushed_raw_zinc",
+        "id": "create:zinc_ingot",
         "count": 2
       }
-    },
-    {
-      "item": {
-        "id": "create:crushed_raw_zinc",
-        "count": 1
-      },
-      "chance": 0.05
     }
-  ]
+  ],
+  "aux": {
+    "item": "nuclearsq:coke_sqc"
+  },
+  "aux_count": 1
 }

@@ -168,7 +168,7 @@ public class GridWireRenderer implements BlockEntityRenderer<GridNodeBlockEntity
 
     private static final int SEILE = 2;
 
-    static List<Vec3[]> pairs(List<Vec3> a, List<Vec3> b) {
+    public static List<Vec3[]> pairs(List<Vec3> a, List<Vec3> b) {
         if (a.isEmpty() || b.isEmpty()) return List.of();
         Vec3 ca = center(a), cb = center(b);
         double px = -(cb.z - ca.z), pz = cb.x - ca.x;

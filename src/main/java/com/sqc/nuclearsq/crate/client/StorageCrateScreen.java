@@ -1,16 +1,16 @@
 package com.sqc.nuclearsq.crate.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.crate.StorageCrateBlockEntity;
 import com.sqc.nuclearsq.crate.StorageCrateMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class StorageCrateScreen extends AbstractContainerScreen<StorageCrateMenu> {
+public class StorageCrateScreen extends TermScreen<StorageCrateMenu> {
     private static final int B = 16, NET_Y = 42;
     private static final int[][] NET = {{1, 1}, {2, 2}, {0, 1}, {2, 1}, {1, 0}, {1, 2}};
     private static final int[] COLORS = {TermKit.DIM, TermKit.CYAN, TermKit.AMBER, TermKit.GREEN};
@@ -43,7 +43,7 @@ public class StorageCrateScreen extends AbstractContainerScreen<StorageCrateMenu
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && TermKit.styleClick(mx, my)) return true;
+        if (button == 0 && (TermKit.styleClick(mx, my) || ChestButtons.click(menu, leftPos, topPos, mx, my))) return true;
         if ((button == 0 || button == 1) && minecraft != null && minecraft.gameMode != null) {
             for (int rel = 0; rel < StorageCrateBlockEntity.SIDES; rel++) {
                 if (in(mx, my, sideX(rel), sideY(rel), B, B)) {
@@ -57,12 +57,6 @@ public class StorageCrateScreen extends AbstractContainerScreen<StorageCrateMenu
             }
         }
         return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        super.render(g, mx, my, partial);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 
     @Override
@@ -91,10 +85,7 @@ public class StorageCrateScreen extends AbstractContainerScreen<StorageCrateMenu
         TermKit.button(g, font, ex, ey, 52, 12, t("eject"), menu.eject() ? TermKit.GREEN : TermKit.DIM, true, in(mx, my, ex, ey, 52, 12), menu.eject());
         TermKit.tip(ex, ey, 52, 12, t("eject"), t(menu.eject() ? "eject.on" : "eject.off"), t("eject.tip", StorageCrateBlockEntity.EJECT));
         TermKit.rule(g, x + 8, y + menu.invY() - 6, w - 16, TermKit.FAINT);
+        ChestButtons.draw(g, font, menu, x, y, mx, my);
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
     }
 }

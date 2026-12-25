@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.sqc.nuclearsq.data.ScreenGrid;
 import com.sqc.nuclearsq.data.DataNet;
 import com.sqc.nuclearsq.data.DataSource;
 
@@ -35,7 +36,7 @@ public class CraneMonitorBlockEntity extends BlockEntity {
 
     public void serverTick() {
         if (level == null || ++age % SCAN_TICKS != 0) return;
-        CraneMonitorBlock.Layout l = CraneMonitorBlock.layout(level, worldPosition);
+        ScreenGrid.Layout l = CraneMonitorBlock.layout(level, worldPosition);
         UUID found = null;
         if (l.origin().equals(worldPosition)) {
             for (DataSource s : DataNet.scan(level, l.cells())) {

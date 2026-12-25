@@ -1,0 +1,125 @@
+{
+  "id": "large_electrolyzer",
+  "size": [
+    7,
+    5,
+    7
+  ],
+  "controller": [
+    3,
+    0,
+    0
+  ],
+  "anchor": [
+    3,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "water_in",
+      "type": "water",
+      "dir": "in",
+      "cell": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        6
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
+        2,
+        6
+      ]
+    },
+    {
+      "name": "oxygen_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        5,
+        2,
+        6
+      ]
+    },
+    {
+      "name": "hydrogen_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        6,
+        3,
+        6
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:large_electrolyzer_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "w": "nuclearsq:machine_port_water_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc"
+  },
+  "layers": [
+    [
+      "RRR@RRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "wReRRRR"
+    ],
+    [
+      "   RR R",
+      "RRRRR  ",
+      "RRRRRRR",
+      "RRRRR  ",
+      "RRRRR  ",
+      "RRRR  R",
+      "RRRRRRR"
+    ],
+    [
+      "       ",
+      "    R  ",
+      "    RR ",
+      "     R ",
+      "    RR ",
+      "RRRR RR",
+      "RRRtRgR"
+    ],
+    [
+      "       ",
+      "   RR  ",
+      "   RRRR",
+      "   RR  ",
+      "   RR  ",
+      "RR RRRR",
+      "RRRRRRg"
+    ],
+    [
+      "       ",
+      "       ",
+      "     R ",
+      "       ",
+      "       ",
+      "      R",
+      "RRRRRRR"
+    ]
+  ]
+}

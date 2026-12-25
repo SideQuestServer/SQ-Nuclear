@@ -178,7 +178,7 @@ public final class BreederTests {
         feedPower(h, be);
         var in = be.itemsAt("item_in");
         if (in.insertItem(0, new ItemStack(Blocks.DIRT), true).isEmpty()) throw new GameTestAssertException("Anlage nimmt fremde Items an");
-        if (!in.insertItem(0, new ItemStack(item("plutonium_oxide_sqc"), 4), false).isEmpty()) throw new GameTestAssertException("Oxid passt nicht hinein");
+        if (!in.insertItem(0, new ItemStack(item("weapons_plutonium_oxide_sqc"), 4), false).isEmpty()) throw new GameTestAssertException("Oxid passt nicht hinein");
         h.runAfterDelay(860, () -> {
             formed(be);
             int metal = 0;
@@ -207,7 +207,7 @@ public final class BreederTests {
     @GameTest(template = FLOOR, batch = "breeder_recipes", timeoutTicks = 20)
     public static void breederChainIsInTheDataPack(GameTestHelper h) {
         var rm = h.getLevel().getRecipeManager();
-        Item du = item("depleted_uranium_sqc"), bred = item("bred_blanket_sqc"), oxide = item("plutonium_oxide_sqc");
+        Item du = item("depleted_uranium_sqc"), bred = item("bred_blanket_sqc"), oxide = item("plutonium_oxide_sqc"), wox = item("weapons_plutonium_oxide_sqc");
         boolean centrifuge = false, bredOxide = false, core = false, metal = false, weapons = false;
         for (var holder : rm.getRecipes()) {
             if (!(holder.value() instanceof com.sqc.nuclearsq.reprocessing.ReprocessingRecipe r)) continue;
@@ -215,11 +215,11 @@ public final class BreederTests {
             switch (r.kind()) {
                 case ENRICHMENT -> centrifuge |= hasDu;
                 case REPROCESSING -> {
-                    bredOxide |= r.ingredient().test(new ItemStack(bred)) && r.results().stream().anyMatch(x -> x.stack().is(oxide)) && hasDu;
+                    bredOxide |= r.ingredient().test(new ItemStack(bred)) && r.results().stream().anyMatch(x -> x.stack().is(wox)) && hasDu;
                     core |= r.ingredient().test(new ItemStack(oxide)) && r.count() == 4 && r.results().get(0).stack().is(item("plutonium_core_sqc"));
                 }
                 case WEAPONS_PROCESSING -> {
-                    metal |= r.ingredient().test(new ItemStack(oxide)) && r.results().get(0).stack().is(item("plutonium_metal_sqc"));
+                    metal |= r.ingredient().test(new ItemStack(wox)) && r.results().get(0).stack().is(item("plutonium_metal_sqc"));
                     weapons |= r.ingredient().test(new ItemStack(item("plutonium_metal_sqc"))) && r.results().get(0).stack().is(item("weapons_plutonium_core_sqc"));
                 }
                 default -> { }

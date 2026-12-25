@@ -21,10 +21,6 @@ public enum PickaxeUpgrade {
         this.max = max;
     }
 
-    public String itemId() {
-        return itemId(1);
-    }
-
     public String itemId(int tier) {
         return tier <= 1 ? "pickaxe_upgrade_" + id + "_sqc" : "pickaxe_upgrade_" + id + "_" + tier + "_sqc";
     }

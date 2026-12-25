@@ -54,6 +54,10 @@ public class BigMachineGeoModel extends GeoModel<BigMachineBlockEntity> {
             particleBones(be, partialTick);
             return;
         }
+        if (be.machine().isRbmkModule()) {
+            RbmkDeskBones.apply(getAnimationProcessor(), getBakedModel(getModelResource(be, null)), be);
+            return;
+        }
         if (be.rack() != null) {
             rackBones(be);
             return;
@@ -62,8 +66,32 @@ public class BigMachineGeoModel extends GeoModel<BigMachineBlockEntity> {
             componentBones(be, partialTick);
             return;
         }
+        if (be.machine() == BigMachine.SAWMILL) {
+            var lift = getAnimationProcessor().getBone("lift");
+            if (lift != null) lift.setPosY(be.isRunning() ? SawmillContents.lift(SawmillContents.time(be, (float) partialTick)) : 0f);
+            return;
+        }
         if (be.machine() == BigMachine.SOLAR_FIELD) {
             trackerBones(be, partialTick);
+            return;
+        }
+        if (be.machine() == BigMachine.RBMK_ASSEMBLY_PLANT || be.machine() == BigMachine.RBMK_DISASSEMBLY_PLANT) {
+            com.sqc.nuclearsq.machine.big.RbmkPlant p = be.rbmkPlant();
+            float open = 0f;
+            if (p != null && be.getLevel() != null)
+                open = com.sqc.nuclearsq.machine.big.RbmkPlant.door(p.anim(), p.carry() != null, p.animTime(be.getLevel().getGameTime(), (float) partialTick));
+            var n = getAnimationProcessor().getBone("hatch_leaf_n");
+            var s = getAnimationProcessor().getBone("hatch_leaf_s");
+            if (n != null) n.setRotX((float) Math.toRadians(-90f * open));
+            if (s != null) s.setRotX((float) Math.toRadians(90f * open));
+            return;
+        }
+        if (be.machine().isRodPlant()) {
+            float open = be.hatch((float) partialTick), a = be.machine() == BigMachine.FUEL_ASSEMBLY_PLANT ? open : open - 1f;
+            var l = getAnimationProcessor().getBone("hatch_leaf_l");
+            var r = getAnimationProcessor().getBone("hatch_leaf_r");
+            if (l != null) l.setRotZ((float) Math.toRadians(90f * a));
+            if (r != null) r.setRotZ((float) Math.toRadians(-90f * a));
             return;
         }
         if (be.machine() != BigMachine.CONTROL_ROD_DRIVE) return;
@@ -107,6 +135,8 @@ public class BigMachineGeoModel extends GeoModel<BigMachineBlockEntity> {
                 ball.setScaleZ(p.scale());
             }
         }
+        hide("store_l", p.balls());
+        hide("store_r", p.balls());
         var fl = getAnimationProcessor().getBone("flash");
         if (fl != null) {
             fl.setHidden(p.flash() < 0.02f);

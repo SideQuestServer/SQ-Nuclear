@@ -41,9 +41,13 @@ public final class ModRegistries {
         com.sqc.nuclearsq.apps.AppRegistry.register(modBus);
         com.sqc.nuclearsq.futurechest.FutureChestRegistry.register(modBus);
         com.sqc.nuclearsq.crate.CrateRegistry.register(modBus);
+        com.sqc.nuclearsq.extractor.ExtractorRegistry.register(modBus);
+        com.sqc.nuclearsq.charging.ChargingRegistry.register(modBus);
+        com.sqc.nuclearsq.conveyor.ConveyorRegistry.register(modBus);
         com.sqc.nuclearsq.well.WellRegistry.register(modBus);
         com.sqc.nuclearsq.robotics.RoboticsRegistry.register(modBus);
         com.sqc.nuclearsq.crane.CraneRegistry.register(modBus);
+        com.sqc.nuclearsq.lift.LiftRegistry.register(modBus);
         com.sqc.nuclearsq.camera.CameraRegistry.register(modBus);
         com.sqc.nuclearsq.portal.PortalRegistry.register(modBus);
         com.sqc.nuclearsq.robotics.decon.DeconRegistry.register(modBus);
@@ -54,7 +58,11 @@ public final class ModRegistries {
         com.sqc.nuclearsq.quarry.QuarryRegistry.register(modBus);
         com.sqc.nuclearsq.door.DoorRegistry.register(modBus);
         com.sqc.nuclearsq.accelerator.AcceleratorRegistry.register(modBus);
+        com.sqc.nuclearsq.isotope.IsotopeRegistry.register(modBus);
         com.sqc.nuclearsq.greenhouse.GreenhouseRegistry.register(modBus);
+        com.sqc.nuclearsq.animalpen.AnimalPenRegistry.register(modBus);
+        com.sqc.nuclearsq.undead.UndeadRegistry.register(modBus);
+        com.sqc.nuclearsq.weapon.WeaponRegistry.register(modBus);
         ModSounds.register(modBus);
     }
 }

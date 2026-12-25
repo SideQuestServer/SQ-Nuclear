@@ -9,18 +9,18 @@ import java.util.List;
 
 import org.lwjgl.glfw.GLFW;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.data.LogEntry;
 import com.sqc.nuclearsq.data.LogbookMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
-public class LogbookScreen extends AbstractContainerScreen<LogbookMenu> {
+public class LogbookScreen extends TermScreen<LogbookMenu> {
     private static final int LINE_H = 10, FILTER_W = 74, FILTER_H = 12;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
@@ -97,6 +97,7 @@ public class LogbookScreen extends AbstractContainerScreen<LogbookMenu> {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
             if (TermKit.styleClick(mx, my)) return true;
+            if (NetViewBar.click(mx, my, leftPos, topPos, imageWidth, imageHeight, 1, menu.pos)) return true;
             for (int i = 0; i < 3; i++) {
                 int fx = leftPos + 8 + i * (FILTER_W + 4), fy = topPos + 22;
                 if (mx >= fx && mx < fx + FILTER_W && my >= fy && my < fy + FILTER_H) {
@@ -141,6 +142,7 @@ public class LogbookScreen extends AbstractContainerScreen<LogbookMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
+        NetViewBar.draw(g, font, x, y, w, h, 1, mx, my);
         TermKit.monitor(g, x - 4, y - 4, w + 8, h + 8);
         int total = menu.entries.size();
         TermKit.header(g, font, title, Component.translatable("gui.nuclearsq.logbook.count", total), x + 8, y + 7, w - 16, TermKit.MID);
@@ -188,15 +190,5 @@ public class LogbookScreen extends AbstractContainerScreen<LogbookMenu> {
         TermKit.text(g, font, Component.translatable("gui.nuclearsq.logbook.hint"), x + 10, by, TermKit.DIM);
         if (scroll > 0) TermKit.right(g, font, Component.translatable("gui.nuclearsq.logbook.older", scroll), x + w - 10, by, TermKit.AMBER);
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        TermKit.renderTip(g, font, mx, my);
     }
 }

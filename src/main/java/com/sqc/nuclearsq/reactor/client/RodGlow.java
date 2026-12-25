@@ -105,10 +105,6 @@ public final class RodGlow {
         if (w > 0f && cherenkov > 0) CherenkovGlow.draw(pose, buffers, (0.35f + 0.65f * c) * w * cherenkov / Cherenkov.MAX, clip);
     }
 
-    public static void rod(PoseStack pose, MultiBufferSource buffers, Level lv, BlockPos head, float drop, int cherenkov) {
-        rod(pose, buffers, lv, head, drop, cherenkov, 0f);
-    }
-
     public static void rod(PoseStack pose, MultiBufferSource buffers, Level lv, BlockPos head, float drop, int cherenkov, float clip) {
         for (int i = 1; i <= FuelRodHeadBlock.ROD_BLOCKS; i++) {
             BlockPos real = head.below(i);

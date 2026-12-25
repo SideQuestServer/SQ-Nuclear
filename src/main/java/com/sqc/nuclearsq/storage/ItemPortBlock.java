@@ -1,8 +1,5 @@
 package com.sqc.nuclearsq.storage;
 
-import java.util.EnumMap;
-import java.util.Map;
-
 import javax.annotation.Nullable;
 
 import com.sqc.nuclearsq.data.DataDevice;
@@ -16,7 +13,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -30,32 +26,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ItemPortBlock extends Block implements EntityBlock, DataDevice {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    private static final double T = 4;
-    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
-
     public ItemPortBlock(Properties props) {
         super(props);
-        for (Direction d : Direction.values()) shapes.put(d, plate(d));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    private static VoxelShape plate(Direction d) {
-        double t = T / 16;
-        return switch (d) {
-            case NORTH -> Shapes.box(0, 0, 0, 1, 1, t);
-            case SOUTH -> Shapes.box(0, 0, 1 - t, 1, 1, 1);
-            case WEST -> Shapes.box(0, 0, 0, t, 1, 1);
-            case EAST -> Shapes.box(1 - t, 0, 0, 1, 1, 1);
-            case DOWN -> Shapes.box(0, 0, 0, 1, t, 1);
-            case UP -> Shapes.box(0, 1 - t, 0, 1, 1, 1);
-        };
     }
 
     @Override
@@ -66,11 +43,6 @@ public class ItemPortBlock extends Block implements EntityBlock, DataDevice {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getClickedFace().getOpposite());
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return shapes.get(state.getValue(FACING));
     }
 
     @Override

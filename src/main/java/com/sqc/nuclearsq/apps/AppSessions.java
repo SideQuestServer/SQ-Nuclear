@@ -28,9 +28,18 @@ public final class AppSessions {
     }
 
     public static void login(ServerPlayer p) {
+        login(p, false);
+    }
+
+    public static void login(ServerPlayer p, boolean stay) {
         long t = now(p.server);
-        SESSIONS.put(p.getUUID(), new long[]{t, t});
+        SESSIONS.put(p.getUUID(), new long[]{t, t, stay ? 1 : 0});
         sync(p);
+    }
+
+    public static boolean stays(ServerPlayer p) {
+        long[] s = SESSIONS.get(p.getUUID());
+        return s != null && s[2] == 1;
     }
 
     public static void logout(ServerPlayer p) {
@@ -39,7 +48,7 @@ public final class AppSessions {
 
     public static boolean loggedIn(ServerPlayer p) {
         long[] s = SESSIONS.get(p.getUUID());
-        return s != null && now(p.server) - s[1] <= IDLE_TICKS;
+        return s != null && (s[2] == 1 || now(p.server) - s[1] <= IDLE_TICKS);
     }
 
     public static boolean use(ServerPlayer p) {
@@ -50,7 +59,8 @@ public final class AppSessions {
 
     public static long remaining(ServerPlayer p) {
         long[] s = SESSIONS.get(p.getUUID());
-        return s == null ? 0 : Math.max(0, IDLE_TICKS - (now(p.server) - s[1]));
+        if (s == null) return 0;
+        return s[2] == 1 ? IDLE_TICKS : Math.max(0, IDLE_TICKS - (now(p.server) - s[1]));
     }
 
     public static void sync(ServerPlayer p) {
@@ -65,7 +75,7 @@ public final class AppSessions {
         long t = now(server);
         for (var it = SESSIONS.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
-            if (t - e.getValue()[1] <= IDLE_TICKS && t >= e.getValue()[0]) continue;
+            if ((e.getValue()[2] == 1 || t - e.getValue()[1] <= IDLE_TICKS) && t >= e.getValue()[0]) continue;
             it.remove();
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             if (p != null) {

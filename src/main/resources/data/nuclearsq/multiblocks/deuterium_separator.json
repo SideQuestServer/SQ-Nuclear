@@ -1,17 +1,17 @@
 {
   "id": "deuterium_separator",
   "size": [
-    3,
-    3,
-    3
+    5,
+    5,
+    4
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -23,27 +23,7 @@
       "cell": [
         0,
         0,
-        1
-      ]
-    },
-    {
-      "name": "deuterium_out",
-      "type": "gas",
-      "dir": "out",
-      "cell": [
-        2,
-        2,
-        1
-      ]
-    },
-    {
-      "name": "energy_in",
-      "type": "energy",
-      "dir": "in",
-      "cell": [
-        2,
-        0,
-        2
+        3
       ]
     },
     {
@@ -53,7 +33,27 @@
       "cell": [
         1,
         2,
-        1
+        3
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "deuterium_out",
+      "type": "gas",
+      "dir": "out",
+      "cell": [
+        4,
+        2,
+        3
       ]
     }
   ],
@@ -61,25 +61,40 @@
     "@": "nuclearsq:deuterium_separator_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
     "w": "nuclearsq:machine_port_water_sqc",
-    "g": "nuclearsq:machine_port_gas_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "g": "nuclearsq:machine_port_gas_sqc"
   },
   "layers": [
     [
-      "R@R",
-      "wRR",
-      "RRe"
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "wRRRR"
     ],
     [
-      "   ",
-      " R ",
-      " R "
+      "  RRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
-      "   ",
-      " tg",
-      " R "
+      "  RR ",
+      "  RRR",
+      "RRRRR",
+      "RtRRg"
+    ],
+    [
+      "     ",
+      "     ",
+      " RRR ",
+      "RReRR"
+    ],
+    [
+      "     ",
+      "     ",
+      " RR  ",
+      "RRRRR"
     ]
   ]
 }

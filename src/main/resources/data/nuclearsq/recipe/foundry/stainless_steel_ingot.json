@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:foundry",
+  "ingredient": {
+    "tag": "c:ingots/steel"
+  },
+  "count": 4,
+  "time": 200,
+  "energy_per_tick": 6000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:stainless_steel_ingot_sqc",
+        "count": 4
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:ferrochrome_sqc"
+  },
+  "aux_count": 1
+}

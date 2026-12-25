@@ -8,28 +8,8 @@
     },
     "running": {
       "loop": true,
-      "animation_length": 0.4,
-      "bones": {
-        "fan": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.2": [
-              0,
-              0,
-              -180
-            ],
-            "0.4": [
-              0,
-              0,
-              -360
-            ]
-          }
-        }
-      }
+      "animation_length": 1.0,
+      "bones": {}
     }
   },
   "geckolib_format_version": 2

@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "item": "minecraft:cobblestone"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:gravel",
+        "count": 1
+      }
+    }
+  ]
+}

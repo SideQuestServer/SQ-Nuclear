@@ -10,7 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
-public record DataEntry(BlockPos pos, Component name, String type, int state, Component stateText, int dist,
+public record DataEntry(BlockPos pos, Component name, String type, int state, Component stateText, int dist, boolean production, String group,
                         List<Line> values, List<Line> controls, List<Slot> slots) {
     public static final int VALUE = 0, SWITCH = 1, STEP = 2;
 
@@ -59,18 +59,26 @@ public record DataEntry(BlockPos pos, Component name, String type, int state, Co
         buf.writeVarInt(e.state);
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, e.stateText);
         buf.writeVarInt(e.dist);
+        buf.writeBoolean(e.production);
+        buf.writeUtf(e.group);
         Line.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, e.values);
         Line.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, e.controls);
         Slot.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, e.slots);
     }, buf -> new DataEntry(BlockPos.STREAM_CODEC.decode(buf), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
-            buf.readUtf(), buf.readVarInt(), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readVarInt(),
+            buf.readUtf(), buf.readVarInt(), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean(), buf.readUtf(),
             Line.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf), Line.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
             Slot.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf)));
     public static final StreamCodec<RegistryFriendlyByteBuf, List<DataEntry>> LIST_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
 
     public static DataEntry of(DataSource s, BlockPos from) {
-        return new DataEntry(s.pos(), s.name(), s.type(), s.state(), s.stateText(), (int) Math.round(Math.sqrt(s.pos().distSqr(from))),
+        return new DataEntry(s.pos(), s.name(), s.type(), s.state(), s.stateText(), (int) Math.round(Math.sqrt(s.pos().distSqr(from))), s.production(), "",
                 List.of(), List.of(), List.of());
+    }
+
+    @javax.annotation.Nullable
+    public Line power() {
+        for (Line l : controls) if (l.kind == SWITCH && (l.key.equals("enable") || l.key.equals("run"))) return l;
+        return null;
     }
 
     public boolean rack() {

@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "downward=false,facing=north,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up"
+    },
+    "downward=false,facing=east,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up",
+      "y": 90
+    },
+    "downward=false,facing=south,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up",
+      "y": 180
+    },
+    "downward=false,facing=west,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up",
+      "y": 270
+    },
+    "downward=false,facing=north,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_high"
+    },
+    "downward=false,facing=east,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_high",
+      "y": 90
+    },
+    "downward=false,facing=south,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_high",
+      "y": 180
+    },
+    "downward=false,facing=west,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_high",
+      "y": 270
+    },
+    "downward=false,facing=north,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low"
+    },
+    "downward=false,facing=east,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low",
+      "y": 90
+    },
+    "downward=false,facing=south,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low",
+      "y": 180
+    },
+    "downward=false,facing=west,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low",
+      "y": 270
+    },
+    "downward=false,facing=north,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low_high"
+    },
+    "downward=false,facing=east,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low_high",
+      "y": 90
+    },
+    "downward=false,facing=south,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low_high",
+      "y": 180
+    },
+    "downward=false,facing=west,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_up_low_high",
+      "y": 270
+    },
+    "downward=true,facing=north,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down"
+    },
+    "downward=true,facing=east,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down",
+      "y": 90
+    },
+    "downward=true,facing=south,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down",
+      "y": 180
+    },
+    "downward=true,facing=west,high=false,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down",
+      "y": 270
+    },
+    "downward=true,facing=north,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_high"
+    },
+    "downward=true,facing=east,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_high",
+      "y": 90
+    },
+    "downward=true,facing=south,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_high",
+      "y": 180
+    },
+    "downward=true,facing=west,high=true,low=false": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_high",
+      "y": 270
+    },
+    "downward=true,facing=north,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low"
+    },
+    "downward=true,facing=east,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low",
+      "y": 90
+    },
+    "downward=true,facing=south,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low",
+      "y": 180
+    },
+    "downward=true,facing=west,high=false,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low",
+      "y": 270
+    },
+    "downward=true,facing=north,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low_high"
+    },
+    "downward=true,facing=east,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low_high",
+      "y": 90
+    },
+    "downward=true,facing=south,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low_high",
+      "y": 180
+    },
+    "downward=true,facing=west,high=true,low=true": {
+      "model": "nuclearsq:block/fast_item_lift_sqc_down_low_high",
+      "y": 270
+    }
+  }
+}

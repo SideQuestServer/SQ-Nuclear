@@ -36,8 +36,17 @@ public final class SurveyDroneTests {
         Contamination.add(lv, h.absolutePos(new BlockPos(9, 4, 9)), 0.01f);
         String r = d.start(java.util.List.of(h.absolutePos(new BlockPos(5, 4, 5)), h.absolutePos(new BlockPos(10, 4, 10))));
         if (!r.equals("started") || !d.busy()) throw new GameTestAssertException("Flug startete nicht: " + r);
+        Vec3[] last = {d.position(), Vec3.ZERO};
+        double[] jerk = {0};
+        h.onEachTick(() -> {
+            Vec3 v = d.position().subtract(last[0]);
+            jerk[0] = Math.max(jerk[0], v.subtract(last[1]).length());
+            last[0] = d.position();
+            last[1] = v;
+        });
         h.runAfterDelay(20, () -> h.succeedWhen(() -> {
             if (d.busy()) throw new GameTestAssertException("Drohne fliegt noch");
+            if (jerk[0] > 0.15) throw new GameTestAssertException("Drohne ruckt: " + jerk[0]);
             if (d.position().distanceTo(home) > 0.1) throw new GameTestAssertException("Nicht am Startplatz: " + d.position().distanceTo(home));
             SurveyMap m = d.map();
             if (m == null || m.w() != 3 || m.h() != 3) throw new GameTestAssertException("Karte falsch");
@@ -98,7 +107,7 @@ public final class SurveyDroneTests {
         for (int i = 0; i < 8; i++) d.step(lv, false, true);
         if (d.getY() <= home.y + 1) throw new GameTestAssertException("Drohne steigt nicht: " + (d.getY() - home.y));
         d.input(1, 0, 0, 0f, 0f);
-        for (int i = 0; i < 6; i++) d.step(lv, true, true);
+        for (int i = 0; i < 9; i++) d.step(lv, true, true);
         if (d.getZ() <= home.z + 1.5) throw new GameTestAssertException("Drohne fliegt nicht vorwaerts: " + (d.getZ() - home.z));
         int measured = 0, top = 0;
         for (byte b : m.cells()) if (b != 0) {

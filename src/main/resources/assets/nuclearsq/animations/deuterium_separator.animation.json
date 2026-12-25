@@ -8,24 +8,24 @@
     },
     "running": {
       "loop": true,
-      "animation_length": 0.4,
+      "animation_length": 1.0,
       "bones": {
-        "fan": {
+        "fly": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.2": [
+            "0.5": [
+              -180,
               0,
-              0,
-              -180
+              0
             ],
-            "0.4": [
+            "1.0": [
+              -360,
               0,
-              0,
-              -360
+              0
             ]
           }
         }

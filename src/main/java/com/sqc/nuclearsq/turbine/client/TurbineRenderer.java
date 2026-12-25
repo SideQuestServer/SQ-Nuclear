@@ -26,8 +26,32 @@ public class TurbineRenderer extends GeoBlockRenderer<TurbineControllerBlockEnti
     @Override
     public void renderCube(PoseStack poseStack, software.bernie.geckolib.cache.object.GeoCube cube, com.mojang.blaze3d.vertex.VertexConsumer buffer,
                            int packedLight, int packedOverlay, int colour) {
-        if (com.sqc.nuclearsq.machine.big.client.GlowCubes.skip(cube)) return;
+        cube = com.sqc.nuclearsq.machine.big.client.GlowCubes.map(cube);
+        if (cube == null) return;
         super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, colour);
+    }
+
+    private static int previewColor;
+
+    public void renderPreview(TurbineControllerBlockEntity be, PoseStack poseStack, MultiBufferSource bufferSource, int color) {
+        if (be.formedRot() < 0) return;
+        previewColor = color;
+        try {
+            super.render(be, 0f, poseStack, bufferSource, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        } finally {
+            previewColor = 0;
+        }
+    }
+
+    @Override
+    public software.bernie.geckolib.util.Color getRenderColor(TurbineControllerBlockEntity be, float partialTick, int packedLight) {
+        return previewColor != 0 ? new software.bernie.geckolib.util.Color(previewColor) : super.getRenderColor(be, partialTick, packedLight);
+    }
+
+    @Override
+    public RenderType getRenderType(TurbineControllerBlockEntity be, net.minecraft.resources.ResourceLocation texture, MultiBufferSource buffers, float partialTick) {
+        return previewColor != 0 ? RenderType.entityTranslucent(texture) : super.getRenderType(be, texture, buffers, partialTick);
     }
 
     @Override
@@ -51,6 +75,7 @@ public class TurbineRenderer extends GeoBlockRenderer<TurbineControllerBlockEnti
         if (!com.sqc.nuclearsq.client.OcclusionCull.visibleBig(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
         int[] front = MultiblockStructure.rotate(0, -1, rot);
         int light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().offset(front[0], 0, front[1]));
+        com.sqc.nuclearsq.machine.big.client.FarPanels.machine("turbine", be.getLevel(), be.getBlockPos(), rot, poseStack, TurbineGlowLayer.current(be) != null, light);
         BakedMachines.Dyn dyn = null;
         if (BakedMachines.active()) {
             var geo = getGeoModel();

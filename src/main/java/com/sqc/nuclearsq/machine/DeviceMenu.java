@@ -15,7 +15,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
 public class DeviceMenu extends AbstractContainerMenu {
-    public static final int ROD_DRIVE = 4, BIG = 5, BIG_BATTERY = 7, POWER_GATE = 8, DOOR = 9, AIRLOCK = 10;
+    public static final int ROD_DRIVE = 4, BIG = 5, BIG_BATTERY = 7, POWER_GATE = 8, DOOR = 9, AIRLOCK = 10, RBMK = 21, LIFT = 22, RBMK_MEDIUM = 23, RBMK_LARGE = 24, POWER_SPLITTER = 25, KEYPAD = 26, FLOW_VALVE = 27;
     public static final int ROD_VESSEL = 12 + 4 * 9;
 
     public final BlockPos pos;
@@ -41,8 +41,15 @@ public class DeviceMenu extends AbstractContainerMenu {
     public static int count(int kind) {
         return switch (kind) {
             case DOOR -> com.sqc.nuclearsq.door.DoorBlockEntity.DATA;
+            case RBMK -> com.sqc.nuclearsq.machine.big.RbmkMenu.MAP + com.sqc.nuclearsq.machine.big.RbmkCore.SMALL.N;
+            case RBMK_MEDIUM -> com.sqc.nuclearsq.machine.big.RbmkMenu.MAP + com.sqc.nuclearsq.machine.big.RbmkCore.MEDIUM.N;
+            case RBMK_LARGE -> com.sqc.nuclearsq.machine.big.RbmkMenu.MAP + com.sqc.nuclearsq.machine.big.RbmkCore.LARGE.N;
             case AIRLOCK -> com.sqc.nuclearsq.door.AirlockBlockEntity.DATA;
+            case LIFT -> com.sqc.nuclearsq.lift.LiftDriveBlockEntity.DATA;
             case POWER_GATE -> com.sqc.nuclearsq.transport.PowerGateBlockEntity.DATA;
+            case POWER_SPLITTER -> com.sqc.nuclearsq.transport.PowerSplitterBlockEntity.DATA;
+            case FLOW_VALVE -> com.sqc.nuclearsq.transport.FlowValveBlockEntity.DATA;
+            case KEYPAD -> com.sqc.nuclearsq.door.KeypadBlockEntity.DATA;
             case BIG_BATTERY -> com.sqc.nuclearsq.machine.big.BigBattery.DATA;
             case ROD_DRIVE -> ROD_VESSEL + 8 + 8 + 4;
             case BIG -> com.sqc.nuclearsq.machine.big.BigMachineBlockEntity.TERM_PORTS
@@ -73,6 +80,7 @@ public class DeviceMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+        if (kind == LIFT && player.level().getBlockEntity(pos) instanceof com.sqc.nuclearsq.lift.LiftDriveBlockEntity lift && lift.usableBy(player)) return true;
         return com.sqc.nuclearsq.data.RemoteAccess.inReach(player, pos);
     }
 }

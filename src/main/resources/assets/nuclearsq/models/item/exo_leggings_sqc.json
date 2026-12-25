@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "nuclearsq:item/exo_leggings_sqc"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "nuclearsq:scrap": 1
+      },
+      "model": "nuclearsq:item/exo_leggings_sqc_scrap"
+    }
+  ]
 }

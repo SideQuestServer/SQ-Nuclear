@@ -38,6 +38,15 @@ public final class ModDataComponents {
             "fuel_mox", () -> DataComponentType.<net.minecraft.util.Unit>builder().persistent(net.minecraft.util.Unit.CODEC)
                     .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)).build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> FUEL_SORT = COMPONENTS.register(
+            "fuel_sort", () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RBMK_STATE = COMPONENTS.register(
+            "rbmk_state", () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RBMK_DECAY = COMPONENTS.register(
+            "rbmk_decay", () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 1_000_000)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> GRID_FROM = COMPONENTS.register(
             "grid_from", () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build());
 

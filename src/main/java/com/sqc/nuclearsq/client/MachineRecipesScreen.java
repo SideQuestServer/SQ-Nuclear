@@ -2,6 +2,7 @@ package com.sqc.nuclearsq.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.machine.client.TermKit;
@@ -13,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -24,9 +26,11 @@ public final class MachineRecipesScreen extends Screen {
 
     private final AbstractContainerScreen<?> parent;
     private final ItemStack icon;
-    private final List<MachineRecipes.Row> rows;
-    private final int[] top;
-    private final int total;
+    private final List<MachineRecipes.Row> all;
+    private List<MachineRecipes.Row> rows;
+    private int[] top;
+    private int total;
+    private EditBox search;
     private final List<net.minecraft.resources.ResourceLocation> ids;
     private final boolean pick, template;
     private int x, y, w, h, lx, ly, lw, lh;
@@ -38,7 +42,16 @@ public final class MachineRecipesScreen extends Screen {
         this.parent = parent;
         this.icon = icon;
         Minecraft mc = Minecraft.getInstance();
-        rows = mc.level == null ? List.of() : MachineRecipes.rows(machine, mc.level.getRecipeManager(), mc.level.registryAccess());
+        all = mc.level == null ? List.of() : MachineRecipes.rows(machine, mc.level.getRecipeManager(), mc.level.registryAccess());
+        filter("");
+        template = parent.getMenu() instanceof com.sqc.nuclearsq.storage.ComponentAssemblerMenu;
+        pick = mc.level != null && (template || parent.getMenu() instanceof com.sqc.nuclearsq.machine.big.BigCrafterMenu cm && cm.lockable());
+        ids = pick ? MachineRecipes.ids(machine, mc.level.getRecipeManager()) : List.of();
+    }
+
+    private void filter(String text) {
+        String q = text.trim().toLowerCase(Locale.ROOT);
+        rows = q.isEmpty() ? all : all.stream().filter(r -> matches(r, q)).toList();
         top = new int[rows.size()];
         int yy = 0;
         for (int i = 0; i < rows.size(); i++) {
@@ -46,9 +59,17 @@ public final class MachineRecipesScreen extends Screen {
             yy += rowHeight(rows.get(i));
         }
         total = yy;
-        template = parent.getMenu() instanceof com.sqc.nuclearsq.storage.ComponentAssemblerMenu;
-        pick = mc.level != null && (template || parent.getMenu() instanceof com.sqc.nuclearsq.machine.big.BigCrafterMenu cm && cm.lockable());
-        ids = pick ? MachineRecipes.ids(machine, mc.level.getRecipeManager()) : List.of();
+        scroll = Mth.clamp(scroll, 0, maxScroll());
+    }
+
+    private static boolean matches(MachineRecipes.Row r, String q) {
+        for (ReprocessingRecipe.Result res : r.results()) if (named(res.stack(), q)) return true;
+        for (RecipeSources.Need n : r.needs()) for (ItemStack st : n.ingredient().getItems()) if (named(st, q)) return true;
+        return false;
+    }
+
+    private static boolean named(ItemStack st, String q) {
+        return st.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q);
     }
 
     private int lockOf(MachineRecipes.Row r) {
@@ -81,9 +102,18 @@ public final class MachineRecipesScreen extends Screen {
         x = Mth.clamp(parent.getGuiLeft() + parent.getXSize() / 2 - w / 2, 8, Math.max(8, width - w - 32));
         y = Mth.clamp(parent.getGuiTop() + parent.getYSize() / 2 - h / 2, 16, Math.max(16, height - h - 8));
         lx = x + 8;
-        ly = y + 26;
+        ly = y + 38;
         lw = w - 16 - BAR - 4;
-        lh = h - 26 - 6;
+        lh = h - 38 - 6;
+        String q = search == null ? "" : search.getValue();
+        search = new EditBox(font, x + 10, y + 25, w - 20, 9, Component.empty());
+        search.setBordered(false);
+        search.setMaxLength(50);
+        search.setTextColor(TermKit.tcol(TermKit.GREEN));
+        search.setValue(q);
+        search.setHint(Component.translatable("gui.nuclearsq.term.recipes.search").withStyle(ChatFormatting.DARK_GRAY));
+        search.setResponder(this::filter);
+        addRenderableWidget(search);
         scroll = Mth.clamp(scroll, 0, maxScroll());
     }
 
@@ -112,6 +142,8 @@ public final class MachineRecipesScreen extends Screen {
         TermKit.monitor(g, x - 4, y - 4, w + 8, h + 8);
         TermKit.header(g, font, title, Component.translatable("gui.nuclearsq.term.recipes.count", rows.size()), x + 8, y + 8, w - 16, TermKit.MID);
         TermKit.rule(g, x + 8, y + 20, w - 16, TermKit.DIM);
+        TermKit.frame(g, font, x + 8, y + 23, w - 16, 12, null, search.isFocused() ? TermKit.MID : TermKit.FAINT);
+        search.render(g, mx, my, pt);
         if (rows.isEmpty()) TermKit.center(g, font, Component.translatable("gui.nuclearsq.term.recipes.none"), x + w / 2, ly + lh / 2 - 4, TermKit.MID);
 
         ItemStack hover = ItemStack.EMPTY;
@@ -218,6 +250,7 @@ public final class MachineRecipesScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && TermKit.styleClick(mx, my)) return true;
+        search.setFocused(search.isMouseOver(mx, my));
         if (button == 0 && total > lh && mx >= x + w - 8 - BAR && mx < x + w - 8 && my >= ly && my < ly + lh) {
             drag = true;
             dragTo(my);
@@ -261,6 +294,7 @@ public final class MachineRecipesScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (search.isFocused() && key != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) return search.keyPressed(key, scan, mods) || search.canConsumeInput();
         if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) {
             onClose();
             return true;
@@ -270,7 +304,7 @@ public final class MachineRecipesScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (minecraft != null && minecraft.player != null && minecraft.player.containerMenu == parent.getMenu()) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.setScreen(parent);
         else super.onClose();
     }
 }

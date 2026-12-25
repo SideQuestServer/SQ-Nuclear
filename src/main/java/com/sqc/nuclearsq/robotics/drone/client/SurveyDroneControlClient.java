@@ -67,10 +67,6 @@ public final class SurveyDroneControlClient {
         scanMs = System.currentTimeMillis();
     }
 
-    public static boolean active() {
-        return controlledId >= 0;
-    }
-
     private static SurveyDroneEntity drone(Minecraft mc) {
         return controlledId >= 0 && mc.level != null && mc.level.getEntity(controlledId) instanceof SurveyDroneEntity d ? d : null;
     }

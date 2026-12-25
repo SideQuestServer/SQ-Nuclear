@@ -5,7 +5,7 @@ public final class ControlRodDriveShapes {
 
     public static final int COUNT = 124;
 
-    public static final double[][][] BOXES = join(boxes0(), boxes1());
+    public static final double[][][] BOXES = ShapeData.join(boxes0(), boxes1());
 
     public static final boolean[] LADDER = {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
 
@@ -173,18 +173,5 @@ public final class ControlRodDriveShapes {
                 {{0, 0, 0, 11, 16, 2}, {0, 0, 2, 11, 16, 4}, {0, 0, 4, 11, 16, 6}, {0, 0, 6, 11, 16, 8}, {0, 0, 8, 11, 16, 10}, {0, 0, 10, 11, 16, 12}, {0, 0, 12, 11, 16, 14}, {0, 0, 14, 11, 16, 16}},
                 {{0, 0, 0, 10, 16, 2}, {0, 0, 2, 9, 16, 4}, {0, 0, 4, 9, 16, 6}, {0, 0, 6, 8, 16, 8}, {0, 0, 8, 7, 16, 10}, {0, 0, 10, 5, 16, 12}, {0, 0, 12, 4, 16, 14}, {0, 0, 14, 2, 16, 16}},
         };
-    }
-
-    @SafeVarargs
-    private static <T> T[] join(T[]... parts) {
-        int n = 0;
-        for (T[] p : parts) n += p.length;
-        T[] out = java.util.Arrays.copyOf(parts[0], n);
-        int i = parts[0].length;
-        for (int k = 1; k < parts.length; k++) {
-            System.arraycopy(parts[k], 0, out, i, parts[k].length);
-            i += parts[k].length;
-        }
-        return out;
     }
 }

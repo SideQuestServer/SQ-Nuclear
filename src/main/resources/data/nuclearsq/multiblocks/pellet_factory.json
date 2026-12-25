@@ -2,8 +2,8 @@
   "id": "pellet_factory",
   "size": [
     5,
-    3,
-    4
+    4,
+    5
   ],
   "controller": [
     2,
@@ -22,8 +22,8 @@
       "dir": "in",
       "cell": [
         1,
-        2,
-        2
+        0,
+        4
       ]
     },
     {
@@ -31,9 +31,19 @@
       "type": "energy",
       "dir": "in",
       "cell": [
+        2,
         0,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        3,
         0,
-        1
+        4
       ]
     },
     {
@@ -43,17 +53,7 @@
       "cell": [
         4,
         0,
-        2
-      ]
-    },
-    {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
-      "cell": [
-        2,
-        0,
-        3
+        4
       ]
     }
   ],
@@ -67,21 +67,31 @@
   "layers": [
     [
       "RR@RR",
-      "eRRRR",
-      "RRRRi",
-      "RRtRR"
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "Rieti"
+    ],
+    [
+      "R    ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ],
     [
       "     ",
-      "     ",
-      " R   ",
-      "     "
+      "RRR  ",
+      "RRRRR",
+      "RRR  ",
+      "RRRRR"
     ],
     [
       "     ",
-      "     ",
-      " i   ",
-      "     "
+      "RRR  ",
+      "RRR  ",
+      "RRR  ",
+      "RRRRR"
     ]
   ]
 }

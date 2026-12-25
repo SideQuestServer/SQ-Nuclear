@@ -1,0 +1,23 @@
+{
+  "type": "nuclearsq:sawing",
+  "ingredient": {
+    "tag": "minecraft:dark_oak_logs"
+  },
+  "count": 1,
+  "time": 100,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:dark_oak_planks",
+        "count": 6
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:sawdust_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

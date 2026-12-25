@@ -145,6 +145,66 @@ public final class StorageCrateTests {
         h.succeed();
     }
 
+    @GameTest(template = FLOOR, batch = "storage_crate", timeoutTicks = 20)
+    public static void buttonsSortTakeAndStore(GameTestHelper h) {
+        StorageCrateBlockEntity be = place(h, new BlockPos(2, 2, 2));
+        ServerPlayer sp = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.nameUUIDFromBytes("nuclearsq:crate_sort".getBytes()), "crate_sort"));
+        BlockPos at = h.absolutePos(new BlockPos(2, 3, 2));
+        sp.setPos(at.getX(), at.getY(), at.getZ());
+        sp.getInventory().clearContent();
+        ItemStack named = new ItemStack(Items.DIRT, 5);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Erde"));
+        be.setItem(3, new ItemStack(Items.DIRT, 40));
+        be.setItem(7, named.copy());
+        be.setItem(11, new ItemStack(Items.DIRT, 40));
+        be.setItem(15, new ItemStack(Items.IRON_INGOT, 3));
+        be.setItem(20, new ItemStack(Items.DIAMOND, 2));
+        be.setItem(26, new ItemStack(com.sqc.nuclearsq.economy.EconomyRegistry.COIN_BAR.get()));
+        StorageCrateMenu menu = (StorageCrateMenu) be.createMenu(7, sp.getInventory(), sp);
+        sp.containerMenu = menu;
+        try {
+            var names = java.util.List.of(Items.IRON_INGOT, Items.DIRT, Items.DIAMOND);
+            new com.sqc.nuclearsq.crate.ChestSortPayload(8, false, names).apply(sp);
+            if (!be.getItem(0).isEmpty()) throw new GameTestAssertException("fremde Fensternummer sortiert");
+            new com.sqc.nuclearsq.crate.ChestSortPayload(7, false, names).apply(sp);
+            if (!be.getItem(0).is(Items.IRON_INGOT) || !be.getItem(4).is(Items.DIAMOND)) throw new GameTestAssertException("Reihenfolge nach Namen falsch");
+            int plain = 0, own = 0;
+            for (int i = 1; i < 4; i++) {
+                ItemStack s = be.getItem(i);
+                if (ItemStack.isSameItemSameComponents(s, named)) own += s.getCount();
+                else if (s.is(Items.DIRT)) plain += s.getCount();
+            }
+            if (plain != 80 || own != 5 || be.used() != 6) throw new GameTestAssertException("Erde " + plain + ", benannt " + own + ", belegt " + be.used());
+            var old = com.sqc.nuclearsq.economy.BankBuyback.config();
+            try {
+                com.sqc.nuclearsq.economy.BankBuyback.setConfig(new com.sqc.nuclearsq.economy.BankBuyback.Config(1000, 256, 0.25,
+                        java.util.Map.of("minecraft:iron_ingot", 4L, "minecraft:diamond", 90L)));
+                new com.sqc.nuclearsq.crate.ChestSortPayload(7, true, names).apply(sp);
+            } finally {
+                com.sqc.nuclearsq.economy.BankBuyback.setConfig(old);
+            }
+            if (!be.getItem(0).is(com.sqc.nuclearsq.economy.EconomyRegistry.COIN_BAR.get()) || !be.getItem(1).is(Items.DIAMOND)
+                    || !be.getItem(2).is(Items.IRON_INGOT) || !be.getItem(3).is(Items.DIRT)) throw new GameTestAssertException("Reihenfolge nach Wert falsch");
+            sp.getInventory().setItem(0, new ItemStack(Items.STICK, 9));
+            for (int i = 9; i < 34; i++) sp.getInventory().setItem(i, new ItemStack(Items.WOODEN_SWORD));
+            for (int i = 1; i < 9; i++) sp.getInventory().setItem(i, new ItemStack(Items.WOODEN_SWORD));
+            menu.clickMenuButton(sp, com.sqc.nuclearsq.crate.ChestMenu.BTN_TAKE);
+            if (be.used() != 4) throw new GameTestAssertException("volles Inventar: noch belegt " + be.used());
+            for (int i = 9; i < 34; i++) sp.getInventory().setItem(i, ItemStack.EMPTY);
+            menu.clickMenuButton(sp, com.sqc.nuclearsq.crate.ChestMenu.BTN_TAKE);
+            if (be.used() != 0 || sp.getInventory().countItem(Items.DIRT) != 85) throw new GameTestAssertException("Entnehmen: Erde " + sp.getInventory().countItem(Items.DIRT));
+            sp.getInventory().setItem(20, new ItemStack(Items.SHULKER_BOX));
+            menu.clickMenuButton(sp, com.sqc.nuclearsq.crate.ChestMenu.BTN_STORE);
+            if (be.used() != 6 || sp.getInventory().getItem(0).getCount() != 9 || !sp.getInventory().getItem(20).is(Items.SHULKER_BOX)) {
+                throw new GameTestAssertException("Einlagern: belegt " + be.used());
+            }
+        } finally {
+            sp.containerMenu = sp.inventoryMenu;
+            sp.getInventory().clearContent();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "storage_crate", timeoutTicks = 400)
     public static void itemPipePullsSecondItemFromEverySide(GameTestHelper h) {
         int[][] spots = {{3, 2}, {8, 2}, {13, 2}, {3, 6}, {12, 6}, {8, 10}, {3, 10}};

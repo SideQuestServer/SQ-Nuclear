@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:ore_milling",
+  "ingredient": {
+    "item": "nuclearsq:raw_lithium_sqc"
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:lithium_ingot_sqc",
+        "count": 2
+      }
+    }
+  ],
+  "aux": {
+    "item": "nuclearsq:coke_sqc"
+  },
+  "aux_count": 1
+}

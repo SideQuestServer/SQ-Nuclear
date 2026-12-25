@@ -1,0 +1,80 @@
+{
+  "textures": {
+    "muff": "nuclearsq:block/cable_busbar_muff_sqc",
+    "terminal": "nuclearsq:block/cable_terminal_sqc",
+    "box": "nuclearsq:block/cable_box_sqc",
+    "particle": "nuclearsq:block/cable_busbar_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        0.4,
+        15.25,
+        0.4
+      ],
+      "to": [
+        15.6,
+        16,
+        15.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box"
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "south": {
+          "texture": "#box"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#box"
+        },
+        "down": {
+          "texture": "#terminal"
+        }
+      }
+    },
+    {
+      "from": [
+        0.7,
+        13.25,
+        0.7
+      ],
+      "to": [
+        15.3,
+        15.25,
+        15.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#muff",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#muff",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#muff",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#muff",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#muff",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#muff",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

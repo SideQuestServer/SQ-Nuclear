@@ -1,17 +1,21 @@
 package com.sqc.nuclearsq.exo.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.exo.ExoChamber;
+import com.sqc.nuclearsq.exo.ExoRegistry;
 import com.sqc.nuclearsq.exo.ExoStationMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
+import java.util.List;
+
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-public class ExoStationScreen extends AbstractContainerScreen<ExoStationMenu> {
-    private static final int W = ExoStationMenu.WIDTH, H = ExoStationMenu.HEIGHT;
+public class ExoStationScreen extends TermScreen<ExoStationMenu> {
+    private static final int W = ExoStationMenu.WIDTH, H = ExoStationMenu.HEIGHT, LOOK_X = 70, LOOK_Y = ExoStationMenu.PIECE_Y + 1, LOOK_W = W - 8 - LOOK_X, LOOK_H = 14;
 
     public ExoStationScreen(ExoStationMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -29,7 +33,15 @@ public class ExoStationScreen extends AbstractContainerScreen<ExoStationMenu> {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && onLook(mx, my) && menu.clickMenuButton(minecraft.player, 0)) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+            return true;
+        }
         return (button == 0 && TermKit.styleClick(mx, my)) || super.mouseClicked(mx, my, button);
+    }
+
+    private boolean onLook(double mx, double my) {
+        return mx >= leftPos + LOOK_X && mx < leftPos + LOOK_X + LOOK_W && my >= topPos + LOOK_Y && my < topPos + LOOK_Y + LOOK_H;
     }
 
     private void slotFrame(GuiGraphics g, Slot s, int color) {
@@ -62,6 +74,12 @@ public class ExoStationScreen extends AbstractContainerScreen<ExoStationMenu> {
         tip(ExoStationMenu.PIECE_X - 1, ExoStationMenu.PIECE_Y - 1, 18, 18, t("piece.title"), t("piece.tip"));
         tip(ExoStationMenu.CORE_X - 1, ExoStationMenu.PIECE_Y - 1, 18, 18, t("core.title"), t("core.tip"));
 
+        List<ItemStack> dressed = menu.dressed(minecraft.player);
+        TermKit.fit(g, font, t("look"), x + LOOK_X, y + ExoStationMenu.PIECE_Y - 10, LOOK_W, TermKit.MID);
+        TermKit.button(g, font, x + LOOK_X, y + LOOK_Y, LOOK_W, LOOK_H, dressed.isEmpty() ? Component.literal("-") : t(ExoRegistry.isScrap(dressed.getFirst()) ? "look.scrap" : "look.worker"),
+                TermKit.CYAN, !dressed.isEmpty(), onLook(mx, my), false);
+        tip(LOOK_X, LOOK_Y, LOOK_W, LOOK_H, t("look.title"), t("look.tip"));
+
         TermKit.fit(g, font, t("modules", slots), x + 8, y + ExoStationMenu.MOD_Y - 11, inner, TermKit.MID);
         for (int i = 0; i < ExoChamber.MODULE_MAX; i++) {
             Slot s = menu.getSlot(ExoStationMenu.MODULE_FIRST + i);
@@ -72,15 +90,5 @@ public class ExoStationScreen extends AbstractContainerScreen<ExoStationMenu> {
         TermKit.rule(g, x + 8, y + ExoStationMenu.INV_Y - 5, inner, TermKit.FAINT);
         for (int i = ExoStationMenu.INV_FIRST; i < menu.slots.size(); i++) slotFrame(g, menu.slots.get(i), TermKit.FAINT);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

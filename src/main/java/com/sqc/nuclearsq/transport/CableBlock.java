@@ -9,6 +9,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -31,6 +32,11 @@ public class CableBlock extends ConduitBlock {
     }
 
     @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(MOUNT, rot.rotate(state.getValue(MOUNT)));
+    }
+
+    @Override
     protected int shapeKey(BlockState state) {
         return state.getValue(MOUNT).ordinal();
     }
@@ -43,7 +49,7 @@ public class CableBlock extends ConduitBlock {
     @Override
     protected VoxelShape shape(BlockState state, int conn, int key) {
         VoxelShape s = shape(state, conn);
-        return key == 6 ? Shapes.join(s.move(0, 5 / 16.0, 0), Shapes.block(), BooleanOp.AND) : s;
+        return key == 6 ? Shapes.join(s.move(0, tier.raise / 16.0, 0), Shapes.block(), BooleanOp.AND) : s;
     }
 
     public static boolean floorRun(int conn) {
@@ -121,18 +127,20 @@ public class CableBlock extends ConduitBlock {
         Direction m = state.getValue(MOUNT);
         if (!onTray(m, conn)) return super.shape(state, conn);
         Direction edge = edgeSide(m, conn);
-        VoxelShape s = box(m, new double[]{5, 0, 5, 11, 6, 11});
+        int w = tier.cableHalf;
+        double a = Math.max(0, 7 - w), b2 = Math.min(16, 9 + w), top = Math.min(16, tier.cableTop + 1), lo = 8 - w, hi = 8 + w;
+        VoxelShape s = box(m, new double[]{a, 0, a, b2, top, b2});
         for (Direction l : Direction.Plane.HORIZONTAL) {
             ConduitSide side = local(m, conn, l);
             if (side == ConduitSide.NONE) continue;
-            double[] b = world(m, l) == edge ? yaw(l, 3, 0, 0, 13, 16, 6)
-                    : side == ConduitSide.PORT ? yaw(l, 5, 0, 0, 11, 11.25, 5) : yaw(l, 5, 0, 0, 11, 6, 5);
+            double[] b = world(m, l) == edge ? yaw(l, Math.min(3, a), 0, 0, Math.max(13, b2), 16, Math.max(6, a + 1))
+                    : side == ConduitSide.PORT ? yaw(l, a, 0, 0, b2, Math.min(16, tier.cableTop + 6.25), Math.max(5, a)) : yaw(l, a, 0, 0, b2, top, Math.max(5, a));
             s = Shapes.or(s, box(m, b));
         }
         if (edge != null) return s;
         ConduitSide up = local(m, conn, Direction.UP);
-        if (up != ConduitSide.NONE) s = Shapes.or(s, box(m, new double[]{6, 6, 6, 10, 16, 10}));
-        if (up == ConduitSide.PORT) s = Shapes.or(s, box(m, new double[]{3, 13, 3, 13, 16, 13}));
+        if (up != ConduitSide.NONE) s = Shapes.or(s, box(m, new double[]{lo, top, lo, hi, 16, hi}));
+        if (up == ConduitSide.PORT) s = Shapes.or(s, box(m, new double[]{Math.min(3, lo - 1), 13, Math.min(3, lo - 1), Math.max(13, hi + 1), 16, Math.max(13, hi + 1)}));
         return s;
     }
 
@@ -144,8 +152,8 @@ public class CableBlock extends ConduitBlock {
         double[] v = toLocal(m, w.x, w.y, w.z);
         double ax = Math.abs(v[0]), az = Math.abs(v[2]);
         Direction l;
-        if (Math.max(ax, az) > 3 / 16.0) l = ax > az ? (v[0] > 0 ? Direction.EAST : Direction.WEST) : (v[2] > 0 ? Direction.SOUTH : Direction.NORTH);
-        else if (v[1] > -2 / 16.0 + 0.01) l = Direction.UP;
+        if (Math.max(ax, az) > (tier.cableHalf + 1) / 16.0) l = ax > az ? (v[0] > 0 ? Direction.EAST : Direction.WEST) : (v[2] > 0 ? Direction.SOUTH : Direction.NORTH);
+        else if (v[1] > Math.min(tier.cableTop - 7, 7) / 16.0 + 0.01) l = Direction.UP;
         else return hit.getDirection();
         Direction d = world(m, l);
         return d == edgeSide(m, conn) ? m.getOpposite() : d;
@@ -181,7 +189,7 @@ public class CableBlock extends ConduitBlock {
     protected int hold(BlockState state, Level level, BlockPos pos, int conn) {
         Direction m = state.getValue(MOUNT);
         if (m == Direction.DOWN && floorRun(conn)) {
-            if (!member(state, level, pos, conn)) return 0;
+            if (!member(state, level, pos, conn)) return tier == TransportTier.BUSBAR ? anchor(m, pos, conn) : 0;
             int h = support(level, pos, conn);
             if (stacked(level, pos, conn)) return h | RAISED << 6;
             return (h >>> 6 & RACK) != 0 ? stilts(level, pos) : h;
@@ -194,7 +202,8 @@ public class CableBlock extends ConduitBlock {
         }
         if (!onTray(m, conn) || edgeSide(m, conn) != null) return 0;
         boolean stacked = m == Direction.DOWN && ConduitSide.of(conn, m) == ConduitSide.NONE && floorTray(level, under);
-        if (!stacked && !pipe(level.getBlockState(under)) && !level.getBlockState(under).getCollisionShape(level, under).isEmpty()) return 0;
+        boolean ground = !stacked && !pipe(level.getBlockState(under)) && !level.getBlockState(under).getCollisionShape(level, under).isEmpty();
+        if (ground && tier != TransportTier.BUSBAR) return 0;
         Direction.Axis run = null;
         int arms = 0;
         for (Direction d : Direction.values()) {
@@ -202,6 +211,7 @@ public class CableBlock extends ConduitBlock {
             arms++;
             run = run == null || run == d.getAxis() ? d.getAxis() : m.getAxis();
         }
+        if (ground) return anchor(m, pos, conn);
         boolean carried = carried(level, pos, m);
         if (arms == 2 && run != m.getAxis() && ((pos.get(run) & 3) != 0 || anchorNear(level, pos, m, run)) && !carried) return 0;
         for (Direction d : Direction.values()) {
@@ -226,6 +236,17 @@ public class CableBlock extends ConduitBlock {
         if (ceil > 0) return hang(ceil);
         Direction up = m.getOpposite();
         return ConduitSide.of(conn, up) == ConduitSide.NONE && sturdy(level, pos, up) ? 1 << up.ordinal() : 0;
+    }
+
+    private static int anchor(Direction m, BlockPos pos, int conn) {
+        Direction.Axis run = null;
+        int arms = 0;
+        for (Direction d : Direction.values()) {
+            if (d.getAxis() == m.getAxis() || ConduitSide.of(conn, d) != ConduitSide.ON) continue;
+            arms++;
+            run = run == null || run == d.getAxis() ? d.getAxis() : m.getAxis();
+        }
+        return arms == 2 && run != m.getAxis() && (pos.get(run) & 3) == 0 ? 1 << m.ordinal() : 0;
     }
 
     public static final int POST_MAX = 8;

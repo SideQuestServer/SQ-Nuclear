@@ -1,0 +1,30 @@
+{
+  "type": "nuclearsq:ore_washing",
+  "ingredient": {
+    "item": "minecraft:soul_sand"
+  },
+  "count": 1,
+  "time": 40,
+  "energy_per_tick": 160,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:tailings_sqc",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:quartz",
+        "count": 4
+      },
+      "chance": 0.125
+    }
+  ],
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 125
+    }
+  ]
+}

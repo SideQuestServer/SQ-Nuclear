@@ -124,8 +124,9 @@ public final class BoronTests {
         in.insertItem(0, new ItemStack(item("borax_sqc")), false);
         h.runAfterDelay(260, () -> {
             if (!be.isFormed()) throw new GameTestAssertException("Borsaeure-Anlage nicht aufgebaut (" + be.matched() + "/" + be.total() + ")");
-            int acid = out(be, item("boric_acid_sqc"));
-            if (acid != 4) throw new GameTestAssertException("Erwartet 4 Borsaeure, ist " + acid + " (Zustand " + be.crafter().status() + ")");
+            int acid = be.tank("boric_out").getFluidAmount();
+            if (acid != 400 || !be.tank("boric_out").getFluid().is(ModFluids.BORIC_ACID.source.get())) throw new GameTestAssertException("Erwartet 400 mB Borsaeure-Loesung, ist " + be.tank("boric_out").getFluid() + " (Zustand " + be.crafter().status() + ")");
+            if (out(be, item("boric_acid_sqc")) != 0) throw new GameTestAssertException("Anlage macht noch Borsaeure-Items");
             if (be.tank("acid_in").getFluidAmount() != 750 || be.tank("water_in").getFluidAmount() != 800) throw new GameTestAssertException("Fluessigkeiten falsch verbraucht");
             h.succeed();
         });
@@ -160,7 +161,7 @@ public final class BoronTests {
         for (var holder : h.getLevel().getRecipeManager().getRecipes()) {
             if (!(holder.value() instanceof ReprocessingRecipe r)) continue;
             if (r.kind() == ReprocessingRecipe.Kind.BORIC_ACID) {
-                boric |= r.fluids().size() == 2 && r.results().size() == 1 && r.results().get(0).stack().is(item("boric_acid_sqc"));
+                boric |= r.fluids().size() == 2 && r.results().isEmpty() && r.fluidResults().stream().anyMatch(o -> o.port().equals("boric_out") && o.amount() == 400);
             } else if (r.kind() == ReprocessingRecipe.Kind.ION_EXCHANGE) {
                 exchange |= r.fluids().stream().anyMatch(c -> c.port().equals("primary_in")) && r.fluidResults().stream().anyMatch(o -> o.port().equals("primary_out"));
             }

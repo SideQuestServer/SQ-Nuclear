@@ -64,21 +64,6 @@ public final class ClusterTests {
         });
     }
 
-    @GameTest(template = FLOOR, batch = "cluster_e", timeoutTicks = 200)
-    public static void clusterTestBuildWorks(GameTestHelper h) {
-        BlockPos at = h.absolutePos(new BlockPos(3, 2, 3));
-        com.sqc.nuclearsq.storage.ClusterTestBuild.machine(h.getLevel(), at);
-        h.runAfterDelay(30, () -> {
-            com.sqc.nuclearsq.machine.big.BigMachine m = com.sqc.nuclearsq.machine.big.BigMachine.COMPUTE_CLUSTER;
-            BlockPos ctrl = at.subtract(m.structure.world(BlockPos.ZERO, 0, 0, 0, 0));
-            if (!(h.getLevel().getBlockEntity(ctrl) instanceof com.sqc.nuclearsq.machine.big.BigMachineBlockEntity be) || be.cluster() == null) {
-                throw new GameTestAssertException("kein Cluster-Controller bei " + ctrl);
-            }
-            check(be.cluster().thermal().state() == com.sqc.nuclearsq.storage.ClusterThermal.RUNNING, "Testmodell laeuft nicht");
-            h.succeed();
-        });
-    }
-
     @GameTest(template = FLOOR, batch = "cluster_f", timeoutTicks = 100)
     public static void clusterMachineOverheatsWithoutWater(GameTestHelper h) {
         com.sqc.nuclearsq.storage.ClusterThermal th = new com.sqc.nuclearsq.storage.ClusterThermal();

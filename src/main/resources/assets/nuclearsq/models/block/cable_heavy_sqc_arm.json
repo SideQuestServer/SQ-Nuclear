@@ -1,0 +1,93 @@
+{
+  "textures": {
+    "cable": "nuclearsq:block/cable_heavy_sqc",
+    "clamp": "nuclearsq:block/cable_clamp_sqc",
+    "particle": "nuclearsq:block/cable_heavy_sqc"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        1,
+        0
+      ],
+      "to": [
+        12,
+        9,
+        4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            12,
+            7,
+            16,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            7,
+            4,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            4,
+            4,
+            12
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            12,
+            4,
+            16,
+            12
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        0.5,
+        0.5
+      ],
+      "to": [
+        12.75,
+        9.75,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clamp"
+        },
+        "east": {
+          "texture": "#clamp"
+        },
+        "south": {
+          "texture": "#clamp"
+        },
+        "west": {
+          "texture": "#clamp"
+        },
+        "up": {
+          "texture": "#clamp"
+        },
+        "down": {
+          "texture": "#clamp"
+        }
+      }
+    }
+  ]
+}

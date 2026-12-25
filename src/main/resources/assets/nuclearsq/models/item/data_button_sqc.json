@@ -1,5 +1,5 @@
 {
-  "parent": "nuclearsq:block/data_button_sqc",
+  "parent": "nuclearsq:block/data_button_sqc_1",
   "display": {
     "gui": {
       "rotation": [

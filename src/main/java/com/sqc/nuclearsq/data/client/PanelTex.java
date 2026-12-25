@@ -44,8 +44,9 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 @EventBusSubscriber(modid = NuclearSQ.MODID, value = Dist.CLIENT)
 public final class PanelTex {
     static final int DIRECT = 0, QUAD = 1, QUAD_REC = 2, DIRECT_REC = 3;
-    private static final float MAX_TEXELS = 4f;
-    private static final int MAX_SIDE = 1024, MAX_ENTRIES = 64, REC_PER_FRAME = 4;
+    private static final float[] RES_TEXELS = {4f, 2f, 6f, 10f, 16f};
+    private static final int[] RES_SIDE = {1024, 512, 2048, 4096, 4096};
+    private static final int MAX_ENTRIES = 64, REC_PER_FRAME = 4;
     private static final long FORGET_NS = 10_000_000_000L;
     private static final Map<Object, Entry> ENTRIES = new HashMap<>();
     private static final ArrayDeque<Integer> FREE = new ArrayDeque<>();
@@ -133,6 +134,7 @@ public final class PanelTex {
         final int slot;
         TextureTarget target;
         float cw, ch;
+        int res;
         long recAt, usedAt;
         int hash;
         boolean ready;
@@ -151,9 +153,9 @@ public final class PanelTex {
         return ENTRIES.get(key);
     }
 
-    static int mode(Object key, Matrix4f m, float cw, float ch) {
+    static int mode(Object key, Matrix4f m, float cw, float ch, int res) {
         Minecraft mc = Minecraft.getInstance();
-        float texels = texels(cw, ch);
+        float texels = texels(cw, ch, res);
         Vector3f c = m.transformPosition(cw / 2, ch / 2, 0, new Vector3f());
         float dist = Math.max(0.05f, c.length());
         float unit = m.getColumn(0, new Vector3f()).length();
@@ -168,7 +170,7 @@ public final class PanelTex {
             ENTRIES.put(key, e);
         }
         e.usedAt = now;
-        boolean sized = e.target != null && e.cw == cw && e.ch == ch;
+        boolean sized = e.target != null && e.cw == cw && e.ch == ch && e.res == res;
         if (!sized) e.ready = false;
         long every = dist < 12 ? 100_000_000L : dist < 32 ? 250_000_000L : dist < 64 ? 500_000_000L : 1_000_000_000L;
         boolean due = !e.ready || now - e.recAt >= every;
@@ -177,6 +179,7 @@ public final class PanelTex {
         e.recAt = now;
         e.cw = cw;
         e.ch = ch;
+        e.res = res;
         return e.ready ? QUAD_REC : DIRECT_REC;
     }
 
@@ -185,15 +188,17 @@ public final class PanelTex {
         if (e == null) return;
         int h = 1;
         for (Op op : ops) h = 31 * h + op.hash();
-        h = 31 * h + Float.floatToIntBits(e.cw) * 7 + Float.floatToIntBits(e.ch);
+        h = 31 * h + Float.floatToIntBits(e.cw) * 7 + Float.floatToIntBits(e.ch) + e.res * 131;
         if (e.ready && h == e.hash) return;
         e.hash = h;
         e.ops = ops;
         PENDING.add(e);
     }
 
-    static float texels(float cw, float ch) {
-        return Math.min(MAX_TEXELS, Math.min(MAX_SIDE / cw, MAX_SIDE / ch));
+    static float texels(float cw, float ch, int res) {
+        float max = RES_TEXELS[Math.floorMod(res, RES_TEXELS.length)];
+        int side = RES_SIDE[Math.floorMod(res, RES_SIDE.length)];
+        return Math.min(max, Math.min(side / cw, side / ch));
     }
 
     private static int slot() {
@@ -244,7 +249,7 @@ public final class PanelTex {
     }
 
     private static void draw(Entry e, MultiBufferSource.BufferSource bs, Font font) {
-        float t = texels(e.cw, e.ch);
+        float t = texels(e.cw, e.ch, e.res);
         int w = Math.max(1, (int) Math.ceil(e.cw * t)), h = Math.max(1, (int) Math.ceil(e.ch * t));
         if (e.target == null) {
             e.target = new TextureTarget(w, h, false, Minecraft.ON_OSX);

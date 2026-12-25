@@ -10,14 +10,24 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.InteractionHand;
 
 public class ProgressionBookItem extends Item {
+    private final String page;
+
     public ProgressionBookItem(Properties props) {
+        this(props, null);
+    }
+
+    public ProgressionBookItem(Properties props, String page) {
         super(props);
+        this.page = page;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide()) ProgressionClient.open();
+        if (level.isClientSide()) {
+            if (page == null) ProgressionClient.open();
+            else ProgressionClient.openPage(page);
+        }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 }

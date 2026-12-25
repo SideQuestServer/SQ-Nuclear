@@ -1,6 +1,5 @@
 package com.sqc.nuclearsq.nanobot.client;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -49,10 +48,6 @@ public final class NanoSwarmClient {
     public static volatile Presenter presenter;
 
     private static final Map<UUID, ClientSwarm> SWARMS = new HashMap<>();
-
-    public static Collection<ClientSwarm> swarms() {
-        return SWARMS.values();
-    }
 
     public static void receive(NanoSwarmPayload p) {
         Minecraft mc = Minecraft.getInstance();

@@ -8,9 +8,6 @@ import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 public final class LegacyPump {
     private LegacyPump() {}
@@ -40,19 +37,11 @@ public final class LegacyPump {
         MachineKits.Placement pl = KitMarks.at(level, pos);
         if (pl == null) {
             MachineKits.Def def = MachineKits.def(BigMachine.MAIN_COOLANT_PUMP.id);
-            if (def == null || be.formedRot() < 0) return false;
-            pl = new MachineKits.Placement(def, pos, be.formedRot());
+            int saved = LegacyAssembler.saved(be);
+            if (def == null || saved < 0) return false;
+            pl = new MachineKits.Placement(def, pos, saved);
         }
-        MachineKits.dismantle(level, pl, false);
-        ItemStack stack = new ItemStack(KitRegistry.KITS.get(BigMachine.MAIN_COOLANT_PUMP.id).get());
-        BlockPos at = KitRefund.spot(level, pos);
-        if (at != null && level.setBlock(at, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL)
-                && level.getBlockEntity(at) instanceof ChestBlockEntity box) {
-            box.setItem(0, stack);
-            box.setChanged();
-        } else {
-            Block.popResource(level, pos, stack);
-        }
+        KitRefund.dismantle(level, pl, new ItemStack(KitRegistry.KITS.get(BigMachine.MAIN_COOLANT_PUMP.id).get()), () -> {}, () -> {});
         return true;
     }
 }

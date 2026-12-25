@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "0": "nuclearsq:block/vacuum_hopper_sqc",
+    "particle": "nuclearsq:block/vacuum_hopper_sqc_particle_sqc"
+  },
+  "elements": [
+    {
+      "name": "x_status_on",
+      "from": [
+        12,
+        5.25,
+        1.75
+      ],
+      "to": [
+        13.25,
+        6.75,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.625,
+            10.0,
+            7.0,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.625,
+            10.0,
+            7.0,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.875,
+            10.0,
+            8.75,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.875,
+            10.0,
+            8.75,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            11.75,
+            11.125,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            11.75,
+            11.125,
+            11.875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

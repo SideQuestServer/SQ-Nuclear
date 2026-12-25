@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.data.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.data.ControlWallBlockEntity;
 import com.sqc.nuclearsq.data.DataEntry;
 import com.sqc.nuclearsq.data.DataMultiBlockEntity;
@@ -7,11 +8,10 @@ import com.sqc.nuclearsq.data.DataMultiMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class DataMultiScreen extends AbstractContainerScreen<DataMultiMenu> {
+public class DataMultiScreen extends TermScreen<DataMultiMenu> {
     private static final int TOP = 24, ROW_H = 20, BW = 16, BH = 12;
 
     public DataMultiScreen(DataMultiMenu menu, Inventory inv, Component title) {
@@ -73,15 +73,5 @@ public class DataMultiScreen extends AbstractContainerScreen<DataMultiMenu> {
         TermKit.rule(g, x + 8, y + h - 15, w - 16, TermKit.FAINT);
         TermKit.text(g, font, Component.translatable("gui.nuclearsq.data_multi.hint"), x + 10, y + h - 12, TermKit.DIM);
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        TermKit.renderTip(g, font, mx, my);
     }
 }

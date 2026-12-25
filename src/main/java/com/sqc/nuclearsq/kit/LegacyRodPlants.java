@@ -1,0 +1,56 @@
+package com.sqc.nuclearsq.kit;
+
+import java.util.ArrayDeque;
+
+import com.sqc.nuclearsq.machine.big.BigMachine;
+import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+
+public final class LegacyRodPlants {
+    private LegacyRodPlants() {}
+
+    private record Job(ServerLevel level, BlockPos pos) {}
+
+    private static final ArrayDeque<Job> JOBS = new ArrayDeque<>();
+
+    public static void add(ServerLevel level, BlockPos pos) {
+        JOBS.add(new Job(level, pos.immutable()));
+    }
+
+    static void tick() {
+        int n = JOBS.size();
+        while (n-- > 0) {
+            Job j = JOBS.poll();
+            if (j.level().isLoaded(j.pos())) give(j.level(), j.pos());
+        }
+    }
+
+    static void clear() {
+        JOBS.clear();
+    }
+
+    public static boolean give(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof BigMachineBlockEntity be) || be.machine() != BigMachine.CONTROL_ROD_DRIVE) return false;
+        var make = KitRegistry.KITS.get(BigMachine.FUEL_ASSEMBLY_PLANT.id);
+        var strip = KitRegistry.KITS.get(BigMachine.FUEL_DISASSEMBLY_PLANT.id);
+        if (make == null || strip == null) return false;
+        ItemStack a = new ItemStack(make.get()), b = new ItemStack(strip.get());
+        BlockPos at = KitRefund.spot(level, pos);
+        if (at != null && level.setBlock(at, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL)
+                && level.getBlockEntity(at) instanceof ChestBlockEntity box) {
+            box.setItem(0, a);
+            box.setItem(1, b);
+            box.setChanged();
+        } else {
+            Block.popResource(level, pos, a);
+            Block.popResource(level, pos, b);
+        }
+        return true;
+    }
+}

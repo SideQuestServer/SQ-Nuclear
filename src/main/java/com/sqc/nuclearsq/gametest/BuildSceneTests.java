@@ -326,7 +326,7 @@ public final class BuildSceneTests {
                     if (!samePlace) problems.add(pair[0] + ": " + machine.key() + " steht nicht wie im Testbau");
                 }
                 Set<String> pipeCells = new TreeSet<>();
-                for (String kind : new String[] {"pipes", "cables", "bigpipes"})
+                for (String kind : new String[] {"pipes", "cables", "bigpipes", "data"})
                     for (var cell : plan.getAsJsonArray(kind)) {
                         int[] position = intsOf(cell.getAsJsonArray());
                         pipeCells.add((position[0] - first(planned)[0]) + "," + (position[1] - first(planned)[1]) + "," + (position[2] - first(planned)[2]));

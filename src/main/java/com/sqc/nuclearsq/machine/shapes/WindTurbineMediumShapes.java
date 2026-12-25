@@ -7,7 +7,7 @@ public final class WindTurbineMediumShapes {
 
     public static final double[][][] BOXES = {
             {{1, 0, 1, 16, 3, 15}},
-            {{0, 0, 1, 16, 3, 15}, {2, 3, 2, 14, 15, 12}, {4, 8, 0, 12, 13, 1}},
+            {{0, 0, 1, 16, 3, 15}, {2, 3, 4, 14, 13, 12}, {3.5, 7.5, 3.5, 12.5, 12, 4}},
             {{0, 0, 1, 15, 3, 15}},
     };
 
@@ -17,5 +17,5 @@ public final class WindTurbineMediumShapes {
             {7, 0, 0, 0}, {8, 0, 0, 1}, {9, 0, 0, 2},
     };
 
-    public static final double[] MONITOR = {0.25, 0.5, 0.005, 0.75, 0.8125, 0.0625};
+    public static final double[] MONITOR = {0.2188, 0.4688, 0.2188, 0.7812, 0.75, 0.25};
 }

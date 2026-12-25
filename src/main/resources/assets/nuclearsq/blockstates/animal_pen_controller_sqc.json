@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/animal_pen_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/animal_pen_shell_sqc"
+    }
+  }
+}

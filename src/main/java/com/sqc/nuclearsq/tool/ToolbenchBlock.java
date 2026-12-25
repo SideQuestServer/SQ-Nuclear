@@ -29,7 +29,7 @@ public class ToolbenchBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<ToolbenchBlock> CODEC = simpleCodec(ToolbenchBlock::new);
     public static final BooleanProperty SECOND = BooleanProperty.create("second");
     public static final String TITLE = "block.nuclearsq.toolbench_sqc";
-    public static final int SWITCH = 0;
+    public static final int SWITCH = 0, TO_MODULES = 1, TO_WEAPONS = 2;
 
     public ToolbenchBlock(Properties props) {
         super(props);
@@ -46,7 +46,7 @@ public class ToolbenchBlock extends HorizontalDirectionalBlock {
         builder.add(FACING, SECOND);
     }
 
-    private static Direction toOther(BlockState state) {
+    public static Direction toOther(BlockState state) {
         Direction side = state.getValue(FACING).getCounterClockWise();
         return state.getValue(SECOND) ? side.getOpposite() : side;
     }
@@ -83,6 +83,10 @@ public class ToolbenchBlock extends HorizontalDirectionalBlock {
 
     public static MenuProvider crafting(ContainerLevelAccess access) {
         return new SimpleMenuProvider((id, inv, p) -> new ToolbenchCraftMenu(id, inv, access), Component.translatable(TITLE));
+    }
+
+    public static MenuProvider weapons(ContainerLevelAccess access) {
+        return new SimpleMenuProvider((id, inv, p) -> new com.sqc.nuclearsq.weapon.WeaponBenchMenu(id, inv, access), Component.translatable(TITLE));
     }
 
     public static MenuProvider modules(ContainerLevelAccess access) {

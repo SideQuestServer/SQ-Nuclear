@@ -29,7 +29,7 @@ public class RobotArmBlockEntity extends BlockEntity implements MenuProvider {
     public static final int[] STEPS = {1, 4, 16, 32, 64};
     public static final int UPGRADE_SLOTS = 4;
     public static final int[] PERIOD = {0, 20, 10};
-    public static final int[] COST = {0, 600, 2400};
+    public static final int[] COST = {0, 1200, 4800};
     public static final int BUFFER = 60000;
 
     private static final class ArmEnergy extends EnergyStorage {
@@ -285,16 +285,6 @@ public class RobotArmBlockEntity extends BlockEntity implements MenuProvider {
 
     public boolean inReach(BlockPos p) {
         return p.distSqr(worldPosition) <= REACH[tier()] * REACH[tier()] + 0.5;
-    }
-
-    public Component status() {
-        Component src = source == null ? Component.translatable("message.nuclearsq.robot_arm.none") : Component.literal(source.toShortString());
-        Component dst = target() == null ? Component.translatable("message.nuclearsq.robot_arm.none")
-                : Component.literal(target().toShortString() + (targets.size() > 1 ? " (+" + (targets.size() - 1) + ")" : ""));
-        Component f = filters.isEmpty() ? Component.translatable("message.nuclearsq.robot_arm.all") : Component.literal(filters.getItem(0).isEmpty() ? "..." : filters.getItem(0).getHoverName().getString());
-        Component state = lastProblem.isEmpty() ? Component.translatable("message.nuclearsq.robot_arm.ok", lastMoved)
-                : Component.translatable("message.nuclearsq.robot_arm.problem." + lastProblem);
-        return Component.translatable("message.nuclearsq.robot_arm.status", src, dst, f, energy.getEnergyStored(), BUFFER, state);
     }
 
     void serverTick() {

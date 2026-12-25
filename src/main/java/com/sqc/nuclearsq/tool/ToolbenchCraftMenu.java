@@ -20,6 +20,10 @@ public class ToolbenchCraftMenu extends CraftingMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
+        if (id == ToolbenchBlock.TO_WEAPONS) {
+            p.openMenu(ToolbenchBlock.weapons(access));
+            return true;
+        }
         if (id != ToolbenchBlock.SWITCH) return false;
         p.openMenu(ToolbenchBlock.modules(access));
         return true;

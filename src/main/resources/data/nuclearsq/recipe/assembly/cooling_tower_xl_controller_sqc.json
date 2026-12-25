@@ -29,7 +29,13 @@
       "ingredient": {
         "item": "nuclearsq:steel_sheet_sqc"
       },
-      "count": 24
+      "count": 12
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:titanium_alloy_sheet_sqc"
+      },
+      "count": 12
     },
     {
       "ingredient": {

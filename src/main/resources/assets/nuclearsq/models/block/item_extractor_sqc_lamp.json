@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "0": "nuclearsq:block/item_extractor_sqc",
+    "particle": "nuclearsq:block/item_extractor_sqc_particle_sqc"
+  },
+  "elements": [
+    {
+      "name": "x_lamp_on",
+      "from": [
+        6,
+        13.75,
+        9
+      ],
+      "to": [
+        7,
+        14.5,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.625,
+            7.875,
+            12.875,
+            8.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.625,
+            7.875,
+            12.875,
+            8.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            14.125,
+            7.875,
+            14.0,
+            8.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.125,
+            7.875,
+            14.0,
+            8.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.375,
+            9.375,
+            3.125,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.375,
+            9.375,
+            3.125,
+            9.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

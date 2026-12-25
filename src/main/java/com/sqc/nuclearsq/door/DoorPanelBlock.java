@@ -13,15 +13,19 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -50,10 +54,11 @@ public class DoorPanelBlock extends Block implements EntityBlock {
     public static final EnumProperty<Phase> PHASE = EnumProperty.create("phase", Phase.class);
     public static final BooleanProperty MASTER = BooleanProperty.create("master");
     public static final BooleanProperty FLIP = BooleanProperty.create("flip");
+    public static final EnumProperty<Direction> TURN = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape X = box(5, 0, 0, 11, 16, 16), Y = box(0, 5, 0, 16, 11, 16), Z = box(0, 0, 5, 16, 16, 11);
 
     public enum Kind {
-        HANGAR, AIRLOCK, VAULT, SECTIONAL, GRILLE, FOLDING, LAB, GLASS, SHIELD, COLD, CAGE, SLIDE, INDUSTRIAL, PERFORATED, SPEED, LIFT;
+        HANGAR, AIRLOCK, VAULT, SECTIONAL, GRILLE, FOLDING, LAB, GLASS, SHIELD, COLD, CAGE, SLIDE, INDUSTRIAL, PERFORATED, SPEED, LIFT, ROUND_VAULT, SECURE_VAULT, BUNKER;
 
         public boolean up() { return this == HANGAR || this == SECTIONAL || this == GRILLE || this == INDUSTRIAL || this == PERFORATED || this == SPEED || this == LIFT; }
     }
@@ -65,28 +70,46 @@ public class DoorPanelBlock extends Block implements EntityBlock {
         super(props);
         this.kind = kind;
         this.ticksPerBlock = ticksPerBlock;
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(PHASE, Phase.RAW).setValue(MASTER, false).setValue(FLIP, false));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(PHASE, Phase.RAW).setValue(MASTER, false).setValue(FLIP, false).setValue(TURN, Direction.SOUTH));
+    }
+
+    public static Direction.Axis wide(Direction.Axis normal, Direction turn) {
+        return normal == Direction.Axis.X ? Direction.Axis.Z : normal == Direction.Axis.Z || turn.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
+    }
+
+    public static Direction.Axis tall(Direction.Axis normal, Direction turn) {
+        return normal == Direction.Axis.Y ? turn.getAxis() : Direction.Axis.Y;
+    }
+
+    public static int uSign(Direction.Axis normal, Direction turn) {
+        return normal != Direction.Axis.Y || turn == Direction.SOUTH || turn == Direction.WEST ? 1 : -1;
+    }
+
+    public static int vSign(Direction.Axis normal, Direction turn) {
+        return normal != Direction.Axis.Y || turn.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(AXIS, PHASE, MASTER, FLIP);
+        b.add(AXIS, PHASE, MASTER, FLIP, TURN);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockState on = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(ctx.getClickedFace().getOpposite()));
-        if (on.is(this)) return defaultBlockState().setValue(AXIS, on.getValue(AXIS)).setValue(FLIP, on.getValue(FLIP));
+        if (on.is(this)) return defaultBlockState().setValue(AXIS, on.getValue(AXIS)).setValue(FLIP, on.getValue(FLIP)).setValue(TURN, on.getValue(TURN));
         Direction look = ctx.getNearestLookingDirection();
-        return defaultBlockState().setValue(AXIS, look.getAxis()).setValue(FLIP, look.getAxisDirection() == Direction.AxisDirection.POSITIVE);
+        return defaultBlockState().setValue(AXIS, look.getAxis()).setValue(FLIP, look.getAxisDirection() == Direction.AxisDirection.POSITIVE)
+                .setValue(TURN, look.getAxis() == Direction.Axis.Y ? ctx.getHorizontalDirection() : Direction.SOUTH);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         Direction.Axis normal = state.getValue(AXIS);
         if (state.getValue(PHASE) != Phase.OPEN || !kind.up()) return normal == Direction.Axis.X ? X : normal == Direction.Axis.Y ? Y : Z;
-        Direction.Axis tall = normal == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
-        return edge(level, pos, state, tall, 1) ? strip(normal, tall, 10, 16) : Shapes.empty();
+        Direction.Axis tall = tall(normal, state.getValue(TURN));
+        int step = vSign(normal, state.getValue(TURN));
+        return edge(level, pos, state, tall, step) ? step > 0 ? strip(normal, tall, 10, 16) : strip(normal, tall, 0, 6) : Shapes.empty();
     }
 
     private boolean edge(BlockGetter level, BlockPos pos, BlockState state, Direction.Axis axis, int step) {
@@ -105,7 +128,28 @@ public class DoorPanelBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(PHASE) == Phase.OPEN || state.getValue(PHASE) == Phase.MOVING ? Shapes.empty() : getShape(state, level, pos, ctx);
+        if (state.getValue(PHASE) == Phase.OPEN) return Shapes.empty();
+        VoxelShape leaf = state.getValue(PHASE) == Phase.MOVING && level instanceof Level l ? DoorBlockEntity.leaf(l, pos) : null;
+        return leaf == null ? getShape(state, level, pos, ctx) : leaf;
+    }
+
+    @Override
+    public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
+        if (state.getValue(AXIS) != Direction.Axis.Y || state.getValue(PHASE) != Phase.OPEN) return false;
+        BlockState below = level.getBlockState(pos.below());
+        return below.getBlock() instanceof LadderBlock;
+    }
+
+    public static BlockState turned(BlockState state, Rotation rot) {
+        Direction n = rot.rotate(Direction.fromAxisAndDirection(state.getValue(AXIS),
+                state.getValue(FLIP) ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE));
+        if (n.getAxis() == Direction.Axis.Y) return state.setValue(TURN, rot.rotate(state.getValue(TURN)));
+        return state.setValue(AXIS, n.getAxis()).setValue(FLIP, n.getAxisDirection() == Direction.AxisDirection.POSITIVE);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        return turned(state, rot);
     }
 
     @Nullable
@@ -149,7 +193,7 @@ public class DoorPanelBlock extends Block implements EntityBlock {
         if (!level.isClientSide) {
             DoorBlockEntity door = state.getValue(PHASE) == Phase.RAW ? null : DoorBlockEntity.controllerOf(level, pos);
             if (door == null || door.mayUse(player)) {
-                Component err = door == null ? Component.translatable("message.nuclearsq.door.no_controller") : door.toggle();
+                Component err = door == null ? Component.translatable("message.nuclearsq.door.no_controller") : door.toggleByHand();
                 if (err != null) player.displayClientMessage(err, true);
             }
         }
@@ -181,7 +225,7 @@ public class DoorPanelBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock())) {
+        if (!moved && !state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof DoorBlockEntity be) be.release();
             else if (!level.isClientSide) DoorBlockEntity.lost(level, pos);
         }

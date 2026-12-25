@@ -9,15 +9,26 @@ import java.util.Set;
 
 import org.joml.Matrix4f;
 
+import org.lwjgl.glfw.GLFW;
+
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.sqc.nuclearsq.NuclearConfig;
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.kit.KitPlacePayload;
 import com.sqc.nuclearsq.kit.MachineKitItem;
 import com.sqc.nuclearsq.kit.MachineKits;
+import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
+import com.sqc.nuclearsq.machine.big.client.BigMachineRenderer;
+import com.sqc.nuclearsq.multiblock.MultiblockStructure;
+import com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity;
+import com.sqc.nuclearsq.turbine.client.TurbineRenderer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,8 +36,13 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -34,8 +50,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = NuclearSQ.MODID, value = Dist.CLIENT)
 public final class KitHologramClient {
@@ -63,8 +83,47 @@ public final class KitHologramClient {
     private static Shape shape;
     private static List<BlockPos> blocked = List.of();
     private static Set<BlockPos> blockedSet = Set.of();
-    private static int age;
+    private static int age, windGap;
     private static boolean dirty;
+    private static boolean anchored;
+    private static BlockPos target;
+    private static int rot;
+    private static BlockEntity preview;
+    private static MachineKits.Placement previewFor;
+    private static final Set<String> BROKEN = new HashSet<>();
+
+    public static final KeyMapping ANCHOR = new KeyMapping("key.nuclearsq.kit_anchor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.nuclearsq");
+
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(ANCHOR);
+    }
+
+    private static void reset() {
+        current = null;
+        anchored = false;
+        target = null;
+        preview = null;
+        previewFor = null;
+        blocked = List.of();
+        blockedSet = Set.of();
+        windGap = 0;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        reset();
+        BROKEN.clear();
+    }
+
+    private static boolean offhand(Minecraft mc) {
+        return !(mc.player.getMainHandItem().getItem() instanceof MachineKitItem);
+    }
+
+    private static double distance(Minecraft mc) {
+        BlockPos a = current.anchor();
+        return MachineKits.distance(a.getX() + shape.minX(), a.getY() + shape.minY(), a.getZ() + shape.minZ(),
+                a.getX() + shape.maxX() + 1, a.getY() + shape.maxY() + 1, a.getZ() + shape.maxZ() + 1, mc.player.getEyePosition());
+    }
 
     private static MachineKitItem held(Minecraft mc) {
         if (mc.player == null) return null;
@@ -116,17 +175,34 @@ public final class KitHologramClient {
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         MachineKitItem kit = held(mc);
-        if (kit == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) {
-            current = null;
+        if (kit == null || mc.level == null || kit.def() == null) {
+            if (current != null || anchored) reset();
             return;
         }
-        BlockPos target = MachineKitItem.target(mc.level, bhr.getBlockPos(), bhr.getDirection());
-        Direction look = mc.player.getDirection();
-        MachineKits.Placement pl = MachineKits.placement(mc.level, kit.def(), target, look);
+        int range = NuclearConfig.kitRange();
+        if (anchored && current != null && current.def() != kit.def()) reset();
+        if (!anchored) {
+            if (!(mc.player.pick(range, 1f, false) instanceof BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) {
+                current = null;
+                preview = null;
+                previewFor = null;
+                return;
+            }
+            target = MachineKitItem.target(mc.level, bhr.getBlockPos(), bhr.getDirection());
+            rot = MultiblockStructure.rotFor(mc.player.getDirection());
+        }
+        MachineKits.Placement pl = MachineKits.placement(mc.level, kit.def(), target, rot);
         if (current == null || current.def() != pl.def() || !current.anchor().equals(pl.anchor()) || current.rot() != pl.rot()) {
             current = pl;
             shape = shape(pl.def(), pl.rot());
             dirty = true;
+        }
+        Component name = new ItemStack(kit).getHoverName();
+        double dist = distance(mc);
+        if (anchored && dist > range * 2) {
+            reset();
+            mc.player.displayClientMessage(Component.translatable("message.nuclearsq.kit.dropped").withStyle(ChatFormatting.GRAY), true);
+            return;
         }
         if (++age >= CHECK_TICKS || dirty && age >= 2) {
             age = 0;
@@ -141,11 +217,148 @@ public final class KitHologramClient {
             }
             blocked = b;
             blockedSet = new HashSet<>(b);
+            windGap = MachineKits.windGap(mc.level, pl);
         }
-        Component name = new ItemStack(kit).getHoverName();
-        mc.player.displayClientMessage(blocked.isEmpty()
-                ? Component.translatable("message.nuclearsq.kit.ready", name).withStyle(ChatFormatting.AQUA)
-                : Component.translatable("message.nuclearsq.kit.blocked", blocked.size()).withStyle(ChatFormatting.RED), true);
+        mc.player.displayClientMessage(!blocked.isEmpty()
+                ? Component.translatable("message.nuclearsq.kit.blocked", blocked.size()).withStyle(ChatFormatting.RED)
+                : windGap > 0 ? Component.translatable("message.nuclearsq.kit.wind_gap", windGap).withStyle(ChatFormatting.RED)
+                : dist > range ? Component.translatable("message.nuclearsq.kit.too_far", range).withStyle(ChatFormatting.RED)
+                : anchored ? Component.translatable("message.nuclearsq.kit.anchored", name).withStyle(ChatFormatting.AQUA)
+                : Component.translatable("message.nuclearsq.kit.ready", name).withStyle(ChatFormatting.AQUA), true);
+    }
+
+    @SubscribeEvent
+    public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (current == null || mc.player == null || mc.screen != null || held(mc) == null) return;
+        boolean off = offhand(mc);
+        if (event.getHand() != (off ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND)) return;
+        if (event.isAttack()) {
+            if (!anchored) return;
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            reset();
+            mc.player.displayClientMessage(Component.translatable("message.nuclearsq.kit.cancelled").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (!event.isUseItem()) return;
+        boolean near = mc.hitResult instanceof BlockHitResult h && h.getType() == HitResult.Type.BLOCK;
+        if (!anchored && near) return;
+        event.setCanceled(true);
+        event.setSwingHand(true);
+        send(mc);
+    }
+
+    private static boolean fits(Minecraft mc) {
+        return blocked.isEmpty() && windGap == 0 && distance(mc) <= NuclearConfig.kitRange();
+    }
+
+    private static void send(Minecraft mc) {
+        PacketDistributor.sendToServer(new KitPlacePayload(offhand(mc), target, rot));
+        if (anchored && fits(mc)) reset();
+    }
+
+    static final PlaceTool TOOL = new PlaceTool() {
+        @Override
+        public boolean ready() {
+            return current != null && held(Minecraft.getInstance()) != null;
+        }
+
+        @Override
+        public boolean anchored() {
+            return anchored;
+        }
+
+        @Override
+        public boolean free() {
+            return ready() && fits(Minecraft.getInstance());
+        }
+
+        @Override
+        public Component name() {
+            MachineKitItem kit = held(Minecraft.getInstance());
+            return kit == null ? Component.empty() : new ItemStack(kit).getHoverName();
+        }
+
+        @Override
+        public void anchor(boolean on) {
+            anchored = on;
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable(on ? "message.nuclearsq.kit.anchored" : "message.nuclearsq.kit.released", name())
+                    .withStyle(ChatFormatting.AQUA), true);
+        }
+
+        @Override
+        public void rotate(int steps) {
+            anchored = true;
+            rot = rot + steps & 3;
+        }
+
+        @Override
+        public void move(Direction dir) {
+            anchored = true;
+            target = target.relative(dir);
+        }
+
+        @Override
+        public void place() {
+            send(Minecraft.getInstance());
+        }
+    };
+
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!anchored || current == null || mc.screen != null || held(mc) == null || event.getScrollDeltaY() == 0) return;
+        rot = (rot + (event.getScrollDeltaY() > 0 ? 1 : 3)) & 3;
+        event.setCanceled(true);
+    }
+
+    private static BlockEntity preview(Minecraft mc, MachineKits.Placement pl) {
+        if (pl.equals(previewFor)) return preview;
+        previewFor = pl;
+        preview = null;
+        if (BROKEN.contains(pl.def().id())) return null;
+        Block b = pl.def().controller();
+        if (!(b instanceof EntityBlock eb)) return null;
+        BlockEntity be = eb.newBlockEntity(pl.anchor(), b.defaultBlockState());
+        if (be == null) return null;
+        CompoundTag geo = new CompoundTag();
+        geo.putBoolean("formed", true);
+        geo.putInt("rot", pl.rot());
+        CompoundTag tag = new CompoundTag();
+        tag.put("geo", geo);
+        try {
+            be.loadCustomOnly(tag, mc.level.registryAccess());
+        } catch (RuntimeException e) {
+            BROKEN.add(pl.def().id());
+            return null;
+        }
+        be.setLevel(mc.level);
+        preview = be;
+        return be;
+    }
+
+    private static void drawModel(Minecraft mc, PoseStack ps, MultiBufferSource.BufferSource buf, Vec3 cam, boolean ok) {
+        BlockEntity be = preview(mc, current);
+        if (be == null) return;
+        if (be instanceof BigMachineBlockEntity b && mc.player != null) {
+            var kit = mc.player.getMainHandItem().getItem() instanceof MachineKitItem ? mc.player.getMainHandItem() : mc.player.getOffhandItem();
+            b.previewBands(kit.get(net.minecraft.core.component.DataComponents.BASE_COLOR));
+        }
+        int color = ok ? 0x80FFFFFF : 0x80FF5050;
+        ps.pushPose();
+        ps.translate(be.getBlockPos().getX() - cam.x, be.getBlockPos().getY() - cam.y, be.getBlockPos().getZ() - cam.z);
+        try {
+            var r = mc.getBlockEntityRenderDispatcher().getRenderer(be);
+            if ((Object) r instanceof BigMachineRenderer bm && be instanceof BigMachineBlockEntity b) bm.renderPreview(b, ps, buf, color);
+            else if ((Object) r instanceof TurbineRenderer tr && be instanceof TurbineControllerBlockEntity t) tr.renderPreview(t, ps, buf, color);
+            buf.endBatch();
+        } catch (RuntimeException e) {
+            BROKEN.add(current.def().id());
+            preview = null;
+        } finally {
+            ps.popPose();
+        }
     }
 
     @SubscribeEvent
@@ -157,7 +370,8 @@ public final class KitHologramClient {
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         BlockPos a = current.anchor();
-        boolean ok = blocked.isEmpty();
+        boolean ok = blocked.isEmpty() && windGap == 0;
+        drawModel(mc, ps, buf, cam, ok);
         ps.pushPose();
         ps.translate(a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z);
         Matrix4f m = ps.last().pose();
@@ -166,12 +380,12 @@ public final class KitHologramClient {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int i = 0; i < f.length; i += 4) {
             if (!ok && blockedSet.contains(at.set(a.getX() + f[i], a.getY() + f[i + 1], a.getZ() + f[i + 2]))) continue;
-            face(vc, m, f[i], f[i + 1], f[i + 2], f[i + 3], 64, 179, 255, 41);
+            BlockFaces.face(vc, m, f[i], f[i + 1], f[i + 2], f[i + 3], 64, 179, 255, 41);
         }
         int n = 0;
         for (BlockPos p : blocked) {
             if (n++ >= MAX_BLOCKED) break;
-            for (int d = 0; d < 6; d++) face(vc, m, p.getX() - a.getX(), p.getY() - a.getY(), p.getZ() - a.getZ(), d, 255, 51, 51, 102);
+            for (int d = 0; d < 6; d++) BlockFaces.face(vc, m, p.getX() - a.getX(), p.getY() - a.getY(), p.getZ() - a.getZ(), d, 255, 51, 51, 102);
         }
         buf.endBatch(GHOST);
         VertexConsumer lines = buf.getBuffer(RenderType.lines());
@@ -185,25 +399,5 @@ public final class KitHologramClient {
         }
         ps.popPose();
         buf.endBatch(RenderType.lines());
-    }
-
-    private static void face(VertexConsumer vc, Matrix4f m, int x, int y, int z, int d, int r, int g, int b, int alpha) {
-        float e = 0.02f, x0 = x + e, y0 = y + e, z0 = z + e, x1 = x + 1 - e, y1 = y + 1 - e, z1 = z + 1 - e;
-        switch (d) {
-            case 0 -> quad(vc, m, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, r, g, b, alpha);
-            case 1 -> quad(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, r, g, b, alpha);
-            case 2 -> quad(vc, m, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0, r, g, b, alpha);
-            case 3 -> quad(vc, m, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, r, g, b, alpha);
-            case 4 -> quad(vc, m, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, r, g, b, alpha);
-            default -> quad(vc, m, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1, r, g, b, alpha);
-        }
-    }
-
-    private static void quad(VertexConsumer vc, Matrix4f m, float ax, float ay, float az, float bx, float by, float bz,
-                             float cx, float cy, float cz, float dx, float dy, float dz, int r, int g, int b, int alpha) {
-        vc.addVertex(m, ax, ay, az).setColor(r, g, b, alpha);
-        vc.addVertex(m, bx, by, bz).setColor(r, g, b, alpha);
-        vc.addVertex(m, cx, cy, cz).setColor(r, g, b, alpha);
-        vc.addVertex(m, dx, dy, dz).setColor(r, g, b, alpha);
     }
 }

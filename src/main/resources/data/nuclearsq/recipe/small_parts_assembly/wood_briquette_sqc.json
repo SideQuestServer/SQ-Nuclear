@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/wood"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:wood_briquette_sqc",
+    "count": 1
+  },
+  "time": 100,
+  "energy_per_tick": 160
+}

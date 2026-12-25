@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:dust_milling",
+  "ingredient": {
+    "item": "nuclearsq:uranium_fragment_sqc"
+  },
+  "count": 1,
+  "time": 200,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:yellowcake_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

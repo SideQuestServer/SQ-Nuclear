@@ -117,14 +117,6 @@ public class ItemPortBlockEntity extends BlockEntity {
         return !any;
     }
 
-    public Component status() {
-        Component f = filterCount() == 0 ? Component.translatable("message.nuclearsq.item_port.all") : filterNames();
-        Component state = lastProblem.isEmpty() ? Component.translatable("message.nuclearsq.item_port.ok", lastMoved)
-                : Component.translatable("message.nuclearsq.item_port.problem." + lastProblem);
-        return Component.translatable("message.nuclearsq.item_port.status",
-                Component.translatable(mode == EXPORT ? "message.nuclearsq.item_port.mode_export" : "message.nuclearsq.item_port.mode_import"), f, state);
-    }
-
     private Component filterNames() {
         net.minecraft.network.chat.MutableComponent out = Component.empty();
         boolean first = true;
@@ -215,7 +207,7 @@ public class ItemPortBlockEntity extends BlockEntity {
             ItemStack real = net.extractStack(key, fits, false);
             if (real.isEmpty()) continue;
             ItemStack left = ItemHandlerHelper.insertItem(inv, real, false);
-            if (!left.isEmpty()) net.insert(left, false);
+            if (!left.isEmpty()) net.giveBack(left);
             total += real.getCount() - left.getCount();
         }
         return total;

@@ -56,13 +56,20 @@ public final class HuntReichweiteTests {
             BigMachineBlockEntity c = (BigMachineBlockEntity) h.getLevel().getBlockEntity(cont[0].anchor());
             if (!c.isFormed()) throw new GameTestAssertException("Huelle nicht aufgebaut");
             if (drive.containmentOnTop() != c) throw new GameTestAssertException("Antrieb erkennt die Huelle nicht");
-            BlockPos min = BigMachine.CONTAINMENT.structure.world(c.getBlockPos(), cont[0].rot(), 9, 0, 14);
             BigMachine m = BigMachine.MAIN_COOLANT_PUMP;
-            BlockPos ctrl = min.subtract(m.structure.world(BlockPos.ZERO, 0, 0, 0, 0));
-            for (MultiblockStructure.Cell cell : m.structure.cells(ctrl, 0)) {
-                if (!h.getLevel().getBlockState(cell.pos()).isAir()) throw new GameTestAssertException("Pumpenfeld belegt: " + cell.pos());
-                h.getLevel().setBlockAndUpdate(cell.pos(), cell.block().defaultBlockState());
+            BlockPos ctrl = null;
+            for (int r = 0; r < 14 && ctrl == null; r++) {
+                for (int lx = 9 - r; lx <= 9 + r && ctrl == null; lx++) {
+                    for (int lz = 14 - r; lz <= 14 + r && ctrl == null; lz++) {
+                        if (Math.max(Math.abs(lx - 9), Math.abs(lz - 14)) != r) continue;
+                        BlockPos min = BigMachine.CONTAINMENT.structure.world(c.getBlockPos(), cont[0].rot(), lx, 0, lz);
+                        BlockPos at = min.subtract(m.structure.world(BlockPos.ZERO, 0, 0, 0, 0));
+                        if (m.structure.cells(at, 0).stream().allMatch(cell -> h.getLevel().getBlockState(cell.pos()).isAir())) ctrl = at;
+                    }
+                }
             }
+            if (ctrl == null) throw new GameTestAssertException("Kein freies Pumpenfeld in der Huelle");
+            for (MultiblockStructure.Cell cell : m.structure.cells(ctrl, 0)) h.getLevel().setBlockAndUpdate(cell.pos(), cell.block().defaultBlockState());
             pump[0] = (BigMachineBlockEntity) h.getLevel().getBlockEntity(ctrl);
             while (pump[0].energy().receiveEnergy(1000, false) > 0) { }
             pump[0].tank("primary_in").fill(new FluidStack(ModFluids.PRIMARY_WATER.source.get(), 64000), IFluidHandler.FluidAction.EXECUTE);

@@ -64,13 +64,13 @@
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_2",
+   "from": "sub.energy_out_0",
    "to": "asm.energy_in",
    "color": "E05050",
    "kind": "power"
   },
   {
-   "from": "sub.energy_out_3",
+   "from": "sub.energy_out_1",
    "to": "pat.energy_in",
    "color": "E05050",
    "kind": "power"

@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:concrete_mixing",
+  "ingredient": {
+    "item": "minecraft:light_gray_concrete"
+  },
+  "count": 8,
+  "time": 100,
+  "energy_per_tick": 480,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:gray_concrete",
+        "count": 8
+      }
+    }
+  ],
+  "aux": {
+    "tag": "c:dyes/gray"
+  },
+  "aux_count": 1,
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 250
+    }
+  ]
+}

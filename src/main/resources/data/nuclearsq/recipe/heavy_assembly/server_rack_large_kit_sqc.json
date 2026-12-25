@@ -3,7 +3,7 @@
   "pattern": [
     "SSSS ",
     "VVVV ",
-    "<<T==",
+    "<<@==",
     "==ccc",
     "c    "
   ],
@@ -14,11 +14,11 @@
     "=": {
       "item": "minecraft:redstone_block"
     },
+    "@": {
+      "item": "nuclearsq:server_rack_large_controller_sqc"
+    },
     "S": {
       "item": "nuclearsq:steel_sheet_sqc"
-    },
-    "T": {
-      "item": "nuclearsq:control_board_3_sqc"
     },
     "V": {
       "item": "minecraft:iron_bars"
@@ -32,5 +32,5 @@
     "count": 1
   },
   "time": 400,
-  "energy_per_tick": 5760
+  "energy_per_tick": 17280
 }

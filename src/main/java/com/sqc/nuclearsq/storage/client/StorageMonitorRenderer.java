@@ -3,6 +3,7 @@ package com.sqc.nuclearsq.storage.client;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.sqc.nuclearsq.data.ScreenGrid;
 import com.sqc.nuclearsq.data.DataPanelBlock;
 import com.sqc.nuclearsq.data.client.PanelDraw;
 import com.sqc.nuclearsq.storage.StorageFormat;
@@ -48,9 +49,9 @@ public class StorageMonitorRenderer implements BlockEntityRenderer<StorageMonito
         if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
         if (com.sqc.nuclearsq.client.PanelCull.skip(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
         if (be.getLevel() == null) return;
-        StorageMonitorBlock.Layout l = StorageMonitorBlock.layout(be.getLevel(), be.getBlockPos());
+        ScreenGrid.Layout l = StorageMonitorBlock.layout(be.getLevel(), be.getBlockPos());
         if (!l.origin().equals(be.getBlockPos())) return;
-        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), 3 / 16f);
+        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DataPanelBlock.FACING), be.getBlockState().getBlock() instanceof StorageMonitorBlock b && !b.panel ? 1f : 3 / 16f);
         float cw = l.w() * 64, ch = l.h() * 64, right = cw - 6;
         d.push(0, -(l.h() - 1) * 64, 1);
         if (d.cached(be, cw, ch)) return;

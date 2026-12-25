@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:small_parts_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "nuclearsq:pipe_reinforced_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "nuclearsq:steel_sheet_sqc"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "type": "nuclearsq:optional",
+        "items": [
+          "mekanism:basic_control_circuit",
+          "nuclearsq:basic_circuit_sqc"
+        ]
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lever"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "nuclearsq:flow_valve_sqc",
+    "count": 1
+  }
+}

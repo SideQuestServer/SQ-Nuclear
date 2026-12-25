@@ -46,7 +46,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
     protected static final int SHAPE_KEYS = 8;
 
     public ConduitBlock(Properties props, boolean fluid, TransportTier tier) {
-        this(props, fluid, tier, fluid ? 3 : 2);
+        this(props, fluid, tier, fluid ? 3 : tier.cableHalf);
     }
 
     protected ConduitBlock(Properties props, boolean fluid, TransportTier tier, int halfPx) {
@@ -365,13 +365,13 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         }
         if (!(level instanceof Level l)) return ConduitSide.NONE;
         if (!hasTarget(l, n, dir.getOpposite())) return ConduitSide.NONE;
+        if (items() && level.getBlockState(n).getBlock() instanceof PipeFilterBlock || fluid && level.getBlockState(n).getBlock() instanceof FlowValveBlock) return mode == ConduitBlockEntity.PULL ? ConduitSide.PULL : ConduitSide.ON;
         return mode == ConduitBlockEntity.PULL ? ConduitSide.PULL : ConduitSide.PORT;
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (stack.getItem() instanceof PipeFilterItem && items()) return PipeFilterItem.install(stack, state, level, pos, player, hit);
         if (!(stack.getItem() instanceof WrenchItem)) return ConduitFrameBlock.useOnConduit(stack, level, pos, player);
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!WrenchItem.mayUse(level, pos, player)) return ItemInteractionResult.FAIL;
@@ -392,8 +392,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        InteractionResult r = items() ? PipeFilterItem.remove(state, level, pos, player, hit) : InteractionResult.PASS;
-        return r != InteractionResult.PASS ? r : ConduitFrameBlock.clearCamo(level, pos, player);
+        return ConduitFrameBlock.clearCamo(level, pos, player);
     }
 
     @Override
@@ -404,7 +403,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
-        if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof ConduitBlockEntity be && be.framed()) {
+        if (!moved && !state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof ConduitBlockEntity be && be.framed()) {
             Block.popResource(level, pos, new ItemStack(TransportRegistry.CONDUIT_FRAME_ITEM.get()));
         }
         super.onRemove(state, level, pos, now, moved);

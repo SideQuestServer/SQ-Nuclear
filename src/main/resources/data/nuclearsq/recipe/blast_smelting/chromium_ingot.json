@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:blast_smelting",
+  "ingredient": {
+    "tag": "c:dusts/chromite"
+  },
+  "count": 4,
+  "time": 200,
+  "energy_per_tick": 10800,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:chromium_ingot_sqc",
+        "count": 2
+      }
+    }
+  ],
+  "aux": {
+    "tag": "c:ingots/aluminum"
+  },
+  "aux_count": 1
+}

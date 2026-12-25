@@ -38,6 +38,7 @@ public final class LoopBuildTests {
             for (int z = (box[0].getZ() - 2) >> 4; z <= (box[1].getZ() + 2) >> 4; z++) chunks.add(ChunkPos.asLong(x, z));
         }
         for (long c : chunks) h.getLevel().setChunkForced(ChunkPos.getX(c), ChunkPos.getZ(c), true);
+        if (name.equals("primary")) LoopTestBuild.build(h.getLevel(), origin, name);
         LoopTestBuild.Result r = LoopTestBuild.build(h.getLevel(), origin, name);
         for (BlockPos p : BlockPos.betweenClosed(r.lo().offset(-2, -6, -2), r.hi().offset(2, 16, 2))) {
             if (h.getLevel().getBlockState(p).getBlock() instanceof com.sqc.nuclearsq.machine.CreativeSourceBlock) {
@@ -99,6 +100,13 @@ public final class LoopBuildTests {
                     if (pzr.pressure() < 40 || pzr.pressure() > 60) throw new GameTestAssertException(where + "Druck liegt bei " + pzr.pressure() + " %");
                 }
                 if (r.anchors().containsKey("cond") && machine(h, r, "cond").lastMb() <= 0) throw new GameTestAssertException(where + "Kondensator bekommt keinen Abdampf");
+                BigMachineBlockEntity desk = machine(h, r, "desk");
+                if (!com.sqc.nuclearsq.data.ComputeNet.status(h.getLevel(), desk.cellPositions(), desk.getBlockPos()).served()) throw new GameTestAssertException("Leitpult hat keine Rechenleistung");
+                Set<BlockPos> seen = new HashSet<>();
+                for (com.sqc.nuclearsq.data.DataSource d : com.sqc.nuclearsq.data.ControlDesk.scan(h.getLevel(), desk)) seen.add(d.pos());
+                for (var e : r.anchors().entrySet()) {
+                    if (!e.getKey().equals("desk") && !seen.contains(e.getValue())) throw new GameTestAssertException("Leitpult sieht nicht: " + e.getKey());
+                }
                 drive.scram();
                 h.succeed();
             } finally {

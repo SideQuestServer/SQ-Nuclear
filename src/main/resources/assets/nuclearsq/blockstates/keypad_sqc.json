@@ -1,0 +1,216 @@
+{
+  "variants": {
+    "blocked=false,face=ceiling,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 180,
+      "y": 270
+    },
+    "blocked=false,face=ceiling,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 180,
+      "y": 180
+    },
+    "blocked=false,face=ceiling,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 180
+    },
+    "blocked=false,face=ceiling,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 180,
+      "y": 90
+    },
+    "blocked=false,face=floor,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "y": 270
+    },
+    "blocked=false,face=floor,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "y": 180
+    },
+    "blocked=false,face=floor,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc"
+    },
+    "blocked=false,face=floor,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "y": 90
+    },
+    "blocked=false,face=wall,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 90,
+      "y": 90
+    },
+    "blocked=false,face=wall,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 90
+    },
+    "blocked=false,face=wall,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 90,
+      "y": 180
+    },
+    "blocked=false,face=wall,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc",
+      "x": 90,
+      "y": 270
+    },
+    "blocked=false,face=ceiling,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 270
+    },
+    "blocked=false,face=ceiling,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 180
+    },
+    "blocked=false,face=ceiling,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180
+    },
+    "blocked=false,face=ceiling,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 90
+    },
+    "blocked=false,face=floor,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 270
+    },
+    "blocked=false,face=floor,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 180
+    },
+    "blocked=false,face=floor,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open"
+    },
+    "blocked=false,face=floor,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 90
+    },
+    "blocked=false,face=wall,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 90
+    },
+    "blocked=false,face=wall,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90
+    },
+    "blocked=false,face=wall,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 180
+    },
+    "blocked=false,face=wall,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 270
+    },
+    "blocked=true,face=ceiling,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 180,
+      "y": 270
+    },
+    "blocked=true,face=ceiling,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 180,
+      "y": 180
+    },
+    "blocked=true,face=ceiling,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 180
+    },
+    "blocked=true,face=ceiling,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 180,
+      "y": 90
+    },
+    "blocked=true,face=floor,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "y": 270
+    },
+    "blocked=true,face=floor,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "y": 180
+    },
+    "blocked=true,face=floor,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked"
+    },
+    "blocked=true,face=floor,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "y": 90
+    },
+    "blocked=true,face=wall,facing=east,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 90,
+      "y": 90
+    },
+    "blocked=true,face=wall,facing=north,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 90
+    },
+    "blocked=true,face=wall,facing=south,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 90,
+      "y": 180
+    },
+    "blocked=true,face=wall,facing=west,powered=false": {
+      "model": "nuclearsq:block/keypad_sqc_blocked",
+      "x": 90,
+      "y": 270
+    },
+    "blocked=true,face=ceiling,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 270
+    },
+    "blocked=true,face=ceiling,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 180
+    },
+    "blocked=true,face=ceiling,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180
+    },
+    "blocked=true,face=ceiling,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 180,
+      "y": 90
+    },
+    "blocked=true,face=floor,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 270
+    },
+    "blocked=true,face=floor,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 180
+    },
+    "blocked=true,face=floor,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open"
+    },
+    "blocked=true,face=floor,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "y": 90
+    },
+    "blocked=true,face=wall,facing=east,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 90
+    },
+    "blocked=true,face=wall,facing=north,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90
+    },
+    "blocked=true,face=wall,facing=south,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 180
+    },
+    "blocked=true,face=wall,facing=west,powered=true": {
+      "model": "nuclearsq:block/keypad_sqc_open",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

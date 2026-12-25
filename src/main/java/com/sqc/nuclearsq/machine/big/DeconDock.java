@@ -21,13 +21,14 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public class DeconDock {
     private final BigMachineBlockEntity be;
     private final MachineEnergy energy;
-    @Nullable private final FluidTank lye, diesel;
+    @Nullable private final FluidTank lye, diesel, waste;
 
-    public DeconDock(BigMachineBlockEntity be, MachineEnergy energy, @Nullable FluidTank lye, @Nullable FluidTank diesel) {
+    public DeconDock(BigMachineBlockEntity be, MachineEnergy energy, @Nullable FluidTank lye, @Nullable FluidTank diesel, @Nullable FluidTank waste) {
         this.be = be;
         this.energy = energy;
         this.lye = lye;
         this.diesel = diesel;
+        this.waste = waste;
     }
 
     public static boolean handles(BigMachine m) {
@@ -65,9 +66,11 @@ public class DeconDock {
         int mb = 0;
         if (lye != null) {
             int want = Math.min(Math.max(1, be.machine().extra("lye_mb_t")), DeconRobotEntity.AGENT_MAX - r.agent());
+            if (waste != null) want = Math.min(want, waste.getSpace());
             FluidStack got = want > 0 ? lye.drain(want, IFluidHandler.FluidAction.EXECUTE) : FluidStack.EMPTY;
             mb = got.getAmount();
             if (mb > 0) r.setAgent(r.agent() + mb);
+            if (mb > 0 && waste != null) waste.fill(new FluidStack(com.sqc.nuclearsq.registry.ModFluids.WASTEWATER.source.get(), mb), IFluidHandler.FluidAction.EXECUTE);
         }
         int rubble = 0;
         ItemStackHandler out = be.items();

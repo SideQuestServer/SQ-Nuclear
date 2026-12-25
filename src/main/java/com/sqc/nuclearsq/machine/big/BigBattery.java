@@ -43,11 +43,10 @@ public class BigBattery {
     }
 
     public static boolean handles(BigMachine m) {
-        return m == BigMachine.BATTERY_SMALL || m == BigMachine.BATTERY_MEDIUM || m == BigMachine.BATTERY_LARGE;
+        return m == BigMachine.BATTERY_SMALL || m == BigMachine.BATTERY_MEDIUM || m == BigMachine.BATTERY_LARGE || m == BigMachine.BATTERY_HUGE;
     }
 
     public MachineEnergy store() { return store; }
-    public int mode() { return mode; }
     public boolean portOn(int i) { return i >= 0 && i < ports.size() && on[i]; }
     public boolean portOut(int i) { return i >= 0 && i < ports.size() && out[i]; }
     public boolean isOutput(BigMachine.Port p) { return portOut(ports.indexOf(p)); }

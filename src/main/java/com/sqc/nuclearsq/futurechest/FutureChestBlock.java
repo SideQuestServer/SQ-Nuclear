@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -101,6 +102,7 @@ public class FutureChestBlock extends BaseEntityBlock {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.nuclearsq.future_chest.cat"), true);
                 level.playSound(null, pos, SoundEvents.CAT_AMBIENT, SoundSource.BLOCKS, 0.8f, 1.0f);
             }
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) be.unpackOverflow(sp);
             player.openMenu(be, buf -> buf.writeVarInt(be.capacity()));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -169,6 +171,11 @@ public class FutureChestBlock extends BaseEntityBlock {
     public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState st,
             net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
         return level.isClientSide || type != FutureChestRegistry.BLOCK_ENTITY.get() ? null : (l, p, s, be) -> ((FutureChestBlockEntity) be).serverTick();
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
     @Nullable

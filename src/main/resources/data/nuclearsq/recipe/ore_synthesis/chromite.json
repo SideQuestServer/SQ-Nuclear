@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:ore_synthesis",
+  "ingredient": {
+    "tag": "c:dusts/chromite"
+  },
+  "count": 1,
+  "time": 600,
+  "energy_per_tick": 6000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:raw_chromite_sqc",
+        "count": 1
+      }
+    }
+  ],
+  "aux": {
+    "item": "minecraft:cobblestone"
+  },
+  "aux_count": 1,
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 500
+    },
+    {
+      "port": "acid_in",
+      "amount": 250
+    }
+  ]
+}

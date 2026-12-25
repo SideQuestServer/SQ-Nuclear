@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/battery_huge_shell_sqc"
+    }
+  }
+}

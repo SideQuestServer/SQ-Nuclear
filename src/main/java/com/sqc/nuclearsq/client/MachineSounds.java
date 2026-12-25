@@ -7,6 +7,7 @@ import java.util.function.ToDoubleFunction;
 
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.camera.CameraBlockEntity;
+import com.sqc.nuclearsq.compat.sable.SableCompat;
 import com.sqc.nuclearsq.crane.CraneEndBlockEntity;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
@@ -59,9 +60,9 @@ public final class MachineSounds {
     public static final Map<BigMachine, String> BIG = new EnumMap<>(BigMachine.class);
 
     static {
-        big("ore_mill", BigMachine.ORE_MILL);
+        big("ore_mill", BigMachine.ORE_MILL, BigMachine.ORE_SYNTHESIZER);
         big("hammer_mill", BigMachine.HAMMER_MILL);
-        big("composter", BigMachine.COMPOSTER);
+        big("composter", BigMachine.COMPOSTER, BigMachine.CONCRETE_MIXER, BigMachine.ORE_WASHER);
         big("coal_generator", BigMachine.COAL_GENERATOR);
         big("fusion_reactor", BigMachine.FUSION_REACTOR);
         big("derrick", BigMachine.OIL_DERRICK);
@@ -69,8 +70,8 @@ public final class MachineSounds {
         big("wind_medium", BigMachine.WIND_TURBINE_MEDIUM);
         big("wind_large", BigMachine.WIND_TURBINE_LARGE);
         big("cooling_tower", BigMachine.COOLING_TOWER_LARGE);
-        big("cooling_tower_xl", BigMachine.COOLING_TOWER_XL);
-        big("gas_generator", BigMachine.GAS_GENERATOR);
+        big("cooling_tower_xl", BigMachine.COOLING_TOWER_XL, BigMachine.VENT_STACK);
+        big("gas_generator", BigMachine.GAS_GENERATOR, BigMachine.EMERGENCY_DIESEL);
         big("centrifuge", BigMachine.ENRICHMENT_CENTRIFUGE);
         big("steam_generator", BigMachine.STEAM_GENERATOR);
         big("shaft_generator", BigMachine.SHAFT_GENERATOR);
@@ -79,7 +80,7 @@ public final class MachineSounds {
         big("buffer_storage", BigMachine.STORAGE_TANK_SMALL, BigMachine.STORAGE_TANK_LARGE, BigMachine.STORAGE_TANK_HUGE);
         big("solar_field", BigMachine.SOLAR_FIELD);
         big("rolling_mill", BigMachine.PLATE_MILL);
-        big("cnc_mill", BigMachine.CNC_MILL);
+        big("cnc_mill", BigMachine.CNC_MILL, BigMachine.SAWMILL);
         big("blast_furnace", BigMachine.BLAST_FURNACE);
         big("foundry", BigMachine.FOUNDRY);
         big("kiln", BigMachine.KILN);
@@ -93,14 +94,14 @@ public final class MachineSounds {
         big("component_assembler", BigMachine.COMPONENT_ASSEMBLER);
         big("compute_assembler", BigMachine.COMPUTE_ASSEMBLER);
         big("particle_assembler", BigMachine.PARTICLE_ASSEMBLER);
-        big("electrolysis", BigMachine.ELECTROLYZER);
+        big("electrolysis", BigMachine.ELECTROLYZER, BigMachine.CHLOR_ALKALI);
         big("acid_plant", BigMachine.ACID_PLANT);
         big("boric_acid", BigMachine.BORIC_ACID_PLANT);
         big("ion_exchanger", BigMachine.ION_EXCHANGER);
         big("heavy_water", BigMachine.HEAVY_WATER_PLANT);
         big("polymer", BigMachine.POLYMER_PLANT);
         big("vitrification", BigMachine.VITRIFICATION_PLANT);
-        big("chem_lab", BigMachine.CHEMICAL_LAB);
+        big("chem_lab", BigMachine.CHEMICAL_LAB, BigMachine.AMMONIA_PLANT, BigMachine.STEAM_REFORMER, BigMachine.CHLORINATOR, BigMachine.HYDROTREATER);
         big("leaching", BigMachine.LEACHING_PLANT);
         big("uf6", BigMachine.UF6_CONVERTER);
         big("fuel_factory", BigMachine.PELLET_FACTORY);
@@ -112,10 +113,10 @@ public final class MachineSounds {
         big("reactor_core", BigMachine.CONTROL_ROD_DRIVE);
         big("fast_breeder", BigMachine.FAST_BREEDER);
         big("feedwater_pump", BigMachine.FEEDWATER_PUMP);
-        big("extraction_pump", BigMachine.INTAKE_PUMP);
+        big("extraction_pump", BigMachine.INTAKE_PUMP, BigMachine.GROUNDWATER_PUMP);
         big("emergency_cooling", BigMachine.EMERGENCY_COOLING);
         big("hp_injection", BigMachine.HIGH_PRESSURE_INJECTION);
-        big("decay_rack", BigMachine.SPENT_FUEL_RACK, BigMachine.SPENT_FUEL_RACK_LARGE);
+        big("decay_rack", BigMachine.SPENT_FUEL_RACK);
         big("repository", BigMachine.WASTE_REPOSITORY);
         big("steam_separator", BigMachine.STEAM_SEPARATOR);
         big("steam_dryer", BigMachine.STEAM_DRYER);
@@ -133,6 +134,20 @@ public final class MachineSounds {
         big("decon_dock", BigMachine.DECON_DOCK);
         big("relief_tank", BigMachine.RELIEF_TANK);
         big("quarry", BigMachine.QUARRY);
+        big("isotope_centrifuge", BigMachine.ISOTOPE_CENTRIFUGE);
+        big("large_electrolyzer", BigMachine.LARGE_ELECTROLYZER);
+        big("chiller", BigMachine.CHILLER, BigMachine.AIR_SEPARATION);
+        big("fuel_assembly", BigMachine.FUEL_ASSEMBLY_PLANT);
+        big("fuel_disassembly", BigMachine.FUEL_DISASSEMBLY_PLANT);
+        big("rbmk_assembly", BigMachine.RBMK_ASSEMBLY_PLANT);
+        big("rbmk_disassembly", BigMachine.RBMK_DISASSEMBLY_PLANT);
+        big("rbmk", BigMachine.RBMK, BigMachine.RBMK_MEDIUM, BigMachine.RBMK_LARGE);
+        big("rbmk_console", BigMachine.RBMK_CORE_MAP_PANEL, BigMachine.RBMK_ROD_DESK, BigMachine.RBMK_MAIN_DESK, BigMachine.RBMK_GAUGE_PANEL,
+                BigMachine.RBMK_RECORDER_PANEL, BigMachine.RBMK_ALARM_PANEL, BigMachine.RBMK_PUMP_DESK, BigMachine.RBMK_AUX_DESK, BigMachine.RBMK_SCREEN_DESK,
+                BigMachine.RBMK_MONITOR_1, BigMachine.RBMK_MONITOR_2);
+        big("rbmk_pool", BigMachine.RBMK_POOL, BigMachine.RBMK_POOL_MEDIUM, BigMachine.RBMK_POOL_LARGE);
+        big("battery_huge", BigMachine.BATTERY_HUGE);
+        big("decay_rack_large", BigMachine.SPENT_FUEL_RACK_LARGE);
     }
 
     private static void big(String sound, BigMachine... machines) {
@@ -281,7 +296,7 @@ public final class MachineSounds {
         return min > max ? (min + max) / 2 : Math.max(min, Math.min(max, v));
     }
 
-    private static int walls(Level lv, Vec3 from, Vec3 to) {
+    public static int walls(Level lv, Vec3 from, Vec3 to) {
         Vec3 d = to.subtract(from);
         int steps = (int) Math.ceil(d.length() * 2);
         if (steps <= 0) return 0;
@@ -342,6 +357,7 @@ public final class MachineSounds {
             shown += (want - shown) * 0.08f;
             age++;
             Vec3 ear = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            if (!gone) ear = SableCompat.toShip(lv, be.getBlockPos(), ear);
             if (!gone && age % OCCLUDE_EVERY == 0) area = box(be);
             x = clamp(ear.x, area.minX + 0.5, area.maxX - 0.5);
             y = clamp(ear.y, area.minY + 0.5, area.maxY - 0.5);

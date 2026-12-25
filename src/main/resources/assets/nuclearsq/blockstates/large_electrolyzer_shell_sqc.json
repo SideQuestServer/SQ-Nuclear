@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearsq:block/large_electrolyzer_shell_sqc"
+    }
+  }
+}

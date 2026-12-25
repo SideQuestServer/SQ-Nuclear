@@ -29,6 +29,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -63,7 +64,7 @@ public final class DoorTests {
                 BlockPos p = h.absolutePos(CTRL.offset(1 + x, y, 0));
                 BlockState st = h.getLevel().getBlockState(p);
                 check(st.getBlock() instanceof DoorPanelBlock && st.getValue(DoorPanelBlock.PHASE) == phase, what + ": Segment " + p + " ist " + st);
-                check(st.getCollisionShape(h.getLevel(), p).isEmpty() == (phase == Phase.OPEN || phase == Phase.MOVING), what + ": Kollision bei " + p + " falsch");
+                check(st.getCollisionShape(h.getLevel(), p).isEmpty() == (phase == Phase.OPEN), what + ": Kollision bei " + p + " falsch");
             }
         }
     }
@@ -74,7 +75,7 @@ public final class DoorTests {
         check(be.setOpen(true) == null, "Tor oeffnet nicht");
         check(be.panels().size() == 6 && be.width() == 3 && be.height() == 2 && be.kind() == DoorPanelBlock.Kind.AIRLOCK && be.way() == 3, "Tor falsch eingelesen: " + be.panels().size());
         expect(h, 3, 2, Phase.MOVING, "Fahrt auf");
-        h.runAfterDelay(45, () -> expect(h, 3, 2, Phase.OPEN, "halb offen begehbar"));
+        h.runAfterDelay(45, () -> expect(h, 3, 2, Phase.MOVING, "halb offen noch fest"));
         h.runAfterDelay(80, () -> {
             expect(h, 3, 2, Phase.OPEN, "offen");
             check(!be.moving() && be.open(), "Tor steht nicht offen");
@@ -127,6 +128,56 @@ public final class DoorTests {
         be.adopt();
         check(be.flip() && be.panels().size() == 1, "Torsteuerung uebernimmt Oeffnungsrichtung nicht");
         h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 20)
+    public static void floorDoorOpensInAllDirections(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos at = h.absolutePos(CTRL.offset(1, 0, 0));
+        for (float yaw : new float[] {0, 90, 180, 270}) {
+            p.setYRot(yaw);
+            p.setYHeadRot(yaw);
+            p.setXRot(90);
+            BlockState s = DoorRegistry.HANGAR_PANEL.get().getStateForPlacement(new BlockPlaceContext(p, InteractionHand.MAIN_HAND,
+                    new ItemStack(DoorRegistry.HANGAR_PANEL.get()), new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at.below(), false)));
+            check(s.getValue(DoorPanelBlock.AXIS) == Direction.Axis.Y && s.getValue(DoorPanelBlock.TURN) == Direction.fromYRot(yaw),
+                    "Bodentor Richtung falsch bei Blick " + yaw + ": " + s);
+        }
+        BlockState floor = DoorRegistry.HANGAR_PANEL.get().defaultBlockState().setValue(DoorPanelBlock.AXIS, Direction.Axis.Y);
+        h.setBlock(CTRL, DoorRegistry.CONTROLLER.get());
+        h.setBlock(CTRL.offset(1, 0, 0), floor.setValue(DoorPanelBlock.TURN, Direction.EAST));
+        h.setBlock(CTRL.offset(2, 0, 0), floor.setValue(DoorPanelBlock.TURN, Direction.EAST));
+        h.setBlock(CTRL.offset(1, 0, 1), floor.setValue(DoorPanelBlock.TURN, Direction.NORTH));
+        if (!(h.getBlockEntity(CTRL) instanceof DoorBlockEntity be)) throw new GameTestAssertException("keine Torsteuerung");
+        be.adopt();
+        check(be.panels().size() == 2 && be.turn() == Direction.EAST && be.tall() == Direction.Axis.X && be.width() == 1 && be.height() == 2
+                && be.way() == 2, "Bodentor nach Osten falsch: " + be.panels().size() + " " + be.width() + "x" + be.height());
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 140)
+    public static void floorDoorLadderAndPaint(GameTestHelper h) {
+        BlockState floor = DoorRegistry.HANGAR_PANEL.get().defaultBlockState().setValue(DoorPanelBlock.AXIS, Direction.Axis.Y);
+        h.setBlock(CTRL.offset(1, -1, 1), Blocks.STONE);
+        h.setBlock(CTRL.offset(1, -1, 0), Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.NORTH));
+        h.setBlock(CTRL, DoorRegistry.CONTROLLER.get());
+        h.setBlock(CTRL.offset(1, 0, 0), floor);
+        h.setBlock(CTRL.offset(2, 0, 0), floor);
+        if (!(h.getBlockEntity(CTRL) instanceof DoorBlockEntity be)) throw new GameTestAssertException("keine Torsteuerung");
+        BlockPos withLadder = h.absolutePos(CTRL.offset(1, 0, 0)), without = h.absolutePos(CTRL.offset(2, 0, 0));
+        var mob = h.spawn(EntityType.ZOMBIE, CTRL.offset(4, 0, 4));
+        check(be.setOpen(true) == null, "Bodentor oeffnet nicht");
+        check(!h.getLevel().getBlockState(withLadder).isLadder(h.getLevel(), withLadder, mob), "Leiter schon im geschlossenen Tor");
+        for (int i = 0; i < 3; i++) be.cyclePaint();
+        check(be.paint() == 3 && be.saveWithoutMetadata(h.getLevel().registryAccess()).getInt("Paint") == 3, "Farbe nicht gemerkt: " + be.paint());
+        for (int i = 3; i < com.sqc.nuclearsq.door.DoorPaint.COUNT; i++) be.cyclePaint();
+        check(be.paint() == 0, "Farbe springt nicht zurueck: " + be.paint());
+        h.runAfterDelay(120, () -> {
+            check(be.open() && !be.moving(), "Bodentor steht nicht offen");
+            check(h.getLevel().getBlockState(withLadder).isLadder(h.getLevel(), withLadder, mob), "offenes Bodentor ueber Leiter nicht kletterbar");
+            check(!h.getLevel().getBlockState(without).isLadder(h.getLevel(), without, mob), "Bodentor ohne Leiter darunter kletterbar");
+            h.succeed();
+        });
     }
 
     @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 20)
@@ -216,7 +267,7 @@ public final class DoorTests {
     }
 
     @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
-    public static void doorPassableWhileMoving(GameTestHelper h) {
+    public static void doorSolidWhileMoving(GameTestHelper h) {
         DoorBlockEntity be = door(h, DoorRegistry.AIRLOCK_PANEL.get(), 1, 2);
         check(be.toggle() == null, "Tuer oeffnet nicht");
         expect(h, 1, 2, Phase.MOVING, "Fahrt auf");
@@ -228,12 +279,81 @@ public final class DoorTests {
                 check(!be.closed(), "Tuer schliesst auf Person");
                 expect(h, 1, 2, Phase.MOVING, "wartet auf Person");
                 stand.discard();
-                h.runAfterDelay(5, () -> {
+                h.runAfterDelay(DoorBlockEntity.MIN_TRAVEL + 5, () -> {
                     expect(h, 1, 2, Phase.CLOSED, "zu nach Durchgang");
                     h.succeed();
                 });
             });
         });
+    }
+
+    private static boolean passable(GameTestHelper h, int w, int ht, boolean alongX) {
+        BlockPos o = h.absolutePos(CTRL.offset(alongX ? 1 : 0, 0, alongX ? 0 : 1));
+        for (double u = 0; u + 0.6 <= w; u += 1 / 32.0) {
+            AABB box = alongX ? new AABB(o.getX() + u, o.getY(), o.getZ(), o.getX() + u + 0.6, o.getY() + 1.8, o.getZ() + 1)
+                    : new AABB(o.getX(), o.getY(), o.getZ() + u, o.getX() + 1, o.getY() + 1.8, o.getZ() + u + 0.6);
+            if (h.getLevel().noCollision(box)) return true;
+        }
+        return false;
+    }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 20)
+    public static void leafHitboxFollowsDoor(GameTestHelper h) {
+        for (var item : DoorRegistry.BLOCKS.getEntries()) {
+            if (!(item.get() instanceof DoorPanelBlock panel)) continue;
+            for (int[] size : new int[][] {{1, 2}, {2, 2}, {2, 3}, {4, 4}}) {
+                if (panel.kind == DoorPanelBlock.Kind.ROUND_VAULT && size[0] < size[1]) continue;
+                for (int way = 0; way < 4; way++) {
+                    boolean alongX = way < 2;
+                    String what = panel.kind + " " + size[0] + "x" + size[1] + " Richtung " + way;
+                    h.setBlock(CTRL, DoorRegistry.CONTROLLER.get());
+                    for (int x = 0; x < size[0]; x++) for (int y = 0; y < size[1]; y++)
+                        h.setBlock(CTRL.offset(alongX ? 1 + x : 0, y, alongX ? 0 : 1 + x), panel.defaultBlockState()
+                                .setValue(DoorPanelBlock.AXIS, alongX ? Direction.Axis.Z : Direction.Axis.X).setValue(DoorPanelBlock.FLIP, way % 2 == 1));
+                    if (!(h.getBlockEntity(CTRL) instanceof DoorBlockEntity be)) throw new GameTestAssertException("keine Torsteuerung");
+                    check(be.setOpen(true) == null, what + ": oeffnet nicht");
+                    check(!passable(h, size[0], size[1], alongX), what + ": gleich beim Start durchlaufbar");
+                    int free = 0, shut = 0, travel = 0;
+                    for (; be.moving(); travel++) {
+                        boolean now = passable(h, size[0], size[1], alongX);
+                        check(now || free == 0, what + ": beim Oeffnen wieder gesperrt bei " + travel);
+                        if (now && free == 0) free = travel;
+                        be.tick();
+                    }
+                    check(free > 0 && free < travel, what + ": erst ganz offen durchlaufbar");
+                    check(be.setOpen(false) == null, what + ": schliesst nicht");
+                    for (int i = 0; be.moving(); i++) {
+                        boolean now = passable(h, size[0], size[1], alongX);
+                        check(!now || shut == 0, what + ": beim Schliessen wieder frei bei " + i);
+                        if (!now && shut == 0) shut = i;
+                        be.tick();
+                    }
+                    check(shut > 0 && be.closed(), what + ": gleich beim Schliessen gesperrt");
+                    for (int x = 0; x < size[0]; x++) for (int y = 0; y < size[1]; y++) h.setBlock(CTRL.offset(alongX ? 1 + x : 0, y, alongX ? 0 : 1 + x), Blocks.AIR);
+                    h.setBlock(CTRL, Blocks.AIR);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 20)
+    public static void hatchHitboxFollowsDoor(GameTestHelper h) {
+        for (Direction turn : Direction.Plane.HORIZONTAL) {
+            for (int x = 1; x < 3; x++) for (int z = 0; z < 2; z++) h.setBlock(CTRL.offset(x, 0, z), DoorRegistry.HANGAR_PANEL.get().defaultBlockState()
+                    .setValue(DoorPanelBlock.AXIS, Direction.Axis.Y).setValue(DoorPanelBlock.TURN, turn));
+            h.setBlock(CTRL, DoorRegistry.CONTROLLER.get());
+            if (!(h.getBlockEntity(CTRL) instanceof DoorBlockEntity be)) throw new GameTestAssertException("keine Torsteuerung");
+            check(be.setOpen(true) == null, "Luke oeffnet nicht nach " + turn);
+            while (2 * be.fraction(1) < 1.2f) be.tick();
+            Vec3 mid = Vec3.atLowerCornerOf(h.absolutePos(CTRL)).add(2, 0.5, 1);
+            AABB body = new AABB(mid, mid).inflate(0.3);
+            check(h.getLevel().noCollision(body.move(Vec3.atLowerCornerOf(turn.getNormal()).scale(-0.6))), "Luke hinten noch zu nach " + turn);
+            check(!h.getLevel().noCollision(body.move(Vec3.atLowerCornerOf(turn.getNormal()).scale(0.6))), "Luke vorn schon frei nach " + turn);
+            h.setBlock(CTRL, Blocks.AIR);
+            for (int x = 1; x < 3; x++) for (int z = 0; z < 2; z++) h.setBlock(CTRL.offset(x, 0, z), Blocks.AIR);
+        }
+        h.succeed();
     }
 
     private static void redstoneDrives(GameTestHelper h, Block panel) {
@@ -273,6 +393,15 @@ public final class DoorTests {
 
     @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
     public static void redstoneVault(GameTestHelper h) { redstoneDrives(h, DoorRegistry.VAULT_PANEL.get()); }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
+    public static void redstoneRoundVault(GameTestHelper h) { redstoneDrives(h, DoorRegistry.ROUND_VAULT_PANEL.get()); }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
+    public static void redstoneSecureVault(GameTestHelper h) { redstoneDrives(h, DoorRegistry.SECURE_VAULT_PANEL.get()); }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
+    public static void redstoneBunker(GameTestHelper h) { redstoneDrives(h, DoorRegistry.BUNKER_PANEL.get()); }
 
     @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 200)
     public static void redstoneLab(GameTestHelper h) { redstoneDrives(h, DoorRegistry.LAB_PANEL.get()); }
@@ -383,6 +512,18 @@ public final class DoorTests {
             boolean up = k >= 6;
             check(be.setOpen(true) == null && be.panels().size() == 6 && be.way() == (up ? 2 : 3) && be.kind().up() == up
                     && be.kind() == ((DoorPanelBlock) panels[k]).kind, "Bauart " + be.kind() + " falsch eingelesen");
+            h.destroyBlock(CTRL);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = FLOOR, batch = "doors", timeoutTicks = 20)
+    public static void vaultKindsKnowTheirWay(GameTestHelper h) {
+        Block[] panels = {DoorRegistry.ROUND_VAULT_PANEL.get(), DoorRegistry.SECURE_VAULT_PANEL.get(), DoorRegistry.BUNKER_PANEL.get()};
+        for (Block panel : panels) {
+            DoorBlockEntity be = door(h, panel, 3, 2);
+            check(be.setOpen(true) == null && be.panels().size() == 6 && be.way() == 3 && !be.kind().up()
+                    && be.kind() == ((DoorPanelBlock) panel).kind, "Bauart " + be.kind() + " falsch eingelesen");
             h.destroyBlock(CTRL);
         }
         h.succeed();

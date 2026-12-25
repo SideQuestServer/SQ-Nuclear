@@ -1,0 +1,146 @@
+{
+  "id": "chlorinator",
+  "size": [
+    5,
+    5,
+    5
+  ],
+  "controller": [
+    2,
+    0,
+    0
+  ],
+  "anchor": [
+    2,
+    0,
+    0
+  ],
+  "ports": [
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        1,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "chlorine_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "energy_in",
+      "type": "energy",
+      "dir": "in",
+      "cell": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "hydrogen_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "name": "hcl_out",
+      "type": "acid",
+      "dir": "out",
+      "cell": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        4,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "ethylene_in",
+      "type": "gas",
+      "dir": "in",
+      "cell": [
+        4,
+        1,
+        4
+      ]
+    }
+  ],
+  "legend": {
+    "@": "nuclearsq:chlorinator_controller_sqc",
+    "R": "nuclearsq:reactor_casing_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "g": "nuclearsq:machine_port_gas_sqc",
+    "e": "nuclearsq:machine_port_energy_sqc",
+    "a": "nuclearsq:machine_port_acid_sqc"
+  },
+  "layers": [
+    [
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RteRi"
+    ],
+    [
+      "   RR",
+      "RRRRR",
+      "RRRRR",
+      "  RRR",
+      "RRgRg"
+    ],
+    [
+      "   RR",
+      "RRRRR",
+      "RRRRR",
+      "R R R",
+      "gRRRR"
+    ],
+    [
+      "     ",
+      "RRR  ",
+      "RRR R",
+      "  R  ",
+      "RRRRR"
+    ],
+    [
+      "     ",
+      "RR   ",
+      "RR   ",
+      "R R  ",
+      "iRaRR"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "type": "nuclearsq:heavy_assembly",
+  "pattern": [
+    "c121c",
+    "&3@3&",
+    "1KTK1",
+    "w2C2e",
+    "c131m"
+  ],
+  "key": {
+    "&": {
+      "item": "nuclearsq:machine_port_gas_sqc"
+    },
+    "1": {
+      "item": "nuclearsq:stainless_steel_sheet_sqc"
+    },
+    "2": {
+      "item": "nuclearsq:titanium_sheet_sqc"
+    },
+    "3": {
+      "item": "nuclearsq:nickel_ingot_sqc"
+    },
+    "@": {
+      "item": "nuclearsq:large_electrolyzer_controller_sqc"
+    },
+    "C": {
+      "item": "nuclearsq:control_board_2_sqc"
+    },
+    "K": {
+      "item": "nuclearsq:copper_coil_sqc"
+    },
+    "T": {
+      "item": "nuclearsq:control_board_3_sqc"
+    },
+    "c": {
+      "item": "nuclearsq:reactor_casing_sqc"
+    },
+    "e": {
+      "item": "nuclearsq:machine_port_energy_sqc"
+    },
+    "m": {
+      "item": "nuclearsq:machine_port_terminal_sqc"
+    },
+    "w": {
+      "item": "nuclearsq:machine_port_water_sqc"
+    }
+  },
+  "result": {
+    "id": "nuclearsq:large_electrolyzer_kit_sqc",
+    "count": 1
+  },
+  "time": 400,
+  "energy_per_tick": 17280
+}

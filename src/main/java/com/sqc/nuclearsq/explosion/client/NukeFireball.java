@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.sqc.nuclearsq.compat.iris.IrisCompat;
 import com.sqc.nuclearsq.explosion.NuclearExplosion;
 
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -23,7 +24,8 @@ final class NukeFireball {
     private static final float COOL = 3.5f;
     private static final float FADE_FROM = 9f, FADE_TO = 13f;
     private static final double SHOCK_REACH = 500.0;
-    private static final float VEIL_TIME = 1.0f;
+    private static final float VEIL_REACH = 0.7f;
+    private static final int WALLS = 14;
     private static final float[] DUST = {0.66f, 0.60f, 0.52f};
     private static final float[] VEIL = {0.92f, 0.92f, 0.94f};
 
@@ -46,7 +48,7 @@ final class NukeFireball {
         for (MushroomCloud.Cloud c : MushroomCloud.CLOUDS) {
             float ticks = c.age + pt;
             shockRing(b, m, level, c, ticks, light);
-            veil(b, m, c, ticks);
+            veil(b, m, c, ticks, light);
         }
         draw(b, false);
 
@@ -131,19 +133,21 @@ final class NukeFireball {
         return new float[]{last[1], last[2], last[3]};
     }
 
-    private static void veil(BufferBuilder b, Matrix4f m, MushroomCloud.Cloud c, float ticks) {
-        float t = ticks / 20f;
-        if (t >= VEIL_TIME) return;
-        double r = ticks * NuclearExplosion.SHOCK_SPEED;
-        if (r < 2) return;
-        float a = 0.28f * (1f - t / VEIL_TIME) * Math.min(1f, t * 8f);
-        int nu = 48, nv = 10;
+    private static void veil(BufferBuilder b, Matrix4f m, MushroomCloud.Cloud c, float ticks, float light) {
+        double r = ticks * NuclearExplosion.SHOCK_SPEED, dense = IrisCompat.shaderPackInUse() ? 0.45 : 0.75, prog = r / (SHOCK_REACH * c.s * VEIL_REACH);
+        if (r < 2 || prog >= 1) return;
+        float a = (float) (dense * Math.pow(1.0 - prog, 1.3)), bright = 0.4f + 0.6f * light;
+        int nu = 96, nv = 24;
         NukeCloudMesh.begin(nu, nv);
         for (int ii = 0; ii <= nu; ii++)
             for (int jj = 0; jj <= nv; jj++) {
                     double phi = ii * Math.PI * 2 / nu, th = jj * Math.PI / 2 / nv;
-                    double px = c.x + Math.cos(th) * Math.cos(phi) * r, py = c.y + Math.sin(th) * r * 0.8, pz = c.z + Math.cos(th) * Math.sin(phi) * r;
-                    point(ii, jj, px, py, pz, VEIL[0], VEIL[1], VEIL[2], a * (float) (1.0 - 0.7 * Math.sin(th)));
+                    double nx = Math.cos(th) * Math.cos(phi), ny = Math.sin(th), nz = Math.cos(th) * Math.sin(phi);
+                    double px = c.x + nx * r, py = c.y + ny * r * 0.8, pz = c.z + nz * r;
+                    double vx = camX - px, vy = camY - py, vz = camZ - pz;
+                    double facing = Math.abs(nx * vx + ny * vy + nz * vz) / Math.max(1e-3, Math.sqrt(vx * vx + vy * vy + vz * vz));
+                    double edge = Math.pow(1.0 - Math.min(1.0, facing), 2.5);
+                    point(ii, jj, px, py, pz, VEIL[0] * bright, VEIL[1] * bright, VEIL[2] * bright, a * (float) (0.08 + 0.92 * edge));
                 }
         NukeCloudMesh.quads(b, m, nu, nv);
     }
@@ -154,10 +158,10 @@ final class NukeFireball {
         double reach = SHOCK_REACH * s;
         if (front < MAX_R * s * 0.8 || front > reach) return;
         double prog = front / reach;
-        float a = (float) (0.6 * Math.pow(1.0 - prog, 1.2));
+        float a = (float) (0.8 * Math.pow(1.0 - prog, 1.2));
         if (a < 0.01f) return;
-        double h = (3.0 + 5.0 * s) * (1.0 - 0.5 * prog);
-        double back = 7.0 * s;
+        double h = (6.0 + 8.0 * s) * (1.0 - 0.5 * prog);
+        double back = 14.0 * s;
         float r0 = DUST[0] * light, g0 = DUST[1] * light, b0 = DUST[2] * light;
         int nu = Math.min(320, 64 + (int) (front / 2));
         double[] gFront = new double[nu + 1], gBack = new double[nu + 1];
@@ -172,10 +176,16 @@ final class NukeFireball {
             float n1 = (float) (0.6 + 0.8 * noise(Math.cos(p1) * 5, ticks * 0.05, Math.sin(p1) * 5));
             double x0 = c.x + Math.cos(p0) * front, z0 = c.z + Math.sin(p0) * front;
             double x1 = c.x + Math.cos(p1) * front, z1 = c.z + Math.sin(p1) * front;
-            vertex(b, m, x0, gFront[i] + h * n0, z0, r0, g0, b0, 0f);
-            vertex(b, m, x1, gFront[i + 1] + h * n1, z1, r0, g0, b0, 0f);
-            vertex(b, m, x1, gFront[i + 1], z1, r0, g0, b0, a * Math.min(1f, n1));
-            vertex(b, m, x0, gFront[i], z0, r0, g0, b0, a * Math.min(1f, n0));
+            for (int k = 0; k < WALLS; k++) {
+                double in = 1.0 - back * k / (WALLS * front), top = h * (1.0 - 0.45 * Math.abs(2.0 * k / WALLS - 0.6));
+                float wall = a * 0.17f;
+                double wx0 = c.x + (x0 - c.x) * in, wz0 = c.z + (z0 - c.z) * in, wx1 = c.x + (x1 - c.x) * in, wz1 = c.z + (z1 - c.z) * in;
+                double y0 = gFront[i] + (gBack[i] - gFront[i]) * k / WALLS, y1 = gFront[i + 1] + (gBack[i + 1] - gFront[i + 1]) * k / WALLS;
+                vertex(b, m, wx0, y0 + top * n0, wz0, r0, g0, b0, 0f);
+                vertex(b, m, wx1, y1 + top * n1, wz1, r0, g0, b0, 0f);
+                vertex(b, m, wx1, y1, wz1, r0, g0, b0, wall * Math.min(1f, n1));
+                vertex(b, m, wx0, y0, wz0, r0, g0, b0, wall * Math.min(1f, n0));
+            }
             double bx0 = c.x + Math.cos(p0) * (front - back), bz0 = c.z + Math.sin(p0) * (front - back);
             double bx1 = c.x + Math.cos(p1) * (front - back), bz1 = c.z + Math.sin(p1) * (front - back);
             vertex(b, m, bx0, gBack[i] + 0.6, bz0, r0, g0, b0, 0f);

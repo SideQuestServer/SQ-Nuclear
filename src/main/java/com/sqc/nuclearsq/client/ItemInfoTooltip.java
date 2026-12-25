@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -46,7 +47,7 @@ public final class ItemInfoTooltip {
         List<Component> add = new ArrayList<>();
         if (Screen.hasShiftDown()) {
             var font = Minecraft.getInstance().font;
-            for (String para : I18n.get(key).split("\n")) {
+            for (String para : Language.getInstance().getOrDefault(key).split("\n")) {
                 for (FormattedText line : font.getSplitter().splitLines(para, WIDTH, Style.EMPTY)) {
                     add.add(Component.literal(line.getString()).withStyle(ChatFormatting.GRAY));
                 }

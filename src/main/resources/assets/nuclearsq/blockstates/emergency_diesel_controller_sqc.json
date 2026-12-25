@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/emergency_diesel_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/emergency_diesel_shell_sqc"
+    }
+  }
+}

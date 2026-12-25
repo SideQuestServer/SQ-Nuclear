@@ -72,6 +72,12 @@ public final class ItemPortTests {
     private static void roundTrip(GameTestHelper h, BigMachine m, BlockPos min, int inDx, int inDy, int inDz, ItemStack input,
                                   int outSlot, ItemStack result, boolean checkInside,
                                   java.util.function.Consumer<BigMachineBlockEntity> prep) {
+        roundTrip(h, m, min, inDx, inDy, inDz, input, outSlot, result, checkInside, prep, new BlockPos(0, -1, 0));
+    }
+
+    private static void roundTrip(GameTestHelper h, BigMachine m, BlockPos min, int inDx, int inDy, int inDz, ItemStack input,
+                                  int outSlot, ItemStack result, boolean checkInside,
+                                  java.util.function.Consumer<BigMachineBlockEntity> prep, BlockPos outAt) {
         BigMachineBlockEntity be = build(h, m, min);
         prep.accept(be);
         BigMachine.Port in = port(m, "item_in"), out = port(m, "item_out");
@@ -79,7 +85,8 @@ public final class ItemPortTests {
         be.items().setStackInSlot(outSlot, result.copy());
         Item inItem = input.getItem(), outItem = result.getItem();
         HopperBlockEntity feed = hopper(h, at(be, in, inDx, inDy, inDz), at(be, in, 0, 0, 0), input.copy());
-        HopperBlockEntity take = hopper(h, at(be, out, 0, -1, 0), at(be, out, 0, -2, 0), ItemStack.EMPTY);
+        HopperBlockEntity take = hopper(h, at(be, out, outAt.getX(), outAt.getY(), outAt.getZ()),
+                at(be, out, 2 * outAt.getX(), 2 * outAt.getY(), 2 * outAt.getZ()), ItemStack.EMPTY);
         h.runAfterDelay(100, () -> {
             if (!be.isFormed()) throw new GameTestAssertException(m.id + " nicht aufgebaut (" + be.matched() + "/" + be.total() + ")");
             IItemHandler inCap = be.itemsAt("item_in"), outCap = be.itemsAt("item_out");
@@ -104,27 +111,27 @@ public final class ItemPortTests {
 
     @GameTest(template = FLOOR, batch = "item_ports_reactor_assembler", timeoutTicks = 200)
     public static void reactorAssemblerHopperInOut(GameTestHelper h) {
-        roundTrip(h, BigMachine.REACTOR_ASSEMBLER, new BlockPos(4, 4, 4), 0, 1, 0, new ItemStack(Items.IRON_INGOT, 2),
+        roundTrip(h, BigMachine.REACTOR_ASSEMBLER, new BlockPos(4, 4, 4), 0, 0, 1, new ItemStack(Items.IRON_INGOT, 2),
                 BigCrafter.SMALL_OUT, new ItemStack(Items.DIAMOND), true);
     }
 
     @GameTest(template = FLOOR, batch = "item_ports_heavy_assembler", timeoutTicks = 200)
     public static void heavyAssemblerHopperInOut(GameTestHelper h) {
-        roundTrip(h, BigMachine.HEAVY_ASSEMBLER, new BlockPos(2, 4, 2), 0, 1, 0, new ItemStack(Items.IRON_INGOT, 2),
+        roundTrip(h, BigMachine.HEAVY_ASSEMBLER, new BlockPos(2, 4, 2), 0, 0, 1, new ItemStack(Items.IRON_INGOT, 2),
                 BigCrafter.ASM_OUT, new ItemStack(Items.DIAMOND), true,
                 be -> be.items().setStackInSlot(0, new ItemStack(Items.IRON_INGOT)));
     }
 
     @GameTest(template = FLOOR, batch = "item_ports_ore_mill", timeoutTicks = 200)
     public static void oreMillHopperInOut(GameTestHelper h) {
-        roundTrip(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 4), 0, 1, 0, new ItemStack(ReactorRegistry.URANIUM_FRAGMENT.get(), 2),
-                1, new ItemStack(ReactorRegistry.YELLOWCAKE.get()), true);
+        roundTrip(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 4), 0, 1, 0, new ItemStack(Items.RAW_IRON, 2),
+                1, new ItemStack(Items.IRON_INGOT), true, be -> {}, new BlockPos(0, 0, 1));
     }
 
     @GameTest(template = FLOOR, batch = "item_ports_centrifuge", timeoutTicks = 200)
     public static void centrifugeHopperInOut(GameTestHelper h) {
-        roundTrip(h, BigMachine.ENRICHMENT_CENTRIFUGE, new BlockPos(5, 4, 4), 0, 1, 0, new ItemStack(ReactorRegistry.YELLOWCAKE.get(), 2),
-                1, new ItemStack(ReactorRegistry.ENRICHED_URANIUM.get()), true);
+        roundTrip(h, BigMachine.ENRICHMENT_CENTRIFUGE, new BlockPos(5, 4, 4), 0, 0, 1, new ItemStack(ReactorRegistry.YELLOWCAKE.get(), 2),
+                1, new ItemStack(ReactorRegistry.ENRICHED_URANIUM.get()), true, be -> {}, new BlockPos(0, 0, 1));
     }
 
     @GameTest(template = FLOOR, batch = "item_ports_reprocessing", timeoutTicks = 200)
@@ -136,10 +143,10 @@ public final class ItemPortTests {
     @GameTest(template = FLOOR, batch = "item_ports_coal_generator", timeoutTicks = 200)
     public static void coalGeneratorHopperInOut(GameTestHelper h) {
         roundTrip(h, BigMachine.COAL_GENERATOR, new BlockPos(4, 4, 4), -1, 0, 0, new ItemStack(Items.COAL, 2),
-                0, new ItemStack(Items.BUCKET), false);
+                0, new ItemStack(Items.BUCKET), false, be -> {}, new BlockPos(0, 0, 1));
     }
 
-    private static void sideAndTop(GameTestHelper h, BigMachine m, BlockPos min, BlockPos inSide, BlockPos outSide, ItemStack input,
+    private static void sideAndTop(GameTestHelper h, BigMachine m, BlockPos min, BlockPos inTop, BlockPos inSide, BlockPos outSide, ItemStack input,
                                    int outSlot, ItemStack result, java.util.function.Consumer<BigMachineBlockEntity> prep) {
         BigMachineBlockEntity be = build(h, m, min);
         prep.accept(be);
@@ -147,7 +154,7 @@ public final class ItemPortTests {
         be.items().setStackInSlot(outSlot, result.copy());
         Item inItem = input.getItem(), outItem = result.getItem();
         BlockPos inCell = at(be, in, 0, 0, 0), outCell = at(be, out, 0, 0, 0);
-        HopperBlockEntity top = hopper(h, at(be, in, 0, 1, 0), inCell, input.copy());
+        HopperBlockEntity top = hopper(h, at(be, in, inTop.getX(), inTop.getY(), inTop.getZ()), inCell, input.copy());
         HopperBlockEntity side = hopper(h, at(be, in, inSide.getX(), inSide.getY(), inSide.getZ()), inCell, input.copy());
         BlockPos takePos = at(be, out, outSide.getX(), outSide.getY(), outSide.getZ());
         HopperBlockEntity take = hopper(h, takePos, takePos.offset(takePos.subtract(outCell)), ItemStack.EMPTY);
@@ -167,13 +174,13 @@ public final class ItemPortTests {
 
     @GameTest(template = FLOOR, batch = "item_ports_wall_ore_mill", timeoutTicks = 200)
     public static void oreMillHopperTopAndSide(GameTestHelper h) {
-        sideAndTop(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 5), new BlockPos(0, 0, -1), new BlockPos(1, 0, 0),
-                new ItemStack(ReactorRegistry.URANIUM_FRAGMENT.get(), 2), 1, new ItemStack(ReactorRegistry.YELLOWCAKE.get()), be -> {});
+        sideAndTop(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 3), new BlockPos(0, 1, 0), new BlockPos(0, 0, 1), new BlockPos(0, 0, 1),
+                new ItemStack(Items.RAW_IRON, 2), 1, new ItemStack(Items.IRON_INGOT), be -> {});
     }
 
     @GameTest(template = FLOOR, batch = "item_ports_wall_heavy_assembler", timeoutTicks = 200)
     public static void heavyAssemblerHopperTopAndSide(GameTestHelper h) {
-        sideAndTop(h, BigMachine.HEAVY_ASSEMBLER, new BlockPos(2, 4, 2), new BlockPos(1, 0, 0), new BlockPos(1, 0, 0),
+        sideAndTop(h, BigMachine.HEAVY_ASSEMBLER, new BlockPos(2, 4, 2), new BlockPos(-1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(0, 0, 1),
                 new ItemStack(Items.IRON_INGOT, 2), BigCrafter.ASM_OUT, new ItemStack(Items.DIAMOND),
                 be -> be.items().setStackInSlot(0, new ItemStack(Items.IRON_INGOT)));
     }

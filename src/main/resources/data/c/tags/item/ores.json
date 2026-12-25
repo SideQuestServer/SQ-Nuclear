@@ -17,6 +17,26 @@
     "nuclearsq:deepslate_lithium_ore_sqc",
     "nuclearsq:borax_ore_sqc",
     "nuclearsq:deepslate_borax_ore_sqc",
-    "nuclearsq:nether_sulfur_ore_sqc"
+    "nuclearsq:nether_sulfur_ore_sqc",
+    "nuclearsq:chromite_ore_sqc",
+    "nuclearsq:deepslate_chromite_ore_sqc",
+    "nuclearsq:bauxite_ore_sqc",
+    "nuclearsq:deepslate_bauxite_ore_sqc",
+    "nuclearsq:rutile_ore_sqc",
+    "nuclearsq:deepslate_rutile_ore_sqc",
+    "nuclearsq:nickel_ore_sqc",
+    "nuclearsq:deepslate_nickel_ore_sqc",
+    "nuclearsq:thorium_ore_sqc",
+    "nuclearsq:deepslate_thorium_ore_sqc",
+    "nuclearsq:salt_ore_sqc",
+    "nuclearsq:deepslate_salt_ore_sqc",
+    "nuclearsq:tungsten_ore_sqc",
+    "nuclearsq:deepslate_tungsten_ore_sqc",
+    "nuclearsq:cobalt_ore_sqc",
+    "nuclearsq:deepslate_cobalt_ore_sqc",
+    "nuclearsq:manganese_ore_sqc",
+    "nuclearsq:deepslate_manganese_ore_sqc",
+    "nuclearsq:silver_ore_sqc",
+    "nuclearsq:deepslate_silver_ore_sqc"
   ]
 }

@@ -495,7 +495,7 @@ public final class NuclearGameTests {
     public static void particleUpgradeTables(GameTestHelper h) {
         var pc = com.sqc.nuclearsq.particle.ParticleClasses.get();
         int base = BigMachine.PARTICLE_ASSEMBLER.extra("fe_per_tick"), ticks = BigMachine.PARTICLE_ASSEMBLER.extra("cycle_ticks");
-        if (base != 3840 || ticks != 160) throw new GameTestAssertException("Grundwerte " + base + " FE/t, " + ticks + " Ticks");
+        if (base != 7680 || ticks != 160) throw new GameTestAssertException("Grundwerte " + base + " FE/t, " + ticks + " Ticks");
         int[] none = {0, 0, 0, 0}, speed = {8, 0, 0, 0}, energy = {0, 8, 0, 0}, eff = {0, 0, 8, 0}, out = {0, 0, 0, 8};
         if (pc.energy(base, none) != base || pc.time(ticks, none) != ticks) throw new GameTestAssertException("Ohne Upgrades veraendert");
         if (pc.time(ticks, speed) >= ticks || pc.energy(base, speed) <= base) throw new GameTestAssertException("Tempo: kuerzer und teurer erwartet");
@@ -516,7 +516,7 @@ public final class NuclearGameTests {
             }
             if (Math.abs(total - 1000) > 5) throw new GameTestAssertException("Stufe " + tier + ": Summe " + total);
         }
-        int[] fe = {3840, 4800, 5760, 7680, 11520};
+        int[] fe = {7680, 9600, 11520, 15360, 23040};
         for (int tier = 0; tier < fe.length; tier++) {
             if (pc.energy(base, none, tier) != fe[tier]) throw new GameTestAssertException("Stufe " + tier + ": " + pc.energy(base, none, tier) + " statt " + fe[tier] + " FE/t");
         }
@@ -536,7 +536,7 @@ public final class NuclearGameTests {
 
     @GameTest(template = FLOOR, batch = "assembler_power", timeoutTicks = 20)
     public static void assemblerPowerMatchesReactorParts(GameTestHelper h) {
-        if (BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick") != 1350 || BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick_reactor") != 3840) {
+        if (BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick") != 2700 || BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick_reactor") != 7680) {
             throw new GameTestAssertException("Reaktor-Assembler: " + BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick") + " / "
                     + BigMachine.REACTOR_ASSEMBLER.extra("fe_per_tick_reactor") + " FE/t");
         }
@@ -547,7 +547,7 @@ public final class NuclearGameTests {
             if (!(holder.value() instanceof com.sqc.nuclearsq.assembler.HeavyAssemblyRecipe r)) continue;
             boolean part = r.getResultItem(regs).is(com.sqc.nuclearsq.assembler.AssemblyRecipe.REACTOR_PARTS);
             if (part) reactor++;
-            if (r.energyPerTick() != (part ? 9600 : 5760)) wrong.add(holder.id().getPath() + "=" + r.energyPerTick());
+            if (r.energyPerTick() != (part ? 28800 : 17280)) wrong.add(holder.id().getPath() + "=" + r.energyPerTick());
         }
         if (!wrong.isEmpty()) throw new GameTestAssertException("Falsche FE/t: " + String.join(", ", wrong));
         if (reactor < 9) throw new GameTestAssertException("Nur " + reactor + " Rezepte fuer Reaktorteile");
@@ -1605,8 +1605,8 @@ public final class NuclearGameTests {
     }
 
     @GameTest(template = FLOOR, batch = "uranium_mill", timeoutTicks = 400)
-    public static void oreMillMakesYellowcake(GameTestHelper h) {
-        BigMachineBlockEntity be = buildBig(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 4));
+    public static void hammerMillMakesYellowcake(GameTestHelper h) {
+        BigMachineBlockEntity be = buildBig(h, BigMachine.HAMMER_MILL, new BlockPos(5, 4, 4));
         charge(be);
         var auto = be.itemsAt("item_in");
         if (auto.insertItem(0, new ItemStack(ReactorRegistry.YELLOWCAKE.get()), true).isEmpty()) throw new GameTestAssertException("Muehle nimmt Yellowcake an");
@@ -1615,7 +1615,7 @@ public final class NuclearGameTests {
             formed(be);
             int yc = 0;
             for (int i = 1; i <= 4; i++) if (be.items().getStackInSlot(i).is(ReactorRegistry.YELLOWCAKE.get())) yc += be.items().getStackInSlot(i).getCount();
-            if (yc < 1 || !be.items().getStackInSlot(0).isEmpty()) throw new GameTestAssertException("Yellowcake " + yc + ", Eingang " + be.items().getStackInSlot(0));
+            if (yc != 1 || !be.items().getStackInSlot(0).isEmpty()) throw new GameTestAssertException("Yellowcake " + yc + ", Eingang " + be.items().getStackInSlot(0));
             h.succeed();
         });
     }
@@ -1639,8 +1639,8 @@ public final class NuclearGameTests {
     }
 
     @GameTest(template = FLOOR, batch = "uranium_mill_dust", timeoutTicks = 400)
-    public static void oreMillMakesDust(GameTestHelper h) {
-        BigMachineBlockEntity be = buildBig(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 4));
+    public static void hammerMillMakesDust(GameTestHelper h) {
+        BigMachineBlockEntity be = buildBig(h, BigMachine.HAMMER_MILL, new BlockPos(5, 4, 4));
         charge(be);
         if (!be.itemsAt("item_in").insertItem(0, new ItemStack(net.minecraft.world.item.Items.RAW_IRON), false).isEmpty()) {
             throw new GameTestAssertException("Muehle nimmt kein Roheisen");
@@ -1654,7 +1654,27 @@ public final class NuclearGameTests {
             formed(be);
             int dust = 0;
             for (int i = 1; i <= 4; i++) if (be.items().getStackInSlot(i).is(ReactorRegistry.IRON_DUST.get())) dust += be.items().getStackInSlot(i).getCount();
-            if (dust < 2 || dust > 3 || !be.items().getStackInSlot(0).isEmpty()) throw new GameTestAssertException("Eisenstaub " + dust + ", Eingang " + be.items().getStackInSlot(0));
+            if (dust != 2 || !be.items().getStackInSlot(0).isEmpty()) throw new GameTestAssertException("Eisenstaub " + dust + ", Eingang " + be.items().getStackInSlot(0));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = FLOOR, batch = "ingot_press", timeoutTicks = 400)
+    public static void ingotPressMakesTwoIngots(GameTestHelper h) {
+        BigMachineBlockEntity be = buildBig(h, BigMachine.ORE_MILL, new BlockPos(5, 4, 4));
+        charge(be);
+        net.minecraft.world.item.Item coke = CatalogRegistry.ITEM_MAP.get("coke_sqc").get();
+        var auto = be.itemsAt("item_in");
+        if (!auto.insertItem(0, new ItemStack(net.minecraft.world.item.Items.RAW_IRON), false).isEmpty()) throw new GameTestAssertException("Presse nimmt kein Roheisen");
+        if (!auto.insertItem(com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.AUX_SLOT, new ItemStack(coke), false).isEmpty()) throw new GameTestAssertException("Presse nimmt keinen Koks");
+        if (!be.items().getStackInSlot(com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.AUX_SLOT).is(coke)) throw new GameTestAssertException("Koks nicht im Zusatzplatz");
+        h.runAfterDelay(260, () -> {
+            formed(be);
+            int ingots = 0;
+            for (int i = 1; i <= 4; i++) if (be.items().getStackInSlot(i).is(net.minecraft.world.item.Items.IRON_INGOT)) ingots += be.items().getStackInSlot(i).getCount();
+            if (ingots != 2 || !be.items().getStackInSlot(0).isEmpty() || !be.items().getStackInSlot(com.sqc.nuclearsq.reprocessing.ReprocessingRecipe.AUX_SLOT).isEmpty()) {
+                throw new GameTestAssertException("Barren " + ingots + ", Eingang " + be.items().getStackInSlot(0));
+            }
             h.succeed();
         });
     }
@@ -1711,6 +1731,24 @@ public final class NuclearGameTests {
         h.succeed();
     }
 
+    @GameTest(template = FLOOR, batch = "wind_gap", timeoutTicks = 20)
+    public static void windTurbinesKeepDistance(GameTestHelper h) {
+        BlockPos at = h.absolutePos(new BlockPos(20, 60, 20));
+        MachineKits.Def small = MachineKits.def("wind_turbine_small"), medium = MachineKits.def("wind_turbine_medium");
+        MachineKits.Placement first = MachineKits.placement(small, at, 0);
+        if (MachineKits.windGap(h.getLevel(), first) != 0) throw new GameTestAssertException("Abstand ohne Nachbar");
+        MachineKits.place(h.getLevel(), first);
+        int w = BigMachine.WIND_TURBINE_SMALL.w;
+        for (int side : new int[] {-1, 1}) {
+            if (MachineKits.windGap(h.getLevel(), MachineKits.placement(small, at.east(side * (2 * w - 1)), 0)) != w) throw new GameTestAssertException("zu nah erlaubt");
+            if (MachineKits.windGap(h.getLevel(), MachineKits.placement(small, at.east(side * 2 * w), 0)) != 0) throw new GameTestAssertException("Abstand " + w + " abgelehnt");
+        }
+        if (MachineKits.windGap(h.getLevel(), MachineKits.placement(medium, at.east(20), 0)) != BigMachine.WIND_TURBINE_MEDIUM.w) throw new GameTestAssertException("groesseres Windrad zu nah erlaubt");
+        if (MachineKits.windGap(h.getLevel(), MachineKits.placement(MachineKits.def("main_coolant_pump"), at.east(9), 0)) != 0) throw new GameTestAssertException("andere Maschine betroffen");
+        MachineKits.dismantle((net.minecraft.server.level.ServerLevel) h.getLevel(), first, false);
+        h.succeed();
+    }
+
     @GameTest(template = FLOOR, batch = "transport_tab", timeoutTicks = 20)
     public static void transportInTab(GameTestHelper h) {
         var tab = com.sqc.nuclearsq.registry.ModCreativeTabs.TAB.get();
@@ -1731,7 +1769,9 @@ public final class NuclearGameTests {
         tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
                 h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
         for (var it : List.of(com.sqc.nuclearsq.registry.TestSourceRegistry.ENERGY_SOURCE_ITEM.get(),
-                com.sqc.nuclearsq.registry.TestSourceRegistry.FLUID_SOURCE_ITEM.get())) {
+                com.sqc.nuclearsq.registry.TestSourceRegistry.FLUID_SOURCE_ITEM.get(),
+                com.sqc.nuclearsq.registry.TestSourceRegistry.ENERGY_CONSUMER_ITEM.get(),
+                com.sqc.nuclearsq.registry.TestSourceRegistry.FLUID_CONSUMER_ITEM.get())) {
             if (tab.getDisplayItems().stream().noneMatch(s -> s.is(it))) throw new GameTestAssertException(it + " fehlt im Tab");
         }
         h.succeed();
@@ -2966,13 +3006,36 @@ public final class NuclearGameTests {
         h.succeed();
     }
 
+    @GameTest(template = FLOOR, batch = "bats", timeoutTicks = 100)
+    public static void noBatsAtMachines(GameTestHelper h) {
+        BigMachineBlockEntity be = buildBig(h, BigMachine.COAL_GENERATOR, new BlockPos(3, 4, 3));
+        var sl = h.getLevel();
+        var bat = net.minecraft.world.entity.EntityType.BAT.create(sl);
+        var named = net.minecraft.world.entity.EntityType.BAT.create(sl);
+        h.runAfterDelay(30, () -> {
+            formed(be);
+            var top = net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()).add(0, BigMachine.COAL_GENERATOR.h + 1, 0);
+            bat.moveTo(top);
+            named.moveTo(top.add(1, 0, 0));
+            named.setPersistenceRequired();
+            sl.addFreshEntity(bat);
+            sl.addFreshEntity(named);
+        });
+        h.runAfterDelay(60, () -> {
+            if (bat.isAlive()) throw new GameTestAssertException("Fledermaus an der Maschine bleibt");
+            if (!named.isAlive()) throw new GameTestAssertException("Dauerhafte Fledermaus wurde entfernt");
+            named.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = FLOOR, batch = "coal_generator", timeoutTicks = 100)
     public static void coalGeneratorBurnsCoal(GameTestHelper h) {
         BigMachineBlockEntity be = buildBig(h, BigMachine.COAL_GENERATOR, new BlockPos(3, 4, 3));
         var auto = be.itemsAt("item_in");
         if (!auto.insertItem(0, new ItemStack(Blocks.STONE), true).is(Blocks.STONE.asItem())) throw new GameTestAssertException("Generator nimmt Stein");
         if (!auto.insertItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 2), false).isEmpty()) throw new GameTestAssertException("Generator nimmt keine Kohle");
-        BlockPos out = BigMachine.COAL_GENERATOR.structure.world(be.getBlockPos(), 0, 3, 0, 1);
+        BlockPos out = BigMachine.COAL_GENERATOR.structure.world(be.getBlockPos(), 0, 3, 0, 2);
         BigMachineBlockEntity sink = TestSinks.batteryAt(h, out, Direction.WEST);
         h.runAfterDelay(60, () -> {
             formed(be);
@@ -3021,7 +3084,7 @@ public final class NuclearGameTests {
         if (net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(be.itemsAt("item_in"), new ItemStack(net.minecraft.world.item.Items.COAL, 1), false).isEmpty()) {
             throw new GameTestAssertException("Brennstofffeld nimmt mehr als 3 Stapel");
         }
-        BlockPos out = BigMachine.COAL_GENERATOR.structure.world(be.getBlockPos(), 0, 3, 0, 1);
+        BlockPos out = BigMachine.COAL_GENERATOR.structure.world(be.getBlockPos(), 0, 3, 0, 2);
         BigMachineBlockEntity sink = TestSinks.batteryAt(h, out, Direction.WEST);
         h.runAfterDelay(60, () -> {
             formed(be);
@@ -3181,21 +3244,20 @@ public final class NuclearGameTests {
     }
 
     private static final java.util.Set<String> NO_RECIPE = java.util.Set.of(
-            "oil_well_sqc", "composter_controller_sqc",
+            "oil_well_sqc", "pvc_sqc",
             "turbine_port_energy_sqc", "turbine_port_steam_sqc", "turbine_port_water_sqc", "coal_generator_controller_sqc",
-            "small_parts_assembler_controller_sqc", "micro_assembler_controller_sqc", "battery_small_controller_sqc", "equipment_assembler_controller_sqc", "plate_mill_controller_sqc", "cnc_mill_controller_sqc", "solder_machine_controller_sqc", "hammer_mill_controller_sqc", "kiln_controller_sqc", "blast_furnace_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "storage_tank_small_controller_sqc", "storage_tank_large_controller_sqc", "storage_tank_huge_controller_sqc", "greenhouse_small_controller_sqc", "greenhouse_large_controller_sqc", "greenhouse_mini_controller_sqc", "exo_station_controller_sqc",
-            "server_rack_small_controller_sqc", "compute_cluster_controller_sqc", "server_rack_controller_sqc", "server_rack_large_controller_sqc", "pattern_rack_controller_sqc",
-            "spent_fuel_sqc", "filter_residue_sqc", "radioactive_fallout_sqc", "bred_blanket_sqc", "bred_neptunium_sqc",
+            "small_parts_assembler_controller_sqc", "kiln_controller_sqc", "oil_derrick_controller_sqc", "distillation_column_controller_sqc", "cracker_controller_sqc", "gas_generator_controller_sqc", "storage_tank_small_controller_sqc", "storage_tank_large_controller_sqc", "storage_tank_huge_controller_sqc",
+            "spent_fuel_sqc", "spent_natural_fuel_sqc", "spent_thorium_fuel_sqc", "spent_mox_fuel_sqc", "zircaloy_scrap_sqc", "filter_residue_sqc", "radioactive_fallout_sqc", "bred_blanket_sqc", "bred_neptunium_sqc",
             "hot_coolant_bucket_sqc", "feedwater_bucket_sqc", "preheated_feedwater_bucket_sqc",
             "coin_sqc", "coin_roll_sqc", "coin_bar_sqc",
             "plasma_optimizer_sqc",
-            "creative_energy_source_sqc", "creative_fluid_source_sqc",
+            "creative_energy_source_sqc", "creative_fluid_source_sqc", "creative_energy_consumer_sqc", "creative_fluid_consumer_sqc",
             "reactor_detonator_sqc",
             "lithium_ore_sqc", "deepslate_lithium_ore_sqc", "raw_lithium_sqc", "worn_wall_tile_sqc",
-            "contaminated_rubble_sqc", "reactor_rubble_sqc", "corium_sqc");
+            "contaminated_rubble_sqc", "reactor_rubble_sqc", "corium_sqc", "boric_acid_sqc", "uf6_cylinder_sqc", "handmade_weapon_sqc");
 
     private static boolean noRecipeNeeded(String path) {
-        return NO_RECIPE.contains(path) || path.startsWith("header_") || path.equals("spacer_sqc")
+        return NO_RECIPE.contains(path) || CompendiumPageTests.LEGACY.contains(path) || path.startsWith("header_") || path.equals("spacer_sqc") || path.endsWith("_spawn_egg_sqc") || path.startsWith("corpse_")
                 || com.sqc.nuclearsq.registry.ResourceRegistry.fromWorld(path) || com.sqc.nuclearsq.registry.ResourceRegistry.replacedByMekanism(path);
     }
 
@@ -3262,7 +3324,7 @@ public final class NuclearGameTests {
                 "battery_small_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
                 "battery_medium_kit_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.HEAVY_ASSEMBLER,
                 "hard_drive_1_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.SMALL_PARTS_ASSEMBLER,
-                "copper_dust_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.ORE_MILLING);
+                "copper_dust_sqc", com.sqc.nuclearsq.progression.RecipeSources.Where.DUST_MILLING);
         for (var e : expect.entrySet()) {
             var it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, e.getKey()));
             var src = com.sqc.nuclearsq.progression.RecipeSources.forItem(rm, regs, it);

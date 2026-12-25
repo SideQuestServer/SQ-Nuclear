@@ -30,6 +30,8 @@ public final class HeavyAssemblyRegistry {
 
     public static final DeferredHolder<MenuType<?>, MenuType<BigCrafterMenu>> CRAFTER_MENU =
             MENUS.register("big_crafter", () -> IMenuTypeExtension.create(BigCrafterMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.sqc.nuclearsq.machine.big.RbmkPlantMenu>> RBMK_PLANT_MENU =
+            MENUS.register("rbmk_plant", () -> IMenuTypeExtension.create(com.sqc.nuclearsq.machine.big.RbmkPlantMenu::new));
 
     public static void register(IEventBus modBus) {
         RECIPE_TYPES.register(modBus);

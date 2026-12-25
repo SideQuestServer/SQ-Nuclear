@@ -2,19 +2,19 @@ package com.sqc.nuclearsq.storage.client;
 
 import java.util.List;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
+import com.sqc.nuclearsq.data.client.NetViewBar;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.storage.StorageFormat;
 import com.sqc.nuclearsq.storage.StorageMonitorBlockEntity;
 import com.sqc.nuclearsq.storage.StorageMonitorMenu;
-import com.sqc.nuclearsq.storage.StorageRegistry;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-public class StorageMonitorScreen extends AbstractContainerScreen<StorageMonitorMenu> {
+public class StorageMonitorScreen extends TermScreen<StorageMonitorMenu> {
     private static final int W = 300, H = 204, ROW = 26, LIST_Y = 60, TAB_W = 120, SEG_X = 120, SEG_W = 168, SET_H = 26;
     private static boolean display;
     private int scroll;
@@ -74,6 +74,7 @@ public class StorageMonitorScreen extends AbstractContainerScreen<StorageMonitor
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
             if (TermKit.styleClick(mx, my)) return true;
+            if (NetViewBar.click(mx, my, leftPos, topPos, imageWidth, imageHeight, 2, menu.pos)) return true;
             if (my >= topPos + 4 && my < topPos + 16 && mx >= tabX() && mx < tabX() + TAB_W) {
                 display = mx >= tabX() + TAB_W / 2.0;
                 return true;
@@ -107,7 +108,8 @@ public class StorageMonitorScreen extends AbstractContainerScreen<StorageMonitor
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
-        TermKit.recipes(new ItemStack(StorageRegistry.MONITOR.get()));
+        NetViewBar.draw(g, font, x, y, w, h, 2, mx, my);
+        TermKit.recipes(new ItemStack(com.sqc.nuclearsq.data.DataRegistry.POWER.get()));
         TermKit.monitor(g, x - 4, y - 4, w + 8, h + 8, 20);
         TermKit.title(g, font, title, x + 8, y + 7, w - 24 - TAB_W);
         int hover = my >= y + 4 && my < y + 16 && mx >= tabX() && mx < tabX() + TAB_W ? (mx >= tabX() + TAB_W / 2 ? 1 : 0) : -1;
@@ -173,15 +175,5 @@ public class StorageMonitorScreen extends AbstractContainerScreen<StorageMonitor
             TermKit.segments(g, font, x + SEG_X, segY(k), SEG_W, 12, options(k), be.setting(k), TermKit.AMBER, segment(k, mx, my));
         }
         TermKit.wrap(g, font, t("note"), x + 10, y + 30 + NAMES.length * (SET_H + 4) + 4, w - 20, 2, TermKit.MID);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        TermKit.renderTip(g, font, mx, my);
     }
 }

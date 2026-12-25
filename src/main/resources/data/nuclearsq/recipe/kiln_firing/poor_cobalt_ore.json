@@ -1,0 +1,22 @@
+{
+  "type": "nuclearsq:kiln_firing",
+  "ingredient": [
+    {
+      "item": "nuclearsq:poor_cobalt_ore_sqc"
+    },
+    {
+      "item": "nuclearsq:deepslate_poor_cobalt_ore_sqc"
+    }
+  ],
+  "count": 3,
+  "time": 100,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:raw_cobalt_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

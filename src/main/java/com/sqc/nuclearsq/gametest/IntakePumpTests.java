@@ -114,6 +114,9 @@ public final class IntakePumpTests {
                     throw new GameTestAssertException("kein Wasser im zweiten Stueck, Viertel " + q);
                 }
             }
+            int linked = 0;
+            for (BigMachine.Port p : PUMP.ports) if (p.kind() == com.sqc.nuclearsq.machine.big.BigPortKind.BIG_WATER && be.portLink(p.name()) == BigMachineBlockEntity.LINK_OK) linked++;
+            if (linked != 4) throw new GameTestAssertException("Grossrohr-Anschluesse verbunden: " + linked + " statt 4");
             h.getLevel().destroyBlock(BigPipeBlock.cell(o2, Direction.Axis.Z, 2), false);
             for (int q = 0; q < 4; q++) {
                 if (h.getLevel().getBlockState(BigPipeBlock.cell(o2, Direction.Axis.Z, q)).is(TransportRegistry.BIG_PIPE.get())) throw new GameTestAssertException("Viertel " + q + " steht noch");

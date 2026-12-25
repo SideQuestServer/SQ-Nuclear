@@ -25,6 +25,10 @@
       {
        "id": "intro_materials",
        "anim": "NONE"
+      },
+      {
+       "id": "tab_menu",
+       "anim": "NONE"
       }
      ]
     },
@@ -126,11 +130,31 @@
        "anim": "GUIDE"
       },
       {
+       "id": "guide_rbmk_core",
+       "anim": "GUIDE"
+      },
+      {
+       "id": "guide_rbmk_desk",
+       "anim": "GUIDE"
+      },
+      {
+       "id": "guide_rbmk_steam",
+       "anim": "GUIDE"
+      },
+      {
+       "id": "guide_rbmk_run",
+       "anim": "GUIDE"
+      },
+      {
        "id": "guide_distribute",
        "anim": "GUIDE"
       },
       {
        "id": "guide_cycle",
+       "anim": "GUIDE"
+      },
+      {
+       "id": "guide_rbmk_cycle",
        "anim": "GUIDE"
       },
       {
@@ -197,6 +221,10 @@
        "anim": "NONE"
       },
       {
+       "id": "transport_charging",
+       "anim": "NONE"
+      },
+      {
        "id": "transport_grid",
        "anim": "NONE"
       },
@@ -226,8 +254,16 @@
        "anim": "NONE"
       },
       {
+       "id": "transport_flow_valve",
+       "anim": "NONE"
+      },
+      {
        "id": "well",
        "anim": "NONE"
+      },
+      {
+       "id": "groundwater_pump",
+       "anim": "MACHINE"
       },
       {
        "id": "storage_tank_small",
@@ -313,6 +349,22 @@
        "anim": "MACHINE"
       },
       {
+       "id": "ore_synthesizer",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "concrete_mixer",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "ore_washer",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "sawmill",
+       "anim": "MACHINE"
+      },
+      {
        "id": "quarry",
        "anim": "MACHINE"
       },
@@ -322,6 +374,10 @@
       },
       {
        "id": "tools_pickaxe",
+       "anim": "NONE"
+      },
+      {
+       "id": "tools_building",
        "anim": "NONE"
       },
       {
@@ -359,6 +415,10 @@
       },
       {
        "id": "greenhouse_mini",
+       "anim": "NONE"
+      },
+      {
+       "id": "animal_pen",
        "anim": "NONE"
       },
       {
@@ -439,6 +499,10 @@
       {
        "id": "rod_pellets",
        "anim": "NONE"
+      },
+      {
+       "id": "isotope_centrifuge",
+       "anim": "MACHINE"
       }
      ]
     },
@@ -464,6 +528,26 @@
       {
        "id": "chem_electrolysis",
        "anim": "NONE"
+      },
+      {
+       "id": "chem_air_separation",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "chem_ammonia",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "chem_steam_reformer",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "chem_chlor_alkali",
+       "anim": "MACHINE"
+      },
+      {
+       "id": "chem_chlorinator",
+       "anim": "MACHINE"
       },
       {
        "id": "chem_fuel_cell",
@@ -524,12 +608,20 @@
        "anim": "NONE"
       },
       {
+       "id": "hydrotreater",
+       "anim": "MACHINE"
+      },
+      {
        "id": "rod_polymer",
        "anim": "NONE"
       },
       {
        "id": "gas_generator",
        "anim": "NONE"
+      },
+      {
+       "id": "emergency_diesel",
+       "anim": "MACHINE"
       }
      ]
     }
@@ -639,6 +731,22 @@
        "anim": "NONE"
       },
       {
+       "id": "storage_item_extractor",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_vacuum_hopper",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_conveyor_belt",
+       "anim": "NONE"
+      },
+      {
+       "id": "storage_item_lift",
+       "anim": "NONE"
+      },
+      {
        "id": "storage_wifi",
        "anim": "NONE"
       }
@@ -680,6 +788,30 @@
        "anim": "NONE"
       },
       {
+       "id": "data_alarm",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_trend",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_core_map",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_radiation_map",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_text_display",
+       "anim": "NONE"
+      },
+      {
+       "id": "data_flow_diagram",
+       "anim": "NONE"
+      },
+      {
        "id": "data_monitor",
        "anim": "NONE"
       },
@@ -709,10 +841,6 @@
        "anim": "NONE"
       },
       {
-       "id": "bank_terminal",
-       "anim": "NONE"
-      },
-      {
        "id": "bank_server",
        "anim": "NONE"
       },
@@ -726,6 +854,10 @@
       },
       {
        "id": "bank_auction_monitor",
+       "anim": "NONE"
+      },
+      {
+       "id": "bank_app_views",
        "anim": "NONE"
       },
       {
@@ -757,10 +889,10 @@
    ]
   },
   {
-   "id": "grp_reactor",
+   "id": "grp_pwr",
    "name": {
-    "de": "Reaktor",
-    "en": "Reactor"
+    "de": "PWR-Reaktor",
+    "en": "PWR Reactor"
    },
    "chapters": [
     {
@@ -787,11 +919,19 @@
        "anim": "NONE"
       },
       {
+       "id": "rod_plants",
+       "anim": "NONE"
+      },
+      {
        "id": "rod_spent",
        "anim": "NONE"
       },
       {
        "id": "rod_spent_large",
+       "anim": "NONE"
+      },
+      {
+       "id": "rod_chiller",
        "anim": "NONE"
       },
       {
@@ -1105,7 +1245,134 @@
        "anim": "NONE"
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "grp_rbmk",
+   "name": {
+    "de": "RBMK-Reaktor",
+    "en": "RBMK Reactor"
+   },
+   "chapters": [
+    {
+     "id": "rbmk_intro",
+     "name": {
+      "de": "Einstieg",
+      "en": "Getting started"
+     },
+     "pages": [
+      {
+       "id": "rbmk_overview",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_physics",
+       "anim": "NONE"
+      }
+     ]
     },
+    {
+     "id": "rbmk",
+     "name": {
+      "de": "Reaktor und Einsätze",
+      "en": "Reactor and inserts"
+     },
+     "pages": [
+      {
+       "id": "rbmk",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_inserts",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_core_layout",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_steam",
+       "anim": "NONE"
+      },
+      {
+       "id": "vent_stack",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "rbmk_control",
+     "name": {
+      "de": "Leitstand",
+      "en": "Control room"
+     },
+     "pages": [
+      {
+       "id": "rbmk_console",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_desks",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_displays",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_alarms",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "rbmk_run",
+     "name": {
+      "de": "Betrieb",
+      "en": "Operation"
+     },
+     "pages": [
+      {
+       "id": "rbmk_operation",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_protocols",
+       "anim": "NONE"
+      }
+     ]
+    },
+    {
+     "id": "rbmk_fuelcycle",
+     "name": {
+      "de": "Brennstoff-Kreislauf",
+      "en": "Fuel cycle"
+     },
+     "pages": [
+      {
+       "id": "rbmk_plants",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_pool",
+       "anim": "NONE"
+      },
+      {
+       "id": "rbmk_refuel",
+       "anim": "NONE"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grp_fusion",
+   "name": {
+    "de": "Fusion",
+    "en": "Fusion"
+   },
+   "chapters": [
     {
      "id": "fusion_core",
      "name": {
@@ -1165,6 +1432,10 @@
       },
       {
        "id": "crane",
+       "anim": "NONE"
+      },
+      {
+       "id": "lift",
        "anim": "NONE"
       },
       {
@@ -1494,14 +1765,14 @@
   {
    "id": "weapons",
    "name": {
-    "de": "Weapons",
+    "de": "Waffen",
     "en": "Weapons"
    },
    "chapters": [
     {
      "id": "weapons",
      "name": {
-      "de": "Weapons",
+      "de": "Waffen",
       "en": "Weapons"
      },
      "pages": [
@@ -1527,6 +1798,22 @@
       },
       {
        "id": "weapons_arming",
+       "anim": "NONE"
+      },
+      {
+       "id": "handmade_weapons",
+       "anim": "NONE"
+      },
+      {
+       "id": "undead_zombies",
+       "anim": "NONE"
+      },
+      {
+       "id": "undead_corpses",
+       "anim": "NONE"
+      },
+      {
+       "id": "mob_looks",
        "anim": "NONE"
       }
      ]

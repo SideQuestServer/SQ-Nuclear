@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sqc.nuclearsq.apps.AppMonitorBlock;
 import com.sqc.nuclearsq.apps.AuctionMonitorBlockEntity;
+import com.sqc.nuclearsq.data.ScreenGrid;
 import com.sqc.nuclearsq.data.client.PanelDraw;
 import com.sqc.nuclearsq.economy.BankNet;
 
@@ -24,8 +25,13 @@ public class AuctionMonitorRenderer implements BlockEntityRenderer<AuctionMonito
     }
 
     @Override
+    public boolean shouldRenderOffScreen(AuctionMonitorBlockEntity be) {
+        return true;
+    }
+
+    @Override
     public AABB getRenderBoundingBox(AuctionMonitorBlockEntity be) {
-        return new AABB(be.getBlockPos());
+        return new AABB(be.getBlockPos()).inflate(AppMonitorBlock.MAX_W, AppMonitorBlock.MAX_H, AppMonitorBlock.MAX_W);
     }
 
     public static String left(long ticks) {
@@ -37,18 +43,25 @@ public class AuctionMonitorRenderer implements BlockEntityRenderer<AuctionMonito
     public void render(AuctionMonitorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (com.sqc.nuclearsq.NuclearClientConfig.noShadow()) return;
         if (be.getLevel() == null || com.sqc.nuclearsq.client.PanelCull.skip(be.getLevel(), be.getBlockPos(), getRenderBoundingBox(be))) return;
-        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(AppMonitorBlock.FACING), AppMonitorBlock.DEPTH);
-        if (d.cached(be, 64, 64)) return;
-        d.fill(1, 1, 63, 63, FRAME);
+        ScreenGrid.Layout l = ScreenGrid.find(be.getLevel(), be.getBlockPos());
+        if (!l.origin().equals(be.getBlockPos())) return;
+        PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(AppMonitorBlock.FACING), AppMonitorBlock.depth(be.getBlockState()));
+        float cw = l.w() * 64, ch = l.h() * 64, s = Math.min(l.w(), l.h());
+        d.push(0, -(l.h() - 1) * 64, 1);
+        if (d.cached(be, cw, ch)) return;
+        d.fill(1, 1, cw - 1, ch - 1, FRAME);
         d.layer();
-        d.fill(2.5f, 2.5f, 61.5f, 61.5f, GLASS);
+        d.fill(2.5f, 2.5f, cw - 2.5f, ch - 2.5f, GLASS);
         d.layer();
+        d.push((cw - 64 * s) / 2, (ch - 64 * s) / 2, s);
         d.text(Component.translatable("gui.nuclearsq.app_auction.wall_title"), 5, 5, 0.3f, GOLD);
         d.right(Component.literal(LocalTime.now().format(CLOCK)), 59, 5.5f, 0.24f, DIM);
         d.fill(4, 13, 60, 13.4f, EDGE);
         if (be.link() != BankNet.Link.ONLINE) {
             d.center(Component.translatable("gui.nuclearsq.app_login.wall_offline"), 32, 28, 0.36f, 54, RED);
             d.center(Component.translatable("gui.nuclearsq.app_login.wall_offline_hint"), 32, 38, 0.24f, 54, DIM);
+            d.pop();
+            d.pop();
             d.end();
             return;
         }
@@ -64,6 +77,8 @@ public class AuctionMonitorRenderer implements BlockEntityRenderer<AuctionMonito
         }
         if (be.rows().isEmpty()) d.center(Component.translatable("gui.nuclearsq.app_auction.wall_empty"), 32, 30, 0.26f, 54, DIM);
         d.center(Component.translatable("gui.nuclearsq.app_auction.wall_hint"), 32, 56, 0.22f, 54, DIM);
+        d.pop();
+        d.pop();
         d.end();
     }
 

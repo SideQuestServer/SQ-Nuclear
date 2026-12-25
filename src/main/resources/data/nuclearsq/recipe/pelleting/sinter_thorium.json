@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:pelleting",
+  "ingredient": {
+    "item": "nuclearsq:thorium_pellet_sqc"
+  },
+  "count": 2,
+  "time": 240,
+  "energy_per_tick": 5400,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:thorium_core_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

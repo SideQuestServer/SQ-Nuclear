@@ -1,0 +1,27 @@
+{
+  "type": "nuclearsq:ore_synthesis",
+  "ingredient": {
+    "tag": "c:dusts/lead"
+  },
+  "count": 1,
+  "time": 400,
+  "energy_per_tick": 2000,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:raw_lead_sqc",
+        "count": 1
+      }
+    }
+  ],
+  "aux": {
+    "item": "minecraft:cobblestone"
+  },
+  "aux_count": 1,
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 500
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "nuclearsq:kiln_firing",
+  "ingredient": {
+    "tag": "c:ingots/copper"
+  },
+  "count": 3,
+  "time": 100,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:bronze_ingot_sqc",
+        "count": 4
+      }
+    }
+  ],
+  "aux": {
+    "tag": "c:ingots/tin"
+  },
+  "aux_count": 1
+}

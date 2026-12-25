@@ -1,0 +1,37 @@
+{
+  "type": "nuclearsq:reprocessing",
+  "ingredient": {
+    "item": "nuclearsq:spent_mox_fuel_sqc"
+  },
+  "count": 1,
+  "time": 400,
+  "energy_per_tick": 600,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:depleted_uranium_sqc",
+        "count": 5
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:nuclear_ash_sqc",
+        "count": 3
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:plutonium_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.3
+    },
+    {
+      "item": {
+        "id": "nuclearsq:neptunium_oxide_sqc",
+        "count": 1
+      },
+      "chance": 0.2
+    }
+  ]
+}

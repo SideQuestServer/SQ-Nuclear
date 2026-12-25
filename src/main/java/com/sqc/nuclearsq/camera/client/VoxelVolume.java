@@ -36,7 +36,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -71,6 +70,7 @@ final class VoxelVolume {
     private final ByteBuffer oneB = MemoryUtil.memAlloc(4);
     private final ArrayDeque<Integer> initial = new ArrayDeque<>();
     private final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet();
+    private int version;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private int refresh;
     private boolean freed;
@@ -218,10 +218,6 @@ final class VoxelVolume {
         resetUnpack();
     }
 
-    boolean ready() {
-        return initial.isEmpty();
-    }
-
     float progress() {
         return 1f - initial.size() / (float) (SX * (SZ / UNIT_Z));
     }
@@ -231,8 +227,12 @@ final class VoxelVolume {
         return x >= 0 && y >= 0 && z >= 0 && x < SX && y < SY && z < SZ;
     }
 
+    int version() {
+        return version;
+    }
+
     void markDirty(BlockPos p) {
-        if (contains(p) && dirty.size() < 4096) dirty.add(p.asLong());
+        if (contains(p) && dirty.size() < 4096 && dirty.add(p.asLong())) version++;
     }
 
     long work(ClientLevel level, long deadline, boolean idle) {
@@ -242,6 +242,7 @@ final class VoxelVolume {
             cursor.set(l);
             writeOne(level, cursor);
             touchMeshes(cursor);
+            version++;
             if (++done % 64 == 0 && System.nanoTime() > deadline) {
                 uploadBricks();
                 return System.nanoTime();
@@ -251,7 +252,10 @@ final class VoxelVolume {
                 if (contains(n) && level.getBlockState(n).isAir()) writeOne(level, n);
             }
         }
-        while (!initial.isEmpty() && System.nanoTime() < deadline) buildUnit(level, initial.poll());
+        while (!initial.isEmpty() && System.nanoTime() < deadline) {
+            buildUnit(level, initial.poll());
+            version++;
+        }
         if (initial.isEmpty() && idle && System.nanoTime() < deadline) {
             buildUnit(level, refresh);
             refresh = (refresh + 1) % (SX * (SZ / UNIT_Z));

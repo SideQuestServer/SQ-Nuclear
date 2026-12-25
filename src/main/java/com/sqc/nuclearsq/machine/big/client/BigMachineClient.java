@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.machine.big.client;
 
 import com.sqc.nuclearsq.NuclearSQ;
+import com.sqc.nuclearsq.machine.CreativeConsumerBlock;
 import com.sqc.nuclearsq.machine.CreativeSourceBlock;
 import com.sqc.nuclearsq.machine.big.BigMachineControllerBlock;
 import com.sqc.nuclearsq.machine.big.BigPortBlock;
@@ -90,7 +91,7 @@ public final class BigMachineClient {
                 || b instanceof TurbineControllerBlock || b instanceof TurbinePortBlock || b instanceof TurbineShellBlock
                 || b instanceof RtgBlock || b instanceof SolarPanelBlock || b instanceof SolarCollectorBlock
                 || b instanceof RecombinerBlock || b instanceof XenonFilterBlock || b instanceof OilWellBlock
-                || b instanceof DeconShowerBlock || b instanceof CreativeSourceBlock
+                || b instanceof DeconShowerBlock || b instanceof CreativeSourceBlock || b instanceof CreativeConsumerBlock
                 || b instanceof RobotArmBlock || b instanceof RodGripperBlock;
     }
 }

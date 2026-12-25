@@ -1,6 +1,7 @@
 package com.sqc.nuclearsq.robotics.drone;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -39,10 +42,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class SurveyDroneEntity extends Mob {
     public static final int BATTERY = 40_000, FLY_COST = 4, CHARGE_PER_SECOND = 4_000, ZONE_MAX = 64, HEIGHT = 4, RESERVE = BATTERY * 3 / 10;
-    public static final int RANGE = 48, SCAN = 16, SCAN_MAX = 512, MANUAL = 4;
-    private static final double SPEED = 0.3, FLY_SPEED = 0.35, CLIMB = 0.25;
+    public static final int RANGE = 300, SCAN = 16, SCAN_MAX = 512, MANUAL = 4;
+    private static final double SPEED = 0.3, FLY_SPEED = 0.35, CLIMB = 0.25, EASE = 0.2, REACH = 0.8;
     private static final int INPUT_TIMEOUT = 40, MEASURE_EVERY = 5, SCAN_EVERY = 10;
     private static final Map<UUID, UUID> CONTROL = new HashMap<>();
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("nuclearsq_survey_drone", Comparator.comparingLong(ChunkPos::toLong), 60);
 
     private static final EntityDataAccessor<Integer> ENERGY = SynchedEntityData.defineId(SurveyDroneEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SurveyDroneEntity.class, EntityDataSerializers.BOOLEAN);
@@ -51,7 +55,9 @@ public class SurveyDroneEntity extends Mob {
     private List<Vec3> route = List.of();
     @Nullable private SurveyMap map;
     private Vec3 home = Vec3.ZERO;
-    public float rotor, rotorO;
+    private Vec3 vel = Vec3.ZERO;
+    public float rotor, rotorO, rev, load, leanX, leanZ, leanXO, leanZO;
+    private Vec3 moved = Vec3.ZERO;
     @Nullable private UUID controller;
     @Nullable private ServerPlayer pilot;
     private int inForward, inStrafe, inUp;
@@ -242,9 +248,12 @@ public class SurveyDroneEntity extends Mob {
             v = new Vec3(v.x * FLY_SPEED, inUp * CLIMB, v.z * FLY_SPEED);
             if (getY() + v.y > sl.getMaxBuildHeight() - 1) v = new Vec3(v.x, 0, v.z);
         }
+        vel = vel.lerp(v, EASE);
+        Vec3 from = position();
         noPhysics = false;
-        setDeltaMovement(v);
-        move(MoverType.SELF, v);
+        setDeltaMovement(vel);
+        move(MoverType.SELF, vel);
+        vel = position().subtract(from);
         setDeltaMovement(Vec3.ZERO);
         noPhysics = true;
         if (map != null && measure && inside(map, getX(), getZ())) {
@@ -294,8 +303,7 @@ public class SurveyDroneEntity extends Mob {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            rotorO = rotor;
-            if (flying()) rotor += 1.2f;
+            animate();
             return;
         }
         if (!(level() instanceof ServerLevel sl)) return;
@@ -303,6 +311,7 @@ public class SurveyDroneEntity extends Mob {
             if (tickCount % 20 == 0) charge(sl);
             return;
         }
+        if (tickCount % 20 == 0) sl.getChunkSource().addRegionTicket(TICKET, chunkPosition(), 3, chunkPosition());
         if (phase == MANUAL) {
             manualTick(sl);
             return;
@@ -319,8 +328,15 @@ public class SurveyDroneEntity extends Mob {
             default -> home;
         };
         Vec3 d = t.subtract(position());
-        if (d.length() <= SPEED) {
-            setPos(t);
+        double speed = phase == 1 ? SPEED : Math.min(SPEED, 0.02 + d.length() * 0.08);
+        vel = vel.lerp(d.normalize().scale(speed), EASE);
+        setPos(position().add(vel));
+        if (vel.horizontalDistance() > 0.05) {
+            float turn = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-vel.x, vel.z)) - getYRot());
+            setYRot(Mth.wrapDegrees(getYRot() + Mth.clamp(turn * 0.2f, -12f, 12f)));
+            yBodyRot = yHeadRot = getYRot();
+        }
+        if (position().distanceTo(t) <= (phase == 1 ? REACH : phase == 2 ? 0.3 : 0.05)) {
             if (phase == 1) {
                 BlockPos ground = BlockPos.containing(t.x, cruise(sl, t.x, t.z) - HEIGHT, t.z);
                 map.set((int) ((t.x - map.x0()) / SurveyMap.CELL), (int) ((t.z - map.z0()) / SurveyMap.CELL),
@@ -328,14 +344,29 @@ public class SurveyDroneEntity extends Mob {
                 leg++;
             } else if (phase == 2) phase = 3;
             else {
+                setPos(t);
+                vel = Vec3.ZERO;
                 phase = 0;
                 entityData.set(FLYING, false);
             }
-        } else {
-            setPos(position().add(d.normalize().scale(SPEED)));
-            setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
-            yBodyRot = yHeadRot = getYRot();
         }
+    }
+
+    private void animate() {
+        Vec3 now = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+        if (now.lengthSqr() > 4) now = Vec3.ZERO;
+        Vec3 lean = now.scale(0.9).add(now.subtract(moved).scale(5)).multiply(1, 0, 1);
+        moved = now;
+        if (lean.length() > 0.45) lean = lean.normalize().scale(0.45);
+        rev += ((flying() ? 1 : 0) - rev) * 0.08f;
+        load += (Mth.clamp((float) (now.horizontalDistance() / FLY_SPEED * 0.7 + now.y / CLIMB * 0.5), -0.5f, 1f) - load) * 0.15f;
+        leanXO = leanX;
+        leanZO = leanZ;
+        leanX += ((float) lean.x * rev - leanX) * 0.25f;
+        leanZ += ((float) lean.z * rev - leanZ) * 0.25f;
+        rotorO = rotor;
+        rotor += rev * (1.2f + 0.2f * load);
+        yBodyRot = yBodyRotO + Mth.wrapDegrees(getYRot() - yBodyRotO);
     }
 
     public void charge(ServerLevel sl) {

@@ -2,6 +2,7 @@ package com.sqc.nuclearsq.progression.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -29,10 +30,11 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 
-final class ModelMesh {
-    final List<float[]> pos = new ArrayList<>(), uv = new ArrayList<>(), nrm = new ArrayList<>();
+public final class ModelMesh {
+    public final List<float[]> pos = new ArrayList<>(), uv = new ArrayList<>(), nrm = new ArrayList<>();
 
     final List<Integer> tint = new ArrayList<>();
+    public final List<String> bones = new ArrayList<>();
     float texW = 256, texH = 256;
     ResourceLocation tex;
     float maxY, minY = 1e9f;
@@ -41,6 +43,10 @@ final class ModelMesh {
 
     static ModelMesh of(Machine m) {
         return m.id().startsWith("block:") ? block(m) : geo(m);
+    }
+
+    public static ModelMesh geo(String id) {
+        return geo(new Machine(id, id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Map.of(), Map.of(), null));
     }
 
     private static boolean hidden(String machine, String bone) {
@@ -78,11 +84,11 @@ final class ModelMesh {
         if (rx != 0) mb.rotateX(rx);
         mb.scale(sx, sy, sz);
         mb.translate(-b.getPivotX() / 16f, -b.getPivotY() / 16f, -b.getPivotZ() / 16f);
-        if (!b.isHidden() && !Boolean.TRUE.equals(b.shouldNeverRender())) for (GeoCube c : b.getCubes()) cube(out, m, c, mb);
+        if (!b.isHidden() && !Boolean.TRUE.equals(b.shouldNeverRender())) for (GeoCube c : b.getCubes()) cube(out, m, c, mb, b.getName());
         if (!b.isHidingChildren()) for (GeoBone ch : b.getChildBones()) bone(out, m, ch, mb);
     }
 
-    private static void cube(ModelMesh out, Machine m, GeoCube c, Matrix4f bone) {
+    private static void cube(ModelMesh out, Machine m, GeoCube c, Matrix4f bone, String name) {
         Matrix4f mc = new Matrix4f(bone);
         var pv = c.pivot();
         mc.translate((float) pv.x / 16f, (float) pv.y / 16f, (float) pv.z / 16f);
@@ -131,6 +137,7 @@ final class ModelMesh {
             out.uv.add(uvs.get(k));
             out.nrm.add(new float[] {nr.x, nr.y, nr.z});
             out.tint.add(0xFFFFFF);
+            out.bones.add(name);
             for (int i = 0; i < 4; i++) { out.maxY = Math.max(out.maxY, p[i * 3 + 1]); out.minY = Math.min(out.minY, p[i * 3 + 1]); }
         }
     }

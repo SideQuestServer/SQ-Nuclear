@@ -1,17 +1,17 @@
 package com.sqc.nuclearsq.door.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.door.AirlockBlockEntity;
 import com.sqc.nuclearsq.machine.DeviceMenu;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.network.DeviceControlPayload;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class AirlockScreen extends AbstractContainerScreen<DeviceMenu> {
+public class AirlockScreen extends TermScreen<DeviceMenu> {
     private static final int W = 220, H = 120, BTN_X = 10, BTN_Y = 82, BTN_W = 62, BTN_H = 14, BTN_GAP = 7;
     private static final String[] BUTTONS = {"door1", "door2", "close"};
 
@@ -68,15 +68,5 @@ public class AirlockScreen extends AbstractContainerScreen<DeviceMenu> {
         }
         TermKit.prompt(g, font, x + 8, y + 104, t("hint"), TermKit.DIM);
         TermKit.scanlines(g, x - 4, y - 4, W + 8, H + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mx, int my) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if (!TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

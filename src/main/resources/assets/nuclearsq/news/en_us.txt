@@ -1,0 +1,21 @@
+## Hi Operator,
+
+we are running a little late, but this version is our Christmas present for you. That is why we still pushed it through, even though it is already the 25th. Merry Christmas!
+
+We wish you all the best, love and health for you and your families. To everyone who does not celebrate, we also wish you wonderful days, good luck and good health.
+
+This version brings the RBMK. It is still work in progress: it is stable, you can build it, play with it and test it, but some things about it will probably still change. We wanted to give you all the patches and changes now anyway.
+
+We changed the model and texture of almost every machine. That is why your machines are dismantled and put into a chest where they stood, so you can set them up again. We know this is a little annoying, but in the end it makes the mod better.
+
+As you can see in the patch notes, there are also quite a few other improvements and new things. We hope you like them.
+
+We are very happy about feedback and bug reports. You can now send them directly through Support in the Tab menu, or write us your suggestions, criticism and everything else on Discord or in the issue tracker.
+
+We are happy about all supporters, about everyone who keeps giving feedback and plays on the server, and about everyone who has fun with the mod. It is a real joy for us to do this.
+
+Have fun with the RBMK and everything still to come. We are now taking a break until around January 1st, 2nd or 3rd, then we carry on.
+
+Thank you for a great year. We wish you happy holidays and a good start into the new year.
+
+Operator Chris. Over and out.

@@ -23,7 +23,7 @@
       "cell": [
         0,
         0,
-        1
+        2
       ]
     },
     {
@@ -33,17 +33,7 @@
       "cell": [
         2,
         0,
-        1
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        1,
-        2,
-        1
+        2
       ]
     },
     {
@@ -51,8 +41,18 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
+        1,
         0,
+        2
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
         0,
+        1,
         2
       ]
     }
@@ -67,17 +67,17 @@
   "layers": [
     [
       "R@R",
-      "eRi",
-      "tRR"
+      "RRR",
+      "eti"
     ],
     [
       "R R",
       "   ",
-      "R R"
+      "i R"
     ],
     [
       "RRR",
-      "RiR",
+      "R R",
       "RRR"
     ]
   ]

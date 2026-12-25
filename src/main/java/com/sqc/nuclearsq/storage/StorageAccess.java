@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public final class StorageAccess {
+    private static final StorageValues.Drive NO_LIMIT = new StorageValues.Drive(Long.MAX_VALUE, Integer.MAX_VALUE, 0);
+
     private record Drive(BigMachineBlockEntity rack, int slot, DriveContents contents, StorageValues.Drive limits, int priority) {}
 
     private final MinecraftServer server;
@@ -161,6 +163,16 @@ public final class StorageAccess {
         if (stack.isEmpty()) return ItemStack.EMPTY;
         long got = insert(ItemKey.of(stack), stack.getCount(), simulate);
         return stack.copyWithCount(stack.getCount() - (int) got);
+    }
+
+    public void giveBack(ItemStack stack) {
+        ItemStack rest = insert(stack, false);
+        if (rest.isEmpty() || drives.isEmpty()) return;
+        ItemKey key = ItemKey.of(rest);
+        Drive to = drives.get(drives.size() - 1);
+        for (Drive d : drives) if (d.contents.count(key) > 0) to = d;
+        to.contents.insert(key, rest.getCount(), NO_LIMIT, false);
+        changed(to);
     }
 
     public long extract(ItemKey key, long n, boolean simulate) {

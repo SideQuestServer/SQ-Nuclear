@@ -51,7 +51,7 @@ public final class DataTree {
             if (!control) values.add(new DataEntry.Line(DataEntry.VALUE, v.key(), v.label(), text(v), v.value(), v.max(), 0));
         }
         DataEntry head = DataEntry.of(s, from);
-        return new DataEntry(head.pos(), head.name(), head.type(), head.state(), head.stateText(), head.dist(), values, controls,
+        return new DataEntry(head.pos(), head.name(), head.type(), head.state(), head.stateText(), head.dist(), head.production(), DataGroups.of(level, s.pos()), values, controls,
                 slots(level, s.pos()));
     }
 
@@ -135,6 +135,16 @@ public final class DataTree {
         if (player != null && !s.mayControl(player)) return Component.translatable("message.nuclearsq.access.denied");
         if (!controllable(s, key)) return Component.translatable("data.nuclearsq.err.readonly", key);
         return s.set(key, value);
+    }
+
+    public static int switchAll(Level level, BlockPos terminal, Set<BlockPos> sources, boolean on, @Nullable ServerPlayer player) {
+        int n = 0;
+        for (DataSource s : DataNet.scan(level, terminal)) {
+            if (!sources.contains(s.pos()) || !s.production() && DataGroups.of(level, s.pos()).isEmpty() || player != null && !s.mayControl(player)) continue;
+            String key = s.settable().contains("enable") ? "enable" : s.settable().contains("run") ? "run" : null;
+            if (key != null && s.set(key, on ? 1 : 0) == null) n++;
+        }
+        return n;
     }
 
     public static boolean locate(ServerPlayer sp, BlockPos terminal, BlockPos source) {

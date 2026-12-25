@@ -23,7 +23,17 @@
       "cell": [
         0,
         0,
-        1
+        2
+      ]
+    },
+    {
+      "name": "data",
+      "type": "terminal",
+      "dir": "both",
+      "cell": [
+        2,
+        0,
+        2
       ]
     },
     {
@@ -33,16 +43,6 @@
       "cell": [
         4,
         0,
-        1
-      ]
-    },
-    {
-      "name": "data",
-      "type": "terminal",
-      "dir": "both",
-      "cell": [
-        0,
-        0,
         2
       ]
     }
@@ -51,14 +51,14 @@
     "@": "nuclearsq:particle_assembler_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
   },
   "layers": [
     [
       "RR@RR",
-      "eRRRi",
-      "tRRRR"
+      "RRRRR",
+      "eRtRi"
     ],
     [
       "R   R",

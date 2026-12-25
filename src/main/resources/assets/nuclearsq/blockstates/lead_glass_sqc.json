@@ -1,7 +1,1156 @@
 {
   "variants": {
-    "": {
-      "model": "nuclearsq:block/lead_glass_sqc"
+    "down=false,east=false,north=false,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=1,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=1,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/1_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=1,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=1,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/1_111111"
+    },
+    "down=false,east=false,north=false,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=2,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=2,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/2_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=2,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=2,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/2_111111"
+    },
+    "down=false,east=false,north=false,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=3,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=3,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/3_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=3,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=3,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/3_111111"
+    },
+    "down=false,east=false,north=false,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=4,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=4,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/4_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=4,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=4,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/4_111111"
+    },
+    "down=false,east=false,north=false,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=5,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=5,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/5_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=5,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=5,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/5_111111"
+    },
+    "down=false,east=false,north=false,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_000000"
+    },
+    "down=true,east=false,north=false,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_000001"
+    },
+    "down=false,east=false,north=false,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_000010"
+    },
+    "down=true,east=false,north=false,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_000011"
+    },
+    "down=false,east=false,north=false,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_000100"
+    },
+    "down=true,east=false,north=false,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_000101"
+    },
+    "down=false,east=false,north=false,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_000110"
+    },
+    "down=true,east=false,north=false,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_000111"
+    },
+    "down=false,east=false,north=false,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_001000"
+    },
+    "down=true,east=false,north=false,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_001001"
+    },
+    "down=false,east=false,north=false,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_001010"
+    },
+    "down=true,east=false,north=false,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_001011"
+    },
+    "down=false,east=false,north=false,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_001100"
+    },
+    "down=true,east=false,north=false,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_001101"
+    },
+    "down=false,east=false,north=false,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_001110"
+    },
+    "down=true,east=false,north=false,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_001111"
+    },
+    "down=false,east=true,north=false,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_010000"
+    },
+    "down=true,east=true,north=false,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_010001"
+    },
+    "down=false,east=true,north=false,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_010010"
+    },
+    "down=true,east=true,north=false,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_010011"
+    },
+    "down=false,east=true,north=false,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_010100"
+    },
+    "down=true,east=true,north=false,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_010101"
+    },
+    "down=false,east=true,north=false,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_010110"
+    },
+    "down=true,east=true,north=false,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_010111"
+    },
+    "down=false,east=true,north=false,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_011000"
+    },
+    "down=true,east=true,north=false,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_011001"
+    },
+    "down=false,east=true,north=false,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_011010"
+    },
+    "down=true,east=true,north=false,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_011011"
+    },
+    "down=false,east=true,north=false,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_011100"
+    },
+    "down=true,east=true,north=false,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_011101"
+    },
+    "down=false,east=true,north=false,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_011110"
+    },
+    "down=true,east=true,north=false,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_011111"
+    },
+    "down=false,east=false,north=true,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_100000"
+    },
+    "down=true,east=false,north=true,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_100001"
+    },
+    "down=false,east=false,north=true,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_100010"
+    },
+    "down=true,east=false,north=true,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_100011"
+    },
+    "down=false,east=false,north=true,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_100100"
+    },
+    "down=true,east=false,north=true,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_100101"
+    },
+    "down=false,east=false,north=true,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_100110"
+    },
+    "down=true,east=false,north=true,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_100111"
+    },
+    "down=false,east=false,north=true,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_101000"
+    },
+    "down=true,east=false,north=true,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_101001"
+    },
+    "down=false,east=false,north=true,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_101010"
+    },
+    "down=true,east=false,north=true,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_101011"
+    },
+    "down=false,east=false,north=true,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_101100"
+    },
+    "down=true,east=false,north=true,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_101101"
+    },
+    "down=false,east=false,north=true,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_101110"
+    },
+    "down=true,east=false,north=true,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_101111"
+    },
+    "down=false,east=true,north=true,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_110000"
+    },
+    "down=true,east=true,north=true,south=false,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_110001"
+    },
+    "down=false,east=true,north=true,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_110010"
+    },
+    "down=true,east=true,north=true,south=false,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_110011"
+    },
+    "down=false,east=true,north=true,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_110100"
+    },
+    "down=true,east=true,north=true,south=false,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_110101"
+    },
+    "down=false,east=true,north=true,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_110110"
+    },
+    "down=true,east=true,north=true,south=false,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_110111"
+    },
+    "down=false,east=true,north=true,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_111000"
+    },
+    "down=true,east=true,north=true,south=true,style=6,up=false,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_111001"
+    },
+    "down=false,east=true,north=true,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_111010"
+    },
+    "down=true,east=true,north=true,south=true,style=6,up=true,west=false": {
+      "model": "nuclearsq:block/lead_glass/6_111011"
+    },
+    "down=false,east=true,north=true,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_111100"
+    },
+    "down=true,east=true,north=true,south=true,style=6,up=false,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_111101"
+    },
+    "down=false,east=true,north=true,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_111110"
+    },
+    "down=true,east=true,north=true,south=true,style=6,up=true,west=true": {
+      "model": "nuclearsq:block/lead_glass/6_111111"
     }
   }
 }

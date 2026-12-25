@@ -4,15 +4,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class GreenhouseJoin {
     private GreenhouseJoin() {}
 
     public static final int MAX = 5;
 
-    private static final Map<BigMachine, boolean[]> WALL = new HashMap<>();
+    private static final Map<BigMachine, boolean[]> WALL = new ConcurrentHashMap<>();
 
     private static boolean[] wall(BigMachine m) {
         return WALL.computeIfAbsent(m, k -> {

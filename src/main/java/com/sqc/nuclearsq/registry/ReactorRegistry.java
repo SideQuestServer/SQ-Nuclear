@@ -115,6 +115,12 @@ public final class ReactorRegistry {
     public static final DeferredItem<BlockItem> FUEL_ROD_HEAD_EXPERIMENTAL_ITEM =
             ITEMS.registerSimpleBlockItem("fuel_rod_head_experimental_sqc", FUEL_ROD_HEAD_EXPERIMENTAL);
 
+    public static final DeferredBlock<com.sqc.nuclearsq.machine.big.RbmkInsertBlock> RBMK_INSERT =
+            BLOCKS.register("rbmk_insert_sqc", () -> new com.sqc.nuclearsq.machine.big.RbmkInsertBlock(slimProps().strength(3.0f, 12.0f)
+                    .sound(net.minecraft.world.level.block.SoundType.METAL).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sqc.nuclearsq.machine.big.RbmkInsertBlockEntity>> RBMK_INSERT_BE =
+            BLOCK_ENTITIES.register("rbmk_insert", () -> BlockEntityType.Builder.of(com.sqc.nuclearsq.machine.big.RbmkInsertBlockEntity::new, RBMK_INSERT.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRodBlockEntity>> FUEL_ROD_BE =
             BLOCK_ENTITIES.register("fuel_rod",
                     () -> BlockEntityType.Builder.of(FuelRodBlockEntity::new, FUEL_ROD_BLOCK.get(), FUEL_ROD_BLOCK_REINFORCED.get(),

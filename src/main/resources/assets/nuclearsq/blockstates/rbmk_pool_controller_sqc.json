@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "nuclearsq:block/rbmk_pool_controller_sqc"
+    },
+    "formed=true": {
+      "model": "nuclearsq:block/rbmk_pool_shell_sqc"
+    }
+  }
+}

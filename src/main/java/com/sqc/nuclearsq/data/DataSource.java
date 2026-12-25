@@ -36,6 +36,10 @@ public interface DataSource {
         return true;
     }
 
+    default boolean production() {
+        return false;
+    }
+
     void open(ServerPlayer player);
 
     default List<String> priority() {
@@ -48,6 +52,11 @@ public interface DataSource {
 
     @Nullable
     default PowerFlow power() {
+        return null;
+    }
+
+    @Nullable
+    default CoreMap coreMap() {
         return null;
     }
 

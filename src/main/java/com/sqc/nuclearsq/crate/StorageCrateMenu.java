@@ -4,26 +4,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class StorageCrateMenu extends AbstractContainerMenu {
-    public static final int DATA = 7, BTN_EJECT = 12, PANEL = 62;
-    public final int capacity, cols, rows;
-    private final Container container;
+public class StorageCrateMenu extends ChestMenu {
+    public static final int DATA = 7, BTN_EJECT = 12;
+    public final int cols, rows;
     private final ContainerData data;
     private final Player player;
 
     public StorageCrateMenu(int id, Inventory inv, Container container, Container upgrade, ContainerData data, int capacity) {
-        super(CrateRegistry.MENU.get(), id);
-        checkContainerSize(container, capacity);
+        super(CrateRegistry.MENU.get(), id, container, capacity);
         checkContainerDataCount(data, DATA);
-        this.container = container;
         this.data = data;
         this.player = inv.player;
-        this.capacity = capacity;
         this.cols = capacity > 54 ? 18 : 9;
         this.rows = capacity / cols;
         container.startOpen(player);
@@ -61,10 +56,12 @@ public class StorageCrateMenu extends AbstractContainerMenu {
         return 8 + Math.max(cols * 18, 162) + 8;
     }
 
+    @Override
     public int invY() {
         return 18 + Math.max(rows * 18, 92) + 14;
     }
 
+    @Override
     public int width() {
         return panelX() + PANEL + 8;
     }
@@ -98,7 +95,7 @@ public class StorageCrateMenu extends AbstractContainerMenu {
             data.set(StorageCrateBlockEntity.SIDES, eject() ? 0 : 1);
             return true;
         }
-        return false;
+        return super.clickMenuButton(p, id);
     }
 
     @Override

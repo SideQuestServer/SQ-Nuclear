@@ -22,7 +22,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public class NanoCanisterMenu extends AbstractContainerMenu {
     public static final int UP_SLOTS = 4;
     public static final int ACT_TASK = 0, ACT_TOGGLE = 1, ACT_RADIUS = 2, ACT_SHAPE = 3, ACT_SOURCE = 4, ACT_CONFIRM = 5, ACT_CANCEL = 6, ACT_UNDO = 7, ACT_UNPORT = 8, ACT_HOLLOW = 9, ACT_AXIS = 10, ACT_GRADIUS = 11, ACT_GHEIGHT = 12, ACT_REDO = 13, ACT_ROT = 14, ACT_MIRROR = 15, ACT_PMODE = 16, ACT_OFFX = 17, ACT_OFFY = 18, ACT_OFFZ = 19;
-    public static final int D_RUNNING = 0, D_TASK = 1, D_PHASE = 2, D_PROGRESS = 3, D_BOTS = 4, D_SPEED = 5, D_RADIUS = 6, D_MAXRADIUS = 7, D_CARGO = 8, D_UNDO = 9, D_REDO = 10, D_TEMPLATE = 11, D_SIZE = 12;
+    public static final int D_RUNNING = 0, D_TASK = 1, D_PHASE = 2, D_PROGRESS = 3, D_BOTS = 4, D_SPEED = 5, D_RADIUS = 6, D_MAXRADIUS = 7, D_CARGO = 8, D_UNDO = 9, D_REDO = 10, D_TEMPLATE = 11, D_NEAR = 12, D_SIZE = 13;
 
     private final Player player;
     private final int invSlot;
@@ -52,7 +52,7 @@ public class NanoCanisterMenu extends AbstractContainerMenu {
         canister().getOrDefault(NanobotRegistry.UPGRADES.get(), ItemContainerContents.EMPTY).copyInto(list);
         for (int i = 0; i < UP_SLOTS; i++) upgrades.setItem(i, list.get(i));
         loading = false;
-        for (int i = 0; i < UP_SLOTS; i++) addSlot(new UpgradeSlot(upgrades, i, 204 + 22 * i, 132));
+        for (int i = 0; i < UP_SLOTS; i++) addSlot(new UpgradeSlot(upgrades, i, 205 + 22 * i, 182));
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) addSlot(lockable(inv, 9 + r * 9 + c, 8 + c * 18, 168 + r * 18));
         }
@@ -113,10 +113,6 @@ public class NanoCanisterMenu extends AbstractContainerMenu {
         return data.get(i);
     }
 
-    public ItemStack upgradeStack(int i) {
-        return upgrades.getItem(i);
-    }
-
     @Override
     public void broadcastChanges() {
         if (player instanceof ServerPlayer sp) {
@@ -132,6 +128,7 @@ public class NanoCanisterMenu extends AbstractContainerMenu {
             data.set(D_SPEED, (int) Math.round(s.speedFactor() * 10));
             data.set(D_RADIUS, s.radius());
             data.set(D_MAXRADIUS, s.maxRadius());
+            data.set(D_NEAR, s.nearRadius());
             data.set(D_CARGO, running ? sw.cargoStacks() : 0);
             data.set(D_UNDO, NanoGadget.canUndo(sp) ? 1 : 0);
             data.set(D_REDO, NanoGadget.canRedo(sp) ? 1 : 0);
@@ -177,7 +174,7 @@ public class NanoCanisterMenu extends AbstractContainerMenu {
                 st.set(NanobotRegistry.RADIUS.get(), Mth.clamp(value, NanoSettings.MIN_RADIUS, cur.maxRadius()));
                 NanoSwarms.refresh(sp);
             }
-            default -> NuclearSQ.LOGGER.info("[nanobots] Menue: unbekannte Aktion {}", action);
+            default -> NuclearSQ.LOGGER.debug("[nanobots] Menue: unbekannte Aktion {}", action);
         }
     }
 

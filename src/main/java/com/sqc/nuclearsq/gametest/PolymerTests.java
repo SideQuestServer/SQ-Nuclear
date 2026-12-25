@@ -139,7 +139,7 @@ public final class PolymerTests {
     public static void polymerChainIsInTheDataPack(GameTestHelper h) {
         int polymer = 0;
         boolean sealUse = false, cableUse = false, resinAssembler = false;
-        Item seal = item("rubber_seal_sqc"), rubber = item("rubber_sqc");
+        Item seal = item("rubber_seal_sqc");
         for (var holder : h.getLevel().getRecipeManager().getRecipes()) {
             if (holder.value() instanceof ReprocessingRecipe r) {
                 if (r.kind() == ReprocessingRecipe.Kind.POLYMER) polymer++;
@@ -153,15 +153,14 @@ public final class PolymerTests {
             if (!(holder.value() instanceof com.sqc.nuclearsq.assembler.AssemblyRecipe a)) continue;
             var result = a.result();
             boolean usesSeal = a.ingredients().stream().anyMatch(n -> n.test(new ItemStack(seal)));
-            boolean usesRubber = a.ingredients().stream().anyMatch(n -> n.test(new ItemStack(rubber)));
             if (result.is(item("hazmat_2_helmet_sqc"))) sealUse |= usesSeal;
-            if (result.is(item("cable_hardened_sqc"))) cableUse |= usesRubber;
+            if (result.is(item("cable_hardened_sqc"))) cableUse |= a.ingredients().stream().anyMatch(n -> n.test(new ItemStack(item("pvc_sqc"))));
             if (result.is(item("ion_resin_sqc"))) resinAssembler = true;
         }
         int want = 11;
         if (polymer != want) throw new GameTestAssertException("Polymer-Rezepte: " + polymer + " statt " + want);
         if (!sealUse) throw new GameTestAssertException("Schutzanzug II braucht keine Gummidichtung");
-        if (!cableUse) throw new GameTestAssertException("Gehaertetes Kabel braucht keinen Gummi");
+        if (!cableUse) throw new GameTestAssertException("Gehaertetes Kabel braucht kein PVC");
         if (resinAssembler) throw new GameTestAssertException("Ionenharz gibt es noch im Assembler");
         for (String id : new String[] {"polymer_plant_kit_sqc", "polymer_plant_controller_sqc", "rubber_sqc", "rubber_seal_sqc"}) item(id);
         h.succeed();

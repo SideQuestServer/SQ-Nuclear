@@ -147,6 +147,12 @@ public class QuarryCore {
             setState("output_full");
             return 0;
         }
+        int idle = be.machine().energy.use();
+        if (idle > 0) {
+            int fe = cost(idle);
+            if (!afford(fe)) return 0;
+            energy.drain(fe);
+        }
         if (phase == MINE && sl.getGameTime() % 20 == 0 && frameBroken(sl)) {
             phase = FRAME;
             step = 0;

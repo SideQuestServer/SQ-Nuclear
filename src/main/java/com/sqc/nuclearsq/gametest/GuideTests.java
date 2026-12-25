@@ -36,6 +36,25 @@ public final class GuideTests {
 
     private static final String FLOOR = "floor";
 
+    private static void missing(Item it, java.util.List<RecipeSources.Source> sources, Set<RecipeSources.Where> open, Set<Item> have, Set<Item> craftable,
+                                int depth, String path, Set<String> miss, Set<Item> seen) {
+        if (depth == 0 || !seen.add(it)) return;
+        String here = path + BuiltInRegistries.ITEM.getKey(it).getPath();
+        for (var s : sources) {
+            if (!s.result().is(it)) continue;
+            if (!open.contains(s.where())) miss.add(here + " in " + s.where());
+            for (var need : s.needs()) {
+                boolean any = false;
+                for (var stack : need.ingredient().getItems())
+                    if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(NuclearSQ.MODID) || !craftable.contains(stack.getItem()) || have.contains(stack.getItem())) any = true;
+                if (any || need.ingredient().getItems().length == 0) continue;
+                Item sub = need.ingredient().getItems()[0].getItem();
+                miss.add(here + " < " + BuiltInRegistries.ITEM.getKey(sub).getPath());
+                missing(sub, sources, open, have, craftable, depth - 1, here + " < ", miss, seen);
+            }
+        }
+    }
+
     private static Item item(String id) {
         return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, id));
     }
@@ -46,11 +65,16 @@ public final class GuideTests {
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)
     public static void guideReferencesExist(GameTestHelper h) {
-        Set<String> keys = new HashSet<>();
         Set<String> machines = new HashSet<>();
         for (BigMachine m : BigMachine.values()) machines.add(m.id);
         machines.add("turbine");
-        for (Guide.Step s : Guide.all()) {
+        for (Guide.Track t : Guide.Track.values()) checkSteps(t, machines);
+        h.succeed();
+    }
+
+    private static void checkSteps(Guide.Track t, Set<String> machines) {
+        Set<String> keys = new HashSet<>();
+        for (Guide.Step s : Guide.all(t)) {
             if (!keys.add(s.key())) throw new GameTestAssertException("Schritt doppelt: " + s.key());
             for (String n : s.need()) {
                 if (n.startsWith("i:") && !exists(n.substring(2))) throw new GameTestAssertException(s.key() + ": Item fehlt " + n);
@@ -59,7 +83,6 @@ public final class GuideTests {
             }
             for (String i : s.show()) if (!exists(i)) throw new GameTestAssertException(s.key() + ": Bild-Item fehlt " + i);
         }
-        h.succeed();
     }
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)
@@ -72,10 +95,12 @@ public final class GuideTests {
             java.util.List<String> need = new java.util.ArrayList<>();
             need.add("compendium." + Guide.OVERVIEW + ".title");
             need.add("compendium." + Guide.OVERVIEW + ".text");
+            need.add("compendium.guide.tracks");
             for (Guide.Chapter c : Guide.CHAPTERS) {
                 need.add("compendium." + c.page() + ".title");
                 need.add("compendium." + c.page() + ".text");
                 for (Guide.Step s : c.steps()) {
+                    for (String n : s.need()) if (n.startsWith("m:") && !n.contains(":formed:") && !n.contains(":power:")) need.add("compendium.guide.ms." + n.substring(2));
                     need.add("compendium.guide.step." + s.key() + ".title");
                     need.add("compendium.guide.step." + s.key() + ".text");
                 }
@@ -92,6 +117,11 @@ public final class GuideTests {
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)
     public static void guideFollowsRecipes(GameTestHelper h) {
+        for (Guide.Track t : Guide.Track.values()) followRecipes(h, t);
+        h.succeed();
+    }
+
+    private static void followRecipes(GameTestHelper h, Guide.Track t) {
         var level = h.getLevel();
         var sources = RecipeSources.all(level.getRecipeManager(), level.registryAccess());
         Set<Item> craftable = new HashSet<>();
@@ -99,7 +129,7 @@ public final class GuideTests {
         Set<RecipeSources.Where> open = java.util.EnumSet.of(RecipeSources.Where.WORKBENCH, RecipeSources.Where.FURNACE,
                 RecipeSources.Where.BLAST_FURNACE);
         Set<Item> have = new HashSet<>();
-        for (Guide.Step st : Guide.all()) {
+        for (Guide.Step st : Guide.all(t)) {
             boolean more = true;
             while (more) {
                 more = false;
@@ -121,7 +151,9 @@ public final class GuideTests {
                 if (!n.startsWith("i:")) continue;
                 Item it = item(n.substring(2));
                 if (!have.contains(it) && craftable.contains(it)) {
-                    throw new GameTestAssertException("Schritt " + st.key() + ": " + n + " laesst sich mit den Maschinen davor nicht herstellen");
+                    Set<String> miss = new java.util.TreeSet<>();
+                    missing(it, sources, open, have, craftable, 4, "", miss, new HashSet<>());
+                    throw new GameTestAssertException(t + " Schritt " + st.key() + ": " + n + " laesst sich mit den Maschinen davor nicht herstellen, fehlt: " + miss);
                 }
             }
             RecipeSources.Where w = switch (st.key()) {
@@ -130,6 +162,11 @@ public final class GuideTests {
                 case "heavy_assembler" -> RecipeSources.Where.HEAVY_ASSEMBLER;
                 case "ore_mill" -> RecipeSources.Where.ORE_MILLING;
                 case "enrichment_centrifuge" -> RecipeSources.Where.ENRICHMENT;
+                case "isotope_centrifuge" -> RecipeSources.Where.ISOTOPE_SEPARATION;
+                case "ammonia_plant" -> RecipeSources.Where.AMMONIA;
+                case "chlor_alkali" -> RecipeSources.Where.CHLOR_ALKALI;
+                case "chlorinator" -> RecipeSources.Where.CHLORINATION;
+                case "ore_synthesizer" -> RecipeSources.Where.ORE_SYNTHESIS;
                 case "reprocessing_plant" -> RecipeSources.Where.REPROCESSING;
                 case "acid_plant" -> RecipeSources.Where.ACID_PLANT;
                 case "polymer_plant" -> RecipeSources.Where.POLYMER;
@@ -149,7 +186,6 @@ public final class GuideTests {
             };
             if (w != null) open.add(w);
         }
-        h.succeed();
     }
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)
@@ -173,10 +209,16 @@ public final class GuideTests {
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)
     public static void guideMainPathEnds(GameTestHelper h) {
-        if (!Guide.CHAPTERS.get(Guide.MAIN - 1).id().equals("run")) throw new GameTestAssertException("Hauptweg endet nicht bei run");
-        var steps = Guide.CHAPTERS.get(Guide.MAIN - 1).steps();
-        if (!steps.get(steps.size() - 1).key().equals("first_power")) throw new GameTestAssertException("letzter Schritt nicht first_power");
+        mainPath(Guide.Track.PWR, "run", "first_power");
+        mainPath(Guide.Track.RBMK, "rbmk_run", "rbmk_first_power");
+        if (Guide.chapters(Guide.Track.PWR).size() != Guide.chapters(Guide.Track.RBMK).size()) throw new GameTestAssertException("PWR und RBMK haben verschieden viele Kapitel");
         h.succeed();
+    }
+
+    private static void mainPath(Guide.Track t, String chapter, String last) {
+        Guide.Chapter c = Guide.chapters(t).get(Guide.MAIN - 1);
+        if (!c.id().equals(chapter)) throw new GameTestAssertException(t + ": Hauptweg endet nicht bei " + chapter);
+        if (!c.steps().get(c.steps().size() - 1).key().equals(last)) throw new GameTestAssertException(t + ": letzter Schritt nicht " + last);
     }
 
     @GameTest(template = FLOOR, batch = "guide", timeoutTicks = 20)

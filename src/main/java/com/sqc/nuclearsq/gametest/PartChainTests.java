@@ -279,10 +279,13 @@ public final class PartChainTests {
         List<BlockPos> placed = new ArrayList<>();
         TurbineControllerBlockEntity tb = buildTurbine(h, placed);
         int[] mb = {1000, 1000, 1500, 2000, 3000};
-        int[] fe = {256000, 256000, 422400, 640000, 1152000};
+        int[] fe = {730000, 730000, 1204500, 1825000, 3285000};
         for (int s = 0; s <= 4; s++) {
             int stage = s;
-            h.runAfterDelay(40 + 30 * s, () -> tb.setTranslator(stage));
+            h.runAfterDelay(40 + 30 * s, () -> {
+                while (tb.energy().extractEnergy(Integer.MAX_VALUE, false) > 0) { }
+                tb.setTranslator(stage);
+            });
             h.runAfterDelay(50 + 30 * s, () -> {
                 try {
                     if (!tb.isFormed()) throw new GameTestAssertException("Turbine nicht aufgebaut: " + tb.matched() + "/" + tb.total());

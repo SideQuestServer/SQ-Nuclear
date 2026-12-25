@@ -1,0 +1,99 @@
+# SQ-Nuclear 0.99.7
+
+Änderungen seit 0.99.6.2
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## Neu
+- Brückenkran mit Kranschiene, Laufkatze, Haken, Kabelgirlande, Docker-Greifkopf, Steuerpult, Fernbedienung und Kran-Monitor (CRT-Optik, Karte und Felder anklickbar, große Schrift, zeigt die Abklinggestelle).
+- Kran-Automatik: Greifen holt den Brennstab, Loslassen setzt ihn richtig ab.
+- Überwachungskamera und Kameramonitor (bis 12x8 Blöcke, echte Modelle im Bild, Steuerfelder, Kameraliste per Shift+Rechtsklick).
+- Portal mit Wahlgerät, Adressen aus 5 Symbolen und Adressbuch, feste Adressen zur Tunnel-Welt und zur Meteor-Welt (dort Shader aus, Himmel schwarz).
+- Spitzhacken in drei Stufen mit Modulen (Erzkette, Ausbeute, Vortrieb, Sammler, Flächenabbau 3x3 solange ^ gehalten wird), Werkzeugbank zum Ein- und Ausbauen.
+- Steinbruch (Zakharfsk) mit Gerüst, Laufwagen und Bohrkopf.
+- Lagertanks klein, groß und riesig (bis 6.144.000 mB) mit runder Hitbox und Füllstandsanzeige, sie ersetzen den Pufferspeicher.
+- Gewächshaus in drei Größen: begehbar, Wachstum x4 und x8, Ernte-Automatik, Bäume pflanzen und fällen, Regen einmal am Tag, Schnee wird entfernt.
+- Gewächshaus mit Venlo-Sägezahndach, Lampen im Giebel, Außenlampe über der Tür, Schaltkasten, Wasserleitung unter dem First und Anschlüssen in zwei Reihen.
+- Gewächshäuser koppeln: bis zu 5 gleiche Häuser nebeneinander, die Innenwände verschwinden.
+- Komposter mit Rührwerk und Schauglas macht aus Pflanzenresten Kompost fürs Gewächshaus.
+- Brunnen (2 Blöcke hoch, Anschlüsse im Sockel): liefert ohne Strom Wasser in Rohre, Tanks und Maschinen, Rechtsklick mit leerem Eimer füllt ihn.
+- Hochspannungsmasten 10, 25 und 100 Blöcke hoch, mit dicken Leiterseilen, breitem Ausleger und Warnschild am großen Mast.
+- Großes Abklinggestell 6x6 mit 36 Schächten.
+- Leitstand-Bildschirm als Wandpanel, Wände schon ab 1x1.
+- Abschirm-Einlage macht Blöcke strahlungsdicht, dazu 7 Strahlenschutz-Deko-Blöcke.
+- Füße für Rohre, Item-Rohre und Großrohr, Großrohr mit Bögen, Rohre und Kabel stapelbar auf gemeinsamem Gestell.
+- ComputerCraft-Peripherals für Maschinen, Reaktor, Datennetz, Anzeigen und Instrumente, Leitstand-Bildschirm, Logbuch, Strom-Monitor, Speicher, Bedienelemente, Bildmonitor, Bank, Power Grid und Create (vollständige Liste unten).
+
+## Config
+- Server-Config [compendium] noBookOnJoin: false (Standard) gibt das SQ-Nuclear-Buch wie bisher beim ersten Beitritt, true gibt kein Buch und der Willkommenstext nennt das Rezept.
+- Client-Config [menu] loadingPictures: false schaltet die SQ-Nuclear-Ladebilder und den Menühintergrund ab und zeigt das Vanilla-Panorama, das Logo bleibt.
+
+## Geändert
+- Brennstabantrieb als geschlossener Druckbehälter mit offenen Schächten, Klemmbacken mit Kolben und rundem Aufsatz bis unter die Hülle, Primär-Stutzen auf Ebene 5, Terminal über die Konsole. In alten Welten die Primär-Rohre neu anschließen, Brennstäbe aus alten Antrieben liegen in einer Kiste daneben.
+- Reaktorexplosion überarbeitet: taumelnde Trümmer, Teile vom Brennstabantrieb, großer Trümmerhaufen mit Elefantenfuß am Kratergrund, kräftigere Dampfexplosion mit Nachdampfen, Fallout und Asche nicht durch Wände.
+- Reaktor-Dampf als weiche Schwaden statt Wolkenpunkten und Rauchsäule.
+- Hauptkühlmittelpumpe in neuer Form 3x5x3. Alte Pumpen werden beim Laden abgebaut, das Kit liegt in einer Kiste daneben.
+- Brennstab-Docker: alle Stufen in der Form des gehärteten Dockers mit Bügelgriff für den Kran.
+- Atemschutzfilter sitzt jetzt im Schutzhelm, die Filtermaske entfällt.
+- Nanobot-Menü vereinfacht: Schnellrad mit Start in der Mitte, Fenster in Schritten, aufgeräumte Reiter.
+- Kompendium neu geordnet: Bereiche, Kapitel, Titel und Start-Texte. Neue Maschinenseite mit Kurz-Kasten und 3D-Ansicht, Kurztexte in 6 Sprachen, Itemsuche in All Items, neues Logo, Größe einstellbar. Die Seiten zum Buch und zu den Materialien sind übersichtlicher, der Geführte Einstieg hat aufklappbare Schritte.
+- Kompendium: Industrieanlage Stufe 1 und 2 auf einer Seite, Controller erscheinen in Rezepten als echtes Item wie in JEI.
+- Kompendium Strom-Baum: RTG unter dem Gasgenerator, Substation vor den Masten, Bilder für Solarpanel, Kollektor und RTG.
+- Rezept-Raster im Maschinen-Tooltip, Umkehr-Rezepte unter "Hergestellt in" ausgeblendet.
+- Rohstoff-Rechner im Kompendium: Raster-Karten, Rohstoff-Checkliste, auf- und zuklappbare Rezepte, nur eigene Materialien, keine Umkehr-Rezepte. Das Rechner-Item ist wieder entfernt.
+- Einheitliche Item-Icons, neue Icons für Modulgehäuse und Verstärktes Reaktor-Gehäuse, neue Texturen für CPU- und RAM-Module, Nuggets in Vanilla-Form mit Barrenfarben.
+- Rohr und Item-Rohr im Industrie-Look, runde Verteiler, Kabel-Verteiler als Manschette, Datenkabel mit Verteilerdose.
+- Leitstand-Optik für Daten-, Lager-, Crafting- und Bankterminal, Crafting-Panel und Wandpanels, Controller-Monitore besser lesbar.
+- Lagertank-Füllstand stimmt auch nach Befüllen von außen, der riesige Tank hat ein Leuchtbild, die Anzeige ist bis 224 Blöcke sichtbar.
+- Warnstreifen-Beton: die Streifen laufen über gleiche Nachbarblöcke durch.
+- Maschinen-Texturen ohne Schmutzkante unten an den Platten.
+- Hochofen: Schmelze in der Gießpfanne als ebene Fläche, Lava fließt andersherum.
+- Sounds: neue Maschinen-Sounds (auch Gewächshaus, Steinbruch, Regenton ohne Donner), Geigerzähler klickt zufällig, Reaktorkern nur bei Kernspaltung, Windturbine nur bei drehendem Rotor, leiser mit Abstand und hinter Wänden.
+- Turbinen-Balance: der größte Reaktor versorgt 3 Turbinen.
+- Kosten: Kupfer, Eisen und Stahl gesenkt, Türen, Tore und Werkzeugbank ohne Stahl, Datenkabel aus jeder Wolle, Conduit Frame 1 Eisen und 4 Stöcke, Gewächshaus mini günstig, die größeren teurer, Eimer statt Pumpen im Gewächshaus-Preis.
+- Heavy Assembler verteilt Zutaten gleichmäßig, Bauteilassembler mit 5x5-Vorlage, JEI mit Kategorie Reinraum und Plus-Knopf für Muster und Füllen.
+- Bauvorschau ruckelt weniger, Schrittleiste bricht um.
+- Keine Strahlung im Kreativ- und Zuschauermodus.
+
+## Fixes und Leistung
+- Hülle und Brennstabantrieb werfen mit Shadern Schatten, auch außerhalb des Blickfelds, kein Himmel und keine Sonne mehr durchs Dach, keine Lücken an den schrägen Wandplatten.
+- Mehr FPS: Hülle und Antrieb einmal aufgezeichnet, Kühlturm-Dampf mit halben Flächen, Shader-Maschinen als ein Block an Iris.
+- Gewächshaus-Glas mit Shadern sichtbar und ohne Flimmern, kein Z-Fighting an Glas und Giebelecke, Türflügel streift nicht mehr, Wände verdecken beim Culling nichts mehr.
+- Kein Z-Fighting mehr an Kran-Geländer und Turbinen-Gehäuseringen.
+- Kräne verschwinden nach dem Neuladen nicht mehr (Fernbedienungen einmal neu verknüpfen).
+- Kamerabild mit Shadern vollständig.
+- Lagertank-Hülle ohne Flecken, großer Lagertank lädt ohne Fehler.
+- Gewächshaus: Glas mit Vanilla-Glastextur, Anschlüsse weiter vom Glas, Kürbis und Melone wachsen nur innen.
+- Masten: Textur wie Vanilla auch bei großen Masten, Isolatoren springen mit Sodium nicht mehr.
+- Kein Z-Fighting mehr an Hülle, Klemmbacken, Docker und Abklinggestell, kein Schatten unter dem Brennstabantrieb.
+- Solar-Kollektor: die drehende Platte ist jetzt so weit sichtbar wie Großanlagen (vorher ab 64 Blöcken weg).
+
+## ComputerCraft-Peripherals
+- `sqc_machine`: alle großen Maschinen (Controller und Ports), Turbine und Turbinen-Ports, Solarmodul, Solar-Kollektor, Radioisotopen-Generator, großer Castor-Behälter, Dekontaminations-Dusche, Ortsdosis-Sensor, Flächen-Strahlungssensor, Kontaminationsmonitor, Greifarm, WLAN-Adapter, Item-Port, Netz-Rohr-Adapter und Lagerkiste. Status, Werte, Tanks, Aufträge und Crafting lesen, Einstellungen ändern, ein- und ausschalten, Tanks ablassen (getInfo, getMachineType, getName, getStatus, getValues, getValue, getTanks, getJobs, getCraft, getSettable, set, setEnabled, isEnabled, dumpTank). Ereignis `sqc_state` bei Zustandswechsel.
+- `sqc_reactor`: Brennstabantrieb-Controller und seine Signal- und Terminal-Ports. Geformt, Status, Stabtiefe, Leistung, Brennstoff, Hitze, Kühlung und Primärdurchfluss, Tiefe setzen und SCRAM (isFormed, getStatus, getDepth, setDepth, scram, getPower, getMaxPower, hasRod, getFuel, getHeat, isOverheated, getCooling, getPrimaryFlow, getHotPrimaryStored). Ereignis `sqc_overheat`.
+- `sqc_network`: Daten-Terminal, Befehlskonsole, Steuerpult (Controller und Terminal-Port), Mehrfachanzeige, Zeigerinstrument, Balkenanzeige, Ziffernanzeige, Leitstand-Bildschirm und Speicher-Monitor, auch als Wandpanel. Liest und steuert alle Maschinen im Datennetz (list, count, getInfo, getStatus, getTanks, getValue, set, setEnabled, setThrottle, setDepth, scram, setRodTarget, setRodMode, setChannel, lockRod, setManual, dumpTank). Ereignis `sqc_state` für jede Maschine im Netz.
+- `sqc_logbook`: Logbuch-Monitor, Einträge lesen (count, get, getLast). Ereignis `sqc_log` bei neuen Einträgen.
+- `sqc_power`: Strom-Monitor, Summen, Verlauf, Erzeuger, Verbraucher und Speicher (status, history, producers, consumers, storages).
+- `sqc_storage`: Speicher-Terminal und Crafting-Terminal, auch als Wandpanel. Racks, Items, Suche, herstellbare Items und Crafting-Aufträge (getInfo, getRacks, getItemCount, list, find, getItem, getCraftables, order).
+- `sqc_control`: Daten-Knopf, Daten-Hebel und Daten-Schieberegler (getKind, getValue, isBound). Ereignis `sqc_control` bei Benutzung.
+- `sqc_image_monitor`: Bildmonitor, Pixelgrafik, Bilder und Text in mehreren Größen (getSize, getResolution, setResolution, clear, setPixel, getPixel, fill, drawPixels, drawImage, drawText, measureText, batch). Ereignisse `sqc_touch`, `sqc_resize` sowie Tastatur- und Mauseingaben aus dem Bildschirmfenster.
+- `sqc_bank`: Bank-Terminal und Bank-Modem. Konto und Kontostand, Chat, Einzahlen und Abheben, Überweisungen, Geldanfragen, Kredite, Marktangebote und Börse (status, balance, transfer, requestMoney, offerLoan, listItem, search, buy, claim, exchangePlace und weitere).
+- `sqc_grid_terminal` (mit Power Grid): Netzklemme, Energie und Kapazität (getEnergy, getCapacity, getInfo).
+- `sqc_shaft` (mit Create): Create-Wellenabtrieb, Drehzahl und Belastung (getRpm, getStress, getInfo).
+
+## Befehle
+Für alle:
+- `/nsqtitle` zeigt deine Titel und deine aktuelle Serie, `/nsqtitle <id>` wählt einen Titel, `/nsqtitle none` entfernt ihn.
+- `/nsqaccess list` zeigt Besitzer und Rechte der Maschine, auf die du schaust.
+- `/nsqaccess add player|team <name> use|admin` und `/nsqaccess remove player|team <name>` geben oder nehmen Rechte an der Maschine, auf die du schaust (braucht das Recht zum Rechte vergeben).
+- `/nsqteam create <team>`, `/nsqteam delete <team>`, `/nsqteam add <team> <spieler>`, `/nsqteam remove <team> <spieler>`, `/nsqteam list` verwalten Gruppen für Maschinenrechte.
+- `/nsqteam erfolge [geteilt|einzeln]` (auch `/nsqteam achievements [shared|individual]`) zeigt oder stellt ein, ob Erfolge im FTB-Team geteilt werden, ändern darf nur der Team-Besitzer.
+
+Nur im eigenen Spiel (ohne OP, wirkt nur bei dir):
+- `/nsqperf chunk` schaltet das Chunk-Backen bis zum Neustart um (hilft bei dunklen, flackernden oder überlappenden Texturen).
+- `/nsqperf baked` schaltet das Backen großer Maschinen um.
+
+Operatoren (Berechtigungsstufe 2):
+- `/nuclearsq debug radiation [on|off]` umrandet strahlende Blöcke im Umkreis von 32 Blöcken.
+- `/nuclearsq account reset <spieler>` löscht das Konto eines Spielers für die App-Monitore.
+- `/nuclearsq testbuild primary|extended|full|clustermachine` baut eine Beispielanlage vor dir.

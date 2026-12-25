@@ -29,7 +29,7 @@ public final class KilnSmeltingTests {
         expect(h, BigCrafter.findReprocessing(level, BigMachine.KILN, new ItemStack(Items.COAL)), BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "coke_sqc")), 2);
         expect(h, BigCrafter.findReprocessing(level, BigMachine.KILN, new ItemStack(Items.CLAY_BALL)), Items.BRICK, 1);
         h.assertTrue(!BigCrafter.auxFor(level, BigMachine.KILN, ItemStack.EMPTY, new ItemStack(Items.CLAY_BALL)), "Ton allein in den Eingang");
-        h.assertTrue(BigCrafter.auxFor(level, BigMachine.KILN, new ItemStack(Items.GLASS), new ItemStack(Items.CLAY_BALL)), "Ton zu Glas als Zusatz");
+        h.assertTrue(BigCrafter.auxFor(level, BigMachine.KILN, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "dense_glass_sqc"))), new ItemStack(Items.CLAY_BALL)), "Ton zu Dichtem Glas als Zusatz");
         h.assertTrue(BigCrafter.auxFor(level, BigMachine.KILN, ItemStack.EMPTY, new ItemStack(Items.QUARTZ)), "Quarz bleibt Zusatz");
         h.assertTrue(BigCrafter.findReprocessing(level, BigMachine.KILN, new ItemStack(Items.STICK)) == null, "Stock ohne Rezept");
         h.assertTrue(BigCrafter.findReprocessing(level, BigMachine.BLAST_FURNACE, new ItemStack(Items.SAND)) == null, "Hochofen ohne Ofenrezepte");

@@ -28,6 +28,9 @@ public final class SpentFuelRegistry {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, NuclearSQ.MODID);
 
     public static final DeferredItem<Item> SPENT_FUEL = ITEMS.registerSimpleItem("spent_fuel_sqc");
+    public static final DeferredItem<Item> SPENT_NATURAL_FUEL = ITEMS.registerSimpleItem("spent_natural_fuel_sqc");
+    public static final DeferredItem<Item> SPENT_THORIUM_FUEL = ITEMS.registerSimpleItem("spent_thorium_fuel_sqc");
+    public static final DeferredItem<Item> SPENT_MOX_FUEL = ITEMS.registerSimpleItem("spent_mox_fuel_sqc");
 
     public static final DeferredBlock<LargeCastorBlock> LARGE_CASTOR = BLOCKS.register("castor_large_sqc",
             () -> new LargeCastorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 1200.0f)

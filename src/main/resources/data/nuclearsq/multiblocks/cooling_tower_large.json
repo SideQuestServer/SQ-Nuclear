@@ -23,17 +23,7 @@
       "cell": [
         9,
         0,
-        0
-      ]
-    },
-    {
-      "name": "coolant_out",
-      "type": "coolant",
-      "dir": "out",
-      "cell": [
-        11,
-        0,
-        0
+        20
       ]
     },
     {
@@ -45,38 +35,49 @@
         0,
         20
       ]
+    },
+    {
+      "name": "coolant_out",
+      "type": "coolant",
+      "dir": "out",
+      "cell": [
+        11,
+        0,
+        20
+      ]
     }
   ],
   "legend": {
     "@": "nuclearsq:cooling_tower_large_controller_sqc",
     "T": "nuclearsq:cooling_tower_segment_sqc",
     "P": "nuclearsq:cooling_tower_plated_sqc",
+    "~": "minecraft:water",
     "k": "nuclearsq:machine_port_coolant_sqc",
     "t": "nuclearsq:machine_port_terminal_sqc"
   },
   "layers": [
     [
-      "        Pk@kP        ",
-      "        PPPPP        ",
-      "     PPPPPPPPPPP     ",
-      "     PPPPPPPPPPP     ",
-      "    PPPPPPPPPPPPP    ",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "PPPPPPPPPPPPPPPPPPPPP",
-      "PPPPPPPPPPPPPPPPPPPPP",
-      "PPPPPPPPPPPPPPPPPPPPP",
-      "PPPPPPPPPPPPPPPPPPPPP",
-      "PPPPPPPPPPPPPPPPPPPPP",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "  PPPPPPPPPPPPPPPPP  ",
-      "    PPPPPPPPPPPPP    ",
-      "     PPPPPPPPPPP     ",
-      "     PPPPPPPPPPP     ",
-      "        PPPPP        ",
-      "        PPtPP        "
+      "       PPP@PPP       ",
+      "     PP~~~~~~~PP     ",
+      "    P~~~~~~~~~~~P    ",
+      "   P~~~~~~~~~~~~~P   ",
+      "  P~~~~~~~~~~~~~~~P  ",
+      " P~~~~~~~~~~~~~~~~~P ",
+      " P~~~~~~~~~~~~~~~~~P ",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      "P~~~~~~~~~~~~~~~~~~~P",
+      " P~~~~~~~~~~~~~~~~~P ",
+      " P~~~~~~~~~~~~~~~~~P ",
+      "  P~~~~~~~~~~~~~~~P  ",
+      "   P~~~~~~~~~~~~~P   ",
+      "    P~~~~~~~~~~~P    ",
+      "     PP~~~~~~~PP     ",
+      "       PPktkPP       "
     ],
     [
       "                     ",

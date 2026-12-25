@@ -73,11 +73,11 @@
    "fluid": "nuclearsq:tar"
   },
   {
-   "from": "column.diesel_out",
+   "from": "column.gas_out",
    "to": "gasgen2.ethylene_in",
-   "color": "C9A44A",
+   "color": "FF9A5C",
    "kind": "pipe",
-   "fluid": "nuclearsq:diesel"
+   "fluid": "nuclearsq:natural_gas"
   }
  ]
 }

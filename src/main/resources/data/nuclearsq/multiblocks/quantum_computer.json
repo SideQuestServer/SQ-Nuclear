@@ -1,17 +1,17 @@
 {
   "id": "quantum_computer",
   "size": [
-    5,
-    4,
-    5
+    7,
+    6,
+    7
   ],
   "controller": [
-    2,
+    3,
     0,
     0
   ],
   "anchor": [
-    2,
+    3,
     0,
     0
   ],
@@ -23,27 +23,7 @@
       "cell": [
         0,
         0,
-        2
-      ]
-    },
-    {
-      "name": "item_out",
-      "type": "item",
-      "dir": "out",
-      "cell": [
-        4,
-        0,
-        1
-      ]
-    },
-    {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        2,
-        3,
-        4
+        6
       ]
     },
     {
@@ -51,9 +31,29 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
+        2,
         0,
+        6
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        4,
         0,
-        3
+        6
+      ]
+    },
+    {
+      "name": "item_out",
+      "type": "item",
+      "dir": "out",
+      "cell": [
+        6,
+        0,
+        6
       ]
     }
   ],
@@ -61,37 +61,63 @@
     "@": "nuclearsq:quantum_computer_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
-    "t": "nuclearsq:machine_port_terminal_sqc"
+    "t": "nuclearsq:machine_port_terminal_sqc",
+    "i": "nuclearsq:machine_port_item_sqc"
   },
   "layers": [
     [
-      "RR@RR",
-      "RRRRi",
-      "eRRRR",
-      "tRRRR",
-      "RRRRR"
+      "RRR@RRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "RRRRRRR",
+      "eRtRiRi"
     ],
     [
-      "R   R",
-      "     ",
-      "     ",
-      "     ",
-      "R   R"
+      "RRR  RR",
+      "RRR RR ",
+      " R   R ",
+      " R R RR",
+      " RRRRRR",
+      "     RR",
+      "RRRRRRR"
     ],
     [
-      "R   R",
-      "     ",
-      "     ",
-      "     ",
-      "R   R"
+      "RRR    ",
+      "RRR RR ",
+      " R R R ",
+      " RRRRRR",
+      " RRRRRR",
+      "     RR",
+      "RRRRRRR"
     ],
     [
-      "RRRRR",
-      "R   R",
-      "R   R",
-      "R   R",
-      "RRiRR"
+      "RRR    ",
+      "RRR RR ",
+      " R R R ",
+      "RRRRRR ",
+      " RRRRR ",
+      "       ",
+      "RRRRRRR"
+    ],
+    [
+      "       ",
+      "RRRRRR ",
+      "RR R R ",
+      "RRRRRR ",
+      " RRRRR ",
+      "       ",
+      "RRRRRRR"
+    ],
+    [
+      "       ",
+      " RRRRR ",
+      " RRRRR ",
+      " RRRRR ",
+      " RRRRR ",
+      "       ",
+      "RRRRRRR"
     ]
   ]
 }

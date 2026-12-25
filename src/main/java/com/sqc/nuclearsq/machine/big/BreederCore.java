@@ -61,7 +61,6 @@ public final class BreederCore {
     public boolean leak() { return leak; }
     public boolean noSodium() { return noSodium; }
     public boolean noDriver() { return noDriver; }
-    public int wearSec() { return wearSec; }
 
     public int wearPercent() {
         return Math.min(100, (int) (100L * wearSec / BigMachineBlockEntity.WEAR_FULL_SEC));
@@ -71,10 +70,6 @@ public final class BreederCore {
         int n = 0;
         for (float f : driverLeft) if (f > 0) n++;
         return n;
-    }
-
-    public int driverPercent(int i) {
-        return Math.round(100f * driverLeft[i] / driverTicks);
     }
 
     public int blanketPercent(int i) {

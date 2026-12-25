@@ -17,7 +17,7 @@ public final class ExplosionFlash {
         double seen = 0.6 + 0.4 * Math.max(0.0, look);
         int full = Math.max(1, ticks);
         int h = Math.max(IMPACT_HOLD, (int) Math.round(NEAR_HOLD * near * near));
-        int fade = (int) Math.round(Math.max(1, full - NEAR_HOLD) * (0.5 + 0.5 * k) * (seen + (1.0 - seen) * near));
+        int fade = (int) Math.round(Math.max(1, full - NEAR_HOLD) * (0.25 + 0.25 * k) * (seen + (1.0 - seen) * near));
         if (ticksLeft > 0 && ticksLeft > h + fade) return;
         hold = h;
         total = Math.max(1, h + fade);
@@ -26,6 +26,7 @@ public final class ExplosionFlash {
 
     public static float alpha(float t) {
         float fade = Math.max(1, total - hold);
-        return Math.max(0f, Math.min(1f, t / fade));
+        float a = Math.max(0f, Math.min(1f, t / fade));
+        return a * a;
     }
 }

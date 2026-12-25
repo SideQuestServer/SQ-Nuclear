@@ -86,6 +86,13 @@ public class BigPortBlock extends TurbinePartBlock implements EntityBlock {
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
         }
+        if (BigMachineBlockEntity.holdsWater(stack) && level.getBlockEntity(pos) instanceof BigPortBlockEntity pb) {
+            BigMachineBlockEntity c = pb.findController();
+            if (c != null && c.machine().isGreenhouse()) {
+                if (!level.isClientSide) c.acceptHeld(player, hand);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+        }
         return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 }

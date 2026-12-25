@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.sqc.nuclearsq.kit.KitMarks;
+import com.sqc.nuclearsq.kit.KitRefund;
 import com.sqc.nuclearsq.multiblock.MultiblockStructure;
 import com.sqc.nuclearsq.multiblock.Waterlog;
 import com.sqc.nuclearsq.registry.MultiblockRegistry;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class TurbineRefund {
@@ -53,21 +53,24 @@ public final class TurbineRefund {
             for (int z = 0; z < old.depth(); z++)
                 for (int x = 0; x < old.width(); x++) area.add(old.world(ctrl, rot, x, y, z));
         KitMarks.forget(level, ctrl, area);
-        be.dropPart();
-        be.forgetLayout();
         Map<Item, Integer> found = new LinkedHashMap<>();
-        found.put(be.getBlockState().getBlock().asItem(), 1);
-        for (MultiblockStructure.Cell c : old.cells(ctrl, rot)) {
-            if (c.c() == '@') continue;
-            BlockState st = level.getBlockState(c.pos());
-            if (!c.ok(st)) continue;
-            found.merge(st.getBlock().asItem(), 1, Integer::sum);
-            level.setBlock(c.pos(), Waterlog.leftover(st), Block.UPDATE_ALL);
-        }
-        for (BlockPos p : area) {
-            BlockState st = level.getBlockState(p);
-            if (st.is(MultiblockRegistry.TURBINE_SHELL.get())) level.setBlock(p, Waterlog.leftover(st), Block.UPDATE_ALL);
-        }
+        List<ItemStack> fell = KitRefund.keep(() -> {
+            be.dropPart();
+            be.forgetLayout();
+            found.put(be.getBlockState().getBlock().asItem(), 1);
+            for (MultiblockStructure.Cell c : old.cells(ctrl, rot)) {
+                if (c.c() == '@') continue;
+                BlockState st = level.getBlockState(c.pos());
+                if (!c.ok(st)) continue;
+                found.merge(st.getBlock().asItem(), 1, Integer::sum);
+                level.setBlock(c.pos(), Waterlog.leftover(st), Block.UPDATE_ALL);
+            }
+            for (BlockPos p : area) {
+                BlockState st = level.getBlockState(p);
+                if (st.is(MultiblockRegistry.TURBINE_SHELL.get())) level.setBlock(p, Waterlog.leftover(st), Block.UPDATE_ALL);
+            }
+            level.setBlock(ctrl, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        });
         List<ItemStack> give = new ArrayList<>();
         if (kit) {
             give.addAll(kitMaterials());
@@ -81,14 +84,8 @@ public final class TurbineRefund {
                 }
             }
         }
-        level.setBlock(ctrl, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-        int slot = 0;
-        ChestBlockEntity chest = level.getBlockEntity(ctrl) instanceof ChestBlockEntity c ? c : null;
-        for (ItemStack s : give) {
-            if (chest != null && slot < chest.getContainerSize()) chest.setItem(slot++, s);
-            else Block.popResource(level, ctrl.above(), s);
-        }
-        if (chest != null) chest.setChanged();
+        give.addAll(fell);
+        KitRefund.crate(level, ctrl, ctrl, give);
         resendLight(level, area);
     }
 

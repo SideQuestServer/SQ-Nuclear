@@ -1,0 +1,99 @@
+# SQ-Nuclear 0.99.7
+
+自 0.99.6.2 以来的更改
+
+Minecraft 1.21.1 · NeoForge 21.1.234
+
+## 新增
+- 桥式起重机：包括起重机轨道、小车、吊钩、拖链电缆、对接器抓头、控制台、遥控器和起重机监视器（CRT 风格，可点击的地图和按钮，大字体，显示乏燃料架）。
+- 起重机自动化：抓取时拾起燃料棒，松开时正确放下。
+- 监控摄像头和摄像头监视器（最大 12x8 方块，画面中显示真实模型，控制按钮，Shift+右键打开摄像头列表）。
+- 传送门：带拨号装置、5 符号地址和地址簿，固定地址通往隧道世界和陨石世界（那里关闭光影，黑色天空）。
+- 三个等级的镐，可装模块（矿脉连锁、产量、隧道挖掘、收集器、按住 ^ 时 3x3 范围挖掘），工具台用于安装和拆卸模块。
+- 采石场 (Zakharfsk)，带龙门架、滑架和钻头。
+- 小型、大型和巨型储罐（最多 6,144,000 mB），圆形碰撞箱和液位显示，取代流体缓冲器。
+- 三种尺寸的温室：可进入行走，生长速度 x4 和 x8，自动收获，种植和砍伐树木，每天下一次雨，清除积雪。
+- 温室采用 Venlo 锯齿形屋顶，山墙内有灯，门上方有室外灯，配电箱，屋脊下有水管，端口分两排。
+- 温室连接：最多 5 个相同的温室并排，内墙消失。
+- 堆肥器：带搅拌器和观察窗，把植物废料变成温室用的堆肥。
+- 水井（2 格高，端口在底座）：无需电力即可向管道、储罐和机器供水，空桶右键可装水。
+- 高压电塔：高 10、25 和 100 格，粗导线，宽横担，大电塔上有警示牌。
+- 大型乏燃料架 6x6，共 36 个槽位。
+- 控制室大屏可作为墙面板，从 1x1 起即可组成墙。
+- 屏蔽插件使方块防辐射，另有 7 种辐射屏蔽装饰方块。
+- 管道、物品管道和大型管道的支脚，大型管道带弯头，管道和电缆可叠放在共用支架上。
+- ComputerCraft 外设，涵盖机器、反应堆、数据网络、显示器和仪表、控制室大屏、日志、功率显示屏、存储、控制元件、图像屏幕、银行、Power Grid 和 Create（完整列表见下文）。
+
+## 配置
+- 服务器配置 [compendium] noBookOnJoin：false（默认）首次加入时照常给予 SQ-Nuclear 手册，true 不给手册，欢迎信息会提到配方。
+- 客户端配置 [menu] loadingPictures：false 关闭 SQ-Nuclear 加载图片和菜单背景，显示原版全景图，徽标保留。
+
+## 更改
+- 燃料棒驱动器：现在是封闭的压力容器，带开放竖井、活塞夹爪和延伸到安全壳的圆顶，一回路接管在第 5 层，终端通过控制台。旧世界中请重新连接一回路管道；旧驱动器中的燃料棒会放进旁边的箱子里。
+- 反应堆爆炸重做：翻滚的碎片、燃料棒驱动器的部件、坑底带“象脚”的大碎片堆、更强的蒸汽爆炸和持续的蒸汽，放射性沉降物和灰烬不再穿墙。
+- 反应堆蒸汽：改为柔和的烟羽，取代云点和烟柱。
+- 主冷却泵：新的 3x5x3 外形。旧泵在加载时被移除，其套件放进旁边的箱子里。
+- 燃料棒对接器：所有等级都使用强化对接器的外形，带供起重机使用的提手。
+- 呼吸过滤器现在装进防护头盔，过滤面罩已移除。
+- 纳米机器人菜单简化：中间带启动的快捷轮盘，分步窗口，更整齐的标签页。
+- 手册重新整理：分区、章节、标题和开篇文字。新的机器页面带摘要框和 3D 视图，6 种语言的简短说明，“全部物品”中可搜索物品，新徽标，可调大小。关于手册本身和材料的页面更清晰，“引导开始”的步骤可折叠。
+- 手册：工业装置 1 级和 2 级合并在一页，配方中的控制器像 JEI 一样显示为真实物品。
+- 手册电力树：RTG 放在燃气发电机下方，变电站放在电塔之前，太阳能板、集热器和 RTG 配有图片。
+- 机器提示框中显示配方网格，反向配方隐藏在“制作于”下。
+- 手册中的资源计算器：网格卡片、资源清单、可折叠配方，只显示本模组材料，没有反向配方。计算器物品已再次移除。
+- 统一的物品图标：模块外壳和强化反应堆外壳有新图标，CPU 和 RAM 模块有新纹理，粒采用原版形状和锭的颜色。
+- 管道和物品管道采用工业风格，圆形分流器，电缆分流器做成套管，数据电缆带接线盒。
+- 数据、存储、合成和银行终端、合成面板和墙面板采用控制室风格，控制器显示屏更易读。
+- 储罐：从外部注入后液位保持正确，巨型储罐带发光显示，显示可在 224 格内看到。
+- 警示条纹混凝土：条纹在相邻的匹配方块上连续。
+- 机器纹理：板材底部不再有脏边。
+- 高炉：钢包中的熔液为平面，熔岩流向另一侧。
+- 声音：新的机器音效（包括温室、采石场、无雷声的雨声），盖革计数器随机咔嗒，反应堆堆芯只在裂变时发声，风力涡轮机只在转子转动时发声，距离越远和隔墙时越安静。
+- 涡轮机平衡：最大的反应堆可供 3 台涡轮机。
+- 成本：降低铜、铁和钢的用量，门、闸门和工具台不再需要钢，数据电缆可用任意羊毛，Conduit Frame 需要 1 铁和 4 木棍，迷你温室便宜，更大的更贵，温室价格中用桶代替泵。
+- Heavy Assembler 平均分配原料，Component Assembler 使用 5x5 模板，JEI 中有洁净室分类以及用于样板和填充的加号按钮。
+- 建造预览卡顿更少，步骤栏可换行。
+- 创造模式和旁观模式下没有辐射。
+
+## 修复和性能
+- 安全壳和燃料棒驱动器在光影下投射阴影，视野外也是，屋顶不再透出天空或阳光，倾斜墙板处没有缝隙。
+- 更高 FPS：安全壳和驱动器只记录一次，冷却塔蒸汽面数减半，光影机器作为一个方块发送给 Iris。
+- 温室玻璃：在光影下可见且不闪烁，玻璃和山墙角不再 z-fighting，门扇不再穿模，剔除时墙不再遮挡物体。
+- 起重机栏杆和涡轮机外壳环不再 z-fighting。
+- 起重机重新加载后不再消失（遥控器需重新绑定一次）。
+- 摄像头画面在光影下完整显示。
+- 储罐外壳没有斑点，大型储罐加载无错误。
+- 温室：玻璃使用原版玻璃纹理，端口离玻璃更远，南瓜和西瓜只在室内生长。
+- 电塔：大电塔也使用原版纹理密度，绝缘子在 Sodium 下不再跳动。
+- 安全壳、夹爪、对接器和乏燃料架不再 z-fighting，燃料棒驱动器下方没有阴影。
+- 太阳能集热器：旋转板现在和大型装置一样远可见（以前 64 格外就消失）。
+
+## ComputerCraft 外设
+- `sqc_machine`：所有大型机器（控制器和端口）、涡轮机及涡轮机端口、太阳能板、太阳能集热器、放射性同位素发电机、大型乏燃料贮罐、去污淋浴、定点和区域辐射传感器、沾染监测器、机械臂、Wi-Fi 适配器、物品端口、网络管道适配器和储物箱。读取状态、数值、储罐、任务和合成，修改设置，开关，排空储罐 (getInfo, getMachineType, getName, getStatus, getValues, getValue, getTanks, getJobs, getCraft, getSettable, set, setEnabled, isEnabled, dumpTank)。状态改变时触发事件 `sqc_state`。
+- `sqc_reactor`：燃料棒驱动控制器及其信号端口和终端端口。是否成型、状态、棒深度、功率、燃料、热量、冷却和一回路流量，设置深度和紧急停堆 (isFormed, getStatus, getDepth, setDepth, scram, getPower, getMaxPower, hasRod, getFuel, getHeat, isOverheated, getCooling, getPrimaryFlow, getHotPrimaryStored)。事件 `sqc_overheat`。
+- `sqc_network`：数据终端、指令控制台、控制台（控制器和终端端口）、多功能显示屏、指针仪表、条形显示块、数字显示屏、控制室大屏和存储监视器，也包括墙面板版本。读取并控制数据网络中的所有机器 (list, count, getInfo, getStatus, getTanks, getValue, set, setEnabled, setThrottle, setDepth, scram, setRodTarget, setRodMode, setChannel, lockRod, setManual, dumpTank)。网络中每台机器都会触发事件 `sqc_state`。
+- `sqc_logbook`：日志屏幕，读取条目 (count, get, getLast)。有新条目时触发事件 `sqc_log`。
+- `sqc_power`：功率显示屏，总计、历史、发电方、用电方和储能 (status, history, producers, consumers, storages)。
+- `sqc_storage`：存储终端和合成终端，也包括墙面板版本。机架、物品、搜索、可合成物品和合成订单 (getInfo, getRacks, getItemCount, list, find, getItem, getCraftables, order)。
+- `sqc_control`：数据按钮、数据拉杆和数据滑块 (getKind, getValue, isBound)。使用时触发事件 `sqc_control`。
+- `sqc_image_monitor`：图像屏幕，像素图形、图片和多种字号的文字 (getSize, getResolution, setResolution, clear, setPixel, getPixel, fill, drawPixels, drawImage, drawText, measureText, batch)。事件 `sqc_touch`、`sqc_resize`，以及屏幕窗口中的键盘和鼠标输入。
+- `sqc_bank`：银行终端和银行调制解调器。账户和余额、聊天、存取款、转账、收款请求、贷款、市场报价和交易所 (status, balance, transfer, requestMoney, offerLoan, listItem, search, buy, claim, exchangePlace 等)。
+- `sqc_grid_terminal`（需要 Power Grid）：电网终端，能量和容量 (getEnergy, getCapacity, getInfo)。
+- `sqc_shaft`（需要 Create）：机械动力轴输出，转速和应力 (getRpm, getStress, getInfo)。
+
+## 命令
+所有玩家：
+- `/nsqtitle` 列出你的称号和当前连续时长，`/nsqtitle <id>` 选择称号，`/nsqtitle none` 取消称号。
+- `/nsqaccess list` 显示你正在看的机器的所有者和权限。
+- `/nsqaccess add player|team <name> use|admin` 和 `/nsqaccess remove player|team <name>` 为你正在看的机器授予或收回权限（需要授权权限）。
+- `/nsqteam create <team>`、`/nsqteam delete <team>`、`/nsqteam add <team> <player>`、`/nsqteam remove <team> <player>`、`/nsqteam list` 管理机器权限用的小组。
+- `/nsqteam achievements [shared|individual]`（也可用 `/nsqteam erfolge [geteilt|einzeln]`）显示或设置 FTB 队伍中的成就是否共享，只有队伍所有者可以更改。
+
+仅客户端（无需 OP，只影响你自己的游戏）：
+- `/nsqperf chunk` 切换区块烘焙，直到重启游戏（可解决纹理发暗、闪烁或重叠）。
+- `/nsqperf baked` 切换大型机器的烘焙。
+
+管理员（权限等级 2）：
+- `/nuclearsq debug radiation [on|off]` 为 32 格内有辐射的方块描边。
+- `/nuclearsq account reset <player>` 删除玩家的应用屏幕账户。
+- `/nuclearsq testbuild primary|extended|full|clustermachine` 在你面前建造示例装置。

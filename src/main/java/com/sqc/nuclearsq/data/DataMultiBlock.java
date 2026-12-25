@@ -35,6 +35,6 @@ public class DataMultiBlock extends DataPanelBlock implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide || type != DataRegistry.MULTI_BE.get()) return null;
-        return (lvl, pos, st, be) -> ((DataMultiBlockEntity) be).serverTick();
+        return (lvl, pos, st, be) -> LegacyInstrument.add((net.minecraft.server.level.ServerLevel) lvl, pos);
     }
 }

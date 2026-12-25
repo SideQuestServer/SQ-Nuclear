@@ -688,6 +688,32 @@ final class BuildScene {
         }
     }
 
+    record PortRow(String label, String detail, int color, int count) {}
+
+    private List<PortRow> portRows;
+
+    List<PortRow> portRows() {
+        if (portRows != null) return portRows;
+        Machine machine = machines.get(0);
+        JsonObject multiblock = mb(machine.id());
+        List<PortRow> rows = new ArrayList<>();
+        if (!multiblock.has("ports")) return portRows = rows;
+        Map<String, Integer> plates = new HashMap<>();
+        for (Object[] spec : markerSpecs()) if ((int) spec[2] != 0) plates.putIfAbsent((String) spec[0], (int) spec[2]);
+        for (JsonElement element : multiblock.getAsJsonArray("ports")) {
+            JsonObject port = element.getAsJsonObject();
+            String name = port.get("name").getAsString(), kind = port.get("type").getAsString();
+            Object[] rate = portRate(machine.id(), name);
+            String detail = tr("gui.nuclearsq.term.dir." + (port.has("dir") ? port.get("dir").getAsString() : "both")) + (rate == null ? "" : ", " + String.format(java.util.Locale.ROOT, "%,d", (int) rate[0]) + " " + rate[1]);
+            String label = portLabel(machine, name);
+            PortRow same = rows.stream().filter(r -> r.label().equals(label) && r.detail().equals(detail)).findFirst().orElse(null);
+            if (same != null) rows.set(rows.indexOf(same), new PortRow(label, detail, same.color(), same.count() + 1));
+            else rows.add(new PortRow(label, detail, plates.getOrDefault(name, PORT_KIND_COLORS.getOrDefault(kind, 0xFF9AA0A8)), 1));
+        }
+        if (mesh(0) != null) portRows = rows;
+        return rows;
+    }
+
     private List<Object[]> markerSpecs() {
         if (markerSpecs != null) return markerSpecs;
         ModelMesh mesh = mesh(0);

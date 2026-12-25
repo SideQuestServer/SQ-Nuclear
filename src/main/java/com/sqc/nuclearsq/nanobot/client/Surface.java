@@ -62,10 +62,6 @@ public final class Surface {
                 ex.getStepZ() * lx + n.getStepZ() * ly + ez.getStepZ() * lz);
     }
 
-    Vec3 vecLocal(Vec3 w) {
-        return toLocal(w);
-    }
-
     AABB box(double lx, double ly, double lz, double hw, double lo, double hi) {
         Vec3 a = toWorld(lx - hw, ly + lo, lz - hw), b = toWorld(lx + hw, ly + hi, lz + hw);
         return new AABB(a.x, a.y, a.z, b.x, b.y, b.z);

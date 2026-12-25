@@ -82,13 +82,20 @@ public final class MachineKits {
     }
 
     public static Placement placement(Def def, BlockPos target, Direction look) {
-        int rot = MultiblockStructure.rotFor(look);
+        return placement(def, target, MultiblockStructure.rotFor(look));
+    }
+
+    public static Placement placement(Def def, BlockPos target, int rot) {
         MultiblockStructure s = def.structure;
         BlockPos off = s.world(BlockPos.ZERO, rot, s.width() / 2, 0, 0);
         return new Placement(def, target.subtract(off), rot);
     }
 
     public static Placement placement(Level level, Def def, BlockPos target, Direction look) {
+        return placement(level, def, target, MultiblockStructure.rotFor(look));
+    }
+
+    public static Placement placement(Level level, Def def, BlockPos target, int rot) {
         if (def.id.equals(BigMachine.CONTAINMENT.id)) {
             BigMachineBlockEntity drive = BigMachineBlockEntity.driveUnder(level, target);
             if (drive != null) {
@@ -99,7 +106,25 @@ public final class MachineKits {
             BigMachineBlockEntity hull = BigMachineBlockEntity.containmentAround(level, target);
             if (hull != null) return new Placement(def, BigMachineBlockEntity.driveAnchorIn(hull.getBlockPos(), hull.formedRot()), hull.formedRot());
         }
-        return placement(def, target, look);
+        return placement(def, target, rot);
+    }
+
+    public static double distance(Placement pl, net.minecraft.world.phys.Vec3 eye) {
+        List<BlockPos> f = pl.footprint();
+        if (f.isEmpty()) return eye.distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(pl.anchor()));
+        int x0 = Integer.MAX_VALUE, y0 = x0, z0 = x0, x1 = Integer.MIN_VALUE, y1 = x1, z1 = x1;
+        for (BlockPos p : f) {
+            x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ());
+            x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ());
+        }
+        return distance(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1, eye);
+    }
+
+    public static double distance(double x0, double y0, double z0, double x1, double y1, double z1, net.minecraft.world.phys.Vec3 eye) {
+        double dx = Math.max(0, Math.max(x0 - eye.x, eye.x - x1));
+        double dy = Math.max(0, Math.max(y0 - eye.y, eye.y - y1));
+        double dz = Math.max(0, Math.max(z0 - eye.z, eye.z - z1));
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     public static boolean free(Level level, BlockPos p) {
@@ -112,6 +137,49 @@ public final class MachineKits {
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos p : pl.footprint()) {
             if (!level.isLoaded(p) || !free(level, p) || KitMarks.marked(level, p) || (player != null && !level.mayInteract(player, p))) out.add(p);
+        }
+        return out;
+    }
+
+    private static net.minecraft.world.level.levelgen.structure.BoundingBox box(BigMachine m, BlockPos ctrl, int rot) {
+        return net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(m.structure.world(ctrl, rot, 0, 0, 0), m.structure.world(ctrl, rot, m.w - 1, m.h - 1, m.d - 1));
+    }
+
+    public static int windGap(Level level, Placement pl) {
+        for (BigMachine m : BigMachine.values()) {
+            if (!m.isWind() || !m.id.equals(pl.def.id)) continue;
+            int gap = 0;
+            for (BigMachineBlockEntity o : windNear(level, m, pl.anchor(), pl.rot(), false)) gap = Math.max(gap, Math.max(m.w, o.machine().w));
+            return gap;
+        }
+        return 0;
+    }
+
+    static int windRot(Level level, BigMachineBlockEntity be) {
+        Placement marked = KitMarks.at(level, be.getBlockPos());
+        return marked != null ? marked.rot() : be.formedRot() >= 0 ? be.formedRot() : be.hiddenRot();
+    }
+
+    @Nullable
+    static List<BigMachineBlockEntity> windNear(Level level, BigMachine own, BlockPos anchor, int rot, boolean complete) {
+        int most = 0;
+        for (BigMachine m : BigMachine.values()) if (m.isWind()) most = Math.max(most, m.w);
+        var mine = box(own, anchor, rot);
+        int r = most * 2;
+        List<BigMachineBlockEntity> out = new ArrayList<>();
+        for (int cx = mine.minX() - r >> 4; cx <= mine.maxX() + r >> 4; cx++) {
+            for (int cz = mine.minZ() - r >> 4; cz <= mine.maxZ() + r >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunk(cx, cz, false);
+                if (chunk == null) {
+                    if (complete) return null;
+                    continue;
+                }
+                for (var be : chunk.getBlockEntities().values()) {
+                    if (!(be instanceof BigMachineBlockEntity o) || !o.machine().isWind() || o.getBlockPos().equals(anchor)) continue;
+                    int turn = windRot(level, o);
+                    if (turn >= 0 && mine.inflatedBy(Math.max(own.w, o.machine().w)).intersects(box(o.machine(), o.getBlockPos(), turn))) out.add(o);
+                }
+            }
         }
         return out;
     }
@@ -153,6 +221,7 @@ public final class MachineKits {
             Set<Block> s = new HashSet<>();
             for (Def d : all().values()) {
                 for (MultiblockStructure.Cell c : d.structure.cells(BlockPos.ZERO, 0)) {
+                    if (c.block() == net.minecraft.world.level.block.Blocks.WATER) continue;
                     s.add(c.block());
                     if (c.alt() != net.minecraft.world.level.block.Blocks.AIR) s.add(c.alt());
                 }
@@ -187,6 +256,10 @@ public final class MachineKits {
         }
     }
 
+    public static void restoreColor(Level level, Placement pl, @Nullable net.minecraft.world.item.DyeColor color) {
+        if (color != null && level.getBlockEntity(pl.anchor()) instanceof BigMachineBlockEntity be && be.machine() == BigMachine.VENT_STACK) be.setBands(color);
+    }
+
     public static boolean mayDismantle(ServerLevel level, Placement pl, Player player, BlockPos clicked) {
         return player.mayBuild() && level.mayInteract(player, clicked) && level.mayInteract(player, pl.anchor()) && mayTake(level, pl, player);
     }
@@ -199,6 +272,7 @@ public final class MachineKits {
     public static void dismantle(ServerLevel level, Placement pl, boolean dropKit) {
         BlockPos ctrl = pl.anchor();
         int fe = storedEnergy(level, ctrl);
+        int bands = level.getBlockEntity(ctrl) instanceof BigMachineBlockEntity be ? be.bands() : -1;
         KitMarks.unmark(level, pl);
         KitMarks.remember(level, pl);
         level.setBlock(ctrl, Waterlog.leftover(level.getBlockState(ctrl)), Block.UPDATE_ALL);
@@ -217,6 +291,7 @@ public final class MachineKits {
             if (kit != null) {
                 ItemStack stack = new ItemStack(kit.get());
                 if (fe > 0) stack.set(ModDataComponents.STORED_ENERGY.get(), fe);
+                if (bands >= 0) stack.set(net.minecraft.core.component.DataComponents.BASE_COLOR, net.minecraft.world.item.DyeColor.byId(bands));
                 Block.popResource(level, ctrl, stack);
             }
         }

@@ -2,14 +2,12 @@ package com.sqc.nuclearsq.machine.big.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.machine.big.BigMachine;
 import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -22,8 +20,7 @@ public class BigMachineGlowLayer extends GeoRenderLayer<BigMachineBlockEntity> {
     static {
         for (BigMachine m : BigMachine.values()) {
             for (int k = 0; k < FRAMES; k++) {
-                TYPES[m.ordinal()][k] = RenderType.entityTranslucentEmissive(
-                        ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "textures/block/" + m.id + "_glow_" + k + ".png"));
+                TYPES[m.ordinal()][k] = RenderType.entityTranslucentEmissive(GlowCubes.texture(m.id, k));
             }
         }
     }
@@ -67,6 +64,7 @@ public class BigMachineGlowLayer extends GeoRenderLayer<BigMachineBlockEntity> {
     public void render(PoseStack poseStack, BigMachineBlockEntity animatable, BakedGeoModel bakedModel,
                        RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                        float partialTick, int packedLight, int packedOverlay) {
+        if (BigMachineRenderer.previewing()) return;
         int frame;
         if (capture) {
             frame = 0;
@@ -76,7 +74,7 @@ public class BigMachineGlowLayer extends GeoRenderLayer<BigMachineBlockEntity> {
             if (frame < 0) return;
         }
         RenderType type = TYPES[animatable.machine().ordinal()][frame];
-        GlowCubes.begin(animatable.machine().id);
+        GlowCubes.begin(animatable.machine().id, bakedModel);
         try {
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
                     partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 0xFFFFFFFF);

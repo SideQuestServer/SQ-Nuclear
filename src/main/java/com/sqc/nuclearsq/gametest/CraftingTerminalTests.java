@@ -1,5 +1,6 @@
 package com.sqc.nuclearsq.gametest;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
@@ -9,6 +10,8 @@ import com.sqc.nuclearsq.machine.big.BigMachineBlockEntity;
 import com.sqc.nuclearsq.multiblock.MultiblockStructure;
 import com.sqc.nuclearsq.storage.CraftingTerminalMenu;
 import com.sqc.nuclearsq.storage.ItemKey;
+import com.sqc.nuclearsq.storage.Pattern;
+import com.sqc.nuclearsq.storage.PatternCardItem;
 import com.sqc.nuclearsq.storage.StorageNet;
 import com.sqc.nuclearsq.storage.StorageRegistry;
 import com.sqc.nuclearsq.storage.WifiAdapterBlockEntity;
@@ -67,12 +70,41 @@ public final class CraftingTerminalTests {
 
     private static final ResourceLocation STICK = ResourceLocation.withDefaultNamespace("stick");
 
+    private static ItemStack stickCard() {
+        Pattern p = new Pattern(List.of(new Pattern.Part(new ItemStack(Items.OAK_PLANKS), 2)), new Pattern.Part(new ItemStack(Items.STICK), 4), List.of());
+        return PatternCardItem.write(new ItemStack(StorageRegistry.PATTERN_CARD.get()), p);
+    }
+
+    @GameTest(template = FLOOR, batch = "ct_a1", timeoutTicks = 80)
+    public static void craftingTerminalNeedsPattern(GameTestHelper h) {
+        Net n = rack(h, new BlockPos(2, 2, 2), true);
+        h.getLevel().setBlockAndUpdate(n.port(), StorageRegistry.CRAFTING_TERMINAL.get().defaultBlockState());
+        h.runAfterDelay(10, () -> {
+            ServerPlayer p = player(h, "craftingTerminalNeedsPattern");
+            StorageNet.access(h.getLevel(), n.port()).insert(ItemKey.of(new ItemStack(Items.OAK_PLANKS)), 10, false);
+            CraftingTerminalMenu m = new CraftingTerminalMenu(1, p.getInventory(), n.port(), -1);
+            m.fillRecipe(STICK);
+            if (!m.resultSlot().getItem().isEmpty()) throw new GameTestAssertException("Ergebnis ohne Muster: " + m.resultSlot().getItem());
+            m.quickMoveStack(p, CraftingTerminalMenu.RESULT_SLOT);
+            if (count(h, n.port(), new ItemStack(Items.STICK)) != 0) throw new GameTestAssertException("Stecken ohne Muster hergestellt");
+            p.getInventory().setItem(5, stickCard());
+            m.slotsChanged(m.grid());
+            if (m.resultSlot().getItem().getCount() != 4) throw new GameTestAssertException("Ergebnis mit Muster-Karte: " + m.resultSlot().getItem());
+            p.getInventory().setItem(5, ItemStack.EMPTY);
+            m.slotsChanged(m.grid());
+            if (!m.resultSlot().getItem().isEmpty()) throw new GameTestAssertException("Ergebnis nach Wegnehmen der Karte");
+            m.removed(p);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = FLOOR, batch = "ct_a1", timeoutTicks = 80)
     public static void craftingTerminalShiftCrafts(GameTestHelper h) {
         Net n = rack(h, new BlockPos(2, 2, 2), true);
         h.getLevel().setBlockAndUpdate(n.port(), StorageRegistry.CRAFTING_TERMINAL.get().defaultBlockState());
         h.runAfterDelay(10, () -> {
             ServerPlayer p = player(h, "craftingTerminalShiftCrafts");
+            p.getInventory().setItem(5, stickCard());
             StorageNet.access(h.getLevel(), n.port()).insert(ItemKey.of(new ItemStack(Items.OAK_PLANKS)), 10, false);
             CraftingTerminalMenu m = new CraftingTerminalMenu(1, p.getInventory(), n.port(), -1);
             if (!m.fillRecipe(STICK).getString().isEmpty()) throw new GameTestAssertException("Fuellen mit Brettern im Netz klappt nicht");
@@ -131,6 +163,7 @@ public final class CraftingTerminalTests {
             ServerPlayer p = player(h, "craftingTerminalStopsWithoutRoom");
             for (int i = 0; i < p.getInventory().items.size(); i++) p.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
             p.getInventory().items.set(0, new ItemStack(Items.OAK_PLANKS, 64));
+            p.getInventory().items.set(1, stickCard());
             CraftingTerminalMenu m = new CraftingTerminalMenu(1, p.getInventory(), n.port(), -1);
             m.fillRecipe(STICK);
             m.quickMoveStack(p, CraftingTerminalMenu.RESULT_SLOT);
@@ -193,6 +226,7 @@ public final class CraftingTerminalTests {
             WifiTerminalItem.charge(t, 60);
             p.getInventory().setItem(0, t);
             p.getInventory().selected = 0;
+            p.getInventory().setItem(1, stickCard());
             StorageNet.access(h.getLevel(), n.port()).insert(ItemKey.of(new ItemStack(Items.OAK_PLANKS)), 10, false);
             h.runAfterDelay(3, () -> {
                 CraftingTerminalMenu m = new CraftingTerminalMenu(1, p.getInventory(), n.port(), 0);
@@ -297,6 +331,7 @@ public final class CraftingTerminalTests {
             p.setPos(Vec3.atCenterOf(n.port()).add(250000, 0, 0));
             if (WifiLink.check(p, t) != WifiLink.Status.OK) throw new GameTestAssertException("unbegrenzt, aber " + WifiLink.check(p, t));
             if (!a.reaches(null, Vec3.ZERO)) throw new GameTestAssertException("unbegrenzt erreicht andere Dimension nicht");
+            h.getLevel().removeBlock(n.port(), false);
             h.succeed();
         });
     }

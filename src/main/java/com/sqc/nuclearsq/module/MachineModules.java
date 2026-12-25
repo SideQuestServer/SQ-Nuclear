@@ -12,10 +12,6 @@ import net.minecraft.world.level.Level;
 public final class MachineModules {
     private ModuleBonus bonus = ModuleBonus.NONE;
 
-    public ModuleBonus bonus() {
-        return bonus;
-    }
-
     public ModuleBonus scan(Level level, BlockPos a, BlockPos b, Component machineName) {
         BlockPos min = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
         BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));

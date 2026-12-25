@@ -24,14 +24,16 @@ import net.minecraft.world.item.ItemStack;
 
 public final class Auctions {
     public static final int MAX_PER_PLAYER = 10, MAX_TOTAL = 500;
-    public static final long MAX_PRICE = 1_000_000_000L, HOUR = 72_000L;
+    public static final long MAX_PRICE = 1_000_000_000L, HOUR = 72_000L, SNIPE = 2_400L;
     public static final int[] HOURS = {1, 6, 12, 24, 48};
 
     public static final class Auction {
         public final int id;
         public final UUID seller;
         public final ItemStack stack;
-        public final long start, buyout, end;
+        public final long start, buyout;
+        public long end;
+        public boolean extended;
         public final GlobalPos origin;
         public long bid;
         @Nullable public UUID bidder;
@@ -100,6 +102,7 @@ public final class Auctions {
 
     public Auction create(UUID seller, String name, ItemStack stack, long start, long buyout, int hours, GlobalPos at, long now) {
         if (stack.isEmpty()) throw new BankException("empty");
+        if (!Exchange.tradable(stack)) throw new BankException("blocked");
         if (start < 1 || start > MAX_PRICE) throw new BankException("price");
         if (buyout != 0 && (buyout < start || buyout > MAX_PRICE)) throw new BankException("buyout");
         boolean known = false;
@@ -127,13 +130,22 @@ public final class Auctions {
         EconomyData.Account b = d.touch(bidder, name);
         long need = bidder.equals(a.bidder) ? amount - a.bid : amount;
         if (b.balance < need) throw new BankException("money");
+        UUID before = a.bidder;
         if (a.bidder != null && !bidder.equals(a.bidder)) credit(d.account(a.bidder), a.bid);
         b.balance -= need;
         a.bid = amount;
         a.bidder = bidder;
         a.bidAt = at;
         a.bids++;
+        if (a.end - now < SNIPE && !(a.buyout > 0 && amount >= a.buyout)) {
+            a.end = now + SNIPE;
+            a.extended = true;
+        }
         d.log(now, "auction #" + id + " bid " + name + " " + amount);
+        net.minecraft.network.chat.Component what = a.stack.getHoverName();
+        EconomyData.notifier.note(a.seller, net.minecraft.network.chat.Component.translatable("message.nuclearsq.app_note.bid", what, amount, name));
+        if (before != null && !before.equals(bidder))
+            EconomyData.notifier.note(before, net.minecraft.network.chat.Component.translatable("message.nuclearsq.app_note.outbid", what, amount));
         d.setDirty();
         return a.buyout > 0 && amount >= a.buyout ? settle(a, now) : null;
     }
@@ -159,9 +171,14 @@ public final class Auctions {
             EconomyData.Account s = d.account(a.seller);
             long gain = Math.min(a.bid - fee, EconomyData.MAX_AMOUNT - s.balance);
             s.balance += gain;
-            d.feesBurned += a.bid - gain;
+            s.proceeds = Math.addExact(s.proceeds, a.bid - fee - gain);
+            d.feesBurned += fee;
+            d.book(a.seller, now, "auction_sold", a.bidder, a.bid - fee);
+            d.book(a.bidder, now, "auction_won", a.seller, -a.bid);
             pickups.add(new Pickup(a.bidder, a.bidAt == null ? a.origin : a.bidAt, a.stack.copy()));
             sold.merge(a.seller, 1, Integer::sum);
+            d.trade(a.seller, a.bid);
+            d.trade(a.bidder, a.bid);
             d.log(now, "auction #" + a.id + " sold to " + d.name(a.bidder) + " for " + a.bid + " fee " + fee);
         }
         d.setDirty();
@@ -176,21 +193,15 @@ public final class Auctions {
 
     public List<ItemStack> pickupsAt(UUID me, GlobalPos at) {
         List<ItemStack> out = new ArrayList<>();
-        for (Pickup p : pickups) if (p.owner.equals(me) && p.at.equals(at)) out.add(p.stack);
+        for (Pickup p : pickups) if (p.owner.equals(me)) out.add(p.stack);
         return out;
-    }
-
-    public int pickupsElsewhere(UUID me, GlobalPos at) {
-        int n = 0;
-        for (Pickup p : pickups) if (p.owner.equals(me) && !p.at.equals(at)) n++;
-        return n;
     }
 
     public List<ItemStack> take(UUID me, GlobalPos at, int max) {
         List<ItemStack> out = new ArrayList<>();
         for (Iterator<Pickup> it = pickups.iterator(); it.hasNext() && out.size() < max; ) {
             Pickup p = it.next();
-            if (!p.owner.equals(me) || !p.at.equals(at)) continue;
+            if (!p.owner.equals(me)) continue;
             out.add(p.stack.copy());
             it.remove();
         }
@@ -232,6 +243,7 @@ public final class Auctions {
             t.put("origin", pos(a.origin));
             t.putLong("bid", a.bid);
             t.putInt("bids", a.bids);
+            if (a.extended) t.putBoolean("ext", true);
             if (a.bidder != null) t.putUUID("bidder", a.bidder);
             if (a.bidAt != null) t.put("bidAt", pos(a.bidAt));
             list.add(t);
@@ -262,6 +274,7 @@ public final class Auctions {
                     pos(t.getCompound("origin")));
             a.bid = t.getLong("bid");
             a.bids = t.getInt("bids");
+            a.extended = t.getBoolean("ext");
             if (t.hasUUID("bidder")) a.bidder = t.getUUID("bidder");
             if (t.contains("bidAt")) a.bidAt = pos(t.getCompound("bidAt"));
             open.put(a.id, a);

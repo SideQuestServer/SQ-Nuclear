@@ -1,17 +1,17 @@
 package com.sqc.nuclearsq.storage.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.storage.ServerRack;
 import com.sqc.nuclearsq.storage.ServerRackMenu;
 import com.sqc.nuclearsq.storage.StorageFormat;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class ServerRackScreen extends AbstractContainerScreen<ServerRackMenu> {
+public class ServerRackScreen extends TermScreen<ServerRackMenu> {
     private static final int BTN = 12;
 
     public ServerRackScreen(ServerRackMenu menu, Inventory inv, Component title) {
@@ -139,15 +139,5 @@ public class ServerRackScreen extends AbstractContainerScreen<ServerRackMenu> {
         tip(8, sy - 1, w - 16, 16, used,
                 t("space.tip", sp.used(), sp.capacity(), sp.free()),
                 t("space.types", sp.types(), sp.typeCapacity()));
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

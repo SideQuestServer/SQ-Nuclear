@@ -16,6 +16,9 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -107,5 +110,76 @@ public final class PipeHoldTests {
             if (!foot) fail("Grossrohr ohne Fuss");
             h.succeed();
         });
+    }
+
+    private static void slice(java.util.List<BlockPos[]> out, BlockPos origin, Direction.Axis axis) {
+        BlockPos[] c = new BlockPos[4];
+        for (int q = 0; q < 4; q++) c[q] = BigPipeBlock.cell(origin, axis, q);
+        out.add(c);
+    }
+
+    private static void riser(GameTestHelper h, boolean fromTop, boolean flowDown, int every) {
+        Level lv = h.getLevel();
+        BlockPos base = h.absolutePos(new BlockPos(3, 5, 1));
+        java.util.List<BlockPos[]> run = new java.util.ArrayList<>();
+        java.util.List<Direction.Axis> axes = new java.util.ArrayList<>();
+        for (int z = 0; z < 6; z++) slice(run, base.south(z), Direction.Axis.Z);
+        for (int y = 2; y < 10; y++) slice(run, base.offset(0, y, 4), Direction.Axis.Y);
+        for (int z = 6; z < 11; z++) slice(run, base.offset(0, 8, z), Direction.Axis.Z);
+        for (int i = 0; i < run.size(); i++) axes.add(i < 6 || i >= 14 ? Direction.Axis.Z : Direction.Axis.Y);
+        BlockState big = TransportRegistry.BIG_PIPE.get().defaultBlockState();
+        for (int k = 0; k < run.size(); k++) {
+            int i = fromTop ? run.size() - 1 - k : k;
+            for (int q = 0; q < 4; q++) {
+                lv.setBlockAndUpdate(run.get(i)[q], big.setValue(BigPipeBlock.AXIS, axes.get(i)).setValue(BigPipeBlock.QUAD, q));
+            }
+        }
+        BlockPos[] in = run.get(flowDown ? run.size() - 1 : 0), end = run.get(flowDown ? 0 : run.size() - 1);
+        int[] sum = new int[2];
+        for (int t = 5; t <= 205; t++) {
+            int now = t;
+            h.runAfterDelay(t, () -> {
+                for (int q = 0; q < 4; q++) {
+                    var src = ((BigPipeBlockEntity) lv.getBlockEntity(in[q])).tank();
+                    var dst = ((BigPipeBlockEntity) lv.getBlockEntity(end[q])).tank();
+                    int f = src.fill(new FluidStack(Fluids.WATER, BigPipeBlockEntity.RATE), IFluidHandler.FluidAction.EXECUTE);
+                    int d = now % every == 0 ? dst.drain(BigPipeBlockEntity.RATE, IFluidHandler.FluidAction.EXECUTE).getAmount() : 0;
+                    if (now > 105) {
+                        sum[0] += f;
+                        sum[1] += d;
+                    }
+                }
+            });
+        }
+        h.runAfterDelay(206, () -> {
+            int want = 100 / every * 4 * BigPipeBlockEntity.RATE * 7 / 10;
+            if (sum[0] < want || sum[1] < want) fail("Steigrohr: rein " + sum[0] + ", raus " + sum[1] + ", erwartet " + want);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "floor", batch = "big_riser_1", timeoutTicks = 260)
+    public static void bigPipeRiserBottomToTop(GameTestHelper h) {
+        riser(h, false, false, 1);
+    }
+
+    @GameTest(template = "floor", batch = "big_riser_2", timeoutTicks = 260)
+    public static void bigPipeRiserTopToBottom(GameTestHelper h) {
+        riser(h, true, false, 1);
+    }
+
+    @GameTest(template = "floor", batch = "big_riser_3", timeoutTicks = 260)
+    public static void bigPipeRiserFlowsDown(GameTestHelper h) {
+        riser(h, false, true, 1);
+    }
+
+    @GameTest(template = "floor", batch = "big_riser_4", timeoutTicks = 260)
+    public static void bigPipeRiserFlowsDownTopPlaced(GameTestHelper h) {
+        riser(h, true, true, 1);
+    }
+
+    @GameTest(template = "floor", batch = "big_riser_5", timeoutTicks = 260)
+    public static void bigPipeRiserSlowConsumer(GameTestHelper h) {
+        riser(h, false, false, 5);
     }
 }

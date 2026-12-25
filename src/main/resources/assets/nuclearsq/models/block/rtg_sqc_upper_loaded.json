@@ -1,7 +1,6 @@
 {
   "parent": "nuclearsq:block/rtg_sqc_upper",
   "textures": {
-    "top": "nuclearsq:block/rtg_sqc_top_loaded",
-    "band": "nuclearsq:block/rtg_sqc_band_loaded"
+    "glow": "nuclearsq:block/rtg_sqc_glow_loaded"
   }
 }

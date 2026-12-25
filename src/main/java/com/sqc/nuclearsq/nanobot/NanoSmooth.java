@@ -26,10 +26,6 @@ public final class NanoSmooth {
         private final double[] vx = new double[1], vy = new double[1], vz = new double[1];
         private boolean init;
 
-        public boolean initialized() {
-            return init;
-        }
-
         public void snap(Vec3 p) {
             x = px = p.x;
             y = py = p.y;

@@ -19,8 +19,11 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TURBINE = sound("turbine");
     public static final DeferredHolder<SoundEvent, SoundEvent> PUMP = sound("pump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURVEY_DRONE = sound("survey_drone");
     public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER = sound("geiger");
     public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_ALARM = sound("reactor_alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BALL_SQUEAK = sound("ball_squeak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BALL_BOUNCE = sound("ball_bounce");
 
     public static final String[] MACHINE_IDS = {
             "ore_mill", "hammer_mill", "composter", "coal_generator", "fusion_reactor", "derrick", "cooling_tower", "gas_generator",
@@ -36,7 +39,10 @@ public final class ModSounds {
             "steam_dryer", "steam_cleaner", "reheater", "feedwater_heater", "condenser", "water_treatment", "substation",
             "server_rack", "compute_cluster", "quantum_computer", "control_desk", "pattern_rack", "containment_door",
             "crane_motor", "crane_start", "crane_stop", "portal_hum", "portal_rollers", "portal_open", "portal_close",
-            "grabber_arm", "rod_grabber", "camera_pan", "exo_dock", "decon_dock", "greenhouse_rain", "quarry"
+            "grabber_arm", "rod_grabber", "camera_pan", "exo_dock", "decon_dock", "greenhouse_rain", "quarry",
+            "isotope_centrifuge", "large_electrolyzer", "chiller", "fuel_assembly", "fuel_disassembly", "rbmk_assembly",
+            "rbmk_disassembly", "rbmk", "rbmk_console", "rbmk_pool", "battery_huge", "decay_rack_large",
+            "rbmk_siren", "rbmk_bell", "contamination_alarm", "dosimeter_alarm", "meltdown_alarm"
     };
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> MACHINE = new LinkedHashMap<>();
 

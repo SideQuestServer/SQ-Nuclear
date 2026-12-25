@@ -39,10 +39,6 @@ public final class HudLayout {
     private static String dragging;
     private static int grabX, grabY;
 
-    public static boolean editing() {
-        return editing;
-    }
-
     public static boolean isMoved(String id) {
         load();
         return POS.containsKey(id);

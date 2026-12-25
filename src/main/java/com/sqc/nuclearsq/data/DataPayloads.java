@@ -44,6 +44,62 @@ public final class DataPayloads {
         }
     }
 
+    public record ControlAll(List<BlockPos> sources, boolean on) implements CustomPacketPayload {
+        public static final Type<ControlAll> TYPE = new Type<>(id("data_control_all"));
+        public static final StreamCodec<ByteBuf, ControlAll> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(1024)), ControlAll::sources, ByteBufCodecs.BOOL, ControlAll::on, ControlAll::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record Group(String old, String name, List<BlockPos> members) implements CustomPacketPayload {
+        public static final Type<Group> TYPE = new Type<>(id("data_group"));
+        public static final StreamCodec<ByteBuf, Group> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(DataGroups.MAX_NAME * 4), Group::old, ByteBufCodecs.stringUtf8(DataGroups.MAX_NAME * 4), Group::name,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(1024)), Group::members, Group::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record ScreenRes(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<ScreenRes> TYPE = new Type<>(id("screen_res"));
+        public static final StreamCodec<ByteBuf, ScreenRes> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, ScreenRes::pos, ScreenRes::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record NetView(BlockPos pos, int view) implements CustomPacketPayload {
+        public static final Type<NetView> TYPE = new Type<>(id("net_view"));
+        public static final StreamCodec<ByteBuf, NetView> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, NetView::pos, ByteBufCodecs.VAR_INT, NetView::view, NetView::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record TextSet(BlockPos pos, String text) implements CustomPacketPayload {
+        public static final Type<TextSet> TYPE = new Type<>(id("text_set"));
+        public static final StreamCodec<ByteBuf, TextSet> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, TextSet::pos, ByteBufCodecs.stringUtf8(TextDisplayBlockEntity.MAX_TEXT * 4), TextSet::text, TextSet::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record Locate(BlockPos source) implements CustomPacketPayload {
         public static final Type<Locate> TYPE = new Type<>(id("data_locate"));
         public static final StreamCodec<ByteBuf, Locate> STREAM_CODEC = StreamCodec.composite(

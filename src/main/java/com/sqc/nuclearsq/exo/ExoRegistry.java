@@ -51,7 +51,8 @@ public final class ExoRegistry {
         def.put(ArmorItem.Type.BOOTS, 4);
         def.put(ArmorItem.Type.BODY, 5);
         return new ArmorMaterial(def, 9, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(REPAIR),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "exo"))), 3f, 0.1f);
+                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "exo")),
+                        new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "exo"), "_glow", false)), 3f, 0.1f);
     });
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TIER = COMPONENTS.register("exo_tier",
@@ -65,6 +66,9 @@ public final class ExoRegistry {
                     .networkSynchronized(ModuleEntry.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ACTIVE = COMPONENTS.register("exo_active",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SCRAP = COMPONENTS.register("exo_scrap",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
     public static final List<DeferredItem<ExoArmorItem>> ARMOR = new ArrayList<>();
@@ -98,6 +102,10 @@ public final class ExoRegistry {
 
     public static boolean isPiece(ItemStack stack) {
         return ARMOR.stream().anyMatch(d -> stack.is(d.get()));
+    }
+
+    public static boolean isScrap(ItemStack stack) {
+        return stack.getOrDefault(SCRAP.get(), false);
     }
 
     public static List<Item> tabItems() {

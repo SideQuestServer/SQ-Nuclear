@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "nuclearsq:conveyor",
+  "textures": {
+    "0": "nuclearsq:block/express_conveyor_sqc",
+    "particle": "nuclearsq:block/conveyor_sqc_particle_sqc"
+  }
+}

@@ -20,32 +20,42 @@ import net.neoforged.neoforge.common.crafting.IngredientType;
 public final class FuelChargeIngredient implements ICustomIngredient {
     public static final MapCodec<FuelChargeIngredient> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(FuelChargeIngredient::item),
-            Codec.BOOL.fieldOf("full").forGetter(FuelChargeIngredient::full)
+            Codec.BOOL.fieldOf("full").forGetter(FuelChargeIngredient::full),
+            Codec.BOOL.optionalFieldOf("unloaded", false).forGetter(FuelChargeIngredient::unloaded)
     ).apply(i, FuelChargeIngredient::new));
 
     public static final IngredientType<FuelChargeIngredient> TYPE = new IngredientType<>(CODEC);
 
     private final Item item;
     private final boolean full;
+    private final boolean unloaded;
 
     public FuelChargeIngredient(Item item, boolean full) {
+        this(item, full, false);
+    }
+
+    public FuelChargeIngredient(Item item, boolean full, boolean unloaded) {
         this.item = item;
         this.full = full;
+        this.unloaded = unloaded;
     }
 
     public Item item() { return item; }
     public boolean full() { return full; }
+    public boolean unloaded() { return unloaded; }
 
     @Override
     public boolean test(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !stack.is(item)) return false;
+        if (unloaded) return FuelRodBlockItem.unloaded(stack);
         return (FuelRodBlockItem.charge(stack) >= FuelRodBlockEntity.UNIT) == full;
     }
 
     @Override
     public Stream<ItemStack> getItems() {
         ItemStack stack = new ItemStack(item);
-        if (!full) stack.set(ModDataComponents.FUEL_CHARGE.get(), 0);
+        if (unloaded) stack.set(ModDataComponents.FUEL_UNLOADED.get(), net.minecraft.util.Unit.INSTANCE);
+        else if (!full) stack.set(ModDataComponents.FUEL_CHARGE.get(), 0);
         return Stream.of(stack);
     }
 
@@ -61,11 +71,11 @@ public final class FuelChargeIngredient implements ICustomIngredient {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof FuelChargeIngredient other && item == other.item && full == other.full;
+        return o instanceof FuelChargeIngredient other && item == other.item && full == other.full && unloaded == other.unloaded;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(item, full);
+        return Objects.hash(item, full, unloaded);
     }
 }

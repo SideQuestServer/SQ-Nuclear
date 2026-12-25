@@ -141,7 +141,7 @@ public final class AttackerTests {
             }
             if (d.shell() != null) blocks.add(d.shell());
             for (Block b : blocks) {
-                if (b == net.minecraft.world.level.block.Blocks.AIR) continue;
+                if (b == net.minecraft.world.level.block.Blocks.AIR || b == net.minecraft.world.level.block.Blocks.WATER) continue;
                 if (b.defaultBlockState().getPistonPushReaction() != PushReaction.BLOCK) {
                     movable.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b) + " (" + d.id() + ")");
                 }

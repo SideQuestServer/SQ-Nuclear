@@ -1,0 +1,17 @@
+{
+  "type": "nuclearsq:plate_milling",
+  "ingredient": {
+    "tag": "c:ingots/tungsten"
+  },
+  "count": 4,
+  "time": 40,
+  "energy_per_tick": 180,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:tungsten_sheet_sqc",
+        "count": 1
+      }
+    }
+  ]
+}

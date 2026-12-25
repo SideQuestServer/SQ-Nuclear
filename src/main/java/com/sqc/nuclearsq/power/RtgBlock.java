@@ -43,10 +43,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class RtgBlock extends Block implements EntityBlock {
     public static final BooleanProperty LOADED = BooleanProperty.create("loaded");
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    private static final VoxelShape LOWER = Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(2, 3, 2, 14, 5, 14), Block.box(3, 5, 3, 13, 16, 13),
-            Block.box(0, 5, 7, 16, 16, 9), Block.box(7, 5, 0, 9, 16, 16));
-    private static final VoxelShape UPPER = Shapes.or(Block.box(3, 0, 3, 13, 10, 13), Block.box(2, 10, 2, 14, 12, 14), Block.box(4, 12, 4, 12, 16, 12),
-            Block.box(0, 0, 7, 16, 10, 9), Block.box(7, 0, 0, 9, 10, 16));
+    private static final VoxelShape LOWER = Shapes.or(Block.box(0, 0, 0, 16, 2.5, 16), Block.box(1.5, 2.5, 1.5, 14.5, 4, 14.5), Block.box(3, 4, 3, 13, 16, 13),
+            Block.box(0, 4, 4, 16, 12, 12), Block.box(4, 4, 0, 12, 12, 16), Block.box(0, 12, 7.5, 16, 16, 8.5), Block.box(7.5, 12, 0, 8.5, 16, 16));
+    private static final VoxelShape UPPER = Shapes.or(Block.box(3, 0, 3, 13, 10, 13), Block.box(1.5, 10, 1.5, 14.5, 12, 14.5), Block.box(3.5, 12, 3.5, 12.5, 14.7, 12.5),
+            Block.box(0, 0, 7.5, 16, 8, 8.5), Block.box(7.5, 0, 0, 8.5, 8, 16));
 
     public RtgBlock(Properties props) {
         super(props);
@@ -148,7 +148,7 @@ public class RtgBlock extends Block implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!level.isClientSide && !newState.is(this) && state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof RtgBlockEntity be && be.hasCapsule()) {
+        if (!moved && !level.isClientSide && !newState.is(this) && state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof RtgBlockEntity be && be.hasCapsule()) {
             Block.popResource(level, pos, be.capsule());
         }
         super.onRemove(state, level, pos, newState, moved);

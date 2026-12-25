@@ -1,0 +1,152 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {}
+    },
+    "running": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {}
+    },
+    "door_open": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "gate_l": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              92,
+              0
+            ]
+          }
+        },
+        "gate_r": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              -92,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "door_close": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "gate_l": {
+          "rotation": {
+            "0": [
+              0,
+              92,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gate_r": {
+          "rotation": {
+            "0": [
+              0,
+              -92,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "door_opened": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "gate_l": {
+          "rotation": {
+            "0": [
+              0,
+              92,
+              0
+            ],
+            "1.0": [
+              0,
+              92,
+              0
+            ]
+          }
+        },
+        "gate_r": {
+          "rotation": {
+            "0": [
+              0,
+              -92,
+              0
+            ],
+            "1.0": [
+              0,
+              -92,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "door_closed": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "gate_l": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "gate_r": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "geckolib_format_version": 2
+}

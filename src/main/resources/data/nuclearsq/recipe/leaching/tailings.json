@@ -1,0 +1,47 @@
+{
+  "type": "nuclearsq:leaching",
+  "ingredient": {
+    "item": "nuclearsq:tailings_sqc"
+  },
+  "count": 16,
+  "time": 160,
+  "energy_per_tick": 240,
+  "results": [
+    {
+      "item": {
+        "id": "nuclearsq:lead_nugget_sqc",
+        "count": 5
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:lithium_nugget_sqc",
+        "count": 2
+      }
+    },
+    {
+      "item": {
+        "id": "nuclearsq:lithium_nugget_sqc",
+        "count": 1
+      },
+      "chance": 0.5
+    },
+    {
+      "item": {
+        "id": "nuclearsq:nickel_dust_sqc",
+        "count": 1
+      },
+      "chance": 0.3
+    }
+  ],
+  "fluids": [
+    {
+      "port": "acid_in",
+      "amount": 100
+    },
+    {
+      "port": "water_in",
+      "amount": 200
+    }
+  ]
+}

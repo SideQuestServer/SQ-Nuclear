@@ -1,16 +1,16 @@
 package com.sqc.nuclearsq.storage.client;
 
+import com.sqc.nuclearsq.machine.client.TermScreen;
 import com.sqc.nuclearsq.machine.client.TermKit;
 import com.sqc.nuclearsq.storage.ItemPortBlockEntity;
 import com.sqc.nuclearsq.storage.ItemPortMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class ItemPortScreen extends AbstractContainerScreen<ItemPortMenu> {
+public class ItemPortScreen extends TermScreen<ItemPortMenu> {
     private static final int ROW_Y = 22, BTN_H = 12;
     private static final int[][] BUTTONS = {{8, 76}, {88, 38}, {130, 38}};
 
@@ -81,15 +81,5 @@ public class ItemPortScreen extends AbstractContainerScreen<ItemPortMenu> {
             TermKit.frame(g, font, x + s.x - 1, y + s.y - 1, 18, 18, null, TermKit.FAINT);
         }
         TermKit.scanlines(g, x - 4, y - 4, w + 8, h + 8);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
-        if ((hoveredSlot != null && hoveredSlot.hasItem()) || !TermKit.renderTip(g, font, mx, my)) renderTooltip(g, mx, my);
     }
 }

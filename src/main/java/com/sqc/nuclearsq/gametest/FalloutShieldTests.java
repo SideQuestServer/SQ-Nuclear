@@ -59,7 +59,7 @@ public final class FalloutShieldTests {
     public static void shieldingFromTags(GameTestHelper h) {
         expect("Stein", Blocks.STONE.defaultBlockState(), RadiationValues.SHIELD_STONE);
         expect("Steinziegel", Blocks.STONE_BRICKS.defaultBlockState(), RadiationValues.SHIELD_STONE);
-        expect("Bleiblock", ProtectionRegistry.LEAD_BLOCK.get().defaultBlockState(), RadiationValues.SHIELD_LEAD);
+        expect("Bleiblock", ProtectionRegistry.LEAD_BLOCK.get().defaultBlockState(), RadiationValues.SHIELD_BLOCK);
         expect("Grauer Beton", Blocks.GRAY_CONCRETE.defaultBlockState(), RadiationValues.SHIELD_CONCRETE);
         expect("Eisenblock", Blocks.IRON_BLOCK.defaultBlockState(), RadiationValues.SHIELD_STEEL);
         expect("Erde", Blocks.DIRT.defaultBlockState(), RadiationValues.SHIELD_SOIL);

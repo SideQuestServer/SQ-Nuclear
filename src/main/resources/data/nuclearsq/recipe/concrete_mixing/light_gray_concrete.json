@@ -1,0 +1,31 @@
+{
+  "type": "nuclearsq:concrete_mixing",
+  "ingredient": {
+    "item": "minecraft:sand"
+  },
+  "count": 4,
+  "time": 200,
+  "energy_per_tick": 480,
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:light_gray_concrete",
+        "count": 8
+      }
+    }
+  ],
+  "aux": {
+    "item": "minecraft:gravel"
+  },
+  "aux_count": 4,
+  "fluids": [
+    {
+      "port": "water_in",
+      "amount": 1000
+    }
+  ],
+  "extra": {
+    "item": "nuclearsq:cement_sqc"
+  },
+  "extra_count": 1
+}

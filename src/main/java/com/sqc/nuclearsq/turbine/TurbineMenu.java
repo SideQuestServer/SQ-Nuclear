@@ -40,6 +40,8 @@ public class TurbineMenu extends AbstractContainerMenu {
     public int matched() { return u(11); }
     public int total() { return u(12); }
     public int output() { return u(13) | (u(16) << 16); }
+    public int flow() { return u(18) & 15; }
+    public int translator() { return u(18) >> 4; }
     public int shaft() { return u(14) | (u(17) << 16); }
 
     @Override

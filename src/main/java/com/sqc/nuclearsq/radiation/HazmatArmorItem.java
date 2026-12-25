@@ -29,10 +29,6 @@ public class HazmatArmorItem extends ArmorItem {
         this.tier = tier;
     }
 
-    public int tier() {
-        return tier;
-    }
-
     public static double weight(Type type) {
         return switch (type) {
             case HELMET -> 0.25;

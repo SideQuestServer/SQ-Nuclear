@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "nuclearsq:block/lift_port_rail_sqc"
+    },
+    "facing=north,powered=true": {
+      "model": "nuclearsq:block/lift_port_rail_sqc_on"
+    },
+    "facing=east,powered=false": {
+      "model": "nuclearsq:block/lift_port_rail_sqc",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "nuclearsq:block/lift_port_rail_sqc_on",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "nuclearsq:block/lift_port_rail_sqc",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "nuclearsq:block/lift_port_rail_sqc_on",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "nuclearsq:block/lift_port_rail_sqc",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "nuclearsq:block/lift_port_rail_sqc_on",
+      "y": 270
+    }
+  }
+}

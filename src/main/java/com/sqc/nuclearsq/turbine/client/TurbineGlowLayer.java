@@ -2,13 +2,11 @@ package com.sqc.nuclearsq.turbine.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.turbine.TurbineControllerBlockEntity;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -20,8 +18,7 @@ public class TurbineGlowLayer extends GeoRenderLayer<TurbineControllerBlockEntit
 
     static {
         for (int k = 0; k < FRAMES; k++) {
-            TYPES[k] = RenderType.entityTranslucentEmissive(
-                    ResourceLocation.fromNamespaceAndPath(NuclearSQ.MODID, "textures/block/turbine_glow_" + k + ".png"));
+            TYPES[k] = RenderType.entityTranslucentEmissive(com.sqc.nuclearsq.machine.big.client.GlowCubes.texture("turbine", k));
         }
     }
 
@@ -49,7 +46,7 @@ public class TurbineGlowLayer extends GeoRenderLayer<TurbineControllerBlockEntit
             if (animatable.spin() <= 0 || !com.sqc.nuclearsq.NuclearClientConfig.inGlowRange(animatable.getBlockPos())) return;
             type = TYPES[(int) (RenderUtil.getCurrentTick() / TICKS_PER_FRAME) % FRAMES];
         }
-        com.sqc.nuclearsq.machine.big.client.GlowCubes.begin("turbine");
+        com.sqc.nuclearsq.machine.big.client.GlowCubes.begin("turbine", bakedModel);
         try {
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
                     partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 0xFFFFFFFF);

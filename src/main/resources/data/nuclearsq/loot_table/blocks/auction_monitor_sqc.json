@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nuclearsq:auction_monitor_sqc"
+          "name": "nuclearsq:login_monitor_sqc"
         }
       ],
       "conditions": [

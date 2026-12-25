@@ -25,6 +25,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 @EventBusSubscriber(modid = NuclearSQ.MODID, value = Dist.CLIENT)
 public final class CameraFeeds {
     private static final long KEEP_NS = 5_000_000_000L;
+    private static final int SHARE = 6;
     private static final Map<BlockPos, CameraFeed> FEEDS = new LinkedHashMap<>();
     private static final Map<BlockPos, Double> REQUESTS = new HashMap<>();
     private static final Map<BlockPos, Integer> HEIGHTS = new HashMap<>();
@@ -32,7 +33,7 @@ public final class CameraFeeds {
     @Nullable
     private static ClientLevel level;
     private static int turn;
-    private static long lastFrameAt, frameNs, lastRenderAt;
+    private static long lastFrameAt, frameNs, lastRenderAt, lastCost;
 
     private CameraFeeds() {}
 
@@ -55,10 +56,6 @@ public final class CameraFeeds {
 
     static long frameNs() {
         return frameNs;
-    }
-
-    static int active() {
-        return ACTIVE.size();
     }
 
     @SubscribeEvent
@@ -118,9 +115,10 @@ public final class CameraFeeds {
                 lastRenderAt = now;
             } else if (next == null || f.lastFrame() < next.lastFrame()) next = f;
         }
-        if (next != null && now - lastRenderAt >= Math.max(1_000_000_000L / Math.max(1, CameraConfig.fps()), 2 * frameNs)) {
+        if (next != null && now - lastRenderAt >= Math.max(Math.max(1_000_000_000L / Math.max(1, CameraConfig.fps()), 2 * frameNs), SHARE * lastCost)) {
             next.render(level, partial, now);
             lastRenderAt = now;
+            lastCost = next.cost();
         }
     }
 

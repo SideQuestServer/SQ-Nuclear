@@ -193,10 +193,10 @@ public final class BuildData {
             return JsonParser.parseString("{\"size\":[1,1,1],\"controller\":[0,0,0],\"ports\":[{\"name\":\"data\",\"type\":\"data\",\"dir\":\"both\",\"cell\":[0,0,0]}]}").getAsJsonObject();
         if (machineId.equals("turbine"))
             return JsonParser.parseString("{\"size\":[19,9,42],\"controller\":[9,1,0],\"ports\":["
-                    + "{\"name\":\"energy_out\",\"type\":\"energy\",\"dir\":\"out\",\"cell\":[11,1,0]},"
+                    + "{\"name\":\"energy_out\",\"type\":\"energy\",\"dir\":\"out\",\"cell\":[11,0,41]},"
                     + "{\"name\":\"steam_in\",\"type\":\"steam\",\"dir\":\"in\",\"cell\":[9,8,16]},"
                     + "{\"name\":\"exhaust_out\",\"type\":\"steam\",\"dir\":\"out\",\"cell\":[9,0,41]},"
-                    + "{\"name\":\"data\",\"type\":\"terminal\",\"dir\":\"both\",\"cell\":[7,1,0]}]}").getAsJsonObject();
+                    + "{\"name\":\"data\",\"type\":\"terminal\",\"dir\":\"both\",\"cell\":[7,0,41]}]}").getAsJsonObject();
         return readJson("/data/nuclearsq/multiblocks/" + machineId + ".json");
     }
 
@@ -444,12 +444,6 @@ public final class BuildData {
         connectToPort(pipeBlocks.get(pipeBlocks.size() - 1), endPort);
         blocksOfPipe.add(pipeBlocks);
         pipes.add(new Pipe(key, kind, color, pathPoints, fromMachine, toMachine, fromPort, toPort, blockPositions.size()));
-    }
-
-    private static List<double[]> withoutRepeatedPoints(List<double[]> path) {
-        List<double[]> cleaned = new ArrayList<>();
-        for (double[] point : path) if (cleaned.isEmpty() || manhattan(cleaned.get(cleaned.size() - 1), point) > 1e-6) cleaned.add(point);
-        return cleaned;
     }
 
     private static void walkBlocks(List<double[]> pathPoints, java.util.function.Consumer<int[]> visitor) {

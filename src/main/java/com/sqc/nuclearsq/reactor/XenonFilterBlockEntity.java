@@ -22,11 +22,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 
 public class XenonFilterBlockEntity extends BlockEntity {
-    public static final int SLOTS = 4, FE_PER_TICK = 600;
+    public static final int SLOTS = 4, FE_PER_TICK = 1200;
     private static final Map<ResourceKey<Level>, Set<Long>> ACTIVE = new ConcurrentHashMap<>();
 
     private final MachineEnergy energy = new MachineEnergy(FE_PER_TICK * 40, FE_PER_TICK * 5).onChange(this::setChanged);
     private int filters, left;
+    private boolean enabled = true;
 
     private final IItemHandler items = new IItemHandler() {
         public int getSlots() { return 1; }
@@ -53,6 +54,7 @@ public class XenonFilterBlockEntity extends BlockEntity {
     public MachineEnergy energy() { return energy; }
     public IItemHandler items() { return items; }
     public int filters() { return filters; }
+    public boolean enabled() { return enabled; }
     public int leftPercent() { return Math.round(100f * left / CoreChemistry.FILTER_TICKS); }
 
     public boolean insert() {
@@ -62,8 +64,13 @@ public class XenonFilterBlockEntity extends BlockEntity {
         return true;
     }
 
+    public void setEnabled(boolean on) {
+        enabled = on;
+        setChanged();
+    }
+
     private boolean run(int ticks, boolean use) {
-        if (filters == 0 || energy.getEnergyStored() < FE_PER_TICK * ticks) return false;
+        if (!enabled || filters == 0 || energy.getEnergyStored() < FE_PER_TICK * ticks) return false;
         if (!use) return true;
         energy.drain(FE_PER_TICK * ticks);
         left -= ticks;
@@ -113,6 +120,7 @@ public class XenonFilterBlockEntity extends BlockEntity {
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("filters", filters);
         tag.putInt("left", left);
+        tag.putBoolean("disabled", !enabled);
     }
 
     @Override
@@ -122,5 +130,6 @@ public class XenonFilterBlockEntity extends BlockEntity {
         energy.add(tag.getInt("energy"));
         filters = Mth.clamp(tag.getInt("filters"), 0, SLOTS);
         left = Mth.clamp(tag.getInt("left"), 0, CoreChemistry.FILTER_TICKS);
+        enabled = !tag.getBoolean("disabled");
     }
 }

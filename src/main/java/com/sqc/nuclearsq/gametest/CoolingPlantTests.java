@@ -60,6 +60,8 @@ public final class CoolingPlantTests {
             if (!be.isFormed()) throw new GameTestAssertException("nicht aufgebaut");
             int out = amount(be, "steam_out", ModFluids.STEAM.source.get());
             if (out != 640) throw new GameTestAssertException("Erwartet 640 mB Dampf, ist " + out);
+            int waste = amount(be, "wastewater_out", ModFluids.WASTEWATER.source.get());
+            if (waste != 640 * BigMachine.STEAM_PURIFIER.extra("waste_per_1000") / 1000) throw new GameTestAssertException("Abwasser " + waste + " mB");
         });
     }
 

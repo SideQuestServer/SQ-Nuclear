@@ -5,8 +5,10 @@ import java.util.List;
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.exo.ExoArmorItem;
 import com.sqc.nuclearsq.exo.ExoRegistry;
+import com.sqc.nuclearsq.exo.ExoStationMenu;
 import com.sqc.nuclearsq.exo.ModuleEntry;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -15,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ArmorItem;
@@ -110,6 +113,25 @@ public final class ExoArmorTests {
                 throw new GameTestAssertException(in.getItem() + ": Reparatur-Buch laesst sich nicht auftragen");
             keepsModules(out, "Reparatur-Buch");
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "floor", batch = "exo_armor", timeoutTicks = 20)
+    public static void exoLookSwitches(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        ExoStationMenu menu = new ExoStationMenu(0, p.getInventory(), BlockPos.ZERO);
+        if (menu.clickMenuButton(p, 0)) throw new GameTestAssertException("Aussehen wechselt ohne Exo-Teil");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        p.setItemSlot(EquipmentSlot.CHEST, damaged(1));
+        p.setItemSlot(EquipmentSlot.FEET, damaged(3));
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST), feet = p.getItemBySlot(EquipmentSlot.FEET), piece = damaged(0);
+        if (!menu.clickMenuButton(p, 0) || !ExoRegistry.isScrap(chest) || !ExoRegistry.isScrap(feet)) throw new GameTestAssertException("Getragene Teile wechseln nicht");
+        if (ExoRegistry.isScrap(p.getItemBySlot(EquipmentSlot.HEAD))) throw new GameTestAssertException("Fremder Helm wechselt mit");
+        keepsModules(chest, "Aussehen");
+        menu.getSlot(ExoStationMenu.PIECE).set(piece);
+        if (!menu.clickMenuButton(p, 0) || !ExoRegistry.isScrap(piece) || !ExoRegistry.isScrap(chest)) throw new GameTestAssertException("Nur das Teil in der Station soll wechseln");
+        menu.clickMenuButton(p, 0);
+        if (piece.has(ExoRegistry.SCRAP.get())) throw new GameTestAssertException("Arbeiter-Aussehen kommt nicht zurueck");
         h.succeed();
     }
 }

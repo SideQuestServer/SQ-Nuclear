@@ -1,17 +1,17 @@
 {
   "id": "main_coolant_pump",
   "size": [
-    3,
     5,
-    3
+    9,
+    5
   ],
   "controller": [
-    1,
+    2,
     0,
     0
   ],
   "anchor": [
-    1,
+    2,
     0,
     0
   ],
@@ -22,8 +22,8 @@
       "dir": "in",
       "cell": [
         0,
-        0,
-        1
+        1,
+        4
       ]
     },
     {
@@ -31,9 +31,9 @@
       "type": "primary",
       "dir": "out",
       "cell": [
+        2,
         1,
-        0,
-        2
+        4
       ]
     },
     {
@@ -41,9 +41,9 @@
       "type": "energy",
       "dir": "in",
       "cell": [
-        2,
+        4,
         0,
-        1
+        4
       ]
     },
     {
@@ -51,9 +51,9 @@
       "type": "terminal",
       "dir": "both",
       "cell": [
-        0,
-        0,
-        0
+        2,
+        2,
+        4
       ]
     }
   ],
@@ -66,29 +66,67 @@
   },
   "layers": [
     [
-      "t@R",
-      "pRe",
-      "RpR"
+      "RR@RR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRe"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      "    R",
+      "RRRR ",
+      "RRRR ",
+      "RRRR ",
+      "pRpRR"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRtRR"
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      " RRR "
     ],
     [
-      "   ",
-      " R ",
-      "   "
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      " RRR "
+    ],
+    [
+      " RRR ",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      " RRR "
+    ],
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
     ]
   ]
 }

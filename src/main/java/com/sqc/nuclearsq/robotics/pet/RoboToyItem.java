@@ -4,6 +4,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -19,6 +20,16 @@ public class RoboToyItem extends Item {
     }
 
     @Override
+    public boolean hasCustomEntity(ItemStack stack) {
+        return !wand;
+    }
+
+    @Override
+    public Entity createEntity(Level level, Entity from, ItemStack stack) {
+        return from instanceof ItemEntity item ? RoboBallEntity.of(item) : null;
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (wand) {
@@ -30,8 +41,10 @@ public class RoboToyItem extends Item {
         } else {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.5f, 0.8f);
             if (!level.isClientSide) {
-                ItemEntity ball = new ItemEntity(level, player.getX(), player.getEyeY() - 0.3, player.getZ(), player.getAbilities().instabuild ? stack.copyWithCount(1) : stack.split(1));
-                ball.setDeltaMovement(player.getLookAngle().scale(0.9).add(0, 0.12, 0));
+                RoboBallEntity ball = new RoboBallEntity(RoboPetRegistry.BALL_ENTITY.get(), level);
+                ball.setItem(player.getAbilities().instabuild ? stack.copyWithCount(1) : stack.split(1));
+                ball.setPos(player.getX(), player.getEyeY() - 0.3, player.getZ());
+                ball.setDeltaMovement(player.getLookAngle().scale(0.7).add(0, 0.12, 0));
                 ball.setThrower(player);
                 ball.setPickUpDelay(40);
                 ball.setUnlimitedLifetime();

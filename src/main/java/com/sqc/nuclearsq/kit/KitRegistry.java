@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -46,14 +47,27 @@ public final class KitRegistry {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> KitMarks.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> KitMarks.clear());
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> KitRefund.onLoad(e));
+        NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> KitRefund.onJoin(e));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> KitRefund.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> KitRefund.clear());
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyBuffer.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyBuffer.clear());
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyPump.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyPump.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyAssembler.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyAssembler.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyFoundry.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyFoundry.clear());
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyRods.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyRods.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyPorts.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyPorts.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyRodPlants.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyRodPlants.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyPortMoves.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyPortMoves.clear());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> LegacyWind.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LegacyWind.clear());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockEvent.BreakEvent.class, KitRegistry::onBreak);
     }
 

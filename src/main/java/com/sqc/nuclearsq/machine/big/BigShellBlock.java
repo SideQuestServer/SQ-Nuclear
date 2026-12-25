@@ -129,11 +129,40 @@ public class BigShellBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (machine == BigMachine.CHARGING_STATION) {
+            BigMachineBlockEntity be = com.sqc.nuclearsq.charging.ChargingBays.stationAt(level, pos);
+            if (be == null) return InteractionResult.PASS;
+            if (!level.isClientSide) be.use(player);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (machine == BigMachine.ANIMAL_PEN) {
+            BigMachineBlockEntity be = AnimalPen.controllerOf(level, pos);
+            int[] cell = be == null ? null : be.cellAt(pos);
+            if (cell == null || !AnimalPen.isCabinet(cell[0]) && !AnimalPen.isGate(cell[0], cell[1], cell[2])) return InteractionResult.PASS;
+            if (!level.isClientSide) {
+                if (AnimalPen.isCabinet(cell[0])) be.use(player);
+                else be.setGate(player, !be.doorOpen());
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (machine != BigMachine.CONTAINMENT) return InteractionResult.PASS;
         BigMachineBlockEntity hull = ContainmentDoor.controllerOf(level, pos);
         if (hull == null) return InteractionResult.PASS;
         if (!level.isClientSide) hull.toggleDoor(player);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                                                Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (machine.isRbmk()) return RbmkShell.click(level, pos, player, hand, stack);
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Nullable
+    @Override
+    public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable net.minecraft.world.entity.Mob mob) {
+        return machine == BigMachine.ANIMAL_PEN && machine.boxes[state.getValue(shape)].length > 0 ? net.minecraft.world.level.pathfinder.PathType.FENCE : super.getBlockPathType(state, level, pos, mob);
     }
 
     private boolean doorCell(BlockState state, BlockGetter level, BlockPos pos) {
@@ -167,6 +196,11 @@ public class BigShellBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return lightTight(state) ? 15 : super.getLightBlock(state, level, pos);
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return lightTight(state) ? super.getShadeBrightness(state, level, pos) : 1f;
     }
 
     @Override

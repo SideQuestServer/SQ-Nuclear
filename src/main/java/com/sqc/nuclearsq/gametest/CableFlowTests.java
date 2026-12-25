@@ -1,7 +1,9 @@
 package com.sqc.nuclearsq.gametest;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 import com.sqc.nuclearsq.NuclearSQ;
 import com.sqc.nuclearsq.machine.big.BigMachine;
@@ -18,6 +20,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -110,8 +115,8 @@ public final class CableFlowTests {
             if (near.isFormed()) near.energy().drain(near.energy().getEnergyStored());
             if (!far.stream().allMatch(BigMachineBlockEntity::isFormed)) return;
             t[0]++;
-            for (BigMachineBlockEntity s : far) { int e = s.energy().getEnergyStored(); if (t[0] > 400) got[0] += e; s.energy().drain(e); }
-            if (t[0] == 600) {
+            for (BigMachineBlockEntity s : far) { int e = s.energy().getEnergyStored(); if (t[0] > 1500) got[0] += e; s.energy().drain(e); }
+            if (t[0] == 1700) {
                 forceChunks(h, b.north(5), b.east(70).south(40), false);
                 long avg = got[0] / 200;
                 System.out.println("CABLEFLOW bigSinkBehindSmallNear avg/t=" + avg);
@@ -160,7 +165,7 @@ public final class CableFlowTests {
         even(h, b, new BlockPos(1, 2, 4));
     }
 
-    @GameTest(template = "floor", batch = "cableflow", timeoutTicks = 1500)
+    @GameTest(template = "floor", batch = "cableflow_large", timeoutTicks = 1500)
     public static void largeSeriesBatteriesChargeTogether(GameTestHelper h) {
         BigMachineBlockEntity[] b = new BigMachineBlockEntity[4];
         for (int i = 0; i < 4; i++) {
@@ -203,5 +208,58 @@ public final class CableFlowTests {
             if (lo < 20000 || hi - lo > 3000) throw new GameTestAssertException("Maschinen laden nacheinander: " + lo + " bis " + hi + " FE");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "floor", batch = "cableflow_reload", timeoutTicks = 3000)
+    public static void lineEndStaysFedAfterReload(GameTestHelper h) {
+        int[] done = {0};
+        for (int seed : new int[]{135, 237}) {
+            BlockPos b = h.absolutePos(new BlockPos(seed == 135 ? 0 : 32, 40, 0)), from = b.offset(-6, 0, -4), to = b.offset(6, 0, 20);
+            forceChunks(h, from, to, true);
+            for (int i = 0; i < 15; i++) put(h, b.south(i));
+            List<BlockPos> sinks = new ArrayList<>();
+            for (int i = 0; i < 15; i += 3) {
+                sinks.add(TestSinks.batteryAt(h, b.east(1).south(i), Direction.WEST).getBlockPos());
+                sinks.add(TestSinks.batteryAt(h, b.west(1).south(i + 1), Direction.EAST).getBlockPos());
+            }
+            reload(h, b.offset(-5, -1, -3), b.offset(5, 3, 18), seed);
+            Random rnd = new Random(seed);
+            long[] got = new long[sinks.size()];
+            int[] t = {0};
+            h.onEachTick(() -> {
+                List<BigMachineBlockEntity> far = new ArrayList<>();
+                for (BlockPos p : sinks) if (h.getLevel().getBlockEntity(p) instanceof BigMachineBlockEntity m && m.isFormed()) far.add(m);
+                if (far.size() < got.length || t[0] == 2000) return;
+                if (t[0]++ == 0) for (int i = 0; i < 15; i++) feed(h, b.south(i), rnd.nextInt(TransportTier.HARDENED.cableRate + 1));
+                feed(h, b, TransportTier.HARDENED.cableRate);
+                for (int i = 0; i < got.length; i++) {
+                    int e = far.get(i).energy().getEnergyStored();
+                    if (t[0] > 1500) got[i] += e;
+                    far.get(i).energy().drain(e);
+                }
+                if (t[0] < 2000) return;
+                forceChunks(h, from, to, false);
+                for (long g : got) if (g / 500 < 3900) throw new GameTestAssertException("Akku am Leitungsende bekommt nur " + g / 500 + " FE/t, erwartet mindestens 3900");
+                if (++done[0] == 2) h.succeed();
+            });
+        }
+    }
+
+    private static void feed(GameTestHelper h, BlockPos p, int fe) {
+        if (h.getLevel().getBlockEntity(p) instanceof ConduitBlockEntity c) c.energySide(Direction.UP).receiveEnergy(fe, false);
+    }
+
+    private static void reload(GameTestHelper h, BlockPos from, BlockPos to, int seed) {
+        List<BlockPos> all = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) if (h.getLevel().getBlockEntity(p) != null) all.add(p.immutable());
+        all.sort(null);
+        Collections.shuffle(all, new Random(seed));
+        for (BlockPos p : all) {
+            BlockEntity be = h.getLevel().getBlockEntity(p);
+            CompoundTag tag = be.saveWithFullMetadata(h.getLevel().registryAccess());
+            LevelChunk chunk = h.getLevel().getChunkAt(p);
+            chunk.removeBlockEntity(p);
+            chunk.addAndRegisterBlockEntity(BlockEntity.loadStatic(p, be.getBlockState(), tag, h.getLevel().registryAccess()));
+        }
     }
 }

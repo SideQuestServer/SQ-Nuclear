@@ -1,7 +1,7 @@
 {
   "id": "solder_machine",
   "size": [
-    2,
+    3,
     2,
     3
   ],
@@ -17,21 +17,11 @@
   ],
   "ports": [
     {
-      "name": "item_in",
-      "type": "item",
-      "dir": "in",
-      "cell": [
-        1,
-        1,
-        1
-      ]
-    },
-    {
       "name": "energy_in",
       "type": "energy",
       "dir": "in",
       "cell": [
-        0,
+        1,
         0,
         2
       ]
@@ -41,7 +31,17 @@
       "type": "item",
       "dir": "out",
       "cell": [
-        1,
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "item_in",
+      "type": "item",
+      "dir": "in",
+      "cell": [
+        0,
         0,
         2
       ]
@@ -60,20 +60,20 @@
   "legend": {
     "@": "nuclearsq:solder_machine_controller_sqc",
     "R": "nuclearsq:reactor_casing_sqc",
-    "i": "nuclearsq:machine_port_item_sqc",
     "e": "nuclearsq:machine_port_energy_sqc",
+    "i": "nuclearsq:machine_port_item_sqc",
     "t": "nuclearsq:machine_port_terminal_sqc"
   },
   "layers": [
     [
-      "@R",
-      "RR",
-      "ei"
+      "@RR",
+      "RRR",
+      "iei"
     ],
     [
-      "RR",
-      "Ri",
-      "Rt"
+      "RRR",
+      "RRR",
+      "RtR"
     ]
   ]
 }
